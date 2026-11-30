@@ -126,11 +126,13 @@ export function MarkdownReader({
   media = [],
   presentations = [],
   takeaway,
+  sectionHeadings = false,
 }: {
   markdown: string;
   media?: PublicMedia[];
   presentations?: MediaPresentation[];
   takeaway?: string;
+  sectionHeadings?: boolean;
 }) {
   const { t, dir } = useI18n();
   const manifest = new Map(media.filter((m) => /^[0-9a-f]{32}$/.test(m.id)).map((m) => [m.id, m]));
@@ -169,6 +171,7 @@ export function MarkdownReader({
           ]}
           urlTransform={(value) => safeLink(value) ?? ''}
           components={{
+            ...(sectionHeadings ? { h1: ({ children }) => <h2>{children}</h2> } : {}),
             img: ({ src, alt }) => {
               const m = lookup(typeof src === 'string' ? src : undefined);
               return m?.kind === 'image' ? (

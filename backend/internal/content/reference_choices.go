@@ -37,6 +37,16 @@ func (s *Service) ReferenceChoices(ctx context.Context, locale, kind, search, co
 			JOIN revisions r ON r.id=v.draft_revision_id AND r.version_id=v.id
 			WHERE i.kind='page' AND instr(lower(i.key||' '||r.title),lower(?))>0 ORDER BY i.key LIMIT 6`
 		args = []any{locale, search}
+	} else if kind == "published_page" {
+		if collection != "" {
+			return out, ErrInvalid
+		}
+		query = `SELECT i.key,r.title,i.kind,v.version FROM content_items i
+			JOIN content_versions v ON v.item_id=i.id AND v.locale=?
+			JOIN revisions r ON r.id=v.published_revision_id AND r.version_id=v.id
+			WHERE i.kind='page' AND instr(lower(i.key||' '||r.title),lower(?))>0
+			ORDER BY (i.key=?) DESC,i.key LIMIT 6`
+		args = []any{locale, search, search}
 	} else if kind == "learning_item" || kind == "docs_item" {
 		target := "lesson"
 		if kind == "docs_item" {

@@ -16,6 +16,7 @@ import (
 func TestStandalonePagesPublishTheirExactTemplate(t *testing.T) {
 	ctx := t.Context()
 	c, owner := newThemeContent(t)
+	c.Membership, c.PublicationHook = c.AttachMember, c.CheckPublicationPlan
 	settings := &siteconfig.Service{DB: c.DB, Files: c.Files}
 	assets, err := LoadAssets(buildThemeFixture(t, true))
 	if err != nil {
@@ -94,13 +95,13 @@ func TestStandalonePagesPublishTheirExactTemplate(t *testing.T) {
 		t.Fatal("published page could not be linked from the menu")
 	}
 	in.ExpectedVersion = &live.Version
-	in.PageTemplate, in.Markdown = "standard", "Unpublished replacement"
+	in.PageTemplate, in.Markdown = "standard", "# Unpublished replacement"
 	draft, err := c.Save(ctx, owner, "contact", "en", "", in)
 	if err != nil {
 		t.Fatal(err)
 	}
 	html = request(publicPath, 200)
-	if !strings.Contains(html, `data-page-template="landing"`) || strings.Contains(html, in.Markdown) {
+	if !strings.Contains(html, `data-page-template="landing"`) || strings.Contains(html, "Unpublished replacement") {
 		t.Fatal("draft changes reached the public page")
 	}
 	current, err := c.ChangePublication(ctx, owner, "contact", "en", "", "publish",
@@ -108,7 +109,8 @@ func TestStandalonePagesPublishTheirExactTemplate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if html := request(publicPath, 200); !strings.Contains(html, `data-page-template="standard"`) || !strings.Contains(html, in.Markdown) {
+	if html := request(publicPath, 200); !strings.Contains(html, `data-page-template="standard"`) ||
+		strings.Count(html, "<h1") != 1 || !strings.Contains(html, "<h2>Unpublished replacement</h2>") {
 		t.Fatal("newly published template did not render")
 	}
 	restored, err := c.Restore(ctx, owner, "contact", "en", "", content.Action{ExpectedVersion: &current.Version, RevisionID: saved.RevisionID})

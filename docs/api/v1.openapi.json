@@ -6440,7 +6440,7 @@
     "/api/v1/owner/references": {
       "get": {
         "operationId": "ownerReferenceChoices",
-        "description": "Five matching private collection/content choices by title/key, with matching-kind and optional collection filter. / خمس نتائج خاصة للمجموعات أو المحتوى بالعنوان أو المفتاح ونوع مطابق ومرشح مجموعة اختياري.",
+        "description": "Five matching private collection/content choices by title/key, with matching-kind and optional collection filter. published_page searches published standalone pages in the exact requested locale. / خمس نتائج خاصة للمجموعات أو المحتوى بالعنوان أو المفتاح ونوع مطابق ومرشح مجموعة اختياري. يبحث published_page في الصفحات المستقلة المنشورة باللغة المطلوبة تحديداً.",
         "security": [
           {
             "ownerCookie": []
@@ -6472,7 +6472,8 @@
                 "doc",
                 "learning_item",
                 "docs_item",
-                "page"
+                "page",
+                "published_page"
               ]
             }
           },

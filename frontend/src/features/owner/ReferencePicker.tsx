@@ -21,7 +21,15 @@ export function ReferencePicker({
   help?: string;
   path?: string;
   value: string;
-  kind: 'learning' | 'docs' | 'lesson' | 'doc' | 'learning_item' | 'docs_item' | 'page';
+  kind:
+    | 'learning'
+    | 'docs'
+    | 'lesson'
+    | 'doc'
+    | 'learning_item'
+    | 'docs_item'
+    | 'page'
+    | 'published_page';
   locale: string;
   collectionKey?: string;
   excludeKeys?: string[];

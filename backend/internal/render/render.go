@@ -59,10 +59,11 @@ type Labels struct {
 // Options configure one rendering pass.
 type Options struct {
 	// Locale is the page locale (en, ar, fr); "ar" renders dir="rtl".
-	Locale        string
-	Media         []Media
-	Presentations []Presentation
-	Labels        Labels
+	Locale          string
+	SectionHeadings bool
+	Media           []Media
+	Presentations   []Presentation
+	Labels          Labels
 }
 
 // Result is sanitized HTML, safe to interpolate into html/template output.
@@ -128,11 +129,15 @@ func renderBody(markdown string, opts Options) (string, bool, error) {
 		if !entering {
 			return ast.WalkContinue, nil
 		}
-		switch n.(type) {
+		switch node := n.(type) {
 		case *ast.RawHTML, *ast.HTMLBlock:
 			return ast.WalkStop, ErrRawHTML
 		case *mathInline, *mathBlock:
 			hasMath = true
+		case *ast.Heading:
+			if opts.SectionHeadings && node.Level == 1 {
+				node.Level = 2
+			}
 		}
 		return ast.WalkContinue, nil
 	})

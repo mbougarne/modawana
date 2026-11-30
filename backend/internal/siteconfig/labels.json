@@ -8457,9 +8457,59 @@
     "description": "Interface text: config.frontPagesHelp",
     "placeholders": [],
     "values": {
-      "en": "Choose a standalone page for each language. The default home appears when no published page is selected.",
-      "fr": "Choisissez une page autonome par langue. L’accueil par défaut s’affiche sans page publiée sélectionnée.",
-      "ar": "اختر صفحة مستقلة لكل لغة. تظهر الصفحة الرئيسية الافتراضية عند عدم اختيار صفحة منشورة."
+      "en": "Choose a published standalone page for each public language.",
+      "fr": "Choisissez une page autonome publiée pour chaque langue publique.",
+      "ar": "اختر صفحة مستقلة منشورة لكل لغة عامة."
+    }
+  },
+  "config.frontPageSelected": {
+    "section": "config",
+    "description": "Interface text: config.frontPageSelected",
+    "placeholders": [],
+    "values": {
+      "en": "Selected page",
+      "fr": "Page sélectionnée",
+      "ar": "الصفحة المختارة"
+    }
+  },
+  "config.frontPageDefault": {
+    "section": "config",
+    "description": "Interface text: config.frontPageDefault",
+    "placeholders": [],
+    "values": {
+      "en": "Uses the default home.",
+      "fr": "Affiche l’accueil par défaut.",
+      "ar": "تُعرض الصفحة الرئيسية الافتراضية."
+    }
+  },
+  "config.frontPageFallback": {
+    "section": "config",
+    "description": "Interface text: config.frontPageFallback",
+    "placeholders": [],
+    "values": {
+      "en": "The selected page is unavailable. The site uses the default home.",
+      "fr": "La page sélectionnée est indisponible. Le site affiche l’accueil par défaut.",
+      "ar": "الصفحة المختارة غير متاحة. يعرض الموقع الصفحة الرئيسية الافتراضية."
+    }
+  },
+  "config.frontPageHidden": {
+    "section": "config",
+    "description": "Interface text: config.frontPageHidden",
+    "placeholders": [],
+    "values": {
+      "en": "This language is hidden from visitors.",
+      "fr": "Cette langue est masquée pour les visiteurs.",
+      "ar": "هذه اللغة مخفية عن الزوار."
+    }
+  },
+  "validation.front_page_unavailable": {
+    "section": "validation",
+    "description": "Interface text: validation.front_page_unavailable",
+    "placeholders": [],
+    "values": {
+      "en": "Choose a standalone page published in this public language.",
+      "fr": "Choisissez une page autonome publiée dans cette langue publique.",
+      "ar": "اختر صفحة مستقلة منشورة بهذه اللغة العامة."
     }
   },
   "config.addSubmenuLink": {

@@ -173,9 +173,10 @@ func (s *Server) themeMarkdown(c *content.PublicContent, locale string, head *he
 		presentations = append(presentations, render.Presentation{MediaID: p.MediaID, PosterID: p.PosterID, TrackID: p.TrackID, Caption: p.Caption, Transcript: p.Transcript})
 	}
 	result, err := render.Document(c.Markdown, "", render.Options{
-		Locale:        locale,
-		Media:         media,
-		Presentations: presentations,
+		Locale:          locale,
+		SectionHeadings: c.Kind == "page",
+		Media:           media,
+		Presentations:   presentations,
 		Labels: render.Labels{
 			Takeaway:         label("reader.takeaway"),
 			Table:            label("reader.table"),

@@ -1,9 +1,11 @@
-import { localeCodes } from '../../../../../ui/src/i18n/locales';
+import { localeCodes, publicLocaleDefaults } from '../../../../../ui/src/i18n/locales';
 import { Button, Icon, Label, useI18n, type IconName } from '@ui';
+import type { Locale } from '../../../api/content';
 import type { MenuItem, SiteSettings } from '../../../api/configuration';
 import { LocalizedField, Section, TextField } from '../../../features/configuration/controls';
 import { useFieldIssue } from '../../../features/configuration/ValidationIssues';
 import { ReferencePicker } from '../../../features/owner/ReferencePicker';
+import { useResource } from '../../public/api';
 import { iconNames } from './siteBrand';
 
 const destinations = ['home', 'writing', 'learning', 'docs', 'about', 'page', 'custom'] as const;
@@ -23,13 +25,11 @@ export function MenuSettings({
       <Section name="config.frontPages">
         <p>{t('config.frontPagesHelp')}</p>
         {localeCodes.map((locale) => (
-          <ReferencePicker
+          <HomePageField
             key={locale}
-            label={t('language.' + locale)}
             value={value.front_pages?.[locale] ?? ''}
-            kind="page"
             locale={locale}
-            path={'front_pages.' + locale}
+            visible={(value.public_locales ?? publicLocaleDefaults).includes(locale)}
             onChange={(key) => {
               const front_pages = { ...value.front_pages };
               if (key) {
@@ -59,6 +59,55 @@ export function MenuSettings({
         onChange={(menu_icons) => onChange({ ...value, menu_icons })}
       />
     </>
+  );
+}
+
+function HomePageField({
+  locale,
+  value,
+  visible,
+  onChange,
+}: {
+  locale: Locale;
+  value: string;
+  visible: boolean;
+  onChange: (key: string) => void;
+}) {
+  const { t } = useI18n();
+  const canCheck = visible && /^[a-z0-9][a-z0-9_-]{0,119}$/.test(value);
+  const lookup = useResource<{ items: { key: string; title: string }[] }>(
+    canCheck
+      ? '/api/v1/owner/references?' +
+          new URLSearchParams({ locale, kind: 'published_page', q: value })
+      : undefined,
+  );
+  const page = lookup.data?.items.find((item) => item.key === value);
+  const status = !visible
+    ? 'config.frontPageHidden'
+    : !value
+      ? 'config.frontPageDefault'
+      : lookup.loading
+        ? 'public.loading'
+        : lookup.error
+          ? 'request.unavailable'
+          : page
+            ? 'config.frontPageSelected'
+            : 'config.frontPageFallback';
+  return (
+    <div>
+      <ReferencePicker
+        label={t('language.' + locale)}
+        value={value}
+        kind="published_page"
+        locale={locale}
+        path={'front_pages.' + locale}
+        disabled={!visible}
+        onChange={onChange}
+      />
+      <p className="vb-help" role="status">
+        {t(status)} {page && <bdi>{page.title}</bdi>}
+      </p>
+    </div>
   );
 }
 

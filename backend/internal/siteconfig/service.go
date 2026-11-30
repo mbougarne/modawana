@@ -139,7 +139,7 @@ func requirements(kind string, b json.RawMessage, prior map[string]Review) ([]Re
 	sort.Slice(stale, func(i, j int) bool { return reviewKey(stale[i].Review) < reviewKey(stale[j].Review) })
 	return required, retained, stale
 }
-func (s *Service) validateRefs(ctx context.Context, q query, kind string, b json.RawMessage, refs []mediaRef) error {
+func (s *Service) validateRefs(ctx context.Context, q query, kind string, b, previous json.RawMessage, refs []mediaRef) error {
 	for _, r := range refs {
 		invalidMedia := func() error {
 			return invalidField(r.Purpose+"_media_id", "media")
@@ -177,7 +177,14 @@ func (s *Service) validateRefs(ctx context.Context, q query, kind string, b json
 		if e := json.Unmarshal(b, &site); e != nil {
 			return e
 		}
-		if err := validateFrontPageReferences(ctx, q, site); err != nil {
+		var prior *Site
+		if previous != nil {
+			prior = new(Site)
+			if err := json.Unmarshal(previous, prior); err != nil {
+				return err
+			}
+		}
+		if err := validateFrontPageReferences(ctx, q, site, prior); err != nil {
 			return err
 		}
 		if err := validateRedirectSources(ctx, q, site.Redirects); err != nil {
@@ -222,7 +229,7 @@ func (s *Service) Preview(ctx context.Context, kind string, in Input) (Preview, 
 	if e = s.validateTheme(ctx, tx, kind, b); e != nil {
 		return out, e
 	}
-	if e = s.validateRefs(ctx, tx, kind, b, refs); e != nil {
+	if e = s.validateRefs(ctx, tx, kind, b, d.Snapshot, refs); e != nil {
 		return out, e
 	}
 	old, e := reviews(ctx, tx, d.RevisionID)
@@ -258,7 +265,7 @@ func (s *Service) Apply(ctx context.Context, owner, kind string, in Input) (Docu
 		if e = s.validateTheme(ctx, tx, kind, b); e != nil {
 			return e
 		}
-		if e = s.validateRefs(ctx, tx, kind, b, refs); e != nil {
+		if e = s.validateRefs(ctx, tx, kind, b, d.Snapshot, refs); e != nil {
 			return e
 		}
 		old, e := reviews(ctx, tx, d.RevisionID)

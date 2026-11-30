@@ -28,7 +28,7 @@ func (s *Service) StageImport(ctx context.Context, owner, kind string, input jso
 			check = raw(p)
 		}
 	}
-	if e = s.validateRefs(ctx, s.DB, kind, check, refs); e != nil {
+	if e = s.validateRefs(ctx, s.DB, kind, check, nil, refs); e != nil {
 		return e
 	}
 	tx, e := s.DB.BeginTx(ctx, nil)
