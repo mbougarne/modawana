@@ -24,7 +24,13 @@ The visual check requires Playwright Chromium (`cd frontend && npx playwright in
 
 ## Admin appearance
 
-Use **Themes → Admin appearance** in Slate or **Settings → Admin appearance** in Classic to select a dashboard theme. Slate groups public-theme selection and pack management under **Themes** and public header links, footer links and the existing navigation icon settings under **Menus**. **Settings** still provides revision history for the full site settings. Slate applies its own light and dark palettes to the dashboard, including lists, forms and the editor. On desktop, Slate pins a full-height sidebar to the start edge and keeps quick actions in a top bar. On smaller screens, the navigation becomes a scrollable row above the content. Its compact form styling preserves the existing image picker. Modawana saves the choice in the current browser and applies it immediately. Both themes follow the light or dark appearance preference.
+Choose Classic or Slate in **Dashboard layout → Admin appearance**. This browser
+choice applies immediately. Use the **Site default** and **My layout** selectors
+to save a shared default and a personal preference. Both admin themes expose
+**Themes** for public site appearance and **Menus** for public navigation.
+Slate uses a sidebar at desktop widths. On phones both themes use a **Menu**
+button, and Escape closes the menu and returns focus to its button. Both
+admin themes follow the light or dark appearance preference.
 
 Admin navigation switches screens without a document reload. The editor and configuration pages confirm before leaving when they contain unsaved changes.
 

@@ -30,6 +30,8 @@ const pages = [
   'collections',
   'taxonomy',
   'media',
+  'themes',
+  'menus',
   'settings',
   'profile',
   'labels',
@@ -265,7 +267,7 @@ test('The admin theme switches in place, persists between pages and stays indepe
     assert.equal(document.documentElement.dataset.theme, 'light');
     assert.equal(
       workspace.querySelector('.owner-navigation').querySelectorAll('svg').length,
-      pages.length + 2,
+      pages.length,
     );
     assert.deepEqual(
       [...workspace.querySelectorAll('.workspace-quick-links a')].map((link) => link.pathname),
@@ -278,12 +280,9 @@ test('The admin theme switches in place, persists between pages and stays indepe
       const sidebar = posts.el.querySelector('.owner-workspace');
       assert.equal(sidebar.dataset.adminTheme, 'slate');
       assert.equal(sidebar.dir, 'rtl');
-      const settingsIndex = pages.indexOf('settings');
       assert.deepEqual(
         [...sidebar.querySelectorAll('.owner-navigation a')].map((a) => a.pathname),
-        [...pages.slice(0, settingsIndex), 'themes', 'menus', ...pages.slice(settingsIndex)].map(
-          (page) => '/ar/admin/' + page,
-        ),
+        pages.map((page) => '/ar/admin/' + page),
       );
       assert.equal(
         sidebar.querySelector('.owner-navigation [aria-current="page"]').pathname,
@@ -411,5 +410,28 @@ test('Editorial suggestions send only checked public fields and apply through th
   } finally {
     await m.cleanup();
     global.fetch = original;
+  }
+});
+
+test('The compact admin menu expands, closes with Escape and returns focus', async () => {
+  const m = await mount('dashboard', 'ar');
+  try {
+    const button = m.el.querySelector('.workspace-menu-trigger');
+    const menu = document.getElementById(button.getAttribute('aria-controls'));
+    assert.equal(button.getAttribute('aria-expanded'), 'false');
+    await act(async () => button.click());
+    assert.equal(button.getAttribute('aria-expanded'), 'true');
+    assert.equal(menu.dataset.menuOpen, 'true');
+    const themes = menu.querySelector('a[href="/ar/admin/themes"]');
+    themes.focus();
+    await act(async () =>
+      themes.dispatchEvent(
+        new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      ),
+    );
+    assert.equal(button.getAttribute('aria-expanded'), 'false');
+    assert.equal(document.activeElement, button);
+  } finally {
+    await m.cleanup();
   }
 });

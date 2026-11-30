@@ -55,12 +55,9 @@ export function useOwnerAppearanceContext() {
   return appearance;
 }
 
-export function OwnerAppearanceSettings({ classicOnly = false }: { classicOnly?: boolean }) {
+export function OwnerAppearanceSettings() {
   const { t } = useI18n();
   const appearance = useOwnerAppearanceContext();
-  if (classicOnly && appearance.theme !== 'classic') {
-    return null;
-  }
   return (
     <section className="owner-panel owner-appearance">
       <h2>{t('ownerAppearance.title')}</h2>

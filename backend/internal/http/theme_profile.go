@@ -99,7 +99,7 @@ func (s *Server) themeHome(ctx context.Context, settings siteconfig.Public, loca
 			view.UpdatedText = interpolate(label("public.updated"), map[string]string{"date": formatPublicMonth(date, locale)})
 		}
 	}
-	if p.ShowWriting {
+	if p.ShowWriting && settings.Sections.Allows("writing") {
 		discovery, ok := s.options.Domain.(discoveryResolver)
 		if !ok || p.WritingLimit < 1 {
 			return nil, "", errThemeUnavailable
@@ -115,7 +115,7 @@ func (s *Server) themeHome(ctx context.Context, settings siteconfig.Public, loca
 		view.WritingTitle, view.WritingURL = label("page.writing"), "/"+locale+"/writing"
 		view.Posts = themePosts(result.Items, terms, locale, label)
 	}
-	if p.ShowLearning {
+	if p.ShowLearning && settings.Sections.Allows("learning") {
 		collections, ok := s.options.Domain.(collectionsResolver)
 		if !ok || p.LearningLimit < 1 {
 			return nil, "", errThemeUnavailable

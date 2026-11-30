@@ -1,6 +1,6 @@
 import { interfaceLocaleCodes } from '../../../../ui/src/i18n/locales';
 import { Logo } from '@ui';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ownerReturnTarget } from './navigation';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
 import { siteBrand } from '../../pages/admin/settings/siteBrand';
@@ -30,7 +30,7 @@ import {
   type RequestJSON,
 } from './webauthn';
 import { useResource } from '../../pages/public/api';
-import { appliedLayout, dashboardURL, type DashboardState } from '../owner/DashboardLayout';
+import { dashboardURL, ownerStartScreen, type DashboardState } from '../owner/DashboardLayout';
 import styles from './auth.module.css';
 
 type Mode = 'passkey' | 'password' | 'otp' | 'recovery' | 'grant' | 'enroll';
@@ -40,6 +40,7 @@ export function AuthPage() {
   const navigate = useNavigate();
   const { data: configuration } = usePublicConfiguration();
   const [ceremonyPending, setCeremonyPending] = useState(false);
+  const [enrolledHere, setEnrolledHere] = useState(false);
   const [state, setState] = useState<State>({ state: 'loading' });
   const [mode, setMode] = useState<Mode>('passkey');
   const [busy, setBusy] = useState(false);
@@ -65,16 +66,9 @@ export function AuthPage() {
   const owner = state.state === 'owner';
   const adminRoot = useLocation().pathname.replace(/\/$/, '') === `/${locale}/admin`;
   const landing = useResource<DashboardState>(owner && adminRoot ? dashboardURL : undefined);
-  const home = appliedLayout(landing.data)?.home;
+  const home = ownerStartScreen(landing.data);
   useEffect(() => {
-    if (
-      adminRoot &&
-      home &&
-      (home === 'dashboard' ||
-        landing.data?.registry.navigation.some(
-          (entry) => entry.id === home && !home.startsWith('extension:'),
-        ))
-    ) {
+    if (adminRoot && landing.data && home !== 'security') {
       navigate(`/${locale}/admin/${home}`, { replace: true });
     }
   }, [adminRoot, home, landing.data, locale, navigate]);
@@ -165,13 +159,21 @@ export function AuthPage() {
       setBusy(false);
     }
   }
-  function finishLogin() {
+  async function finishLogin() {
     const target = ownerReturnTarget(new URLSearchParams(window.location.search).get('return'));
     if (target) {
       window.location.assign(target);
-    } else {
-      void navigate(`/${locale}/admin/security`, { replace: true });
+      return;
     }
+    let screen = 'security';
+    if (!enrolledHere) {
+      try {
+        screen = ownerStartScreen(await call<DashboardState>('/dashboard-layout'));
+      } catch {
+        // A layout lookup failure still leaves the authenticated owner in Security.
+      }
+    }
+    void navigate(`/${locale}/admin/${screen}`, { replace: true });
   }
   async function start() {
     const next = await call<State>('/auth/start', 'POST', {}, undefined, { 'X-Blog-Request': '1' });
@@ -222,6 +224,7 @@ export function AuthPage() {
       register ? { 'X-Passkey-Label': encodeURIComponent(label) } : {},
     );
     if (register) {
+      setEnrolledHere(true);
       setNotice('auth.testNew');
       setLabel('');
       setMode('passkey');
@@ -230,7 +233,7 @@ export function AuthPage() {
       setSeed('');
     } else {
       await refresh();
-      finishLogin();
+      await finishLogin();
     }
   }
   async function submit(event: FormEvent) {
@@ -267,7 +270,7 @@ export function AuthPage() {
       setState(next);
       if (next.state === 'owner') {
         await refresh();
-        finishLogin();
+        await finishLogin();
       } else {
         setMode('enroll');
       }
@@ -338,7 +341,11 @@ export function AuthPage() {
           title={t('auth.security')}
           description={t('workspace.securityHelp')}
           headingRef={heading}
-        />
+        >
+          <Link to={`/${locale}/admin/dashboard`} className="vb-btn vb-btn-secondary">
+            {t('owner.dashboard')}
+          </Link>
+        </OwnerPageHeading>
       ) : (
         <h1 ref={heading} tabIndex={-1} className="ds-title">
           {t('auth.title')}

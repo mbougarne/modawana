@@ -22,6 +22,14 @@ func siteIssues(s Site) []FieldIssue {
 	if _, ok := theme.Lookup(s.PublicTheme); !ok && !theme.IsPack(s.PublicTheme) {
 		add("public_theme", "public_theme")
 	}
+	seenSections := map[string]bool{}
+	for _, section := range s.EmptySections {
+		if !slices.Contains(publicSectionNames, section) || seenSections[section] {
+			add("empty_sections", "reference")
+			break
+		}
+		seenSections[section] = true
+	}
 	if !validRedirects(s.Redirects) {
 		add("redirects", "redirects")
 	}

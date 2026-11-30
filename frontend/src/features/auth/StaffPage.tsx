@@ -30,6 +30,9 @@ export function StaffPage() {
   const navigate = useNavigate();
   const invite = new URLSearchParams(location.hash.slice(1)).get('invite') ?? '';
   const session = useResource<StaffSession>('/api/v1' + authPath + '/session');
+  const role = session.data?.member.role;
+  const canManageStore = role === 'owner' || role === 'store_manager';
+  const canEditContent = role === 'owner' || role === 'editor';
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -91,11 +94,21 @@ export function StaffPage() {
                 {t('auth.signout')}
               </Button>
             </div>
-            {['owner', 'store_manager'].includes(session.data.member.role) && (
-              <StoreWorkspace csrf={session.data.csrf} staff />
+            {canManageStore && canEditContent && (
+              <nav className="owner-fields" aria-label={t('ownerAppearance.quickActions')}>
+                <a href="#staff-content">{t('ownerLayout.group.content')}</a>
+                <a href="#staff-store">{t('owner.store')}</a>
+              </nav>
             )}
-            {session.data.member.role !== 'store_manager' && (
-              <StaffContent session={session.data} />
+            {canEditContent && (
+              <div id="staff-content">
+                <StaffContent session={session.data} />
+              </div>
+            )}
+            {canManageStore && (
+              <div id="staff-store">
+                <StoreWorkspace csrf={session.data.csrf} staff />
+              </div>
             )}
           </>
         ) : (

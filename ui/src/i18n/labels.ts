@@ -10,6 +10,77 @@ export type L = Partial<Record<Locale, LabelText>> & Record<'en' | 'fr' | 'ar', 
 const l = (en: LabelText, fr: LabelText, ar: LabelText): L => ({ en, fr, ar });
 
 export const DEFAULT_LABELS = {
+  'siteSetup.title': l('Set up your site', 'Configurer votre site', 'إعداد موقعك'),
+  'siteSetup.help': l(
+    'Use your own content to prepare the first public version of your site.',
+    'Préparez la première version publique de votre site avec vos propres contenus.',
+    'استخدم محتواك لإعداد النسخة العامة الأولى من موقعك.',
+  ),
+  'siteSetup.identity': l('Site identity', 'Identité du site', 'هوية الموقع'),
+  'siteSetup.identityHelp': l(
+    'Give the site a wordmark, monogram or logo, or add a public name to the profile.',
+    'Ajoutez un nom, un monogramme ou un logo au site, ou un nom public au profil.',
+    'أضف اسمًا أو أحرفًا مختصرة أو شعارًا للموقع، أو اسمًا عامًا للملف الشخصي.',
+  ),
+  'siteSetup.identityAction': l(
+    'Edit site identity',
+    'Modifier l’identité du site',
+    'عدّل هوية الموقع',
+  ),
+  'siteSetup.home': l('Home page', 'Page d’accueil', 'الصفحة الرئيسية'),
+  'siteSetup.homeHelp': l(
+    'Add a profile introduction or choose a published Home page in Menus.',
+    'Ajoutez une présentation au profil ou choisissez une page d’accueil publiée dans Menus.',
+    'أضف نبذة في الملف الشخصي أو اختر صفحة رئيسية منشورة من القوائم.',
+  ),
+  'siteSetup.homeAction': l(
+    'Edit home profile',
+    'Modifier le profil d’accueil',
+    'عدّل ملف الصفحة الرئيسية',
+  ),
+  'siteSetup.navigation': l('Site navigation', 'Navigation du site', 'التنقّل في الموقع'),
+  'siteSetup.navigationHelp': l(
+    'Review the public menus and keep the destinations your readers can use.',
+    'Vérifiez les menus publics et gardez les destinations utiles à vos lecteurs.',
+    'راجع القوائم العامة وأبقِ الوجهات التي يمكن للقرّاء استخدامها.',
+  ),
+  'siteSetup.navigationAction': l(
+    'Edit public menus',
+    'Modifier les menus publics',
+    'عدّل القوائم العامة',
+  ),
+  'siteSetup.published': l('First publication', 'Première publication', 'أول نشر'),
+  'siteSetup.publishedHelp': l(
+    'Publish an article or page in a public site language.',
+    'Publiez un article ou une page dans une langue publique du site.',
+    'انشر مقالًا أو صفحة بإحدى لغات الموقع العامة.',
+  ),
+  'siteSetup.publishedAction': l(
+    'Write your first article',
+    'Rédiger votre premier article',
+    'اكتب مقالك الأول',
+  ),
+  'siteSetup.done': l('Complete', 'Terminé', 'مكتمل'),
+  'siteSetup.finish': l(
+    'Finish setup and view site',
+    'Terminer et voir le site',
+    'أنه الإعداد واعرض الموقع',
+  ),
+  'siteSetup.changed': l(
+    'The site changed. Review the remaining steps and try again.',
+    'Le site a changé. Vérifiez les étapes restantes et réessayez.',
+    'تغيّر الموقع. راجع الخطوات المتبقية وحاول مجددًا.',
+  ),
+  'config.emptySections': l(
+    'Empty public sections',
+    'Sections publiques vides',
+    'الأقسام العامة الفارغة',
+  ),
+  'config.emptySectionsHelp': l(
+    'Show a section in the menu while it is empty. Published content makes its section available automatically.',
+    'Affichez une section dans le menu même si elle est vide. Le contenu publié rend sa section disponible automatiquement.',
+    'أظهر قسمًا في القائمة حتى لو كان فارغًا. يصبح القسم متاحًا تلقائيًا عند نشر محتواه.',
+  ),
   'sitePreview.title': l('Full site preview', 'Aperçu complet du site', 'معاينة الموقع بالكامل'),
   'sitePreview.help': l(
     'Review a proposed theme, brand, profile, navigation and saved revisions together before applying them to the public site.',
@@ -3216,6 +3287,11 @@ export const DEFAULT_LABELS = {
   'ownerLayout.scope': l('Layout scope', 'Portée de la disposition', 'نطاق التخطيط'),
   'ownerLayout.site': l('Site default', 'Par défaut pour le site', 'التخطيط الافتراضي للموقع'),
   'ownerLayout.personal': l('My layout', 'Ma disposition', 'تخطيطي الشخصي'),
+  'ownerLayout.savedTheme': l(
+    'Saved admin theme',
+    'Thème d’administration enregistré',
+    'سمة الإدارة المحفوظة',
+  ),
   'ownerLayout.home': l('Start screen', 'Écran de démarrage', 'شاشة البدء'),
   'ownerLayout.density': l('Spacing', 'Espacement', 'التباعد'),
   'ownerLayout.comfortable': l('Comfortable', 'Confortable', 'واسع'),

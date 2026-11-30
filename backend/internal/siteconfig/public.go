@@ -18,6 +18,7 @@ type Effective struct {
 	Stale    bool   `json:"stale"`
 }
 type Public struct {
+	Sections  *Sections            `json:"-"`
 	Theme     theme.Appearance     `json:"-"`
 	Palette   Palette              `json:"palette"`
 	Site      Site                 `json:"site"`
@@ -138,6 +139,17 @@ func (s *Service) Public(ctx context.Context, locale string) (Public, error) {
 		}
 		r := old[path+"/"+locale]
 		out.Effective[path] = Effective{text, actual, actual != locale, r.SourceHash != "" && r.SourceHash != digest(v["en"])}
+	}
+	if s.SectionContent != nil {
+		sections, err := s.SectionContent(ctx, tx, locale)
+		if err != nil {
+			return out, err
+		}
+		sections.About = out.AboutURL != "" || out.hasPublicAbout(locale)
+		for _, section := range out.Site.EmptySections {
+			sections.enable(section)
+		}
+		out.Sections = &sections
 	}
 	return out, nil
 }

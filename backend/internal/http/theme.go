@@ -59,7 +59,7 @@ func (s *Server) renderThemed(ctx context.Context, r *http.Request, page content
 	appearance = appearance.ForView(viewKind)
 	settings.Theme = appearance
 	head.ThemeCSS = template.CSS(appearance.CSS)
-	navigation := themeNavigation{locale: locale, frontKey: settings.Site.FrontPages[locale], section: current, path: page.URL, pages: settings.MenuPages, label: label,
+	navigation := themeNavigation{locale: locale, frontKey: settings.Site.FrontPages[locale], section: current, path: page.URL, pages: settings.MenuPages, sections: settings.Sections, label: label,
 		localizedLabel: func(key string) (string, string) { return localizedPageLabel(settings, key, locale) }}
 	view := theme.Page{
 		ThemeID: appearance.ID, Layout: appearance.Layout, BannerURL: appearance.BannerURL, Locale: locale, Direction: head.Direction, SkipLabel: label("foundation.skip"),
@@ -334,6 +334,7 @@ type themeNavigation struct {
 	frontKey              string
 	locale, section, path string
 	pages                 map[string]siteconfig.MenuPage
+	sections              *siteconfig.Sections
 	label                 func(string) string
 	localizedLabel        func(string) (string, string)
 }
@@ -379,6 +380,10 @@ func (n themeNavigation) links(items []siteconfig.MenuItem) []theme.Link {
 				out = append(out, theme.Link{Label: text, URL: destination, Language: language, Current: item.ResourceLanguage != "" && !n.footer && n.path == destination})
 			}
 		case "home", "writing", "learning", "docs", "about":
+			if !n.sections.Allows(item.Target) {
+				out = append(out, n.links(item.Children)...)
+				continue
+			}
 			section := item.Target
 			if section == "learning" {
 				section = "learn"
@@ -493,7 +498,7 @@ func (s *Server) themeFooter(settings siteconfig.Public, navigation themeNavigat
 				break
 			}
 		}
-		if destination == "" && icon == "rss" && s.syndicationSource() != nil {
+		if destination == "" && icon == "rss" && settings.Sections.Allows("writing") && s.syndicationSource() != nil {
 			destination = feedPath(locale)
 		}
 		if destination != "" {

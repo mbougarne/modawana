@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type Ref } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useI18n } from '../../../../ui/src/i18n/I18nProvider';
 import { useTheme } from '../../../../ui/src/theme/ThemeProvider';
@@ -60,20 +60,12 @@ export function OwnerNavigation({
   layout?: DashboardLayout | null;
 } = {}) {
   const { locale, t } = useI18n();
-  const entries = pages
-    .filter(
-      ([page]) =>
-        showIcons ||
-        layout?.navigation ||
-        page === current ||
-        (page !== 'themes' && page !== 'menus'),
-    )
-    .map(([id, icon]) => ({
-      id: id as string,
-      icon: icon as IconName,
-      label: t('owner.' + id),
-      path: `/${locale}/admin/${id}`,
-    }));
+  const entries = pages.map(([id, icon]) => ({
+    id: id as string,
+    icon: icon as IconName,
+    label: t('owner.' + id),
+    path: `/${locale}/admin/${id}`,
+  }));
   for (const item of contributions) {
     if (item.kind === 'admin_navigation') {
       entries.push({
@@ -188,6 +180,10 @@ export function OwnerWorkspace({
   const { resolved, toggle } = useTheme();
   const location = useLocation();
   const dashboard = useResource<DashboardState>(csrf ? dashboardURL : undefined);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuID = useId();
+  const menuTrigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => setMenuOpen(false), [location.key]);
   const layout = appliedLayout(dashboard.data);
   const appearance = useOwnerAppearance(layout?.appearance.theme);
   const slate = appearance.theme === 'slate';
@@ -234,7 +230,15 @@ export function OwnerWorkspace({
         <a className="vb-skip" href={'#' + mainId}>
           {t('nav.skip')}
         </a>
-        <div className="workspace-shell">
+        <div
+          className="workspace-shell"
+          onKeyDown={(event) => {
+            if (menuOpen && event.key === 'Escape' && !event.defaultPrevented) {
+              setMenuOpen(false);
+              menuTrigger.current?.focus();
+            }
+          }}
+        >
           <header className="workspace-header">
             <Link className="vb-brand" to={postsHref}>
               {t('config.owner')}
@@ -248,13 +252,26 @@ export function OwnerWorkspace({
                 <a href={siteHref}>{t('auth.viewSite')}</a>
               </nav>
             )}
+            <button
+              type="button"
+              className="vb-icon workspace-menu-trigger"
+              ref={menuTrigger}
+              aria-label={t('nav.menu')}
+              aria-expanded={menuOpen}
+              aria-controls={menuID}
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              <Icon name="menu" size={20} />
+            </button>
             <div className="config-actions workspace-actions">
               <OwnerLanguageMenu path={path} />
-              {!slate && (
-                <Button href={siteHref} size="sm">
-                  {t('auth.viewSite')}
-                </Button>
-              )}
+              <Button
+                href={siteHref}
+                size="sm"
+                className={slate ? 'workspace-mobile-view' : undefined}
+              >
+                {t('auth.viewSite')}
+              </Button>
               <button
                 type="button"
                 className="vb-icon"
@@ -273,12 +290,15 @@ export function OwnerWorkspace({
               </Button>
             </div>
           </header>
-          <div className="workspace-navigation">
+          <div className="workspace-navigation" id={menuID} data-menu-open={menuOpen}>
             {slate && (
               <Link className="vb-brand workspace-rail-brand" to={postsHref}>
                 {t('config.owner')}
               </Link>
             )}
+            <Link className="workspace-menu-new vb-link" to={`/${locale}/admin/new`}>
+              {t('owner.new')}
+            </Link>
             <OwnerNavigation
               current={current}
               showIcons={slate}

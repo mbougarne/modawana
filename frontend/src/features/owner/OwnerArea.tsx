@@ -45,7 +45,7 @@ export function OwnerArea({
         ) : page === 'transfer' ? (
           <Portability csrf={csrf} />
         ) : page === 'dashboard' ? (
-          <OwnerDashboard />
+          <OwnerDashboard csrf={csrf} />
         ) : page === 'layout' ? (
           <DashboardLayoutSettings csrf={csrf} />
         ) : page === 'store' ? (

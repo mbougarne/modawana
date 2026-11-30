@@ -1,4 +1,194 @@
 {
+  "siteSetup.title": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.title",
+    "placeholders": [],
+    "values": {
+      "en": "Set up your site",
+      "fr": "Configurer votre site",
+      "ar": "إعداد موقعك"
+    }
+  },
+  "siteSetup.help": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.help",
+    "placeholders": [],
+    "values": {
+      "en": "Use your own content to prepare the first public version of your site.",
+      "fr": "Préparez la première version publique de votre site avec vos propres contenus.",
+      "ar": "استخدم محتواك لإعداد النسخة العامة الأولى من موقعك."
+    }
+  },
+  "siteSetup.identity": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.identity",
+    "placeholders": [],
+    "values": {
+      "en": "Site identity",
+      "fr": "Identité du site",
+      "ar": "هوية الموقع"
+    }
+  },
+  "siteSetup.identityHelp": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.identityHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Give the site a wordmark, monogram or logo, or add a public name to the profile.",
+      "fr": "Ajoutez un nom, un monogramme ou un logo au site, ou un nom public au profil.",
+      "ar": "أضف اسمًا أو أحرفًا مختصرة أو شعارًا للموقع، أو اسمًا عامًا للملف الشخصي."
+    }
+  },
+  "siteSetup.identityAction": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.identityAction",
+    "placeholders": [],
+    "values": {
+      "en": "Edit site identity",
+      "fr": "Modifier l’identité du site",
+      "ar": "عدّل هوية الموقع"
+    }
+  },
+  "siteSetup.home": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.home",
+    "placeholders": [],
+    "values": {
+      "en": "Home page",
+      "fr": "Page d’accueil",
+      "ar": "الصفحة الرئيسية"
+    }
+  },
+  "siteSetup.homeHelp": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.homeHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Add a profile introduction or choose a published Home page in Menus.",
+      "fr": "Ajoutez une présentation au profil ou choisissez une page d’accueil publiée dans Menus.",
+      "ar": "أضف نبذة في الملف الشخصي أو اختر صفحة رئيسية منشورة من القوائم."
+    }
+  },
+  "siteSetup.homeAction": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.homeAction",
+    "placeholders": [],
+    "values": {
+      "en": "Edit home profile",
+      "fr": "Modifier le profil d’accueil",
+      "ar": "عدّل ملف الصفحة الرئيسية"
+    }
+  },
+  "siteSetup.navigation": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.navigation",
+    "placeholders": [],
+    "values": {
+      "en": "Site navigation",
+      "fr": "Navigation du site",
+      "ar": "التنقّل في الموقع"
+    }
+  },
+  "siteSetup.navigationHelp": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.navigationHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Review the public menus and keep the destinations your readers can use.",
+      "fr": "Vérifiez les menus publics et gardez les destinations utiles à vos lecteurs.",
+      "ar": "راجع القوائم العامة وأبقِ الوجهات التي يمكن للقرّاء استخدامها."
+    }
+  },
+  "siteSetup.navigationAction": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.navigationAction",
+    "placeholders": [],
+    "values": {
+      "en": "Edit public menus",
+      "fr": "Modifier les menus publics",
+      "ar": "عدّل القوائم العامة"
+    }
+  },
+  "siteSetup.published": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.published",
+    "placeholders": [],
+    "values": {
+      "en": "First publication",
+      "fr": "Première publication",
+      "ar": "أول نشر"
+    }
+  },
+  "siteSetup.publishedHelp": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.publishedHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Publish an article or page in a public site language.",
+      "fr": "Publiez un article ou une page dans une langue publique du site.",
+      "ar": "انشر مقالًا أو صفحة بإحدى لغات الموقع العامة."
+    }
+  },
+  "siteSetup.publishedAction": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.publishedAction",
+    "placeholders": [],
+    "values": {
+      "en": "Write your first article",
+      "fr": "Rédiger votre premier article",
+      "ar": "اكتب مقالك الأول"
+    }
+  },
+  "siteSetup.done": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.done",
+    "placeholders": [],
+    "values": {
+      "en": "Complete",
+      "fr": "Terminé",
+      "ar": "مكتمل"
+    }
+  },
+  "siteSetup.finish": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.finish",
+    "placeholders": [],
+    "values": {
+      "en": "Finish setup and view site",
+      "fr": "Terminer et voir le site",
+      "ar": "أنه الإعداد واعرض الموقع"
+    }
+  },
+  "siteSetup.changed": {
+    "section": "siteSetup",
+    "description": "Interface text: siteSetup.changed",
+    "placeholders": [],
+    "values": {
+      "en": "The site changed. Review the remaining steps and try again.",
+      "fr": "Le site a changé. Vérifiez les étapes restantes et réessayez.",
+      "ar": "تغيّر الموقع. راجع الخطوات المتبقية وحاول مجددًا."
+    }
+  },
+  "config.emptySections": {
+    "section": "config",
+    "description": "Interface text: config.emptySections",
+    "placeholders": [],
+    "values": {
+      "en": "Empty public sections",
+      "fr": "Sections publiques vides",
+      "ar": "الأقسام العامة الفارغة"
+    }
+  },
+  "config.emptySectionsHelp": {
+    "section": "config",
+    "description": "Interface text: config.emptySectionsHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Show a section in the menu while it is empty. Published content makes its section available automatically.",
+      "fr": "Affichez une section dans le menu même si elle est vide. Le contenu publié rend sa section disponible automatiquement.",
+      "ar": "أظهر قسمًا في القائمة حتى لو كان فارغًا. يصبح القسم متاحًا تلقائيًا عند نشر محتواه."
+    }
+  },
   "sitePreview.title": {
     "section": "sitePreview",
     "description": "Interface text: sitePreview.title",
@@ -12090,6 +12280,16 @@
       "en": "My layout",
       "fr": "Ma disposition",
       "ar": "تخطيطي الشخصي"
+    }
+  },
+  "ownerLayout.savedTheme": {
+    "section": "ownerLayout",
+    "description": "Interface text: ownerLayout.savedTheme",
+    "placeholders": [],
+    "values": {
+      "en": "Saved admin theme",
+      "fr": "Thème d’administration enregistré",
+      "ar": "سمة الإدارة المحفوظة"
     }
   },
   "ownerLayout.home": {

@@ -30,6 +30,8 @@ export function MenuSettings({
   onChange: (settings: SiteSettings) => void;
 }) {
   const { t } = useI18n();
+  const sections = value.empty_sections ?? [];
+  const sectionIssue = useFieldIssue('empty_sections');
   return (
     <>
       <Section name="config.frontPages">
@@ -64,6 +66,28 @@ export function MenuSettings({
         value={value.footer_menu}
         onChange={(footer_menu) => onChange({ ...value, footer_menu })}
       />
+      <Section name="config.emptySections">
+        <p>{t('config.emptySectionsHelp')}</p>
+        <div className="owner-fields" {...sectionIssue}>
+          {defaultHeader.map((section) => (
+            <label className="config-check" key={section}>
+              <input
+                type="checkbox"
+                checked={sections.includes(section)}
+                onChange={(event) =>
+                  onChange({
+                    ...value,
+                    empty_sections: event.target.checked
+                      ? [...sections, section]
+                      : sections.filter((name) => name !== section),
+                  })
+                }
+              />
+              {t('slot.' + section)}
+            </label>
+          ))}
+        </div>
+      </Section>
       <MenuIcons
         value={value.menu_icons}
         onChange={(menu_icons) => onChange({ ...value, menu_icons })}

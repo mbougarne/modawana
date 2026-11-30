@@ -18,6 +18,7 @@ export interface MenuItem {
 
 export interface SiteSettings {
   public_theme?: PublicThemeID;
+  empty_sections?: ('writing' | 'learning' | 'docs' | 'about')[];
   logo_mode: 'wordmark' | 'monogram' | 'image';
   wordmark: string;
   monogram: string;

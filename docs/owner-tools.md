@@ -6,6 +6,20 @@ Sign in at `/{locale}/login` and use the owner dashboard. The interface supports
 English, Arabic and French. All owner routes require a full session; browser writes
 also require the same origin and CSRF protection.
 
+## Set up the first site
+
+After signing in with your new passkey and reviewing **Security**, open
+**Dashboard → Set up your site**. Add a site identity, write a Home introduction
+in **Profile** or select a published Home in **Menus**, review navigation, and
+publish an article or page in a public language. The checklist follows applied
+settings and published content. **Finish setup and view site** opens the site in
+its default public language and records completion.
+
+Both admin appearances offer **Themes** for the public site theme, **Menus** for
+public navigation, and **Dashboard layout** for your workspace. In **Dashboard
+layout**, save a start screen in **My layout** or set a **Site default**.
+A specific admin link retains its destination when it asks you to sign in.
+
 ## Write and publish
 
 1. Open **Content** and create an Article, Lesson or Doc. Give it a title and choose

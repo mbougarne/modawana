@@ -352,7 +352,6 @@ export function SitePreviewPage() {
                 <SettingsForm
                   sitePreview
                   value={shown.site}
-                  onCSRF={setCSRF}
                   csrf={csrf}
                   onChange={(site) => setWorking({ ...shown, site })}
                 />
