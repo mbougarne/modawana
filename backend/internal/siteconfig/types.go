@@ -15,6 +15,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/mbougarne/modawana/backend/internal/locale"
+	"github.com/mbougarne/modawana/backend/internal/resource"
 	"github.com/mbougarne/modawana/backend/internal/theme"
 )
 
@@ -40,12 +41,14 @@ type Site struct {
 	PublicLocales       []string          `json:"public_locales,omitempty"`
 }
 type MenuItem struct {
-	ID       string     `json:"id"`
-	Target   string     `json:"target"`
-	Label    Localized  `json:"label,omitempty"`
-	URL      string     `json:"url,omitempty"`
-	PageKey  string     `json:"page_key,omitempty"`
-	Children []MenuItem `json:"children,omitempty"`
+	ID               string              `json:"id"`
+	Target           string              `json:"target"`
+	Label            Localized           `json:"label,omitempty"`
+	URL              string              `json:"url,omitempty"`
+	PageKey          string              `json:"page_key,omitempty"`
+	Resource         *resource.Reference `json:"resource,omitempty"`
+	ResourceLanguage string              `json:"-"`
+	Children         []MenuItem          `json:"children,omitempty"`
 }
 type NowRow struct {
 	ID    string    `json:"id"`

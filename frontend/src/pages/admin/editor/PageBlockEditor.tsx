@@ -4,7 +4,9 @@ import { dirOf } from '../../../../../ui/src/i18n/locales';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Button, Field, useI18n } from '@ui';
 import type { Locale, PageBlock, PageBlockDocument } from '../../../api/content';
+import type { ResourceReference } from '../../../api/resources';
 import { MediaLibrary, type UsedMedia } from '../../../features/owner/MediaLibrary';
+import { ResourceLinkField } from '../../../features/owner/ResourceLinkField';
 import {
   contributionKey,
   localizedContribution,
@@ -270,6 +272,12 @@ function BlockList({ blocks, forms, onChange, level, full, locale, focus, pickIm
                     kind={currentKind}
                     locale={locale}
                     change={change}
+                    changeDestination={(href, resource) =>
+                      update(index, {
+                        ...block,
+                        properties: { ...block.properties, href, resource },
+                      })
+                    }
                     pickImage={pickImage}
                   />
                 ) : extension ? (
@@ -365,12 +373,14 @@ function BlockFields({
   kind,
   locale,
   change,
+  changeDestination,
   pickImage,
 }: {
   block: PageBlock;
   kind: BlockKind;
   locale: Locale;
   change: (field: string, value: unknown) => void;
+  changeDestination: (href?: string, resource?: ResourceReference) => void;
   pickImage: (id: string) => void;
 }) {
   const { t } = useI18n();
@@ -429,7 +439,12 @@ function BlockFields({
       {(kind === 'button' || kind === 'call_to_action') && (
         <>
           {text('label', 80)}
-          {text('href', 2048)}
+          <BlockDestination
+            resource={props.resource as ResourceReference | undefined}
+            href={value('href')}
+            locale={locale}
+            onChange={changeDestination}
+          />
         </>
       )}
       {(kind === 'image' || kind === 'hero') && (
@@ -472,6 +487,56 @@ function BlockFields({
             />
           </Field>
         </>
+      )}
+    </>
+  );
+}
+
+function BlockDestination({
+  resource,
+  href,
+  locale,
+  onChange,
+}: {
+  resource?: ResourceReference;
+  href: string;
+  locale: Locale;
+  onChange: (href?: string, reference?: ResourceReference) => void;
+}) {
+  const { t } = useI18n();
+  const [choosingResource, setChoosingResource] = useState(false);
+  const usesResource = !!resource || choosingResource;
+  return (
+    <>
+      <Field label={t('resource.linkType')}>
+        <select
+          value={usesResource ? 'resource' : 'url'}
+          onChange={(event) => {
+            const internal = event.target.value === 'resource';
+            setChoosingResource(internal);
+            onChange(internal ? undefined : '');
+          }}
+        >
+          <option value="url">{t('pageBlocks.field.href')}</option>
+          <option value="resource">{t('resource.destination')}</option>
+        </select>
+      </Field>
+      {usesResource ? (
+        <ResourceLinkField
+          value={resource}
+          sourceLocale={locale}
+          onChange={(reference) => onChange(undefined, reference)}
+        />
+      ) : (
+        <Field label={t('pageBlocks.field.href')}>
+          <input
+            dir="auto"
+            lang={locale}
+            maxLength={2048}
+            value={href}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        </Field>
       )}
     </>
   );

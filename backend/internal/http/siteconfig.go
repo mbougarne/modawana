@@ -65,6 +65,15 @@ func (d *Domain) configurationRoutes(w http.ResponseWriter, r *http.Request) boo
 		}
 		return true
 	}
+	if len(parts) == 3 && parts[1] == "history" && kind == "site" && r.Method == "GET" {
+		snapshot, err := d.SiteConfig.RevisionSnapshot(r.Context(), kind, parts[2])
+		if err != nil {
+			domainError(w, err)
+		} else {
+			writeJSON(w, 200, snapshot)
+		}
+		return true
+	}
 	if len(parts) == 2 && parts[1] == "restore" && r.Method == "POST" {
 		var in struct {
 			ExpectedVersion *int64 `json:"expected_version"`

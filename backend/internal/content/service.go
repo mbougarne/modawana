@@ -478,6 +478,12 @@ func (s *Service) save(ctx context.Context, owner, key, locale, retryKey, op str
 				return e
 			}
 		}
+		for blockID, target := range blocks.resources {
+			if _, e = tx.ExecContext(ctx, `INSERT INTO revision_resource_links(revision_id,block_id,target_kind,target_key)
+				VALUES(?,?,?,?)`, revision, blockID, target.Kind, target.Key); e != nil {
+				return e
+			}
+		}
 		if e = learning.Bind(ctx, tx, item, revision, locale, in.SourceLocale, in.SourceRevisionID, in.Kind, in.Quiz); e != nil {
 			return e
 		}

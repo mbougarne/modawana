@@ -5,6 +5,7 @@ import { redirectOwnerToLogin } from '../auth/navigation';
 import { type FieldIssue, call, AuthError, requestErrorKey, type State } from '../auth/api';
 import { OwnerWorkspace, OwnerPageHeading } from '../owner/OwnerWorkspace';
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button, Label, useI18n, type LabelOverrides } from '@ui';
 import type {
   ConfigKind,
@@ -18,6 +19,7 @@ import { OwnerAppearanceSettings } from '../owner/OwnerAppearance';
 import { SettingsForm } from '../../pages/admin/settings/SettingsForm';
 import { PublicThemeSettings } from '../../pages/admin/settings/PublicThemeSettings';
 import { MenuSettings } from '../../pages/admin/settings/MenuSettings';
+import { useResource } from '../../pages/public/api';
 import { ProfileForm } from '../../pages/admin/profile/ProfileForm';
 import { LabelsForm } from '../../pages/admin/labels/LabelsForm';
 import { usePublicConfiguration } from './PublicConfiguration';
@@ -28,6 +30,13 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
   const kind = page === 'themes' || page === 'menus' ? 'settings' : page;
   const { t, locale, date } = useI18n();
   const { refresh } = usePublicConfiguration();
+  const [query] = useSearchParams();
+  const historicalRevision = page === 'menus' ? query.get('revision') : null;
+  const historical = useResource<SiteSettings>(
+    historicalRevision
+      ? '/api/v1/settings/history/' + encodeURIComponent(historicalRevision)
+      : undefined,
+  );
   const [base, setBase] = useState<ConfigDocument>();
   const [working, setWorking] = useState<Snapshot>();
   const [csrf, setCSRF] = useState('');
@@ -156,6 +165,31 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
     );
     setHistory((old) => (cursor ? [...old, ...h.items] : h.items));
     setNextHistory(h.next_cursor);
+  }
+  if (historicalRevision) {
+    return (
+      <OwnerWorkspace
+        current="menus"
+        csrf={csrf}
+        busy={historical.loading}
+        mainId="configuration"
+        className="config-page"
+        languagePath="/admin/menus"
+      >
+        <OwnerPageHeading title={t('resource.menuRevision')} />
+        <p>
+          <bdi>{historicalRevision}</bdi>
+        </p>
+        <a href={`/${locale}/admin/menus`}>{t('owner.menus')}</a>
+        {historical.loading && <p role="status">{t('public.loading')}</p>}
+        {historical.error && <p role="alert">{t('request.unavailable')}</p>}
+        {historical.data && (
+          <fieldset disabled>
+            <MenuSettings value={historical.data} onChange={() => {}} />
+          </fieldset>
+        )}
+      </OwnerWorkspace>
+    );
   }
   return (
     <OwnerWorkspace

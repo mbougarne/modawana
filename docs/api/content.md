@@ -100,10 +100,10 @@ and null values are rejected.
 | `core.markdown` | `markdown` up to 64 KiB, with the normal Markdown and managed media rules |
 | `core.heading` | `text` up to 200 characters and `level` from 2 to 6 |
 | `core.image` | Image `media_id`, `alt` up to 400 characters, optional `caption` up to 500 |
-| `core.button` | `label` up to 80 characters and safe `href` up to 2048 |
+| `core.button` | `label` up to 80 characters and either safe `href` up to 2048 or a `resource` reference |
 | `core.columns` | `columns` containing two or three ordered arrays of blocks |
 | `core.hero` | `heading` up to 200 characters, optional `text` up to 1000, optional image `media_id` with `alt` up to 400 |
-| `core.call_to_action` | `heading` up to 200 characters, optional `text` up to 1000, `label` up to 80, and safe `href` up to 2048 |
+| `core.call_to_action` | `heading` up to 200 characters, optional `text` up to 1000 and the same link fields as `core.button` |
 | `core.content_list` | `section` of `writing`, `pages`, `learning` or `docs`, and `limit` from 1 to 12 |
 
 Owner draft and history responses return the stored document in `page_blocks`.

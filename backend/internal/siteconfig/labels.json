@@ -8776,6 +8776,156 @@
       "ar": "الوجهة"
     }
   },
+  "resource.destination": {
+    "section": "resource",
+    "description": "Interface text: resource.destination",
+    "placeholders": [],
+    "values": {
+      "en": "Site content",
+      "fr": "Contenu du site",
+      "ar": "محتوى الموقع"
+    }
+  },
+  "resource.linkType": {
+    "section": "resource",
+    "description": "Interface text: resource.linkType",
+    "placeholders": [],
+    "values": {
+      "en": "Link type",
+      "fr": "Type de lien",
+      "ar": "نوع الرابط"
+    }
+  },
+  "resource.missingTranslation": {
+    "section": "resource",
+    "description": "Interface text: resource.missingTranslation",
+    "placeholders": [],
+    "values": {
+      "en": "If the translation is unavailable",
+      "fr": "Si la traduction est indisponible",
+      "ar": "عند عدم توفر الترجمة"
+    }
+  },
+  "resource.omitLink": {
+    "section": "resource",
+    "description": "Interface text: resource.omitLink",
+    "placeholders": [],
+    "values": {
+      "en": "Hide the link",
+      "fr": "Masquer le lien",
+      "ar": "إخفاء الرابط"
+    }
+  },
+  "resource.inspect": {
+    "section": "resource",
+    "description": "Interface text: resource.inspect",
+    "placeholders": [],
+    "values": {
+      "en": "Check links and usage",
+      "fr": "Vérifier les liens et les usages",
+      "ar": "تحقّق من الروابط ومواضع الاستخدام"
+    }
+  },
+  "resource.usage": {
+    "section": "resource",
+    "description": "Interface text: resource.usage",
+    "placeholders": [],
+    "values": {
+      "en": "Where it’s used",
+      "fr": "Emplacements utilisés",
+      "ar": "مواضع الاستخدام"
+    }
+  },
+  "resource.noUses": {
+    "section": "resource",
+    "description": "Interface text: resource.noUses",
+    "placeholders": [],
+    "values": {
+      "en": "No saved links to this item.",
+      "fr": "Aucun lien enregistré vers ce contenu.",
+      "ar": "لا توجد روابط محفوظة إلى هذا المحتوى."
+    }
+  },
+  "resource.language_hidden": {
+    "section": "resource",
+    "description": "Interface text: resource.language_hidden",
+    "placeholders": [],
+    "values": {
+      "en": "This language is hidden",
+      "fr": "Cette langue est masquée",
+      "ar": "هذه اللغة مخفية"
+    }
+  },
+  "resource.translation_unpublished": {
+    "section": "resource",
+    "description": "Interface text: resource.translation_unpublished",
+    "placeholders": [],
+    "values": {
+      "en": "No published translation",
+      "fr": "Aucune traduction publiée",
+      "ar": "لا توجد ترجمة منشورة"
+    }
+  },
+  "resource.destination_unavailable": {
+    "section": "resource",
+    "description": "Interface text: resource.destination_unavailable",
+    "placeholders": [],
+    "values": {
+      "en": "This destination is unavailable to visitors",
+      "fr": "Cette destination est indisponible pour les visiteurs",
+      "ar": "هذه الوجهة غير متاحة للزوار"
+    }
+  },
+  "resource.live": {
+    "section": "resource",
+    "description": "Interface text: resource.live",
+    "placeholders": [],
+    "values": {
+      "en": "Live",
+      "fr": "En ligne",
+      "ar": "منشور"
+    }
+  },
+  "resource.draft": {
+    "section": "resource",
+    "description": "Interface text: resource.draft",
+    "placeholders": [],
+    "values": {
+      "en": "Draft",
+      "fr": "Brouillon",
+      "ar": "مسودة"
+    }
+  },
+  "resource.historical": {
+    "section": "resource",
+    "description": "Interface text: resource.historical",
+    "placeholders": [],
+    "values": {
+      "en": "Historical",
+      "fr": "Historique",
+      "ar": "محفوظ في السجل"
+    }
+  },
+  "resource.menuRevision": {
+    "section": "resource",
+    "description": "Interface text: resource.menuRevision",
+    "placeholders": [],
+    "values": {
+      "en": "Saved menu revision",
+      "fr": "Révision enregistrée du menu",
+      "ar": "مراجعة القائمة المحفوظة"
+    }
+  },
+  "validation.menu_resource": {
+    "section": "validation",
+    "description": "Interface text: validation.menu_resource",
+    "placeholders": [],
+    "values": {
+      "en": "Choose existing site content.",
+      "fr": "Choisissez un contenu existant du site.",
+      "ar": "اختر محتوى موجودًا في الموقع."
+    }
+  },
   "config.menuPage": {
     "section": "config",
     "description": "Interface text: config.menuPage",

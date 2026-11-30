@@ -66,6 +66,9 @@ func (s *Service) Public(ctx context.Context, locale string) (Public, error) {
 	if e != nil {
 		return out, e
 	}
+	if e = s.projectMenuResources(ctx, tx, &out.Site, locale); e != nil {
+		return out, e
+	}
 	out.Theme, _, e = s.Themes.Appearance(ctx, tx, out.Site.PublicTheme)
 	if e != nil {
 		return out, e

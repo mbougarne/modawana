@@ -10,14 +10,16 @@ import (
 	"github.com/mbougarne/modawana/backend/internal/db"
 	"github.com/mbougarne/modawana/backend/internal/locale"
 	"github.com/mbougarne/modawana/backend/internal/media"
+	"github.com/mbougarne/modawana/backend/internal/resource"
 	"github.com/mbougarne/modawana/backend/internal/storage"
 	"github.com/mbougarne/modawana/backend/internal/theme"
 )
 
 type Service struct {
-	DB     *sql.DB
-	Files  *storage.Store
-	Themes *theme.Service
+	DB                  *sql.DB
+	Files               *storage.Store
+	Themes              *theme.Service
+	ResourceDestination func(context.Context, *sql.Tx, resource.Reference, string) (resource.Destination, error)
 }
 type query interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
@@ -394,14 +396,22 @@ func (s *Service) Restore(ctx context.Context, kind, id string, expected int64) 
 	if d.Version != expected {
 		return d, db.ErrVersionConflict
 	}
-	var b string
-	e = s.DB.QueryRowContext(ctx, `SELECT r.snapshot_json FROM config_revisions r JOIN config_documents d ON d.id=r.document_id WHERE r.id=? AND d.kind=?`, id, kind).Scan(&b)
+	b, e := s.RevisionSnapshot(ctx, kind, id)
 	if e != nil {
 		return d, e
 	}
-	d.Snapshot = json.RawMessage(b)
+	d.Snapshot = b
 	d.RevisionID = ""
 	return d, nil
+}
+
+func (s *Service) RevisionSnapshot(ctx context.Context, kind, id string) (json.RawMessage, error) {
+	if !media.ID.MatchString(id) {
+		return nil, ErrInvalid
+	}
+	var snapshot string
+	err := s.DB.QueryRowContext(ctx, `SELECT r.snapshot_json FROM config_revisions r JOIN config_documents d ON d.id=r.document_id WHERE r.id=? AND d.kind=?`, id, kind).Scan(&snapshot)
+	return json.RawMessage(snapshot), err
 }
 
 func (s *Service) Defaults(ctx context.Context, kind string) (Document, error) {

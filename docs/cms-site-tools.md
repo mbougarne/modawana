@@ -16,6 +16,21 @@ backend/internal/locale/packs.json and to SQLite with an append-only migration.
 Update OpenAPI, run the label registry generator, and verify content, visibility,
 links, feeds and migration from an existing site.
 
+## Links to site content
+
+In **Menus**, choose **Site content** to search by title and link to a page,
+article, document or lesson. The same option is available in **Button** and
+**Call to action** blocks. The link follows the current published URL and
+language, including when a page becomes the localized Home. External and
+literal URLs remain available.
+
+Choose what to do when the visitor’s language has no available translation.
+**Hide the link** is the default. Selecting a fallback language links to that
+language only while its destination is published and accessible to signed-out
+visitors. **Check links and usage** shows the destination and reason in each
+language. It also lists draft, live and historical placements, with links to
+their saved revisions. This report requires an owner session.
+
 ## Forms and leads
 
 Open **Forms and leads** in the owner dashboard. Define fields and a retention

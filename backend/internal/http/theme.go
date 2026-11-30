@@ -368,12 +368,15 @@ func (n themeNavigation) links(items []siteconfig.MenuItem) []theme.Link {
 				continue
 			}
 			language := n.locale
+			if item.ResourceLanguage != "" {
+				language = item.ResourceLanguage
+			}
 			text := item.Label[language]
 			if strings.TrimSpace(text) == "" {
 				language, text = "en", item.Label["en"]
 			}
 			if strings.TrimSpace(text) != "" {
-				out = append(out, theme.Link{Label: text, URL: destination, Language: language})
+				out = append(out, theme.Link{Label: text, URL: destination, Language: language, Current: item.ResourceLanguage != "" && !n.footer && n.path == destination})
 			}
 		case "home", "writing", "learning", "docs", "about":
 			section := item.Target

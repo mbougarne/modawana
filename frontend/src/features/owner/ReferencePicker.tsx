@@ -15,6 +15,7 @@ export function ReferencePicker({
   collectionKey = '',
   excludeKeys = [],
   disabled = false,
+  selectionOnly = false,
   onChange,
 }: {
   label: string;
@@ -29,11 +30,13 @@ export function ReferencePicker({
     | 'learning_item'
     | 'docs_item'
     | 'page'
+    | 'resource_content'
     | 'published_page';
   locale: string;
   collectionKey?: string;
   excludeKeys?: string[];
   disabled?: boolean;
+  selectionOnly?: boolean;
   onChange: (key: string, choice?: Choice) => void;
 }) {
   const { t } = useI18n();
@@ -133,6 +136,9 @@ export function ReferencePicker({
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
           setOpen(false);
+          if (selectionOnly) {
+            setQuery(value);
+          }
         }
       }}
     >
@@ -153,7 +159,9 @@ export function ReferencePicker({
           onFocus={() => setOpen(true)}
           onChange={(event) => {
             setQuery(event.target.value);
-            onChange(event.target.value);
+            if (!selectionOnly) {
+              onChange(event.target.value);
+            }
             setOpen(true);
             setActive(0);
           }}

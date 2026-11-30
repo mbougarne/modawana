@@ -7,17 +7,33 @@ import (
 	"github.com/mbougarne/modawana/backend/internal/access"
 	"github.com/mbougarne/modawana/backend/internal/content"
 	"github.com/mbougarne/modawana/backend/internal/forms"
+	"github.com/mbougarne/modawana/backend/internal/resource"
 )
 
 func (s *Server) themePageBlocks(ctx context.Context, c *content.PublicContent, head *headData, label func(string) string) (template.HTML, error) {
 	listContext := access.WithPrincipal(ctx, access.Principal{})
 	cache := map[string][]content.PageBlockLink{}
+	resolved := map[resource.Reference]resource.Destination{}
 	return content.RenderPageBlocks(c.PageBlocks, content.PageBlockRenderOptions{
 		ExtensionBlock: s.extensions().RenderBlock,
 		Form: func(id string, ref forms.Reference) (template.HTML, error) {
 			return s.themeLeadForm(ctx, c, head, label, id, ref)
 		},
 		Media: c.Media, Unavailable: label("pageBlocks.unavailable"), Empty: label("pageBlocks.emptyList"),
+		Resource: func(ref resource.Reference) (resource.Destination, error) {
+			if dest, exists := resolved[ref]; exists {
+				return dest, nil
+			}
+			domain, ok := s.options.Domain.(*Domain)
+			if !ok || domain.Content == nil {
+				return resource.Destination{}, nil
+			}
+			dest, err := domain.Content.ResourceDestination(listContext, ref, c.Locale)
+			if err == nil {
+				resolved[ref] = dest
+			}
+			return dest, err
+		},
 		Markdown: func(markdown string) (template.HTML, error) {
 			projection := *c
 			projection.Markdown = markdown

@@ -12,6 +12,7 @@ import (
 	"github.com/mbougarne/modawana/backend/internal/forms"
 	"github.com/mbougarne/modawana/backend/internal/media"
 	"github.com/mbougarne/modawana/backend/internal/render"
+	"github.com/mbougarne/modawana/backend/internal/resource"
 )
 
 const (
@@ -39,6 +40,7 @@ type pageBlock struct {
 
 type blockReferences struct {
 	forms           map[string]forms.Reference
+	resources       map[string]resource.Reference
 	media           map[string]bool
 	images          map[string]bool
 	extensionBlocks []pageBlock
@@ -64,8 +66,9 @@ type imageBlock struct {
 	Caption string `json:"caption,omitempty"`
 }
 type buttonBlock struct {
-	Label string `json:"label"`
-	Href  string `json:"href"`
+	Label    string              `json:"label"`
+	Href     string              `json:"href,omitempty"`
+	Resource *resource.Reference `json:"resource,omitempty"`
 }
 type columnsBlock struct {
 	Columns [][]pageBlock `json:"columns"`
@@ -211,7 +214,7 @@ func (w *blockValidation) walk(blocks []pageBlock, depth int) error {
 			w.refs.forms[b.ID] = form
 			continue
 		}
-		updated, err := w.properties(b.Type, props, depth)
+		updated, err := w.properties(b.Type, b.ID, props, depth)
 		if err != nil {
 			return err
 		}
@@ -231,7 +234,7 @@ func knownPageBlock(kind string) bool {
 	return false
 }
 
-func (w *blockValidation) properties(kind string, raw []byte, depth int) (json.RawMessage, error) {
+func (w *blockValidation) properties(kind, id string, raw []byte, depth int) (json.RawMessage, error) {
 	switch kind {
 	case "core.markdown":
 		var p markdownBlock
@@ -264,7 +267,7 @@ func (w *blockValidation) properties(kind string, raw []byte, depth int) (json.R
 		if bundle.Decode(raw, &p) != nil {
 			return nil, ErrInvalid
 		}
-		return w.button(raw, p)
+		return w.button(id, raw, p)
 	case "core.columns":
 		var p columnsBlock
 		if bundle.Decode(raw, &p) != nil || len(p.Columns) < 2 || len(p.Columns) > 3 {
@@ -304,7 +307,7 @@ func (w *blockValidation) properties(kind string, raw []byte, depth int) (json.R
 		if bundle.Decode(raw, &p) != nil || !strOK(p.Heading, 200, false) || !strOK(p.Text, 1000, true) {
 			return nil, ErrInvalid
 		}
-		return w.button(raw, p.buttonBlock)
+		return w.button(id, raw, p.buttonBlock)
 	case "core.content_list":
 		var p contentListBlock
 		if bundle.Decode(raw, &p) != nil || p.Limit < 1 || p.Limit > 12 {
@@ -378,8 +381,21 @@ func (w *blockValidation) reference(id string, image bool) (string, error) {
 	return id, nil
 }
 
-func (w *blockValidation) button(raw []byte, p buttonBlock) (json.RawMessage, error) {
-	if !strOK(p.Label, 80, false) || !strOK(p.Href, 2048, false) {
+func (w *blockValidation) button(id string, raw []byte, p buttonBlock) (json.RawMessage, error) {
+	if !strOK(p.Label, 80, false) {
+		return nil, ErrInvalid
+	}
+	if p.Resource != nil {
+		if p.Href != "" || !p.Resource.Valid() {
+			return nil, ErrInvalid
+		}
+		if w.refs.resources == nil {
+			w.refs.resources = map[string]resource.Reference{}
+		}
+		w.refs.resources[id] = *p.Resource
+		return nil, nil
+	}
+	if !strOK(p.Href, 2048, false) {
 		return nil, ErrInvalid
 	}
 	if _, ok := render.SafeLink(p.Href); !ok {
