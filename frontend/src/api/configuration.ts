@@ -1,4 +1,5 @@
 import type { Locale } from './content';
+import type { ResourceReference } from './resources';
 import type { LabelOverrides } from '../../../ui/src/i18n/labels';
 
 export type Localized = Partial<Record<Locale, string>>;
@@ -7,8 +8,9 @@ export type PublicThemeID = 'classic' | 'folio' | 'studio' | `pack-${string}`;
 
 export interface MenuItem {
   id: string;
-  target: 'home' | 'writing' | 'learning' | 'docs' | 'about' | 'page' | 'custom';
+  target: 'home' | 'writing' | 'learning' | 'docs' | 'about' | 'page' | 'resource' | 'custom';
   page_key?: string;
+  resource?: ResourceReference;
   children?: MenuItem[];
   label?: Localized;
   url?: string;

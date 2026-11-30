@@ -6437,6 +6437,116 @@
         ]
       }
     },
+    "/api/v1/owner/resource-usage": {
+      "get": {
+        "summary": "Resolve an item by language and list saved placements / تحقّق من وجهة المحتوى حسب اللغة واعرض مواضع استخدامه المحفوظة",
+        "security": [
+          {
+            "ownerCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "page",
+                "article",
+                "doc",
+                "lesson"
+              ]
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,119}$"
+            }
+          },
+          {
+            "name": "fallback_locale",
+            "in": "query",
+            "schema": {
+              "enum": [
+                "en",
+                "ar",
+                "fr",
+                "es"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current destinations and revision usage / الوجهات الحالية واستخدام المراجعات",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResourceUsage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Owner session required / تتطلب جلسة المالك"
+          },
+          "422": {
+            "description": "Invalid reference or cursor / مرجع أو مؤشر غير صالح"
+          }
+        }
+      }
+    },
+    "/api/v1/settings/history/{revision_id}": {
+      "get": {
+        "summary": "Read an exact saved site settings revision / اقرأ مراجعة محددة محفوظة لإعدادات الموقع",
+        "security": [
+          {
+            "ownerCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "revision_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read-only settings snapshot / لقطة إعدادات للقراءة فقط",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteSettings"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Owner session required / تتطلب جلسة المالك"
+          },
+          "404": {
+            "description": "Revision not found / المراجعة غير موجودة"
+          }
+        }
+      }
+    },
     "/api/v1/owner/references": {
       "get": {
         "operationId": "ownerReferenceChoices",
@@ -6473,7 +6583,8 @@
                 "learning_item",
                 "docs_item",
                 "page",
-                "published_page"
+                "published_page",
+                "resource_content"
               ]
             }
           },
@@ -13614,6 +13725,131 @@
           "menu_icons"
         ]
       },
+      "ResourceReference": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "page",
+              "article",
+              "doc",
+              "lesson"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,119}$"
+          },
+          "fallback_locale": {
+            "enum": [
+              "en",
+              "ar",
+              "fr",
+              "es"
+            ],
+            "description": "Available language used when the requested destination is unavailable. Omit to hide the link. / لغة بديلة متاحة عند غياب الوجهة المطلوبة. احذف الحقل لإخفاء الرابط."
+          }
+        },
+        "required": [
+          "kind",
+          "key"
+        ]
+      },
+      "ResourceUsage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "destinations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "locale": {
+                  "enum": [
+                    "en",
+                    "ar",
+                    "fr",
+                    "es"
+                  ]
+                },
+                "reason": {
+                  "enum": [
+                    "language_hidden",
+                    "translation_unpublished",
+                    "destination_unavailable"
+                  ]
+                }
+              },
+              "required": []
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "source": {
+                  "enum": [
+                    "page",
+                    "menu"
+                  ]
+                },
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,119}$"
+                },
+                "locale": {
+                  "enum": [
+                    "en",
+                    "ar",
+                    "fr",
+                    "es"
+                  ]
+                },
+                "revision_id": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "placement": {
+                  "type": "string"
+                },
+                "draft": {
+                  "type": "boolean"
+                },
+                "live": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "source",
+                "revision_id",
+                "placement",
+                "draft",
+                "live"
+              ]
+            }
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "destinations",
+          "items"
+        ]
+      },
       "MenuItem": {
         "type": "object",
         "additionalProperties": false,
@@ -13630,6 +13866,7 @@
               "docs",
               "about",
               "page",
+              "resource",
               "custom"
             ]
           },
@@ -13655,14 +13892,15 @@
                 "maxLength": 80
               }
             },
-            "required": [
-              "en"
-            ]
+            "description": "Custom labels require an English source when saved. Resolved site links return the published label in its actual language. / تتطلب التسمية المخصصة مصدرًا إنجليزيًا عند الحفظ. تعيد روابط محتوى الموقع التسمية المنشورة بلغتها الفعلية."
           },
           "url": {
             "type": "string",
             "maxLength": 2048,
             "description": "Custom links accept a site-relative path, an HTTPS URL or a mailto address. / تقبل الروابط المخصصة مساراً محلياً أو عنوان HTTPS أو عنوان mailto."
+          },
+          "resource": {
+            "$ref": "#/components/schemas/ResourceReference"
           }
         },
         "required": [
@@ -13697,6 +13935,20 @@
             "required": [
               "page_key"
             ]
+          },
+          "else": {
+            "if": {
+              "properties": {
+                "target": {
+                  "const": "resource"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "resource"
+              ]
+            }
           }
         }
       },

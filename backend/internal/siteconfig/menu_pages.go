@@ -17,16 +17,20 @@ type MenuPage struct {
 type menuPageRef struct {
 	path string
 	key  string
+	kind string
 }
 
-func pageMenuRefs(site Site) []menuPageRef {
+func menuRefs(site Site, includeResources bool) []menuPageRef {
 	var refs []menuPageRef
 	var visit func(string, []MenuItem)
 	visit = func(path string, items []MenuItem) {
 		for i, item := range items {
 			row := path + "." + strconv.Itoa(i)
 			if item.Target == "page" {
-				refs = append(refs, menuPageRef{path: row + ".page_key", key: item.PageKey})
+				refs = append(refs, menuPageRef{path: row + ".page_key", key: item.PageKey, kind: "page"})
+			}
+			if includeResources && item.Target == "resource" && item.Resource != nil {
+				refs = append(refs, menuPageRef{path: row + ".resource", key: item.Resource.Key, kind: item.Resource.Kind})
 			}
 			visit(row+".children", item.Children)
 		}
@@ -43,19 +47,24 @@ func pageMenuRefs(site Site) []menuPageRef {
 func validateMenuPageReferences(ctx context.Context, q query, site Site) error {
 	checked := map[string]bool{}
 	var issues []FieldIssue
-	for _, ref := range pageMenuRefs(site) {
-		found, ok := checked[ref.key]
+	for _, ref := range menuRefs(site, true) {
+		identity := ref.kind + ":" + ref.key
+		found, ok := checked[identity]
 		if !ok {
 			var one int
-			err := q.QueryRowContext(ctx, `SELECT 1 FROM content_items WHERE key=? AND kind='page'`, ref.key).Scan(&one)
+			err := q.QueryRowContext(ctx, `SELECT 1 FROM content_items WHERE key=? AND kind=?`, ref.key, ref.kind).Scan(&one)
 			if err != nil && !errors.Is(err, sql.ErrNoRows) {
 				return err
 			}
 			found = err == nil
-			checked[ref.key] = found
+			checked[identity] = found
 		}
 		if !found {
-			issues = append(issues, FieldIssue{ref.path, "menu_page"})
+			code := "menu_page"
+			if strings.HasSuffix(ref.path, ".resource") {
+				code = "menu_resource"
+			}
+			issues = append(issues, FieldIssue{ref.path, code})
 		}
 	}
 	if len(issues) != 0 {
@@ -67,7 +76,7 @@ func validateMenuPageReferences(ctx context.Context, q query, site Site) error {
 // Published destinations come from the same read transaction as the menus.
 // Project only links that resolve in the requested public language.
 func projectMenuPages(ctx context.Context, q query, site *Site, locale string) (map[string]MenuPage, error) {
-	refs := pageMenuRefs(*site)
+	refs := menuRefs(*site, false)
 	if len(refs) == 0 {
 		return nil, nil
 	}

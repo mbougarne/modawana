@@ -108,6 +108,9 @@ func menuIssues(path string, items []MenuItem) []FieldIssue {
 				issues = append(issues, FieldIssue{row + ".id", "id"})
 			}
 			seen[item.ID] = true
+			if item.Target != "resource" && item.Resource != nil {
+				issues = append(issues, FieldIssue{row + ".target", "menu_target"})
+			}
 			switch item.Target {
 			case "home", "writing", "learning", "docs", "about":
 				if targets[item.Target] || item.URL != "" || len(item.Label) != 0 || item.PageKey != "" {
@@ -131,6 +134,13 @@ func menuIssues(path string, items []MenuItem) []FieldIssue {
 					issues = append(issues, FieldIssue{row + ".page_key", "menu_page"})
 				}
 				if item.URL != "" || len(item.Label) != 0 {
+					issues = append(issues, FieldIssue{row + ".target", "menu_target"})
+				}
+			case "resource":
+				if item.Resource == nil || !item.Resource.Valid() {
+					issues = append(issues, FieldIssue{row + ".resource", "menu_resource"})
+				}
+				if item.URL != "" || item.PageKey != "" || len(item.Label) != 0 {
 					issues = append(issues, FieldIssue{row + ".target", "menu_target"})
 				}
 			default:

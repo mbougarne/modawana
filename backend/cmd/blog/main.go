@@ -185,6 +185,7 @@ func run() int {
 	contents.PublicationHook = contents.CheckPublicationPlan
 	policy.Gates = contents.LessonAccess
 	settings := &siteconfig.Service{DB: database, Files: files, Themes: &theme.Service{DB: database, DataRoot: cfg.DataRoot}}
+	settings.ResourceDestination = contents.ResourceDestinationIn
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	identities := learning.NewIdentity(database, cfg.LearningIdleDays, cfg.LearningMaxIdentities)

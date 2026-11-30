@@ -5,10 +5,20 @@ import type { MenuItem, SiteSettings } from '../../../api/configuration';
 import { LocalizedField, Section, TextField } from '../../../features/configuration/controls';
 import { useFieldIssue } from '../../../features/configuration/ValidationIssues';
 import { ReferencePicker } from '../../../features/owner/ReferencePicker';
+import { ResourceLinkField } from '../../../features/owner/ResourceLinkField';
 import { useResource } from '../../public/api';
 import { iconNames } from './siteBrand';
 
-const destinations = ['home', 'writing', 'learning', 'docs', 'about', 'page', 'custom'] as const;
+const destinations = [
+  'home',
+  'writing',
+  'learning',
+  'docs',
+  'about',
+  'page',
+  'resource',
+  'custom',
+] as const;
 const defaultFooter = ['writing', 'learning', 'docs'] as const;
 const defaultHeader = [...defaultFooter, 'about'] as const;
 
@@ -268,6 +278,7 @@ function MenuRow({
               disabled={
                 target !== 'custom' &&
                 target !== 'page' &&
+                target !== 'resource' &&
                 target !== item.target &&
                 items.some((row) => row.target === target)
               }
@@ -275,9 +286,11 @@ function MenuRow({
               {t(
                 target === 'page'
                   ? 'owner.page'
-                  : target === 'custom'
-                    ? 'config.customMenuLink'
-                    : 'slot.' + target,
+                  : target === 'resource'
+                    ? 'resource.destination'
+                    : target === 'custom'
+                      ? 'config.customMenuLink'
+                      : 'slot.' + target,
               )}
             </option>
           ))}
@@ -292,6 +305,14 @@ function MenuRow({
           locale={locale}
           path={path + '.page_key'}
           onChange={(page_key) => onChange({ ...item, page_key })}
+        />
+      )}
+      {item.target === 'resource' && (
+        <ResourceLinkField
+          value={item.resource}
+          onChange={(resource) => onChange({ ...item, resource })}
+          sourceLocale={locale}
+          path={path + '.resource'}
         />
       )}
       {item.target === 'custom' && (

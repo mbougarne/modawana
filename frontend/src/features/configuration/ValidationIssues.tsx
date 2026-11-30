@@ -99,7 +99,13 @@ export function ValidationIssues({
               : sub === 'page_key'
                 ? 'menuPage'
                 : sub;
-      labels.push(sub === 'id' ? t('validation.rowIdentity') : t('config.' + key));
+      labels.push(
+        sub === 'id'
+          ? t('validation.rowIdentity')
+          : sub === 'resource'
+            ? t('resource.destination')
+            : t('config.' + key),
+      );
     }
     const lang = parts.at(-1);
     if (lang && isLocale(lang)) {
@@ -118,6 +124,7 @@ export function ValidationIssues({
     'reference',
     'menu_target',
     'menu_page',
+    'menu_resource',
     'front_page_unavailable',
     'id',
     'required',

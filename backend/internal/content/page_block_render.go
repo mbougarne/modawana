@@ -8,6 +8,7 @@ import (
 
 	"github.com/mbougarne/modawana/backend/internal/extension"
 	"github.com/mbougarne/modawana/backend/internal/forms"
+	"github.com/mbougarne/modawana/backend/internal/resource"
 )
 
 type PageBlockLink struct {
@@ -22,11 +23,13 @@ type PageBlockRenderOptions struct {
 	Empty          string
 	Markdown       func(string) (template.HTML, error)
 	Links          func(section string, limit int) ([]PageBlockLink, error)
+	Resource       func(resource.Reference) (resource.Destination, error)
 	ExtensionBlock func(string, int, json.RawMessage) (extension.TextPanel, bool)
 }
 
 type renderedBlock struct {
 	ID, Kind, Text, Heading, Caption, Alt, Label, Href string
+	HrefLocale                                         string
 	Level                                              int
 	Media                                              *PublicMedia
 	HTML                                               template.HTML
@@ -53,7 +56,7 @@ var pageBlockHTML = template.Must(template.New("page-blocks").Parse(`
 {{else if eq .Kind "content_list"}}<ul>{{range .Links}}<li><a href="{{.URL}}"><bdi>{{.Title}}</bdi></a></li>{{end}}</ul>
 {{end}}</div>{{end}}{{end}}
 {{define "image"}}<img src="{{.Media.URL}}" alt="{{.Alt}}" width="{{.Media.Width}}" height="{{.Media.Height}}" loading="lazy" decoding="async">{{end}}
-{{define "button"}}<a class="vb-btn" href="{{.Href}}" dir="auto">{{.Label}}</a>{{end}}
+{{define "button"}}{{if .Href}}<a class="vb-btn" href="{{.Href}}" dir="auto"{{if .HrefLocale}} hreflang="{{.HrefLocale}}"{{end}}>{{.Label}}</a>{{end}}{{end}}
 `))
 
 // RenderPageBlocks renders validated blocks through host-owned HTML.
@@ -149,7 +152,7 @@ func (r pageBlockRenderer) block(v *renderedBlock, props json.RawMessage) error 
 	case "button":
 		var p buttonBlock
 		_ = json.Unmarshal(props, &p)
-		r.button(v, p)
+		return r.button(v, p)
 	case "columns":
 		var p columnsBlock
 		_ = json.Unmarshal(props, &p)
@@ -171,7 +174,7 @@ func (r pageBlockRenderer) block(v *renderedBlock, props json.RawMessage) error 
 		var p callToActionBlock
 		_ = json.Unmarshal(props, &p)
 		v.Heading, v.Text = p.Heading, p.Text
-		r.button(v, p.buttonBlock)
+		return r.button(v, p.buttonBlock)
 	case "content_list":
 		var p contentListBlock
 		_ = json.Unmarshal(props, &p)
@@ -196,12 +199,21 @@ func (r pageBlockRenderer) image(v *renderedBlock, id, alt string) {
 	v.Media, v.Alt = &m, alt
 }
 
-func (r pageBlockRenderer) button(v *renderedBlock, p buttonBlock) {
+func (r pageBlockRenderer) button(v *renderedBlock, p buttonBlock) error {
+	if p.Resource != nil {
+		if r.Resource == nil {
+			return nil
+		}
+		dest, err := r.Resource(*p.Resource)
+		v.Label, v.Href, v.HrefLocale = p.Label, dest.URL, dest.Locale
+		return err
+	}
 	if id, managed := strings.CutPrefix(p.Href, "/media/"); managed {
 		if _, ok := r.media[id]; !ok {
 			v.Fallback = r.Unavailable
-			return
+			return nil
 		}
 	}
 	v.Label, v.Href = p.Label, p.Href
+	return nil
 }

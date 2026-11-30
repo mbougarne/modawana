@@ -62,10 +62,10 @@ Markdown بصيغة الطلب الحالية. أرسل `body_format: "markdown"
 | `core.markdown` | حقل `markdown` حتى 64 KiB وفق قواعد Markdown والوسائط المُدارة المعتادة |
 | `core.heading` | نص `text` حتى 200 محرف ومستوى `level` من 2 إلى 6 |
 | `core.image` | معرّف صورة `media_id` ونص بديل `alt` حتى 400 محرف ووصف اختياري `caption` حتى 500 |
-| `core.button` | تسمية `label` حتى 80 محرفاً ورابط آمن `href` حتى 2048 |
+| `core.button` | تسمية `label` حتى 80 محرفاً ورابط آمن `href` حتى 2048 أو مرجع `resource` |
 | `core.columns` | حقل `columns` يضم مصفوفتين أو ثلاث مصفوفات مرتبة من الكتل |
 | `core.hero` | عنوان `heading` حتى 200 محرف ونص اختياري `text` حتى 1000 وصورة اختيارية `media_id` مع نص بديل `alt` حتى 400 |
-| `core.call_to_action` | عنوان `heading` حتى 200 محرف ونص اختياري `text` حتى 1000 وتسمية `label` حتى 80 ورابط آمن `href` حتى 2048 |
+| `core.call_to_action` | عنوان `heading` حتى 200 محرف ونص اختياري `text` حتى 1000 وحقول الربط نفسها في `core.button` |
 | `core.content_list` | قسم `section` بقيمة `writing` أو `pages` أو `learning` أو `docs` وحد `limit` من 1 إلى 12 |
 
 تُرجع استجابات مسودات المالك والسجل الوثيقة المخزنة في `page_blocks`.

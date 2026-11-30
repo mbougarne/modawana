@@ -2359,6 +2359,53 @@ export const DEFAULT_LABELS = {
     'لا تحتوي هذه القائمة على روابط.',
   ),
   'config.menuTarget': l('Destination', 'Destination', 'الوجهة'),
+  'resource.destination': l('Site content', 'Contenu du site', 'محتوى الموقع'),
+  'resource.linkType': l('Link type', 'Type de lien', 'نوع الرابط'),
+  'resource.missingTranslation': l(
+    'If the translation is unavailable',
+    'Si la traduction est indisponible',
+    'عند عدم توفر الترجمة',
+  ),
+  'resource.omitLink': l('Hide the link', 'Masquer le lien', 'إخفاء الرابط'),
+  'resource.inspect': l(
+    'Check links and usage',
+    'Vérifier les liens et les usages',
+    'تحقّق من الروابط ومواضع الاستخدام',
+  ),
+  'resource.usage': l('Where it’s used', 'Emplacements utilisés', 'مواضع الاستخدام'),
+  'resource.noUses': l(
+    'No saved links to this item.',
+    'Aucun lien enregistré vers ce contenu.',
+    'لا توجد روابط محفوظة إلى هذا المحتوى.',
+  ),
+  'resource.language_hidden': l(
+    'This language is hidden',
+    'Cette langue est masquée',
+    'هذه اللغة مخفية',
+  ),
+  'resource.translation_unpublished': l(
+    'No published translation',
+    'Aucune traduction publiée',
+    'لا توجد ترجمة منشورة',
+  ),
+  'resource.destination_unavailable': l(
+    'This destination is unavailable to visitors',
+    'Cette destination est indisponible pour les visiteurs',
+    'هذه الوجهة غير متاحة للزوار',
+  ),
+  'resource.live': l('Live', 'En ligne', 'منشور'),
+  'resource.draft': l('Draft', 'Brouillon', 'مسودة'),
+  'resource.historical': l('Historical', 'Historique', 'محفوظ في السجل'),
+  'resource.menuRevision': l(
+    'Saved menu revision',
+    'Révision enregistrée du menu',
+    'مراجعة القائمة المحفوظة',
+  ),
+  'validation.menu_resource': l(
+    'Choose existing site content.',
+    'Choisissez un contenu existant du site.',
+    'اختر محتوى موجودًا في الموقع.',
+  ),
   'config.menuPage': l('Select page', 'Choisir une page', 'اختيار صفحة'),
   'config.menuPageHelp': l(
     'Search by title or key. The link uses the published title and appears in each language where the page is published.',
