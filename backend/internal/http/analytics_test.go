@@ -80,7 +80,7 @@ func TestAnalyticsCountsCanonicalTrafficAndAcceptedLeadOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	const page = "/en/pages/contact"
-	if body := request("GET", page, "", analytics.Allow, "", nil, 200).Body.String(); strings.Contains(body, analyticsChoice) {
+	if response := request("GET", page, "", analytics.Allow, "", nil, 200); strings.Contains(response.Body.String(), analyticsChoice) || response.Header().Get("Referrer-Policy") != "no-referrer" {
 		t.Fatal("disabled analytics exposed consent controls")
 	}
 	request("GET", analyticsAPI, "", "", "", nil, 401)
@@ -90,11 +90,13 @@ func TestAnalyticsCountsCanonicalTrafficAndAcceptedLeadOnce(t *testing.T) {
 	if _, err = a.Update(ctx, in); err != nil {
 		t.Fatal(err)
 	}
-	if body := request("GET", page, "", "", "", nil, 200).Body.String(); !strings.Contains(body, "Allow analytics") {
+	if response := request("GET", page, "", "", "", nil, 200); !strings.Contains(response.Body.String(), "Allow analytics") || response.Header().Get("Referrer-Policy") != "same-origin" {
 		t.Fatal("opt-in footer is absent")
 	}
 	choice := url.Values{"choice": {"allow"}, "return": {page}}
 	request("POST", analyticsChoice, "https://other.test", "", "", choice, 403)
+	request("POST", analyticsChoice, "null", "", "", choice, 403)
+	request("POST", analyticsChoice, "", "", "", choice, 403)
 	untrusted := url.Values{"choice": {"allow"}, "return": {"//other.test/en"}}
 	request("POST", analyticsChoice, cfg.BaseURL, "", "", untrusted, 422)
 	accepted := request("POST", analyticsChoice, cfg.BaseURL, "", "", choice, 303)
@@ -108,7 +110,9 @@ func TestAnalyticsCountsCanonicalTrafficAndAcceptedLeadOnce(t *testing.T) {
 	request("GET", page, "", analytics.Allow, "DNT", nil, 200)
 	request("GET", page, "", analytics.Decline, "", nil, 200)
 	request("HEAD", page, "", analytics.Allow, "", nil, 200)
-	request("GET", "/en/about", "", analytics.Allow, "", nil, 200)
+	if response := request("GET", "/en/about", "", analytics.Allow, "", nil, 200); strings.Contains(response.Body.String(), analyticsChoice) || response.Header().Get("Referrer-Policy") != "no-referrer" {
+		t.Fatal("excluded page served an analytics consent control")
+	}
 	request("GET", "/en/admin/analytics", "", analytics.Allow, "", nil, 401)
 	values := url.Values{"form": {form.Key}, "version": {"1"}, "locale": {"en"}, "page": {"contact"}, "revision": {saved.RevisionID},
 		"block": {"contact"}, "retry": {strings.Repeat("a", 32)}, "f_email": {"private@example.test"}}
