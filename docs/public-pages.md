@@ -65,6 +65,11 @@ quizzes, prerequisite links, mark-as-read and browser-progress reset to the
 
 Published standalone pages appear in Search and the sitemap. Writing archives
 and RSS list posts and other dated content. Page templates share the site's theme.
+In **Menus → Front pages**, select a published standalone page for each public
+language. The page title is the primary headline, and top-level Markdown
+headings in the body are rendered as section headings. If the selected page is
+unpublished later, visitors see the default home until the page is available
+again or you change the selection.
 
 ## Server-rendered public pages
 
@@ -84,6 +89,11 @@ also restores its theme. Revisions that predate the picker use Classic.
 
 Go serves all public routes, including localized 404 and 503 pages, using the
 applied theme. The React application serves the owner and sign-in routes.
+
+Classic articles use a centered masthead and a prose column with extra room
+for figures, code and tables. The section outline stays in view on desktop
+and opens from a compact Contents control on narrow screens. Section links
+work without JavaScript in either direction of text.
 
 The server renders the complete reading and navigation layout. Search uses a GET
 form, and archive filters and pagination use ordinary links. The `public-controls`

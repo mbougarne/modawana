@@ -59,6 +59,9 @@ type BioSegment struct {
 
 // Article is the reader view of one published item or a locked lesson teaser.
 type Article struct {
+	Classic         bool
+	Sections        []ArticleSection
+	OutlineLabel    string
 	Kind, Position  string
 	PageTemplate    string
 	Locked          *LockedLesson
@@ -84,6 +87,11 @@ type Article struct {
 	MoreLabel       string
 	MoreURL         string
 	Arrow           string
+}
+
+type ArticleSection struct {
+	ID, Title  string
+	Subsection bool
 }
 
 type AnalyticsChoice struct {

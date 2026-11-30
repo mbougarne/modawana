@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"slices"
 
 	"github.com/mbougarne/modawana/backend/internal/config"
 )
@@ -26,19 +27,29 @@ func FrontPage(ctx context.Context, q interface {
 	return key, slug, err
 }
 
-func validateFrontPageReferences(ctx context.Context, q query, site Site) error {
+func validateFrontPageReferences(ctx context.Context, q query, site Site, previous *Site) error {
 	var issues []FieldIssue
+	visible := site.visibleLocales()
 	for _, locale := range config.SupportedLocales() {
-		if key := site.FrontPages[locale]; key != "" {
-			var one int
-			err := q.QueryRowContext(ctx, `SELECT 1 FROM content_items i JOIN content_versions v ON v.item_id=i.id
-				WHERE i.kind='page' AND i.key=? AND v.locale=?`, key, locale).Scan(&one)
-			switch {
-			case errors.Is(err, sql.ErrNoRows):
-				issues = append(issues, FieldIssue{"front_pages." + locale, "menu_page"})
-			case err != nil:
-				return err
-			}
+		key := site.FrontPages[locale]
+		// Existing choices can become unavailable after unpublishing or hiding a language.
+		// Keep them in settings so unrelated edits and later republication still work.
+		if key == "" || previous != nil && key == previous.FrontPages[locale] {
+			continue
+		}
+		if previous != nil && !slices.Contains(visible, locale) {
+			issues = append(issues, FieldIssue{"front_pages." + locale, "front_page_unavailable"})
+			continue
+		}
+		var one int
+		err := q.QueryRowContext(ctx, `SELECT 1 FROM content_items i JOIN content_versions v ON v.item_id=i.id
+			WHERE i.kind='page' AND i.key=? AND v.locale=? AND (? OR v.published_revision_id IS NOT NULL)`,
+			key, locale, previous == nil).Scan(&one)
+		switch {
+		case errors.Is(err, sql.ErrNoRows):
+			issues = append(issues, FieldIssue{"front_pages." + locale, "front_page_unavailable"})
+		case err != nil:
+			return err
 		}
 	}
 	if len(issues) != 0 {

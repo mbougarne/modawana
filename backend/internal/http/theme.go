@@ -57,6 +57,7 @@ func (s *Server) renderThemed(ctx context.Context, r *http.Request, page content
 		viewKind, current = "home", ""
 	}
 	appearance = appearance.ForView(viewKind)
+	settings.Theme = appearance
 	head.ThemeCSS = template.CSS(appearance.CSS)
 	navigation := themeNavigation{locale: locale, frontKey: settings.Site.FrontPages[locale], section: current, path: page.URL, pages: settings.MenuPages, label: label,
 		localizedLabel: func(key string) (string, string) { return localizedPageLabel(settings, key, locale) }}
@@ -164,6 +165,11 @@ func (s *Server) addThemeIsland(head *headData, name string) bool {
 }
 
 func (s *Server) themeMarkdown(c *content.PublicContent, locale string, head *headData, label func(string) string) (template.HTML, error) {
+	result, err := s.themeMarkdownDocument(c, locale, head, label, false)
+	return result.HTML, err
+}
+
+func (s *Server) themeMarkdownDocument(c *content.PublicContent, locale string, head *headData, label func(string) string, outline bool) (render.Result, error) {
 	media := make([]render.Media, 0, len(c.Media))
 	for _, m := range c.Media {
 		media = append(media, render.Media{ID: m.ID, Kind: m.Kind, Width: m.Width, Height: m.Height})
@@ -173,9 +179,11 @@ func (s *Server) themeMarkdown(c *content.PublicContent, locale string, head *he
 		presentations = append(presentations, render.Presentation{MediaID: p.MediaID, PosterID: p.PosterID, TrackID: p.TrackID, Caption: p.Caption, Transcript: p.Transcript})
 	}
 	result, err := render.Document(c.Markdown, "", render.Options{
-		Locale:        locale,
-		Media:         media,
-		Presentations: presentations,
+		ArticleOutline:  outline,
+		SectionHeadings: c.Kind == "page",
+		Locale:          locale,
+		Media:           media,
+		Presentations:   presentations,
 		Labels: render.Labels{
 			Takeaway:         label("reader.takeaway"),
 			Table:            label("reader.table"),
@@ -185,12 +193,12 @@ func (s *Server) themeMarkdown(c *content.PublicContent, locale string, head *he
 		},
 	})
 	if err != nil {
-		return "", err
+		return render.Result{}, err
 	}
 	if result.HasMath {
 		s.addThemeIsland(head, "katex")
 	}
-	return result.HTML, nil
+	return result, nil
 }
 
 func (s *Server) themeReader(ctx context.Context, c *content.PublicContent, settings siteconfig.Public, head *headData, label func(string) string) (*theme.Article, error) {
@@ -208,9 +216,18 @@ func (s *Server) themeReader(ctx context.Context, c *content.PublicContent, sett
 		}, nil
 	}
 	var body template.HTML
+	var sections []theme.ArticleSection
 	var err error
+	classic := c.Kind == "article" && settings.Theme.ID == theme.Classic
 	if c.Kind == "page" && c.BodyFormat == content.BlockBodyFormat {
 		body, err = s.themePageBlocks(ctx, c, head, label)
+	} else if classic {
+		var result render.Result
+		result, err = s.themeMarkdownDocument(c, locale, head, label, true)
+		body = result.HTML
+		for _, heading := range result.Headings {
+			sections = append(sections, theme.ArticleSection{ID: heading.ID, Title: heading.Text, Subsection: heading.Level == 3})
+		}
 	} else {
 		body, err = s.themeMarkdown(c, locale, head, label)
 	}
@@ -260,6 +277,9 @@ func (s *Server) themeReader(ctx context.Context, c *content.PublicContent, sett
 		portraitURL = "/media/" + settings.Profile.PortraitID
 	}
 	article := theme.Article{
+		Classic:      classic,
+		Sections:     sections,
+		OutlineLabel: label("public.outline"),
 		Kind:         c.Kind,
 		StickerLabel: sticker,
 		CategoryURL:  categoryURL,

@@ -388,7 +388,7 @@ func (s *Service) CheckPublicationPlan(ctx context.Context, tx *sql.Tx, item, re
 	if e := tx.QueryRowContext(ctx, "SELECT kind FROM content_items WHERE id=?", item).Scan(&kind); e != nil {
 		return e
 	}
-	if kind == "article" {
+	if kind == "article" || kind == "page" {
 		return nil
 	}
 	var n int

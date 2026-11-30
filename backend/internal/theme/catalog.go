@@ -8,6 +8,9 @@ const (
 	Studio  = "studio"
 )
 
+//go:embed styles/classic.css
+var classicCSS string
+
 //go:embed styles/folio.css
 var folioCSS string
 
@@ -37,6 +40,9 @@ func Lookup(id string) (Appearance, bool) {
 // ForView selects an optional per-route layout while preserving the common
 // appearance and the same host-owned template renderer.
 func (a Appearance) ForView(kind string) Appearance {
+	if a.ID == Classic && kind == "article" {
+		a.CSS = classicCSS
+	}
 	if view, ok := a.views[kind]; ok {
 		a.Layout, a.BannerURL = view.slots, view.bannerURL
 	}

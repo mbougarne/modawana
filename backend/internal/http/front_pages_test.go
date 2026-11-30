@@ -2,6 +2,7 @@ package httpserver
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"testing"
@@ -15,6 +16,7 @@ import (
 func TestLocalizedFrontPageKeepsCanonicalAndNestedMenus(t *testing.T) {
 	ctx := t.Context()
 	c, owner := newThemeContent(t)
+	c.Membership, c.PublicationHook = c.AttachMember, c.CheckPublicationPlan
 	settings := &siteconfig.Service{DB: c.DB, Files: c.Files}
 	assets, err := LoadAssets(buildThemeFixture(t, false))
 	if err != nil {
@@ -26,13 +28,9 @@ func TestLocalizedFrontPageKeepsCanonicalAndNestedMenus(t *testing.T) {
 	const key = "local-front"
 	saved, err := c.Save(ctx, owner, key, "ar", "", content.DraftInput{
 		ExpectedVersion: &zero, Kind: "page", SourceLocale: "ar", Slug: "welcome",
-		Title: "مرحباً", Markdown: "محتوى الصفحة الرئيسية",
+		Title: "مرحباً", PageTemplate: "landing", BodyFormat: content.BlockBodyFormat,
+		PageBlocks: json.RawMessage(`{"version":1,"blocks":[{"id":"intro","type":"core.markdown","version":1,"properties":{"markdown":"# محتوى الصفحة الرئيسية"}}]}`),
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	live, err := c.ChangePublication(ctx, owner, key, "ar", "", "publish",
-		content.Action{ExpectedVersion: &saved.Version, RevisionID: saved.RevisionID})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +51,38 @@ func TestLocalizedFrontPageKeepsCanonicalAndNestedMenus(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := settings.Apply(ctx, owner, "site", siteconfig.Input{Snapshot: raw, ExpectedVersion: &doc.Version}); err != nil {
+	selectHome := siteconfig.Input{Snapshot: raw, ExpectedVersion: &doc.Version}
+	var issue *siteconfig.ValidationError
+	if _, err := settings.Preview(ctx, "site", selectHome); !errors.As(err, &issue) ||
+		len(issue.Fields) != 1 || issue.Fields[0].Path != "front_pages.ar" || issue.Fields[0].Code != "front_page_unavailable" {
+		t.Fatalf("draft-only Home should be rejected: %v", err)
+	}
+	if choices, err := c.ReferenceChoices(ctx, "ar", "published_page", key, ""); err != nil || len(choices.Items) != 0 {
+		t.Fatal("draft-only page appeared in the Home picker", choices, err)
+	}
+	live, err := c.ChangePublication(ctx, owner, key, "ar", "", "publish",
+		content.Action{ExpectedVersion: &saved.Version, RevisionID: saved.RevisionID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if choices, err := c.ReferenceChoices(ctx, "ar", "published_page", "", ""); err != nil || len(choices.Items) != 1 || choices.Items[0].Key != key {
+		t.Fatal("published page missing from the Home picker", choices, err)
+	}
+	if choices, err := c.ReferenceChoices(ctx, "en", "published_page", key, ""); err != nil || len(choices.Items) != 0 {
+		t.Fatal("Home picker fell back to a different language", choices, err)
+	}
+	hidden := site
+	hidden.PublicLocales = []string{"en"}
+	hiddenSnapshot, err := json.Marshal(hidden)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := settings.Apply(ctx, owner, "site", siteconfig.Input{Snapshot: hiddenSnapshot, ExpectedVersion: &doc.Version}); !errors.As(err, &issue) ||
+		len(issue.Fields) != 1 || issue.Fields[0].Path != "front_pages.ar" {
+		t.Fatalf("hidden language accepted a new Home: %v", err)
+	}
+	applied, err := settings.Apply(ctx, owner, "site", selectHome)
+	if err != nil {
 		t.Fatal(err)
 	}
 	w := get(t, server, http.MethodGet, "/ar")
@@ -61,6 +90,9 @@ func TestLocalizedFrontPageKeepsCanonicalAndNestedMenus(t *testing.T) {
 		if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), want) {
 			t.Fatal(w.Code, want, w.Body.String())
 		}
+	}
+	if html := w.Body.String(); strings.Count(html, "<h1") != 1 || !strings.Contains(html, "<h2>محتوى الصفحة الرئيسية</h2>") {
+		t.Fatal("published block page does not have a single primary headline", html)
 	}
 	if w := get(t, server, http.MethodGet, "/ar/pages/welcome"); w.Code != http.StatusTemporaryRedirect || w.Header().Get("Location") != "/ar" {
 		t.Fatal(w.Code, w.Header())
@@ -84,5 +116,13 @@ func TestLocalizedFrontPageKeepsCanonicalAndNestedMenus(t *testing.T) {
 	if w.Code != 200 || strings.Contains(w.Body.String(), "محتوى الصفحة الرئيسية") ||
 		strings.Contains(w.Body.String(), `class="public-nav-children"`) {
 		t.Fatal("unpublished front page still present", w.Code)
+	}
+	site.Wordmark = "Updated site"
+	raw, err = json.Marshal(site)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := settings.Apply(ctx, owner, "site", siteconfig.Input{Snapshot: raw, ExpectedVersion: &applied.Version}); err != nil {
+		t.Fatal("an unavailable saved Home should not block unrelated settings", err)
 	}
 }

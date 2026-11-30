@@ -6,7 +6,7 @@ import { TaxonomyCreate } from '../../../features/owner/TaxonomyCreate';
 import { titleSlugChange } from '../../../features/content/slug';
 import { publishEditorDraft } from './publishDraft';
 import { ReferencePicker } from '../../../features/owner/ReferencePicker';
-import { StableKeyField } from '@ui/components/StableKeyField';
+import { generateStableKey, StableKeyField } from '@ui/components/StableKeyField';
 import { EditorTabs } from '../../../../../ui/src/editor/EditorTabs';
 import { EditorTags } from '../../../../../ui/src/editor/EditorTags';
 import { PageBlockEditor } from './PageBlockEditor';
@@ -79,7 +79,7 @@ export function EditorPage({ csrf }: { csrf: string }) {
   const navigate = useNavigate();
   const lang = (params.contentLocale || locale) as Locale;
   const initialKind = query.get('kind') === 'page' ? 'page' : 'article';
-  const [key, setKey] = useState(params.key || '');
+  const [key, setKey] = useState(() => params.key || generateStableKey());
   const [base, setBase] = useState<Draft>();
   const [working, setWorking] = useState<DraftInput>(() => empty(lang, initialKind));
   const [initial, setInitial] = useState(() => JSON.stringify(empty(lang, initialKind)));
@@ -129,6 +129,10 @@ export function EditorPage({ csrf }: { csrf: string }) {
   const replaceSavedRoute = useOwnerLeaveGuard(dirty);
   function report(e: unknown) {
     if (e instanceof AuthError) {
+      if (e.fields.some((field) => field.path === 'slug' && field.code === 'content_slug')) {
+        setNotice('validation.content_slug');
+        return;
+      }
       const blockIssue = e.fields.find((field) => field.path === 'page_blocks');
       if (
         blockIssue?.code === 'page_block_unavailable' ||
@@ -266,7 +270,7 @@ export function EditorPage({ csrf }: { csrf: string }) {
         const form = empty(lang, initialKind);
         setWorking(form);
         setInitial(JSON.stringify(form));
-        setKey('');
+        setKey(generateStableKey());
         setBase(undefined);
         setMedia([]);
         setReady(true);
@@ -840,6 +844,7 @@ export function EditorPage({ csrf }: { csrf: string }) {
                                 markdown={working.markdown}
                                 media={media}
                                 presentations={working.media_presentations}
+                                sectionHeadings={standalone}
                               />
                             </div>
                           </I18nProvider>

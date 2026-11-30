@@ -2248,9 +2248,30 @@ export const DEFAULT_LABELS = {
   'owner.menus': l('Menus', 'Menus', 'القوائم'),
   'config.frontPages': l('Front pages', 'Pages d’accueil', 'الصفحات الرئيسية'),
   'config.frontPagesHelp': l(
-    'Choose a standalone page for each language. The default home appears when no published page is selected.',
-    'Choisissez une page autonome par langue. L’accueil par défaut s’affiche sans page publiée sélectionnée.',
-    'اختر صفحة مستقلة لكل لغة. تظهر الصفحة الرئيسية الافتراضية عند عدم اختيار صفحة منشورة.',
+    'Choose a published standalone page for each public language.',
+    'Choisissez une page autonome publiée pour chaque langue publique.',
+    'اختر صفحة مستقلة منشورة لكل لغة عامة.',
+  ),
+  'config.frontPageSelected': l('Selected page', 'Page sélectionnée', 'الصفحة المختارة'),
+  'config.frontPageDefault': l(
+    'Uses the default home.',
+    'Affiche l’accueil par défaut.',
+    'تُعرض الصفحة الرئيسية الافتراضية.',
+  ),
+  'config.frontPageFallback': l(
+    'The selected page is unavailable. The site uses the default home.',
+    'La page sélectionnée est indisponible. Le site affiche l’accueil par défaut.',
+    'الصفحة المختارة غير متاحة. يعرض الموقع الصفحة الرئيسية الافتراضية.',
+  ),
+  'config.frontPageHidden': l(
+    'This language is hidden from visitors.',
+    'Cette langue est masquée pour les visiteurs.',
+    'هذه اللغة مخفية عن الزوار.',
+  ),
+  'validation.front_page_unavailable': l(
+    'Choose a standalone page published in this public language.',
+    'Choisissez une page autonome publiée dans cette langue publique.',
+    'اختر صفحة مستقلة منشورة بهذه اللغة العامة.',
   ),
   'config.addSubmenuLink': l(
     'Add submenu link',

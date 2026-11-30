@@ -129,6 +129,25 @@ func TestFixtures(t *testing.T) {
 	}
 }
 
+func TestArticleOutlineMatchesRenderedHeadings(t *testing.T) {
+	markdown := "# مقدمة &amp; *أمثلة*\n\n> ## اقتباس\n\n### مقدمة &amp; *أمثلة*\n\n#### تفصيل"
+	result, err := Document(markdown, "", Options{Locale: "ar", ArticleOutline: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Headings) != 2 ||
+		result.Headings[0] != (Heading{ID: "article-section-1", Text: "مقدمة & أمثلة", Level: 2}) ||
+		result.Headings[1] != (Heading{ID: "article-section-2", Text: "مقدمة & أمثلة", Level: 3}) {
+		t.Fatalf("unexpected outline: %+v", result.Headings)
+	}
+	html := string(result.HTML)
+	for _, heading := range []string{`<h2 id="article-section-1">`, `<h3 id="article-section-2">`, "<h2>اقتباس</h2>", "<h4>تفصيل</h4>"} {
+		if !strings.Contains(html, heading) {
+			t.Errorf("missing %q in %s", heading, html)
+		}
+	}
+}
+
 func TestRejectsRawHTML(t *testing.T) {
 	for _, markdown := range []string{
 		"before <script>alert(1)</script> after",
