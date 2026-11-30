@@ -63,3 +63,17 @@ media, quiz and details controls. Saved and published state must remain distinct
 Locked lessons receive only public teasers. Quiz components never grade locally or
 receive answer keys in reader payloads. See [UI contracts](ui-contracts.md),
 [Markdown](markdown-reader.md), and [learning API](api/learning.md).
+
+## Planned improvements from the personal blog
+
+- **Classic article reader.** Keep the existing theme’s identity and navigation.
+  Give long articles a readable prose column, wider figures and code, a sticky
+  section outline and a collapsed outline on mobile. Bring over the article
+  header, chart data disclosure, equation numbering, language tabs, references,
+  reading controls, related articles and citation export.
+- **Owner workspace.** Use Overview as the landing page with recently saved
+  content. Offer an authenticated toolbar on the public site with dashboard and
+  current-item edit links. Give article drafts a private preview in the active
+  theme, using the same access restrictions as draft content and media.
+- **MCP integration keys.** Generate stable keys in creation workflows. Make the
+  existing category, tag and collection keys copyable from their management pages.

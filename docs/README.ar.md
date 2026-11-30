@@ -28,6 +28,7 @@
 
 - [البنية المعمارية](architecture.ar.md) و[ملحق عقود الإعدادات ومسارات التعلّم](architecture-appendix-configurable-learning.ar.md).
 - [البنية المقترحة لمنصة إدارة المحتوى والاستضافة المُدارة](cms-platform-architecture.ar.md)، وتشمل منشئ الصفحات والإضافات الرسمية وتسلسل التنفيذ.
+- [معمارية المرحلة الثالثة](phase-3/architecture.ar.md) و[تذاكر المالك وشروط الإطلاق](phase-3/backlog.ar.md).
 - [اللغات العامة ونماذج التواصل والبيانات الوصفية للبحث](cms-site-tools.ar.md).
 - [سجلات القرارات المعمارية](decisions/README.ar.md): مضيف الإضافات والصفحات المولّدة على الخادم.
 - [مرجع واجهة البرمجة (API)](api/README.ar.md) و[مخطط مواصفات OpenAPI](api/v1.openapi.json).
