@@ -131,6 +131,11 @@ func TestThemedArticleReplacesShell(t *testing.T) {
 	for _, part := range []string{
 		`data-rendered="server"`,
 		`<article class="vb-prose" lang="en">`,
+		`class="public-reader public-reader-article classic-article"`,
+		`<nav class="classic-article-outline" aria-label="Contents">`,
+		`<details class="classic-article-outline-mobile">`,
+		`href="#article-section-1"><bdi>Heading</bdi>`,
+		`<h2 id="article-section-1">Heading</h2>`,
 		`Server body paragraph with <code dir="ltr">code</code>.`,
 		`Code notes · Article`,
 		`href="/en/writing?category=code-notes"`,
