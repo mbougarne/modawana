@@ -498,7 +498,7 @@ func (s *Server) themeFooter(settings siteconfig.Public, navigation themeNavigat
 				break
 			}
 		}
-		if destination == "" && icon == "rss" && settings.Sections.Allows("writing") && s.syndicationSource() != nil {
+		if destination == "" && icon == "rss" && s.syndicationSource() != nil {
 			destination = feedPath(locale)
 		}
 		if destination != "" {
