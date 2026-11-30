@@ -184,6 +184,17 @@ for (const form of document.querySelectorAll<HTMLFormElement>('form[data-lead-fo
         redirect: 'error',
       });
       if (!response.ok) {
+        const error = await response.json();
+        const messages: Record<string, string | undefined> = {
+          not_found: form.dataset.unavailable,
+          form_version_withdrawn: form.dataset.withdrawn,
+          revision_conflict: form.dataset.pageChanged,
+        };
+        const message = messages[String(error.error?.code)];
+        if (message) {
+          status.textContent = message;
+          return;
+        }
         throw new Error('Submission failed');
       }
       form.reset();

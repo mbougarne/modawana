@@ -19,6 +19,8 @@ func formError(w http.ResponseWriter, err error) {
 		writeError(w, InvalidFields)
 	case errors.Is(err, forms.ErrConflict):
 		writeError(w, IdempotencyConflict)
+	case errors.Is(err, forms.ErrWithdrawn):
+		writeError(w, FormVersionWithdrawn)
 	case errors.Is(err, forms.ErrLimited):
 		w.Header().Set("Retry-After", "900")
 		writeError(w, RateLimited)
@@ -118,7 +120,8 @@ func (d *Domain) formRoutes(w http.ResponseWriter, r *http.Request) bool {
 		d.leadSubmission(w, r)
 		return true
 	}
-	if path != "/api/v1/owner/forms" && path != "/api/v1/owner/leads" &&
+	formPath, versionRoute := strings.CutPrefix(path, "/api/v1/owner/forms/")
+	if !versionRoute && path != "/api/v1/owner/forms" && path != "/api/v1/owner/leads" &&
 		path != "/api/v1/owner/leads/export" && !strings.HasPrefix(path, "/api/v1/owner/leads/") {
 		return false
 	}
@@ -128,6 +131,10 @@ func (d *Domain) formRoutes(w http.ResponseWriter, r *http.Request) bool {
 	}
 	if _, err := d.Auth.OwnerRequest(r); err != nil {
 		domainError(w, err)
+		return true
+	}
+	if versionRoute {
+		d.formVersionRoutes(w, r, formPath)
 		return true
 	}
 	ctx := r.Context()
@@ -187,4 +194,66 @@ func (d *Domain) formRoutes(w http.ResponseWriter, r *http.Request) bool {
 		writeError(w, MethodNotAllowed)
 	}
 	return true
+}
+
+func (d *Domain) formVersionRoutes(w http.ResponseWriter, r *http.Request, path string) {
+	key, action, _ := strings.Cut(path, "/")
+	ctx := r.Context()
+	switch action {
+	case "versions":
+		if r.Method != http.MethodGet {
+			writeError(w, MethodNotAllowed)
+			return
+		}
+		var before int64
+		if raw := r.URL.Query().Get("before"); raw != "" {
+			version, err := strconv.ParseInt(raw, 10, 64)
+			if err != nil || version < 1 {
+				writeError(w, InvalidFields)
+				return
+			}
+			before = version
+		}
+		out, err := d.Forms.Versions(ctx, key, before)
+		if err != nil {
+			formError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, out)
+	case "placements":
+		if r.Method != http.MethodGet {
+			writeError(w, MethodNotAllowed)
+			return
+		}
+		if err := d.Forms.Exists(ctx, key); err != nil {
+			formError(w, err)
+			return
+		}
+		out, err := d.Content.PublishedFormPlacements(ctx, key, r.URL.Query().Get("cursor"))
+		if err != nil {
+			formError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, out)
+	default:
+		value, ok := strings.CutPrefix(action, "withdrawals/")
+		if !ok {
+			writeError(w, NotFound)
+			return
+		}
+		if r.Method != http.MethodPut {
+			writeError(w, MethodNotAllowed)
+			return
+		}
+		version, err := strconv.ParseInt(value, 10, 64)
+		if err != nil {
+			writeError(w, InvalidFields)
+			return
+		}
+		if err := d.Forms.Withdraw(ctx, forms.Reference{Key: key, Version: version}); err != nil {
+			formError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]bool{"withdrawn": true})
+	}
 }

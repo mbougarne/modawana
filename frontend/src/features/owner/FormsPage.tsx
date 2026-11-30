@@ -7,9 +7,11 @@ import {
   type LeadStatus,
   type Lead,
   type LeadForm,
+  type FormPlacement,
+  type FormVersion,
 } from '../../api/forms';
 import { useResource } from '../../pages/public/api';
-import { call } from '../auth/api';
+import { call, requestErrorKey } from '../auth/api';
 import { OwnerPageHeading } from './OwnerWorkspace';
 
 const fieldKinds: FieldKind[] = ['text', 'email', 'textarea'];
@@ -70,8 +72,8 @@ export function FormsPage({ csrf }: { csrf: string }) {
               setForm(saved);
               forms.retry();
               setNotice('forms.saved');
-            } catch {
-              setNotice('forms.failed');
+            } catch (error) {
+              setNotice(requestErrorKey(error));
             } finally {
               setBusy(false);
             }
@@ -205,6 +207,10 @@ export function FormsPage({ csrf }: { csrf: string }) {
         </form>
       </div>
 
+      {form.version > 0 && (
+        <FormVersions key={form.key + ':' + form.version} formKey={form.key} csrf={csrf} />
+      )}
+
       <section>
         <h2>{t('forms.inbox')}</h2>
         <a className="vb-btn" href={leadsURL + '/export'}>
@@ -221,6 +227,98 @@ export function FormsPage({ csrf }: { csrf: string }) {
         )}
       </section>
     </>
+  );
+}
+
+function FormVersions({ formKey, csrf }: { formKey: string; csrf: string }) {
+  const { t, locale } = useI18n();
+  const path = '/owner/forms/' + encodeURIComponent(formKey);
+  const [before, setBefore] = useState(0);
+  const [cursor, setCursor] = useState('');
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [notice, setNotice] = useState('');
+  const versions = useResource<{ items: FormVersion[]; next?: number }>(
+    '/api/v1' + path + '/versions' + (before ? '?before=' + before : ''),
+  );
+  const placements = useResource<{ items: FormPlacement[]; next?: string }>(
+    '/api/v1' + path + '/placements' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''),
+  );
+  async function withdraw(version: number) {
+    if (!window.confirm(t('forms.withdrawConfirm', { n: version }))) {
+      return;
+    }
+    setWithdrawing(true);
+    setNotice('');
+    try {
+      await call(
+        '/owner/forms/' + encodeURIComponent(formKey) + '/withdrawals/' + version,
+        'PUT',
+        undefined,
+        csrf,
+      );
+      versions.retry();
+      setNotice('forms.withdrawn');
+    } catch (error) {
+      setNotice(requestErrorKey(error));
+    } finally {
+      setWithdrawing(false);
+    }
+  }
+  return (
+    <section className="vb-card">
+      <h2>{t('forms.versions')}</h2>
+      <p>{t('forms.versionsHelp')}</p>
+      {notice && <p role="status">{t(notice)}</p>}
+      {versions.loading && <p role="status">{t('public.loading')}</p>}
+      {versions.error && <Button onClick={versions.retry}>{t('forms.retry')}</Button>}
+      <ul>
+        {versions.data?.items.map((item) => (
+          <li key={item.version}>
+            <bdi>{item.title}</bdi> · {t('forms.version', { n: item.version })}{' '}
+            {item.withdrawn ? (
+              t('forms.withdrawn')
+            ) : (
+              <Button
+                disabled={withdrawing}
+                variant="quiet"
+                onClick={() => void withdraw(item.version)}
+              >
+                {t('forms.withdrawVersion', { n: item.version })}
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {before > 0 && <Button onClick={() => setBefore(0)}>{t('forms.firstResults')}</Button>}
+      {versions.data?.next && (
+        <Button onClick={() => setBefore(versions.data?.next ?? 0)}>
+          {t('forms.nextResults')}
+        </Button>
+      )}
+      <h3>{t('forms.placements')}</h3>
+      {placements.loading && <p role="status">{t('public.loading')}</p>}
+      {placements.error && <Button onClick={placements.retry}>{t('forms.retry')}</Button>}
+      {!cursor && !placements.data?.next && placements.data?.items.length === 0 && (
+        <p>{t('forms.noPlacements')}</p>
+      )}
+      <ul>
+        {placements.data?.items.map((item) => (
+          <li key={item.key + ':' + item.locale}>
+            <a href={`/${locale}/admin/editor/${encodeURIComponent(item.key)}/${item.locale}`}>
+              <bdi>{item.title}</bdi>
+            </a>{' '}
+            · {t('language.' + item.locale)} ·{' '}
+            {item.versions.map((n) => t('forms.version', { n })).join(', ')}
+          </li>
+        ))}
+      </ul>
+      {cursor && <Button onClick={() => setCursor('')}>{t('forms.firstResults')}</Button>}
+      {placements.data?.next && (
+        <Button onClick={() => setCursor(placements.data?.next ?? '')}>
+          {t('forms.nextResults')}
+        </Button>
+      )}
+    </section>
   );
 }
 
@@ -254,7 +352,9 @@ function LeadCard({ lead, csrf, reload }: { lead: Lead; csrf: string; reload: ()
   }
   return (
     <article className="vb-card">
-      <h3 dir="auto">{lead.form_key}</h3>
+      <h3>
+        <bdi>{lead.form_key}</bdi> · {t('forms.version', { n: lead.form_version })}
+      </h3>
       <p>
         <bdi>{lead.page_key}</bdi> · {new Date(lead.created_at * 1000).toLocaleString(locale)}
       </p>

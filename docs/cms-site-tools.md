@@ -24,12 +24,18 @@ Submissions must explicitly agree and retain the exact wording. Enable the form,
 add its current version as a **Lead form** block, and publish the page. The saved
 page preview shows the form with submission disabled.
 
-Each form save creates a new version. Update the block reference and republish
-affected pages before receiving submissions for the new version. Disabling a form,
-unpublishing the page or hiding its locale stops new submissions immediately.
-The server checks the exact published page revision and block ID and limits
-request size and rate. For seven days, exact retries produce one lead and one
-notification in total.
+Each save creates an immutable version. Published pages keep the version they
+selected, including its fields, consent wording and retention period. To adopt
+a newer version, select it in the block picker and republish the page.
+**Form versions** shows the published page languages and versions using the form.
+Withdraw a specific version to permanently stop new submissions for all its
+placements. Disable the form to pause all versions. Unpublishing a page or
+hiding its locale also stops new submissions for that placement.
+
+The server checks the exact published page revision and block ID. If the page
+has been republished, reload it before submitting. For seven days, exact retries
+return the original acknowledgement and create one lead and one notification in
+total. The inbox shows which version collected each lead.
 
 The owner can review, tag, edit the status of, export or delete lead records.
 The durable notification marks a new submission in the private inbox.
