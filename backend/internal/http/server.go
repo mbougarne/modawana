@@ -472,6 +472,11 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, nonce string) {
 				return
 			}
 		}
+		if head.Analytics != nil {
+			// A native same-origin form POST needs its Origin header. Browsers
+			// can serialize it as "null" under the default no-referrer policy.
+			w.Header().Set("Referrer-Policy", "same-origin")
+		}
 		w.WriteHeader(status)
 		if r.Method != "HEAD" {
 			if _, err := w.Write(body); err == nil && status == http.StatusOK && analyticsPath != "" {
