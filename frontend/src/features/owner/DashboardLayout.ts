@@ -44,6 +44,23 @@ export function appliedLayout(state?: DashboardState) {
   return state?.personal.layout ?? state?.site.layout;
 }
 
+export function ownerStartScreen(state?: DashboardState) {
+  const layout = appliedLayout(state);
+  const home = layout?.home;
+  if (layout?.navigation?.some((entry) => entry.id === home && entry.hidden)) {
+    return 'security';
+  }
+  if (
+    home === 'dashboard' ||
+    (home &&
+      !home.startsWith('extension:') &&
+      state?.registry.navigation.some((entry) => entry.id === home))
+  ) {
+    return home;
+  }
+  return 'security';
+}
+
 export function orderedItems<T extends { id: string }>(
   registered: T[],
   items: DashboardItem[] = [],

@@ -221,13 +221,15 @@ type CollectionPage struct {
 	Next  string             `json:"next_cursor"`
 }
 
+const publicCollectionsWithContent = `FROM collections c JOIN collection_locales l ON l.collection_id=c.id JOIN collection_plan_state st ON st.collection_id=c.id WHERE l.locale=? AND l.visible=1 AND c.kind=? AND EXISTS(SELECT 1 FROM collection_plan_members m LEFT JOIN content_versions v ON v.item_id=m.item_id AND v.locale=l.locale AND v.published_revision_id IS NOT NULL WHERE m.plan_id=st.active_plan_id AND (v.id IS NOT NULL OR coalesce(json_extract(m.announcements_json,'$.'||l.locale),'')<>''))`
+
 func (s *Service) PublicCollections(ctx context.Context, locale, kind, cursor string, limit int) (CollectionPage, error) {
 	out := CollectionPage{Items: []PublicCollection{}}
 	if !localeOK(locale) || (kind != "learning" && kind != "docs") || limit < 1 || limit > 20 || (cursor != "" && !keyPattern.MatchString(cursor)) {
 		return out, ErrInvalid
 	}
 	// Empty plans are not public collections. The key cursor permits bounded pages.
-	rows, e := s.DB.QueryContext(ctx, `SELECT c.key,l.slug FROM collections c JOIN collection_locales l ON l.collection_id=c.id JOIN collection_plan_state st ON st.collection_id=c.id WHERE l.locale=? AND l.visible=1 AND c.kind=? AND c.key>? AND EXISTS(SELECT 1 FROM collection_plan_members m LEFT JOIN content_versions v ON v.item_id=m.item_id AND v.locale=l.locale AND v.published_revision_id IS NOT NULL WHERE m.plan_id=st.active_plan_id AND (v.id IS NOT NULL OR coalesce(json_extract(m.announcements_json,'$.'||l.locale),'')<>'')) ORDER BY c.key LIMIT ?`, locale, kind, cursor, limit+1)
+	rows, e := s.DB.QueryContext(ctx, `SELECT c.key,l.slug `+publicCollectionsWithContent+` AND c.key>? ORDER BY c.key LIMIT ?`, locale, kind, cursor, limit+1)
 	if e != nil {
 		return out, e
 	}

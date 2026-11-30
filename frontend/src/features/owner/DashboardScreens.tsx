@@ -4,7 +4,9 @@ import { Button, useI18n } from '@ui';
 import { call } from '../auth/api';
 import { localizedContribution, contributionKey, useExtensionCatalog } from './ExtensionCatalog';
 import { OwnerPageHeading } from './OwnerWorkspace';
-import { useOwnerAppearanceContext } from './OwnerAppearance';
+import { OwnerAppearanceSettings, useOwnerAppearanceContext } from './OwnerAppearance';
+import { FirstSiteSetup } from './FirstSiteSetup';
+import { usePublicConfiguration } from '../configuration/PublicConfiguration';
 import {
   appliedLayout,
   dashboardGroups,
@@ -18,10 +20,13 @@ import {
 
 const builtinWidgets = ['content', 'site'];
 
-export function OwnerDashboard() {
+export function OwnerDashboard({ csrf }: { csrf: string }) {
   const { t, locale } = useI18n();
   const { state } = useDashboardLayout();
   const { items } = useExtensionCatalog();
+  const { data: configuration } = usePublicConfiguration();
+  const site = configuration?.site;
+  const siteHref = site?.public_locales?.includes(locale) === false ? '/' : `/${locale}`;
   const widgets = items.filter((item) => item.kind === 'widget' && item.text);
   const registered = [
     ...builtinWidgets.map((id) => ({ id, label: t('ownerLayout.widget.' + id), text: '' })),
@@ -39,6 +44,7 @@ export function OwnerDashboard() {
       <OwnerPageHeading title={t('owner.dashboard')}>
         <Link to={`/${locale}/admin/layout`}>{t('owner.layout')}</Link>
       </OwnerPageHeading>
+      <FirstSiteSetup csrf={csrf} />
       {display.map(({ target, item }) => (
         <section className="owner-panel" key={target.id}>
           <h2 dir="auto">{item.rename?.[locale] || item.rename?.en || target.label}</h2>
@@ -50,8 +56,10 @@ export function OwnerDashboard() {
           )}
           {target.id === 'site' && (
             <div className="owner-fields">
-              <a href={`/${locale}`}>{t('auth.viewSite')}</a>
+              <a href={siteHref}>{t('auth.viewSite')}</a>
               <Link to={`/${locale}/admin/settings`}>{t('owner.settings')}</Link>
+              <Link to={`/${locale}/admin/themes`}>{t('owner.themes')}</Link>
+              <Link to={`/${locale}/admin/menus`}>{t('owner.menus')}</Link>
             </div>
           )}
           {target.text && <p dir="auto">{target.text}</p>}
@@ -121,6 +129,7 @@ export function DashboardLayoutSettings({ csrf }: { csrf: string }) {
   return (
     <>
       <OwnerPageHeading title={t('owner.layout')} description={t('ownerLayout.help')} />
+      <OwnerAppearanceSettings />
       <div className="owner-panel owner-form">
         <fieldset disabled={saving} className="owner-form">
           <label>
@@ -156,7 +165,7 @@ export function DashboardLayoutSettings({ csrf }: { csrf: string }) {
           </label>
           <div className="owner-fields">
             <label>
-              {t('ownerAppearance.theme')}
+              {t('ownerLayout.savedTheme')}
               <select
                 value={layout.appearance.theme || ''}
                 onChange={(e) => {

@@ -24,6 +24,7 @@ const fields: Record<string, string> = {
   public_locales: 'publicLanguages',
   public_default_locale: 'choosePublicDefault',
   redirects: 'redirects',
+  empty_sections: 'emptySections',
   logo_media_id: 'logo',
   favicon_media_id: 'favicon',
   menu_icons: 'menuIcons',

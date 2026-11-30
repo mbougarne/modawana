@@ -1171,3 +1171,28 @@
   object-fit: contain;
   margin-block-end: 0.5rem;
 }
+
+.first-site-steps {
+  list-style-position: inside;
+  padding-inline-start: 0;
+  margin-block: 0;
+}
+
+.first-site-steps li {
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--hairline);
+}
+
+.first-site-steps li > div {
+  display: inline;
+}
+
+.first-site-steps li h3 {
+  display: inline;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.first-site-steps li p {
+  margin-block: var(--space-1) var(--space-2);
+}

@@ -8,12 +8,17 @@ import (
 )
 
 func (d *Domain) dashboardRoutes(w http.ResponseWriter, r *http.Request) bool {
-	if r.URL.Path != "/api/v1/dashboard-layout" {
+	setup := r.URL.Path == "/api/v1/owner/site-setup"
+	if !setup && r.URL.Path != "/api/v1/dashboard-layout" {
 		return false
 	}
 	owner, err := d.Auth.OwnerRequest(r)
 	if err != nil {
 		domainError(w, err)
+		return true
+	}
+	if setup {
+		d.siteSetup(w, r, owner)
 		return true
 	}
 	switch r.Method {

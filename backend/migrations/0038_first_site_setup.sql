@@ -1,0 +1,3 @@
+CREATE TABLE owner_site_setup (
+ owner_id TEXT PRIMARY KEY REFERENCES owner(id) ON DELETE CASCADE
+) STRICT;

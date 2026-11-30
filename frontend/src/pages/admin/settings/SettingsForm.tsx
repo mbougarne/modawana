@@ -5,30 +5,22 @@ import { Logo, deriveBrand, brandChecks, useI18n, Label } from '@ui';
 import { ProfilePreview } from '../profile/ProfileForm';
 import { usePublicConfiguration } from '../../../features/configuration/PublicConfiguration';
 import { siteBrand } from './siteBrand';
-import type { PublicThemeID, SiteSettings } from '../../../api/configuration';
+import type { SiteSettings } from '../../../api/configuration';
 import { MediaInput, Section, TextField } from '../../../features/configuration/controls';
-import { PublicThemeSettings } from './PublicThemeSettings';
-import { MenuSettings } from './MenuSettings';
-import { useOwnerAppearanceContext } from '../../../features/owner/OwnerAppearance';
 import { PublicLanguageSettings } from './PublicLanguageSettings';
 
 export function SettingsForm({
   value: s,
-  savedTheme,
-  onCSRF,
   onChange,
   csrf,
   sitePreview = false,
 }: {
   value: SiteSettings;
-  savedTheme?: PublicThemeID;
-  onCSRF: (csrf: string) => void;
   onChange: (s: SiteSettings) => void;
   csrf: string;
   sitePreview?: boolean;
 }) {
   const { t, locale } = useI18n();
-  const { theme } = useOwnerAppearanceContext();
   const { data } = usePublicConfiguration();
   const [previewTheme, setPreviewTheme] = useState<'light' | 'dark'>('light');
   const change = <K extends keyof SiteSettings>(k: K, v: SiteSettings[K]) =>
@@ -97,14 +89,6 @@ export function SettingsForm({
             onChange={(v) => change('favicon_media_id', v)}
           />
         </Section>
-        {!sitePreview && theme === 'classic' && (
-          <PublicThemeSettings
-            value={s.public_theme}
-            saved={savedTheme}
-            onCSRF={onCSRF}
-            onChange={(theme) => change('public_theme', theme)}
-          />
-        )}
         <Section name="config.colours">
           {(['primary', 'secondary'] as const).map((k) => (
             <BrandColourField key={k} role={k} value={s[k]} onChange={(v) => change(k, v)} />
@@ -121,7 +105,6 @@ export function SettingsForm({
             ))}
           </ul>
         </Section>
-        {!sitePreview && theme === 'classic' && <MenuSettings value={s} onChange={onChange} />}
       </div>
       {!sitePreview && (
         <aside

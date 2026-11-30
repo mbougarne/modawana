@@ -24,6 +24,7 @@ var ErrReview = errors.New("translation review required")
 
 type Localized map[string]string
 type Site struct {
+	EmptySections       []string          `json:"empty_sections,omitempty"`
 	Redirects           []Redirect        `json:"redirects,omitempty"`
 	PublicTheme         string            `json:"public_theme"`
 	LogoMode            string            `json:"logo_mode"`

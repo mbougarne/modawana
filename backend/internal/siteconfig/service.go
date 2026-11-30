@@ -20,6 +20,7 @@ type Service struct {
 	Files               *storage.Store
 	Themes              *theme.Service
 	ResourceDestination func(context.Context, *sql.Tx, resource.Reference, string) (resource.Destination, error)
+	SectionContent      func(context.Context, *sql.Tx, string) (Sections, error)
 }
 type query interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row

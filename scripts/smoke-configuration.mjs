@@ -212,7 +212,14 @@ export async function smokeConfiguration({ context, origin, root, locale, t }) {
     );
     const language = tools.getByRole('button', { name: t('foundation.language'), exact: true });
     await language.click();
-    assert.equal(await page.locator('#config-language-menu a').count(), 3);
+    assert.deepEqual(
+      (
+        await page
+          .locator('#config-language-menu a')
+          .evaluateAll((links) => links.map((link) => link.lang))
+      ).sort(),
+      ['ar', 'en', 'es', 'fr'],
+    );
     assert.equal(
       await page
         .locator('#config-language-menu a')

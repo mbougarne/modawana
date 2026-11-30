@@ -15,7 +15,6 @@ import type {
   SiteSettings,
   ProfileSettings,
 } from '../../api/configuration';
-import { OwnerAppearanceSettings } from '../owner/OwnerAppearance';
 import { SettingsForm } from '../../pages/admin/settings/SettingsForm';
 import { PublicThemeSettings } from '../../pages/admin/settings/PublicThemeSettings';
 import { MenuSettings } from '../../pages/admin/settings/MenuSettings';
@@ -239,9 +238,6 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
         </p>
       )}
       <ValidationIssues issues={issues} />
-      {kind === 'settings' && page !== 'menus' && (
-        <OwnerAppearanceSettings classicOnly={page === 'settings'} />
-      )}
       {base && working && (
         <>
           <FieldIssues.Provider value={issues}>
@@ -259,13 +255,7 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
                 ) : page === 'menus' ? (
                   <MenuSettings value={working as SiteSettings} onChange={edit} />
                 ) : kind === 'settings' ? (
-                  <SettingsForm
-                    value={working as SiteSettings}
-                    savedTheme={(base.snapshot as SiteSettings).public_theme}
-                    onCSRF={setCSRF}
-                    onChange={edit}
-                    csrf={csrf}
-                  />
+                  <SettingsForm value={working as SiteSettings} onChange={edit} csrf={csrf} />
                 ) : kind === 'profile' ? (
                   <ProfileForm value={working as ProfileSettings} onChange={edit} csrf={csrf} />
                 ) : (

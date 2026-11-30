@@ -77,8 +77,11 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     await page.waitForFunction(
       () => document.querySelector('.owner-markdown')?.value === 'Concurrent body',
     );
+    await page.setViewportSize({ width: 1280, height: 900 });
     for (const destination of [
       'posts',
+      'themes',
+      'menus',
       'collections',
       'taxonomy',
       'media',
@@ -92,7 +95,12 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       await page.goto(origin + `/${locale}/admin/${destination}`);
       await page.getByRole('navigation', { name: t('config.owner'), exact: true }).waitFor();
       await page.getByRole('heading', { level: 1 }).first().waitFor();
-      assert.equal(await page.locator('.workspace-navigation .owner-navigation a').count(), 11);
+      for (const route of ['themes', 'menus', 'security', 'layout']) {
+        assert.equal(
+          await page.locator(`.owner-navigation a[href="/${locale}/admin/${route}"]`).count(),
+          1,
+        );
+      }
       assert.equal(
         await page
           .locator('.workspace-navigation .owner-navigation [aria-current="page"]')
@@ -106,7 +114,14 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       assert.equal(await page.locator('.workspace-actions a').getAttribute('href'), '/' + locale);
       const languageMenu = page.locator('.config-language button');
       await languageMenu.click();
-      assert.equal(await page.locator('#config-language-menu a').count(), 3);
+      assert.deepEqual(
+        (
+          await page
+            .locator('#config-language-menu a')
+            .evaluateAll((links) => links.map((link) => link.lang))
+        ).sort(),
+        ['ar', 'en', 'es', 'fr'],
+      );
       await page.keyboard.press('Escape');
       assert.equal(await languageMenu.evaluate((n) => n === document.activeElement), true);
       for (const width of [390, 1280]) {
@@ -708,19 +723,24 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
           return { backgroundColor, borderRadius, color };
         });
     const classicFileStyle = await fileStyle();
-    const themePicker = page.getByRole('combobox', {
-      name: t('ownerAppearance.theme'),
-      exact: true,
-    });
+    const menu = page.locator('.workspace-menu-trigger');
+    const section = async (name) => {
+      if ((await menu.isVisible()) && (await menu.getAttribute('aria-expanded')) !== 'true') {
+        await menu.click();
+      }
+      await page.locator(`.owner-navigation a[href="/${locale}/admin/${name}"]`).click();
+    };
+    const themePicker = page.locator('.owner-appearance select');
+    await section('layout');
     await themePicker.selectOption('slate');
+    await section('settings');
     assert.deepEqual(await fileStyle(), classicFileStyle);
     assert.equal(await themePicker.count(), 0);
     assert.equal(await page.locator('[data-config-path="public_theme"]').count(), 0);
     assert.equal(await page.locator('[data-config-path^="menu_icons."]').count(), 0);
 
-    const section = (name) => page.locator(`.owner-navigation a[href="/${locale}/admin/${name}"]`);
-    await section('themes').click();
-    await themePicker.waitFor();
+    await section('themes');
+    assert.equal(await themePicker.count(), 0);
     await page.locator('select[data-config-path="public_theme"]').waitFor();
     await page.setViewportSize({ width: 1280, height: 900 });
     const themeControls = await page.locator('.config-theme-picker').evaluate((picker) => {
@@ -734,11 +754,11 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     });
     assert.ok(themeControls.gap >= 0 && themeControls.bottomDifference <= 1);
     assert.equal(await page.locator('[data-config-path^="menu_icons."]').count(), 0);
-    await section('menus').click();
+    await section('menus');
     await page.locator('[data-config-path^="menu_icons."]').first().waitFor();
     assert.equal(await themePicker.count(), 0);
     assert.equal(await page.locator('select[data-config-path="public_theme"]').count(), 0);
-    await section('settings').click();
+    await section('settings');
     await page.locator('.config-media .vb-file-drop button').first().waitFor();
     const metrics = () =>
       page.locator('.owner-workspace[data-admin-theme="slate"]').evaluate((shell) => {
@@ -779,17 +799,21 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
           'Slate save bar must stay clear of the sidebar',
         );
       }
-      await page.locator(`.owner-navigation a[href="${postsPath}"]`).click();
-      await page.locator(`.owner-navigation a[href="${postsPath}"][aria-current="page"]`).waitFor();
+      await section('posts');
+      await page.waitForURL(origin + postsPath);
+      assert.equal(
+        await page.locator(`.owner-navigation a[href="${postsPath}"]`).getAttribute('aria-current'),
+        'page',
+      );
       const posts = await metrics();
       assert.equal(posts.document, settings.document, 'admin navigation reloaded the document');
       assert.deepEqual(posts.content, settings.content, 'admin navigation shifted the workspace');
       assert.equal(posts.headerWidth, settings.headerWidth);
       assert.ok(posts.overflow <= 1, `Slate posts overflow at ${width}`);
-      await page.locator(`.owner-navigation a[href="${settingsPath}"]`).click();
+      await section('settings');
       await page.locator('.config-media .vb-file-drop button').first().waitFor();
     }
-    await section('themes').click();
+    await section('layout');
     await themePicker.selectOption('classic');
     assert.deepEqual(errors, []);
     console.log('Owner editor/navigation passed: ' + locale);
