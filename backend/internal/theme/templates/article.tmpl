@@ -1,6 +1,6 @@
 {{define "public-article"}}
 {{if .PageTemplate}}{{template "public-standalone" .}}{{else}}
-<article class="public-reader public-reader-{{.Kind}}">
+<article class="public-reader public-reader-{{.Kind}}{{if .Classic}} classic-article{{end}}">
 <header class="vb-art-head">
 {{if .Position}}<span class="vb-sticker blue">{{.Position}}</span>{{end}}
 {{if .CategoryURL}}<a class="vb-catlink" href="{{.CategoryURL}}"><span class="vb-sticker plain">{{.StickerLabel}}</span></a>{{else}}<span class="vb-sticker plain">{{.StickerLabel}}</span>{{end}}
@@ -14,13 +14,37 @@
 {{if .Locked}}{{template "locked-reader" .Locked}}{{else}}
 {{if .StaleNotice}}<p class="public-notice">{{.StaleNotice}}</p>{{end}}
 {{if .CoverURL}}<img class="public-cover" src="{{.CoverURL}}" alt=""{{if .CoverWidth}} width="{{.CoverWidth}}" height="{{.CoverHeight}}"{{end}}>{{end}}
+{{if .Classic}}
+<div class="classic-article-layout{{if .Sections}} classic-article-layout-with-outline{{end}}">
+{{if .Sections}}
+<nav class="classic-article-outline" aria-label="{{.OutlineLabel}}">
+<details class="classic-article-outline-mobile">
+<summary>{{.OutlineLabel}}</summary>
+{{template "article-sections" .Sections}}
+</details>
+<div class="classic-article-outline-desktop">
+<strong>{{.OutlineLabel}}</strong>
+{{template "article-sections" .Sections}}
+</div>
+</nav>
+{{end}}
+<div class="classic-article-content">{{template "article-content" .}}</div>
+</div>
+{{else}}{{template "article-content" .}}{{end}}
+{{end}}
+</article>
+{{end}}
+{{end}}
+
+{{define "article-sections"}}
+<ul>{{range .}}<li{{if .Subsection}} class="classic-article-subsection"{{end}}><a href="#{{.ID}}"><bdi>{{.Title}}</bdi></a></li>{{end}}</ul>
+{{end}}
+
+{{define "article-content"}}
 {{.Body}}
 {{with .Learning}}<div data-reader-learning data-key="{{.Key}}" data-locale="{{.Locale}}" data-kind="{{.Kind}}"></div>{{end}}
 {{if .Tags}}<div class="vb-tags public-tags">{{range .Tags}}<a href="{{.URL}}"><bdi>{{.Label}}</bdi></a>{{end}}</div>{{end}}
 {{if .WrittenBy}}<aside class="vb-author"><span class="vb-avatar" aria-hidden="true" dir="ltr">{{if .PortraitURL}}<img src="{{.PortraitURL}}" alt="">{{else}}{{.Monogram}}{{end}}</span><div><b>{{.WrittenBy}}</b><p>{{range .Bio}}{{if .Bold}}<b>{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</p><a class="vb-link" href="{{.MoreURL}}">{{.MoreLabel}} {{.Arrow}}</a></div></aside>{{end}}
-{{end}}
-</article>
-{{end}}
 {{end}}
 
 {{define "public-standalone"}}

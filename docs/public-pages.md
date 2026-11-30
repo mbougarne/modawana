@@ -90,6 +90,11 @@ also restores its theme. Revisions that predate the picker use Classic.
 Go serves all public routes, including localized 404 and 503 pages, using the
 applied theme. The React application serves the owner and sign-in routes.
 
+Classic articles use a centered masthead and a prose column with extra room
+for figures, code and tables. The section outline stays in view on desktop
+and opens from a compact Contents control on narrow screens. Section links
+work without JavaScript in either direction of text.
+
 The server renders the complete reading and navigation layout. Search uses a GET
 form, and archive filters and pagination use ordinary links. The `public-controls`
 island debounces live searches, cancels obsolete requests, and progressively

@@ -9,6 +9,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"html"
 	"html/template"
 	"regexp"
 	"strings"
@@ -60,15 +61,22 @@ type Labels struct {
 type Options struct {
 	// Locale is the page locale (en, ar, fr); "ar" renders dir="rtl".
 	Locale          string
-	SectionHeadings bool
 	Media           []Media
 	Presentations   []Presentation
 	Labels          Labels
+	ArticleOutline  bool
+	SectionHeadings bool
+}
+
+type Heading struct {
+	ID, Text string
+	Level    int
 }
 
 // Result is sanitized HTML, safe to interpolate into html/template output.
 type Result struct {
-	HTML template.HTML
+	HTML     template.HTML
+	Headings []Heading
 	// HasMath reports marked TeX elements that need the client-side KaTeX
 	// island; pages without math ship no rendering JavaScript.
 	HasMath bool
@@ -76,11 +84,7 @@ type Result struct {
 
 // Fragment renders one Markdown body without the reader wrapper.
 func Fragment(markdown string, opts Options) (Result, error) {
-	body, hasMath, err := renderBody(markdown, opts)
-	if err != nil {
-		return Result{}, err
-	}
-	return Result{HTML: template.HTML(body), HasMath: hasMath}, nil
+	return renderBody(markdown, opts)
 }
 
 // Document renders the full reader structure the browser pipeline produces:
@@ -90,36 +94,38 @@ func Document(markdown, takeaway string, opts Options) (Result, error) {
 	if opts.Locale == "ar" {
 		dir = "rtl"
 	}
-	body, hasMath, err := renderBody(markdown, opts)
+	body, err := renderBody(markdown, opts)
 	if err != nil {
 		return Result{}, err
 	}
 	var b strings.Builder
 	b.WriteString(`<div class="vb-reader" dir="` + dir + `">`)
 	if takeaway != "" {
-		aside, asideMath, err := renderBody(takeaway, opts)
+		opts.ArticleOutline = false
+		aside, err := renderBody(takeaway, opts)
 		if err != nil {
 			return Result{}, err
 		}
-		hasMath = hasMath || asideMath
+		body.HasMath = body.HasMath || aside.HasMath
 		b.WriteString(`<aside class="vb-takeaway"><h2>`)
 		writeEscaped(&b, opts.Labels.Takeaway)
 		b.WriteString(`</h2><div class="vb-reader" dir="` + dir + `"><article class="vb-prose" lang="`)
 		writeEscaped(&b, opts.Locale)
-		b.WriteString(`">` + aside + `</article></div></aside>`)
+		b.WriteString(`">` + string(aside.HTML) + `</article></div></aside>`)
 	}
 	b.WriteString(`<article class="vb-prose" lang="`)
 	writeEscaped(&b, opts.Locale)
-	b.WriteString(`">` + body + `</article></div>`)
-	return Result{HTML: template.HTML(b.String()), HasMath: hasMath}, nil
+	b.WriteString(`">` + string(body.HTML) + `</article></div>`)
+	body.HTML = template.HTML(b.String())
+	return body, nil
 }
 
-func renderBody(markdown string, opts Options) (string, bool, error) {
+func renderBody(markdown string, opts Options) (Result, error) {
 	if len(markdown) > MaxBody {
-		return "", false, ErrTooLarge
+		return Result{}, ErrTooLarge
 	}
 	if !utf8.ValidString(markdown) || strings.ContainsRune(markdown, 0) {
-		return "", false, ErrInvalidText
+		return Result{}, ErrInvalidText
 	}
 	source := []byte(markdown)
 	md := newMarkdown(opts)
@@ -142,13 +148,38 @@ func renderBody(markdown string, opts Options) (string, bool, error) {
 		return ast.WalkContinue, nil
 	})
 	if err != nil {
-		return "", false, err
+		return Result{}, err
+	}
+	result := Result{HasMath: hasMath}
+	if opts.ArticleOutline {
+		result.Headings = articleHeadings(doc, source)
 	}
 	var buf bytes.Buffer
 	if err := md.Renderer().Render(&buf, source, doc); err != nil {
-		return "", false, err
+		return Result{}, err
 	}
-	return strings.TrimSuffix(buf.String(), "\n"), hasMath, nil
+	result.HTML = template.HTML(strings.TrimSuffix(buf.String(), "\n"))
+	return result, nil
+}
+
+// The outline follows the same parsed headings as the article body.
+func articleHeadings(doc ast.Node, source []byte) []Heading {
+	var headings []Heading
+	for node := doc.FirstChild(); node != nil; node = node.NextSibling() {
+		heading, ok := node.(*ast.Heading)
+		if !ok {
+			continue
+		}
+		heading.Level = max(2, heading.Level)
+		label := strings.Join(strings.Fields(html.UnescapeString(string(heading.Text(source)))), " ")
+		if heading.Level > 3 || label == "" {
+			continue
+		}
+		id := fmt.Sprintf("article-section-%d", len(headings)+1)
+		heading.SetAttributeString("id", []byte(id))
+		headings = append(headings, Heading{ID: id, Text: label, Level: heading.Level})
+	}
+	return headings
 }
 
 // SafeLink exposes the reader link policy to the theme host for
