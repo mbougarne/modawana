@@ -3543,9 +3543,9 @@
     "description": "Interface text: forms.manageHelp",
     "placeholders": [],
     "values": {
-      "en": "Create a form, enable it, then add its current version to a page. Updating the form requires republishing affected pages.",
-      "fr": "Créez et activez un formulaire, puis ajoutez sa version actuelle à une page. Après une modification, republiez les pages concernées.",
-      "ar": "أنشئ نموذجاً وفعّله ثم أضف نسخته الحالية إلى صفحة. أعد نشر الصفحات المعنية بعد تحديث النموذج."
+      "en": "Enable a form and add it to a page. To adopt a newer version, select it in the page editor and republish.",
+      "fr": "Activez un formulaire et ajoutez-le à une page. Pour adopter une nouvelle version, sélectionnez-la dans l’éditeur et republiez la page.",
+      "ar": "فعّل نموذجًا وأضفه إلى صفحة. لاعتماد نسخة أحدث، اخترها في محرّر الصفحة وأعد النشر."
     }
   },
   "forms.definition": {
@@ -3613,9 +3613,128 @@
     "description": "Interface text: forms.enabled",
     "placeholders": [],
     "values": {
-      "en": "Accept submissions when published",
-      "fr": "Accepter les réponses après publication",
-      "ar": "استقبال الردود بعد النشر"
+      "en": "Accept submissions for published versions",
+      "fr": "Accepter les réponses pour les versions publiées",
+      "ar": "استقبال الردود للنسخ المنشورة"
+    }
+  },
+  "forms.version": {
+    "section": "forms",
+    "description": "Interface text: forms.version",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "Version {n}",
+      "fr": "Version {n}",
+      "ar": "النسخة {n}"
+    }
+  },
+  "forms.boundVersion": {
+    "section": "forms",
+    "description": "Interface text: forms.boundVersion",
+    "placeholders": [
+      "key",
+      "n"
+    ],
+    "values": {
+      "en": "{key} · bound to version {n}",
+      "fr": "{key} · version {n} associée",
+      "ar": "{key} · مرتبط بالنسخة {n}"
+    }
+  },
+  "forms.versions": {
+    "section": "forms",
+    "description": "Interface text: forms.versions",
+    "placeholders": [],
+    "values": {
+      "en": "Form versions",
+      "fr": "Versions du formulaire",
+      "ar": "نسخ النموذج"
+    }
+  },
+  "forms.versionsHelp": {
+    "section": "forms",
+    "description": "Interface text: forms.versionsHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Published pages keep using their selected version. Withdrawing a version permanently closes every placement that uses it.",
+      "fr": "Les pages publiées conservent la version sélectionnée. Le retrait d’une version ferme définitivement tous les emplacements qui l’utilisent.",
+      "ar": "تحتفظ الصفحات المنشورة بالنسخة المختارة. يؤدي سحب النسخة إلى إغلاق جميع المواضع التي تستخدمها نهائيًا."
+    }
+  },
+  "forms.withdrawn": {
+    "section": "forms",
+    "description": "Interface text: forms.withdrawn",
+    "placeholders": [],
+    "values": {
+      "en": "Withdrawn",
+      "fr": "Retirée",
+      "ar": "مسحوبة"
+    }
+  },
+  "forms.withdrawVersion": {
+    "section": "forms",
+    "description": "Interface text: forms.withdrawVersion",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "Withdraw version {n}",
+      "fr": "Retirer la version {n}",
+      "ar": "سحب النسخة {n}"
+    }
+  },
+  "forms.withdrawConfirm": {
+    "section": "forms",
+    "description": "Interface text: forms.withdrawConfirm",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "Permanently stop new submissions for version {n}?",
+      "fr": "Bloquer définitivement les nouvelles réponses pour la version {n} ?",
+      "ar": "هل تريد إيقاف الردود الجديدة على النسخة {n} نهائيًا؟"
+    }
+  },
+  "forms.placements": {
+    "section": "forms",
+    "description": "Interface text: forms.placements",
+    "placeholders": [],
+    "values": {
+      "en": "Published pages",
+      "fr": "Pages publiées",
+      "ar": "الصفحات المنشورة"
+    }
+  },
+  "forms.noPlacements": {
+    "section": "forms",
+    "description": "Interface text: forms.noPlacements",
+    "placeholders": [],
+    "values": {
+      "en": "This form has no published placements.",
+      "fr": "Ce formulaire ne figure sur aucune page publiée.",
+      "ar": "لا يظهر هذا النموذج في أي صفحة منشورة."
+    }
+  },
+  "forms.firstResults": {
+    "section": "forms",
+    "description": "Interface text: forms.firstResults",
+    "placeholders": [],
+    "values": {
+      "en": "First results",
+      "fr": "Premiers résultats",
+      "ar": "النتائج الأولى"
+    }
+  },
+  "forms.nextResults": {
+    "section": "forms",
+    "description": "Interface text: forms.nextResults",
+    "placeholders": [],
+    "values": {
+      "en": "More results",
+      "fr": "Plus de résultats",
+      "ar": "المزيد من النتائج"
     }
   },
   "forms.field": {
@@ -3901,6 +4020,39 @@
       "es": "La solicitud falló. Revisa los datos o inténtalo de nuevo."
     }
   },
+  "forms.pageChanged": {
+    "section": "forms",
+    "description": "Interface text: forms.pageChanged",
+    "placeholders": [],
+    "values": {
+      "en": "This page changed. Reload it before submitting.",
+      "fr": "Cette page a changé. Rechargez-la avant de répondre.",
+      "ar": "تغيّرت هذه الصفحة. أعد تحميلها قبل الإرسال.",
+      "es": "Esta página ha cambiado. Vuelve a cargarla antes de enviar."
+    }
+  },
+  "forms.unavailable": {
+    "section": "forms",
+    "description": "Interface text: forms.unavailable",
+    "placeholders": [],
+    "values": {
+      "en": "This form is unavailable.",
+      "fr": "Ce formulaire est indisponible.",
+      "ar": "هذا النموذج غير متاح.",
+      "es": "Este formulario no está disponible."
+    }
+  },
+  "forms.withdrawnPublic": {
+    "section": "forms",
+    "description": "Interface text: forms.withdrawnPublic",
+    "placeholders": [],
+    "values": {
+      "en": "This form version was withdrawn.",
+      "fr": "Cette version du formulaire a été retirée.",
+      "ar": "سُحبت هذه النسخة من النموذج.",
+      "es": "Esta versión del formulario se ha retirado."
+    }
+  },
   "seo.heading": {
     "section": "seo",
     "description": "Interface text: seo.heading",
@@ -4076,9 +4228,9 @@
     "description": "Interface text: validation.form_stale",
     "placeholders": [],
     "values": {
-      "en": "Select a current enabled form before publishing.",
-      "fr": "Sélectionnez un formulaire actif avant de publier.",
-      "ar": "اختر نموذجاً مفعّلاً حالياً قبل النشر."
+      "en": "Select an available form version before publishing.",
+      "fr": "Sélectionnez une version de formulaire disponible avant de publier.",
+      "ar": "اختر نسخة متاحة من النموذج قبل النشر."
     }
   },
   "validation.redirects": {

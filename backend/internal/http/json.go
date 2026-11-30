@@ -26,6 +26,7 @@ const (
 	InternalError        ErrorCode = "internal_error"
 	Unavailable          ErrorCode = "unavailable"
 	LessonLocked         ErrorCode = "lesson_locked"
+	FormVersionWithdrawn ErrorCode = "form_version_withdrawn"
 )
 
 type APIError struct {
@@ -38,8 +39,8 @@ type ErrorEnvelope struct {
 	Error APIError `json:"error"`
 }
 
-var statuses = map[ErrorCode]int{BadRequest: 400, Unauthenticated: 401, Forbidden: 403, NotFound: 404, MethodNotAllowed: 405, RevisionConflict: 409, IdempotencyConflict: 409, TooLarge: 413, UnsupportedMediaType: 415, InvalidFields: 422, RateLimited: 429, InternalError: 500, Unavailable: 503, LessonLocked: 403}
-var messages = map[ErrorCode]string{BadRequest: "Malformed request.", Unauthenticated: "Authentication required.", Forbidden: "Access denied.", NotFound: "Resource not found.", MethodNotAllowed: "Method not allowed.", RevisionConflict: "A newer version exists.", IdempotencyConflict: "Operation key already used.", TooLarge: "Request is too large.", UnsupportedMediaType: "JSON content type required.", InvalidFields: "Invalid fields.", RateLimited: "Try again later.", InternalError: "Request failed.", Unavailable: "Service unavailable.", LessonLocked: "Lesson prerequisites are required."}
+var statuses = map[ErrorCode]int{BadRequest: 400, Unauthenticated: 401, Forbidden: 403, NotFound: 404, MethodNotAllowed: 405, RevisionConflict: 409, IdempotencyConflict: 409, FormVersionWithdrawn: 410, TooLarge: 413, UnsupportedMediaType: 415, InvalidFields: 422, RateLimited: 429, InternalError: 500, Unavailable: 503, LessonLocked: 403}
+var messages = map[ErrorCode]string{BadRequest: "Malformed request.", Unauthenticated: "Authentication required.", Forbidden: "Access denied.", NotFound: "Resource not found.", MethodNotAllowed: "Method not allowed.", RevisionConflict: "A newer version exists.", IdempotencyConflict: "Operation key already used.", FormVersionWithdrawn: "This form version has been withdrawn.", TooLarge: "Request is too large.", UnsupportedMediaType: "JSON content type required.", InvalidFields: "Invalid fields.", RateLimited: "Try again later.", InternalError: "Request failed.", Unavailable: "Service unavailable.", LessonLocked: "Lesson prerequisites are required."}
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")

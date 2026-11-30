@@ -14,7 +14,8 @@ import (
 
 var formHTML = template.Must(template.New("lead-form").Parse(`
 <form class="lead-form" method="post" action="/api/v1/public/lead-submit" data-lead-form
- data-accepted="{{.Accepted}}" data-failed="{{.Failed}}">
+ data-accepted="{{.Accepted}}" data-failed="{{.Failed}}" data-unavailable="{{.Unavailable}}"
+ data-withdrawn="{{.Withdrawn}}" data-page-changed="{{.PageChanged}}">
  <fieldset{{if .Preview}} disabled{{end}}>
  <legend dir="auto">{{.Form.Title}}</legend>
  {{range .Form.Fields}}
@@ -44,7 +45,7 @@ func (s *Server) themeLeadForm(ctx context.Context, page *content.PublicContent,
 		return "", nil
 	}
 	def, err := forms.Visible(ctx, domain.Forms.DB, ref)
-	if errors.Is(err, sql.ErrNoRows) {
+	if errors.Is(err, sql.ErrNoRows) || errors.Is(err, forms.ErrWithdrawn) {
 		return "", nil
 	}
 	if err != nil {
@@ -61,6 +62,11 @@ func (s *Server) themeLeadForm(ctx context.Context, page *content.PublicContent,
 		Page                                 *content.PublicContent
 		Preview                              bool
 		Block, Retry, Send, Accepted, Failed string
-	}{def, ref, page, head.Canonical == "", block, retry, label("forms.send"), label("forms.accepted"), label("forms.failed")})
+		Unavailable, Withdrawn, PageChanged  string
+	}{
+		Form: def, Ref: ref, Page: page, Preview: head.Canonical == "", Block: block, Retry: retry,
+		Send: label("forms.send"), Accepted: label("forms.accepted"), Failed: label("forms.failed"),
+		Unavailable: label("forms.unavailable"), Withdrawn: label("forms.withdrawnPublic"), PageChanged: label("forms.pageChanged"),
+	})
 	return template.HTML(output.String()), err
 }

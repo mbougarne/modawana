@@ -20,6 +20,7 @@ import (
 func TestSpanishLandingPageWithLeadFormAndSEO(t *testing.T) {
 	ctx := t.Context()
 	contents, owner := newThemeContent(t)
+	contents.Membership, contents.PublicationHook = contents.AttachMember, contents.CheckPublicationPlan
 	settings := &siteconfig.Service{DB: contents.DB, Files: contents.Files}
 	leadForms := &forms.Service{DB: contents.DB}
 	cfg := config.Config{BaseURL: "https://example.test"}
@@ -30,6 +31,22 @@ func TestSpanishLandingPageWithLeadFormAndSEO(t *testing.T) {
 	a := auth.New(contents.DB, cfg)
 	h := New(Options{Assets: assets, Config: cfg, SiteConfig: settings, Auth: a,
 		Domain: &Domain{Forms: leadForms, SiteConfig: settings, Auth: a, Content: contents}})
+	login, _, _ := storeFixtureLogins(t, contents, owner)
+	ownerRequest := func(method, path string, withCSRF bool, expected int) string {
+		t.Helper()
+		req := httptest.NewRequest(method, cfg.BaseURL+path, nil)
+		req.AddCookie(&http.Cookie{Name: login.cookie, Value: login.token})
+		if withCSRF {
+			req.Header.Set("X-CSRF-Token", storeDigest("csrf:"+login.token))
+			req.Header.Set("Origin", cfg.BaseURL)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		if w.Code != expected {
+			t.Fatalf("%s %s returned %d, expected %d: %s", method, path, w.Code, expected, w.Body.String())
+		}
+		return w.Body.String()
+	}
 	request := func(method, path, origin string, body url.Values, expected int) *httptest.ResponseRecorder {
 		t.Helper()
 		r := httptest.NewRequest(method, cfg.BaseURL+path, strings.NewReader(body.Encode()))
@@ -149,12 +166,26 @@ func TestSpanishLandingPageWithLeadFormAndSEO(t *testing.T) {
 			}
 		}
 	})
+	second := content.DraftInput{ExpectedVersion: &zero, Kind: "page", SourceLocale: "ar", Slug: "ar-contact",
+		Title: "تواصل معنا", BodyFormat: content.BlockBodyFormat, PageBlocks: draft.PageBlocks}
+	secondSaved, err := contents.Save(ctx, owner, "ar-contact", "ar", "", second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondLive, err := contents.ChangePublication(ctx, owner, "ar-contact", "ar", "", "publish",
+		content.Action{ExpectedVersion: &secondSaved.Version, RevisionID: secondSaved.RevisionID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	oldConsent := form.Consent
+	form.Title, form.Consent = "New contact form", "New consent wording"
 	form, err = leadForms.Save(ctx, form)
 	if err != nil || form.Version != 2 {
 		t.Fatal("form update failed", err)
 	}
-	fields.Set("retry", strings.Repeat("2", 32))
-	request("POST", "/api/v1/public/lead-submit", cfg.BaseURL, fields, http.StatusNotFound)
+	if html := request("GET", "/es/pages/contacto", "", nil, 200).Body.String(); !strings.Contains(html, oldConsent) || strings.Contains(html, form.Consent) {
+		t.Fatal("the saved form definition changed the live v1 HTML")
+	}
 	draft.ExpectedVersion = &published.Version
 	draft.PageBlocks = json.RawMessage(strings.ReplaceAll(string(draft.PageBlocks), `"form_version":1`, `"form_version":2`))
 	draft.SEO.NoIndex = true
@@ -176,4 +207,67 @@ func TestSpanishLandingPageWithLeadFormAndSEO(t *testing.T) {
 	if sitemap := request("GET", "/sitemap.xml", "", nil, 200).Body.String(); strings.Contains(sitemap, "/es/pages/contacto") {
 		t.Fatal("noindex page included in sitemap")
 	}
+	const submit = "/api/v1/public/lead-submit"
+	const formPath = "/api/v1/owner/forms/contacto"
+	fields.Set("retry", strings.Repeat("2", 32))
+	if w := request("POST", submit, cfg.BaseURL, fields, http.StatusConflict); !strings.Contains(w.Body.String(), string(RevisionConflict)) {
+		t.Fatal("superseded page revision should ask for reload")
+	}
+	fields.Set("version", "2")
+	fields.Set("revision", next.RevisionID)
+	for range 2 {
+		request("POST", submit, cfg.BaseURL, fields, http.StatusOK)
+	}
+	older := url.Values{"form": {"contacto"}, "version": {"1"}, "locale": {"ar"}, "page": {"ar-contact"},
+		"revision": {secondSaved.RevisionID}, "block": {"contact"}, "retry": {strings.Repeat("3", 32)}, "consent": {"yes"}, "f_email": {"arabic@example.test"}}
+	for range 2 {
+		request("POST", submit, cfg.BaseURL, older, http.StatusOK)
+	}
+	inbox, err = leadForms.Inbox(ctx, "")
+	if err != nil || len(inbox.Items) != 3 {
+		t.Fatalf("one lead per accepted submission: %+v, %v", inbox, err)
+	}
+	expected := map[string]struct {
+		version int64
+		consent string
+	}{"reader@example.test": {1, oldConsent}, "arabic@example.test": {1, oldConsent}, "other@example.test": {2, form.Consent}}
+	for _, lead := range inbox.Items {
+		want := expected[lead.Values["email"]]
+		if lead.Version != want.version || lead.Consent != want.consent {
+			t.Fatalf("incorrect stored form version or consent: %+v", lead)
+		}
+		delete(expected, lead.Values["email"])
+	}
+	request("GET", formPath+"/placements", "", nil, http.StatusUnauthorized)
+	placements := ownerRequest("GET", formPath+"/placements", false, http.StatusOK)
+	for _, part := range []string{`"locale":"ar"`, `"versions":[1]`, `"locale":"es"`, `"versions":[2]`} {
+		if !strings.Contains(placements, part) {
+			t.Fatalf("published placement report is missing %s: %s", part, placements)
+		}
+	}
+	if versions := ownerRequest("GET", formPath+"/versions?before=2", false, http.StatusOK); !strings.Contains(versions, `"version":1`) || strings.Contains(versions, `"version":2`) {
+		t.Fatal("version cursor did not select the older version", versions)
+	}
+	ownerRequest("PUT", formPath+"/withdrawals/1", false, http.StatusForbidden)
+	for range 2 {
+		ownerRequest("PUT", formPath+"/withdrawals/1", true, http.StatusOK)
+	}
+	if versions := ownerRequest("GET", formPath+"/versions", false, http.StatusOK); !strings.Contains(versions, `"withdrawn":true`) {
+		t.Fatal("withdrawn version missing from history", versions)
+	}
+	if html := request("GET", "/ar/pages/ar-contact", "", nil, 200).Body.String(); strings.Contains(html, "data-lead-form") {
+		t.Fatal("withdrawn form was still rendered")
+	}
+	request("POST", submit, cfg.BaseURL, older, http.StatusOK)
+	older.Set("retry", strings.Repeat("4", 32))
+	if w := request("POST", submit, cfg.BaseURL, older, http.StatusGone); !strings.Contains(w.Body.String(), string(FormVersionWithdrawn)) {
+		t.Fatal("withdrawn version should reject new submissions")
+	}
+	fields.Set("retry", strings.Repeat("5", 32))
+	request("POST", submit, cfg.BaseURL, fields, http.StatusOK)
+	if _, err := contents.ChangePublication(ctx, owner, "ar-contact", "ar", "", "unpublish",
+		content.Action{ExpectedVersion: &secondLive.Version, RevisionID: secondLive.RevisionID}); err != nil {
+		t.Fatal(err)
+	}
+	request("POST", submit, cfg.BaseURL, older, http.StatusNotFound)
 }

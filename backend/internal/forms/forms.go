@@ -17,6 +17,7 @@ import (
 var ErrInvalid = errors.New("invalid lead form")
 var ErrConflict = errors.New("lead submission key conflict")
 var ErrLimited = errors.New("lead submission limit exceeded")
+var ErrWithdrawn = errors.New("lead form version withdrawn")
 
 var keyPattern = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,63}$`)
 
@@ -42,9 +43,10 @@ type Definition struct {
 }
 
 type Form struct {
-	Key     string `json:"key"`
-	Version int64  `json:"version"`
-	Enabled bool   `json:"enabled"`
+	Key       string `json:"key"`
+	Version   int64  `json:"version"`
+	Enabled   bool   `json:"enabled"`
+	Withdrawn bool   `json:"withdrawn,omitempty"`
 	Definition
 }
 
@@ -60,10 +62,16 @@ func Visible(ctx context.Context, q reader, ref Reference) (Definition, error) {
 		return out, ErrInvalid
 	}
 	var raw []byte
-	err := q.QueryRowContext(ctx, `SELECT r.definition FROM lead_forms f JOIN lead_form_versions r
-		ON r.form_key=f.key AND r.version=f.version WHERE f.key=? AND f.version=? AND f.enabled=1`, ref.Key, ref.Version).Scan(&raw)
+	var withdrawn bool
+	err := q.QueryRowContext(ctx, `SELECT r.definition,w.version IS NOT NULL FROM lead_forms f
+		JOIN lead_form_versions r ON r.form_key=f.key
+		LEFT JOIN lead_form_withdrawals w ON w.form_key=r.form_key AND w.version=r.version
+		WHERE f.key=? AND r.version=? AND f.enabled=1`, ref.Key, ref.Version).Scan(&raw, &withdrawn)
 	if err != nil {
 		return out, err
+	}
+	if withdrawn {
+		return out, ErrWithdrawn
 	}
 	return out, json.Unmarshal(raw, &out)
 }
@@ -128,6 +136,7 @@ func (s *Service) Save(ctx context.Context, in Form) (Form, error) {
 		}
 	}
 	in.Version++
+	in.Withdrawn = false
 	if _, err := tx.ExecContext(ctx, `INSERT INTO lead_forms(key,version,enabled) VALUES(?,?,?)
 		ON CONFLICT(key) DO UPDATE SET version=excluded.version,enabled=excluded.enabled`, in.Key, in.Version, in.Enabled); err != nil {
 		return Form{}, err
@@ -139,8 +148,9 @@ func (s *Service) Save(ctx context.Context, in Form) (Form, error) {
 }
 
 func (s *Service) List(ctx context.Context) ([]Form, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT f.key,f.version,f.enabled,r.definition FROM lead_forms f
-		JOIN lead_form_versions r ON r.form_key=f.key AND r.version=f.version ORDER BY f.key`)
+	rows, err := s.DB.QueryContext(ctx, `SELECT f.key,f.version,f.enabled,w.version IS NOT NULL,r.definition FROM lead_forms f
+		JOIN lead_form_versions r ON r.form_key=f.key AND r.version=f.version
+		LEFT JOIN lead_form_withdrawals w ON w.form_key=r.form_key AND w.version=r.version ORDER BY f.key`)
 	if err != nil {
 		return nil, err
 	}
@@ -149,7 +159,7 @@ func (s *Service) List(ctx context.Context) ([]Form, error) {
 	for rows.Next() {
 		var form Form
 		var raw []byte
-		if err := rows.Scan(&form.Key, &form.Version, &form.Enabled, &raw); err != nil {
+		if err := rows.Scan(&form.Key, &form.Version, &form.Enabled, &form.Withdrawn, &raw); err != nil {
 			return nil, err
 		}
 		if err := json.Unmarshal(raw, &form.Definition); err != nil {

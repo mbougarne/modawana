@@ -16,9 +16,23 @@ export interface LeadForm {
   title: string;
   version: number;
   enabled: boolean;
+  withdrawn?: boolean;
   consent: string;
   retention_days: number;
   fields: FormField[];
+}
+
+export interface FormVersion {
+  version: number;
+  title: string;
+  withdrawn: boolean;
+}
+
+export interface FormPlacement {
+  key: string;
+  locale: Locale;
+  title: string;
+  versions: number[];
 }
 
 export interface Lead {

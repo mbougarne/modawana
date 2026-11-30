@@ -6766,6 +6766,245 @@
         }
       }
     },
+    "/api/v1/owner/forms/{key}/versions": {
+      "get": {
+        "summary": "List immutable form versions / اعرض نسخ النموذج الثابتة",
+        "security": [
+          {
+            "ownerCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Newest versions first / النسخ الأحدث أولًا",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "version": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "withdrawn": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "version",
+                          "title",
+                          "withdrawn"
+                        ]
+                      }
+                    },
+                    "next": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Owner session required / تتطلّب جلسة المالك"
+          },
+          "422": {
+            "description": "Invalid filter / مرشّح غير صالح"
+          }
+        }
+      }
+    },
+    "/api/v1/owner/forms/{key}/placements": {
+      "get": {
+        "summary": "Find published page languages and the form versions they use / اعرض لغات الصفحات المنشورة ونسخ النموذج المستخدمة فيها",
+        "security": [
+          {
+            "ownerCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matches in this batch. Follow next when present, including empty batches. / المطابقات في هذه الدفعة. اتبع next عند توفره حتى لو كانت الدفعة فارغة.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "locale": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "versions": {
+                            "type": "array",
+                            "items": {
+                              "type": "integer",
+                              "minimum": 1
+                            }
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "locale",
+                          "title",
+                          "versions"
+                        ]
+                      }
+                    },
+                    "next": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Owner session required / تتطلّب جلسة المالك"
+          },
+          "404": {
+            "description": "Unknown form / نموذج غير معروف"
+          },
+          "422": {
+            "description": "Invalid filter / مرشّح غير صالح"
+          }
+        }
+      }
+    },
+    "/api/v1/owner/forms/{key}/withdrawals/{version}": {
+      "put": {
+        "summary": "Permanently withdraw one form version / اسحب نسخة واحدة من النموذج نهائيًا",
+        "security": [
+          {
+            "ownerCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Version withdrawn (also returned for retries) / سُحبت النسخة، ويُعاد التأكيد عند إعادة المحاولة",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "withdrawn": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "withdrawn"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Owner session required / تتطلّب جلسة المالك"
+          },
+          "403": {
+            "description": "Owner write protection failed / تعذّر التحقق من إذن الكتابة للمالك"
+          },
+          "404": {
+            "description": "Unknown version / نسخة غير معروفة"
+          }
+        }
+      }
+    },
     "/api/v1/owner/leads": {
       "get": {
         "summary": "Read a page of unexpired leads",
@@ -7026,7 +7265,10 @@
             "description": "Published form binding unavailable"
           },
           "409": {
-            "description": "Idempotency key was used with different fields"
+            "description": "The page revision changed, or the idempotency key was used with different fields / تغيّرت مراجعة الصفحة أو أُعيد استخدام مفتاح الطلب مع حقول مختلفة"
+          },
+          "410": {
+            "description": "The bound form version was withdrawn / سُحبت النسخة المرتبطة من النموذج"
           },
           "413": {
             "description": "Body too large"
@@ -11742,7 +11984,8 @@
                   "rate_limited",
                   "internal_error",
                   "unavailable",
-                  "lesson_locked"
+                  "lesson_locked",
+                  "form_version_withdrawn"
                 ]
               },
               "message": {
@@ -15554,6 +15797,10 @@
           },
           "enabled": {
             "type": "boolean"
+          },
+          "withdrawn": {
+            "type": "boolean",
+            "description": "The current version was withdrawn / سُحبت النسخة الحالية"
           },
           "title": {
             "type": "string",

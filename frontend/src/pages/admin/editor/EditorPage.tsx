@@ -134,6 +134,10 @@ export function EditorPage({ csrf }: { csrf: string }) {
         return;
       }
       const blockIssue = e.fields.find((field) => field.path === 'page_blocks');
+      if (blockIssue?.code === 'form_stale') {
+        setNotice('validation.form_stale');
+        return;
+      }
       if (
         blockIssue?.code === 'page_block_unavailable' ||
         blockIssue?.code === 'page_block_media'
@@ -674,6 +678,7 @@ export function EditorPage({ csrf }: { csrf: string }) {
             notice === 'editor.pathRequired' ||
             notice.startsWith('request.') ||
             notice.startsWith('pageBlocks.') ||
+            notice.startsWith('validation.') ||
             notice === 'owner.failed' ||
             notice === 'config.conflict' ||
             notice === 'owner.reviewRequired' ||

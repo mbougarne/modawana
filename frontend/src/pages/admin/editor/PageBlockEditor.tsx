@@ -46,7 +46,7 @@ export function PageBlockEditor({
   const [picker, setPicker] = useState('');
   const formCatalog = useResource<LeadForm[]>(formsURL);
   const forms = Array.isArray(formCatalog.data)
-    ? formCatalog.data.filter((form) => form.enabled)
+    ? formCatalog.data.filter((form) => form.enabled && !form.withdrawn)
     : [];
   const nextFocus = useRef('');
   useLayoutEffect(() => {
@@ -249,12 +249,17 @@ function BlockList({ blocks, forms, onChange, level, full, locale, focus, pickIm
                           value={block.properties.form_key + ':' + block.properties.form_version}
                           disabled
                         >
-                          {t('forms.stale')}
+                          {typeof block.properties.form_version === 'number'
+                            ? t('forms.boundVersion', {
+                                key: String(block.properties.form_key),
+                                n: block.properties.form_version,
+                              })
+                            : t('forms.stale')}
                         </option>
                       )}
                       {forms.map((item) => (
                         <option value={item.key + ':' + item.version} key={item.key}>
-                          {item.title}
+                          {item.title} · {t('forms.version', { n: item.version })}
                         </option>
                       ))}
                     </select>
