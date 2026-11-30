@@ -3,7 +3,7 @@ import { Field, Button } from '../../../../ui/src/components/primitives';
 import { useI18n } from '../../../../ui/src/i18n/I18nProvider';
 import { useFieldIssue } from '../configuration/ValidationIssues';
 
-type Choice = { key: string; title: string; kind: string; version: number };
+type Choice = { key: string; title: string; kind: string; version: number; revision_id?: string };
 
 export function ReferencePicker({
   label,
@@ -16,6 +16,7 @@ export function ReferencePicker({
   excludeKeys = [],
   disabled = false,
   selectionOnly = false,
+  clearOnSelect = false,
   onChange,
 }: {
   label: string;
@@ -31,12 +32,14 @@ export function ReferencePicker({
     | 'docs_item'
     | 'page'
     | 'resource_content'
-    | 'published_page';
+    | 'published_page'
+    | 'site_candidate';
   locale: string;
   collectionKey?: string;
   excludeKeys?: string[];
   disabled?: boolean;
   selectionOnly?: boolean;
+  clearOnSelect?: boolean;
   onChange: (key: string, choice?: Choice) => void;
 }) {
   const { t } = useI18n();
@@ -125,7 +128,7 @@ export function ReferencePicker({
   }, [identity, open, attempt]);
   const data = result?.identity === identity ? result : undefined;
   function choose(choice: Choice) {
-    setQuery(choice.key);
+    setQuery(clearOnSelect ? '' : choice.key);
     onChange(choice.key, choice);
     input.current?.focus();
     setOpen(false);

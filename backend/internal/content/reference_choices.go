@@ -6,10 +6,11 @@ import (
 )
 
 type ReferenceChoice struct {
-	Key     string `json:"key"`
-	Title   string `json:"title"`
-	Kind    string `json:"kind"`
-	Version int64  `json:"version"`
+	Key      string `json:"key"`
+	Title    string `json:"title"`
+	Kind     string `json:"kind"`
+	Version  int64  `json:"version"`
+	Revision string `json:"revision_id,omitempty"`
 }
 type ReferencePage struct {
 	Items []ReferenceChoice `json:"items"`
@@ -38,6 +39,16 @@ func (s *Service) ReferenceChoices(ctx context.Context, locale, kind, search, co
 			WHERE (?='resource_content' OR i.kind='page') AND instr(lower(i.key||' '||r.title),lower(?))>0
 			ORDER BY (i.key=?) DESC,i.key LIMIT 6`
 		args = []any{locale, kind, search, search}
+	} else if kind == "site_candidate" {
+		if collection != "" {
+			return out, ErrInvalid
+		}
+		query = `SELECT i.key,r.title,i.kind,v.version,r.id FROM content_items i
+			JOIN content_versions v ON v.item_id=i.id AND v.locale=?
+			JOIN revisions r ON r.id=v.draft_revision_id AND r.version_id=v.id
+			WHERE i.kind IN ('article','page') AND instr(lower(i.key||' '||r.title),lower(?))>0
+			ORDER BY i.key LIMIT 6`
+		args = []any{locale, search}
 	} else if kind == "published_page" {
 		if collection != "" {
 			return out, ErrInvalid
@@ -58,14 +69,14 @@ func (s *Service) ReferenceChoices(ctx context.Context, locale, kind, search, co
 	} else if kind != "learning" && kind != "docs" {
 		return out, ErrInvalid
 	}
-	if len(exclude) > 0 && (kind == "learning_item" || kind == "docs_item") {
+	if len(exclude) > 0 && (kind == "learning_item" || kind == "docs_item" || kind == "site_candidate") {
 		for _, key := range exclude {
 			if !keyPattern.MatchString(key) {
 				return out, ErrInvalid
 			}
 			args = append(args, key)
 		}
-		query = strings.Replace(query, " ORDER BY i.key", " AND i.key NOT IN ("+strings.TrimSuffix(strings.Repeat("?,", len(exclude)), ",")+") ORDER BY i.key", 1)
+		query = strings.Replace(query, "ORDER BY i.key", "AND i.key NOT IN ("+strings.TrimSuffix(strings.Repeat("?,", len(exclude)), ",")+") ORDER BY i.key", 1)
 	}
 	rows, err := s.DB.QueryContext(ctx, query, args...)
 	if err != nil {
@@ -74,7 +85,11 @@ func (s *Service) ReferenceChoices(ctx context.Context, locale, kind, search, co
 	defer rows.Close()
 	for rows.Next() {
 		var item ReferenceChoice
-		if err = rows.Scan(&item.Key, &item.Title, &item.Kind, &item.Version); err != nil {
+		columns := []any{&item.Key, &item.Title, &item.Kind, &item.Version}
+		if kind == "site_candidate" {
+			columns = append(columns, &item.Revision)
+		}
+		if err = rows.Scan(columns...); err != nil {
 			return out, err
 		}
 		out.Items = append(out.Items, item)

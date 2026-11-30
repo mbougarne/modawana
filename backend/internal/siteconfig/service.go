@@ -211,16 +211,20 @@ func (s *Service) validateRefs(ctx context.Context, q query, kind string, b, pre
 	return nil
 }
 func (s *Service) Preview(ctx context.Context, kind string, in Input) (Preview, error) {
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return Preview{}, err
+	}
+	defer tx.Rollback()
+	return s.PreviewIn(ctx, tx, kind, in)
+}
+
+func (s *Service) PreviewIn(ctx context.Context, tx *sql.Tx, kind string, in Input) (Preview, error) {
 	var out Preview
 	b, refs, e := validate(kind, in.Snapshot)
 	if e != nil {
 		return out, e
 	}
-	tx, e := s.DB.BeginTx(ctx, nil)
-	if e != nil {
-		return out, e
-	}
-	defer tx.Rollback()
 	d, e := get(ctx, tx, kind)
 	if e != nil {
 		return out, e
@@ -243,7 +247,25 @@ func (s *Service) Preview(ctx context.Context, kind string, in Input) (Preview, 
 	return Preview{Document: d, Required: req, Stale: stale}, nil
 }
 func (s *Service) Apply(ctx context.Context, owner, kind string, in Input) (Document, error) {
-	out := Document{}
+	var out Document
+	err := s.Files.Exclusive(ctx, func() error {
+		tx, err := s.DB.BeginTx(ctx, nil)
+		if err != nil {
+			return err
+		}
+		defer tx.Rollback()
+		out, err = s.ApplyIn(ctx, tx, owner, kind, in)
+		if err != nil {
+			return err
+		}
+		return tx.Commit()
+	})
+	return out, err
+}
+
+// ApplyIn applies one document inside the caller's file lock and transaction.
+func (s *Service) ApplyIn(ctx context.Context, tx *sql.Tx, owner, kind string, in Input) (Document, error) {
+	var out Document
 	b, refs, e := validate(kind, in.Snapshot)
 	if e != nil {
 		return out, e
@@ -251,106 +273,94 @@ func (s *Service) Apply(ctx context.Context, owner, kind string, in Input) (Docu
 	if in.ExpectedVersion == nil || *in.ExpectedVersion < 0 || len(in.Reviews) > 3000 {
 		return out, ErrInvalid
 	}
-	e = s.Files.Exclusive(ctx, func() error {
-		tx, e := s.DB.BeginTx(ctx, nil)
-		if e != nil {
-			return e
+	d, e := get(ctx, tx, kind)
+	if e != nil {
+		return out, e
+	}
+	if d.Version != *in.ExpectedVersion {
+		return out, db.ErrVersionConflict
+	}
+	if e = s.validateTheme(ctx, tx, kind, b); e != nil {
+		return out, e
+	}
+	if e = s.validateRefs(ctx, tx, kind, b, d.Snapshot, refs); e != nil {
+		return out, e
+	}
+	old, e := reviews(ctx, tx, d.RevisionID)
+	if e != nil {
+		return out, e
+	}
+	req, retain, stale := requirements(kind, b, old)
+	confirmed := map[string]Review{}
+	for _, r := range in.Reviews {
+		if _, exists := confirmed[reviewKey(r)]; exists {
+			return out, ErrInvalid
 		}
-		defer tx.Rollback()
-		d, e := get(ctx, tx, kind)
-		if e != nil {
-			return e
+		confirmed[reviewKey(r)] = r
+	}
+	for _, r := range req {
+		if confirmed[reviewKey(r.Review)] != r.Review {
+			return out, ErrReview
 		}
-		if d.Version != *in.ExpectedVersion {
-			return db.ErrVersionConflict
-		}
-		if e = s.validateTheme(ctx, tx, kind, b); e != nil {
-			return e
-		}
-		if e = s.validateRefs(ctx, tx, kind, b, d.Snapshot, refs); e != nil {
-			return e
-		}
-		old, e := reviews(ctx, tx, d.RevisionID)
-		if e != nil {
-			return e
-		}
-		req, retain, stale := requirements(kind, b, old)
-		confirmed := map[string]Review{}
-		for _, r := range in.Reviews {
-			if _, exists := confirmed[reviewKey(r)]; exists {
-				return ErrInvalid
+		retain = append(retain, r.Review)
+	}
+	for _, r := range stale {
+		if supplied, ok := confirmed[reviewKey(r.Review)]; ok {
+			if supplied != r.Review {
+				return out, ErrReview
 			}
-			confirmed[reviewKey(r)] = r
-		}
-		for _, r := range req {
-			if confirmed[reviewKey(r.Review)] != r.Review {
-				return ErrReview
-			}
-			retain = append(retain, r.Review)
-		}
-		for _, r := range stale {
-			if supplied, ok := confirmed[reviewKey(r.Review)]; ok {
-				if supplied != r.Review {
-					return ErrReview
-				}
-				for i, old := range retain {
-					if reviewKey(old) == reviewKey(r.Review) {
-						retain[i] = r.Review
-					}
+			for i, old := range retain {
+				if reviewKey(old) == reviewKey(r.Review) {
+					retain[i] = r.Review
 				}
 			}
 		}
-		var docID string
-		if d.Version == 0 {
-			docID, e = db.NewID()
-			if e != nil {
-				return e
-			}
-			_, e = tx.ExecContext(ctx, "INSERT INTO config_documents(id,kind) VALUES(?,?)", docID, kind)
-			if e != nil {
-				return e
-			}
-		} else if e = tx.QueryRowContext(ctx, "SELECT id FROM config_documents WHERE kind=?", kind).Scan(&docID); e != nil {
-			return e
-		}
-		id, e := db.NewID()
+	}
+	var docID string
+	if d.Version == 0 {
+		docID, e = db.NewID()
 		if e != nil {
-			return e
+			return out, e
 		}
-		_, e = tx.ExecContext(ctx, `INSERT INTO config_revisions(id,document_id,snapshot_json,schema_version,colour_algorithm_version,created_by) VALUES(?,?,?,1,1,?)`, id, docID, string(b), owner)
+		_, e = tx.ExecContext(ctx, "INSERT INTO config_documents(id,kind) VALUES(?,?)", docID, kind)
 		if e != nil {
-			return e
+			return out, e
 		}
-		for _, r := range refs {
-			if r.ID == "" {
-				continue
-			}
-			if _, e = tx.ExecContext(ctx, "INSERT INTO config_revision_media(revision_id,media_id,role,public) VALUES(?,?,?,?)", id, r.ID, r.Purpose, r.Public); e != nil {
-				return e
-			}
+	} else if e = tx.QueryRowContext(ctx, "SELECT id FROM config_documents WHERE kind=?", kind).Scan(&docID); e != nil {
+		return out, e
+	}
+	id, e := db.NewID()
+	if e != nil {
+		return out, e
+	}
+	_, e = tx.ExecContext(ctx, `INSERT INTO config_revisions(id,document_id,snapshot_json,schema_version,colour_algorithm_version,created_by) VALUES(?,?,?,1,1,?)`, id, docID, string(b), owner)
+	if e != nil {
+		return out, e
+	}
+	for _, r := range refs {
+		if r.ID == "" {
+			continue
 		}
-		for _, r := range retain {
-			if _, e = tx.ExecContext(ctx, `INSERT INTO config_translation_reviews(revision_id,field_path,locale,source_hash,value_hash,reviewed_by) VALUES(?,?,?,?,?,?)`, id, r.Path, r.Locale, r.SourceHash, r.ValueHash, owner); e != nil {
-				return e
-			}
+		if _, e = tx.ExecContext(ctx, "INSERT INTO config_revision_media(revision_id,media_id,role,public) VALUES(?,?,?,?)", id, r.ID, r.Purpose, r.Public); e != nil {
+			return out, e
 		}
-		if _, e = tx.ExecContext(ctx, "UPDATE config_documents SET version=?,applied_revision_id=? WHERE id=?", d.Version+1, id, docID); e != nil {
-			return e
+	}
+	for _, r := range retain {
+		if _, e = tx.ExecContext(ctx, `INSERT INTO config_translation_reviews(revision_id,field_path,locale,source_hash,value_hash,reviewed_by) VALUES(?,?,?,?,?,?)`, id, r.Path, r.Locale, r.SourceHash, r.ValueHash, owner); e != nil {
+			return out, e
 		}
-		audit, e := db.NewID()
-		if e != nil {
-			return e
-		}
-		if _, e = tx.ExecContext(ctx, "INSERT INTO config_audit(id,revision_id,actor_id) VALUES(?,?,?)", audit, id, owner); e != nil {
-			return e
-		}
-		if e = tx.Commit(); e != nil {
-			return e
-		}
-		out = Document{kind, d.Version + 1, id, b}
-		return nil
-	})
-	return out, e
+	}
+	if _, e = tx.ExecContext(ctx, "UPDATE config_documents SET version=?,applied_revision_id=? WHERE id=?", d.Version+1, id, docID); e != nil {
+		return out, e
+	}
+	audit, e := db.NewID()
+	if e != nil {
+		return out, e
+	}
+	if _, e = tx.ExecContext(ctx, "INSERT INTO config_audit(id,revision_id,actor_id) VALUES(?,?,?)", audit, id, owner); e != nil {
+		return out, e
+	}
+	return Document{kind, d.Version + 1, id, b}, nil
 }
 
 type HistoryEntry struct {

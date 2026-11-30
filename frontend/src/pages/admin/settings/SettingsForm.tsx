@@ -18,12 +18,14 @@ export function SettingsForm({
   onCSRF,
   onChange,
   csrf,
+  sitePreview = false,
 }: {
   value: SiteSettings;
   savedTheme?: PublicThemeID;
   onCSRF: (csrf: string) => void;
   onChange: (s: SiteSettings) => void;
   csrf: string;
+  sitePreview?: boolean;
 }) {
   const { t, locale } = useI18n();
   const { theme } = useOwnerAppearanceContext();
@@ -41,7 +43,7 @@ export function SettingsForm({
     /* Invalid colours are explained by preview validation. */
   }
   return (
-    <div className="config-editor-layout config-settings-editor">
+    <div className={sitePreview ? undefined : 'config-editor-layout config-settings-editor'}>
       <div className="config-edit-controls">
         <PublicLanguageSettings
           value={s.public_locales}
@@ -95,7 +97,7 @@ export function SettingsForm({
             onChange={(v) => change('favicon_media_id', v)}
           />
         </Section>
-        {theme === 'classic' && (
+        {!sitePreview && theme === 'classic' && (
           <PublicThemeSettings
             value={s.public_theme}
             saved={savedTheme}
@@ -119,68 +121,70 @@ export function SettingsForm({
             ))}
           </ul>
         </Section>
-        {theme === 'classic' && <MenuSettings value={s} onChange={onChange} />}
+        {!sitePreview && theme === 'classic' && <MenuSettings value={s} onChange={onChange} />}
       </div>
-      <aside
-        className="config-panel config-live-preview"
-        aria-label={t('config.livePreview')}
-        tabIndex={0}
-      >
-        <div className="config-preview-heading">
-          <h2>{t('config.livePreview')}</h2>
-          <div className="config-preview-actions">
-            {(['light', 'dark'] as const).map((theme) => (
-              <button
-                key={theme}
-                type="button"
-                className="vb-btn vb-btn-secondary vb-btn-sm"
-                aria-pressed={previewTheme === theme}
-                onClick={() => setPreviewTheme(theme)}
-              >
-                {t('config.' + theme)}
-              </button>
-            ))}
-          </div>
-        </div>
-        {derived && (
-          <>
-            <style
-              nonce={document.querySelector<HTMLMetaElement>('meta[name="csp-nonce"]')?.content}
-            >
-              {(['light', 'dark'] as const)
-                .map(
-                  (theme) =>
-                    `#${id}-${theme}{${Object.entries(derived[theme])
-                      .map(([k, v]) => `--${k}:${v};`)
-                      .join('')}}`,
-                )
-                .join('')}
-            </style>
-            <div className="config-preview-pair">
-              {([previewTheme] as const).map((theme) => (
-                <div
+      {!sitePreview && (
+        <aside
+          className="config-panel config-live-preview"
+          aria-label={t('config.livePreview')}
+          tabIndex={0}
+        >
+          <div className="config-preview-heading">
+            <h2>{t('config.livePreview')}</h2>
+            <div className="config-preview-actions">
+              {(['light', 'dark'] as const).map((theme) => (
+                <button
                   key={theme}
-                  id={id + '-' + theme}
-                  className="config-brand-preview"
-                  data-theme={theme}
+                  type="button"
+                  className="vb-btn vb-btn-secondary vb-btn-sm"
+                  aria-pressed={previewTheme === theme}
+                  onClick={() => setPreviewTheme(theme)}
                 >
-                  <Logo brand={siteBrand(s)} href={'/' + locale} />
-                  {data?.profile && (
-                    <ProfilePreview value={data.profile} locale={locale} monogram={s.monogram} />
-                  )}
-                  <button className="vb-btn vb-btn-primary" type="button">
-                    {t('config.sampleButton')}
-                  </button>
-                  <p>
-                    <a href="#contrast">{t('config.sampleLink')}</a>
-                  </p>
-                  <span className="vb-sticker">{t('config.sampleTag')}</span>
-                </div>
+                  {t('config.' + theme)}
+                </button>
               ))}
             </div>
-          </>
-        )}
-      </aside>
+          </div>
+          {derived && (
+            <>
+              <style
+                nonce={document.querySelector<HTMLMetaElement>('meta[name="csp-nonce"]')?.content}
+              >
+                {(['light', 'dark'] as const)
+                  .map(
+                    (theme) =>
+                      `#${id}-${theme}{${Object.entries(derived[theme])
+                        .map(([k, v]) => `--${k}:${v};`)
+                        .join('')}}`,
+                  )
+                  .join('')}
+              </style>
+              <div className="config-preview-pair">
+                {([previewTheme] as const).map((theme) => (
+                  <div
+                    key={theme}
+                    id={id + '-' + theme}
+                    className="config-brand-preview"
+                    data-theme={theme}
+                  >
+                    <Logo brand={siteBrand(s)} href={'/' + locale} />
+                    {data?.profile && (
+                      <ProfilePreview value={data.profile} locale={locale} monogram={s.monogram} />
+                    )}
+                    <button className="vb-btn vb-btn-primary" type="button">
+                      {t('config.sampleButton')}
+                    </button>
+                    <p>
+                      <a href="#contrast">{t('config.sampleLink')}</a>
+                    </p>
+                    <span className="vb-sticker">{t('config.sampleTag')}</span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </aside>
+      )}
     </div>
   );
 }

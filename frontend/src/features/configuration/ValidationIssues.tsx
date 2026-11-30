@@ -15,7 +15,10 @@ export function useFieldIssue(path?: string) {
   } as const;
 }
 const fields: Record<string, string> = {
+  banner_enabled: 'bannerEnabled',
+
   reviews: 'review',
+  selections: 'selectedRevisions',
   logo_mode: 'logoMode',
   public_theme: 'publicTheme',
   public_locales: 'publicLanguages',
@@ -37,6 +40,10 @@ const fields: Record<string, string> = {
   links: 'links',
   experience: 'experience',
 };
+
+export function configFieldLabel(path: string) {
+  return 'config.' + (fields[path] || path);
+}
 
 export function ValidationIssues({
   issues,
@@ -81,7 +88,7 @@ export function ValidationIssues({
     }
     const nested =
       /^(now|links|experience|header_menu|footer_menu)$/.test(root) && /^\d+$/.test(parts[1] || '');
-    const labels = [t('config.' + (fields[root] || root))];
+    const labels = [t(configFieldLabel(root))];
     if (nested) {
       labels.push(t('config.row', { n: Number(parts[1]) + 1 }));
     }

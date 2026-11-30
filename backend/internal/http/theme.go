@@ -78,7 +78,7 @@ func (s *Server) renderThemed(ctx context.Context, r *http.Request, page content
 	}
 	head.Boot = ""
 	head.Scripts = nil
-	if page.Kind != "article" {
+	if !head.SitePreview && page.Kind != "article" {
 		if s.addThemeIsland(&head, "public-controls") {
 			view.ThemeLabel = label("nav.theme")
 		}
@@ -86,7 +86,7 @@ func (s *Server) renderThemed(ctx context.Context, r *http.Request, page content
 			view.Footer.Links = append(view.Footer.Links, theme.Link{Label: label("public.owner"), URL: "/" + locale + "/admin"})
 		}
 	}
-	if needsReaderIsland(page) {
+	if !head.SitePreview && needsReaderIsland(page) {
 		if s.addThemeIsland(&head, "reader-learning") && len(settings.Labels) > 0 {
 			raw, err := json.Marshal(settings.Labels)
 			if err != nil {

@@ -36,6 +36,10 @@ const ConfigPage = lazy(() =>
   import('./features/configuration/ConfigPage').then((m) => ({ default: m.ConfigPage })),
 );
 
+const SitePreviewPage = lazy(() =>
+  import('./features/configuration/SitePreviewPage').then((m) => ({ default: m.SitePreviewPage })),
+);
+
 function LoginAlias() {
   const { locale } = useParams();
   const chosen = isLocale(locale) ? locale : 'en';
@@ -47,6 +51,7 @@ function LocaleRoot({
   staff = false,
   oauth = false,
   preview = false,
+  sitePreview = false,
   config,
   owner,
 }: {
@@ -54,6 +59,7 @@ function LocaleRoot({
   staff?: boolean;
   oauth?: boolean;
   preview?: boolean;
+  sitePreview?: boolean;
   config?: ConfigKind | 'themes' | 'menus';
   owner?:
     | 'posts'
@@ -87,6 +93,8 @@ function LocaleRoot({
           <OwnerArea key={owner} page={owner} />
         ) : config && valid ? (
           <ConfigPage key={config} page={config} />
+        ) : sitePreview && valid ? (
+          <SitePreviewPage key={chosen} />
         ) : preview && valid ? (
           <PreviewPage />
         ) : auth && valid ? (
@@ -127,6 +135,7 @@ const router = createBrowserRouter(
       <Route path="/:locale/admin/forms" element={<LocaleRoot owner="forms" />} />
       <Route path="/:locale/admin/plugins" element={<LocaleRoot owner="plugins" />} />
       <Route path="/:locale/admin/media" element={<LocaleRoot owner="media" />} />
+      <Route path="/:locale/admin/site-preview" element={<LocaleRoot sitePreview />} />
       <Route path="/:locale/admin/oauth" element={<LocaleRoot oauth />} />
       <Route path="/:locale/admin/security" element={<LocaleRoot auth />} />
       <Route path="/:locale/admin/preview/:key/:contentLocale" element={<LocaleRoot preview />} />

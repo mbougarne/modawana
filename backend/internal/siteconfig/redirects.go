@@ -87,13 +87,17 @@ func validateRedirectSources(ctx context.Context, q query, rules []Redirect) err
 }
 
 func (s *Service) RedirectTarget(ctx context.Context, from string) (string, error) {
-	doc, err := s.Get(ctx, "site")
-	if err != nil {
-		return "", err
-	}
 	var site Site
-	if err := json.Unmarshal(doc.Snapshot, &site); err != nil {
-		return "", err
+	if proposal, ok := visibleSite(ctx); ok {
+		site = proposal.Site
+	} else {
+		doc, err := s.Get(ctx, "site")
+		if err != nil {
+			return "", err
+		}
+		if err := json.Unmarshal(doc.Snapshot, &site); err != nil {
+			return "", err
+		}
 	}
 	for _, rule := range site.Redirects {
 		if rule.From == from {
