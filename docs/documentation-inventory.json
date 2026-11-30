@@ -397,6 +397,56 @@
       "companion": "docs/passkey-access.ar.md"
     },
     {
+      "path": "docs/phase-3/architecture.ar.md",
+      "coverage": "ar",
+      "companion": "docs/phase-3/architecture.md"
+    },
+    {
+      "path": "docs/phase-3/architecture.md",
+      "coverage": "en",
+      "companion": "docs/phase-3/architecture.ar.md"
+    },
+    {
+      "path": "docs/phase-3/backlog.ar.md",
+      "coverage": "ar",
+      "companion": "docs/phase-3/backlog.md"
+    },
+    {
+      "path": "docs/phase-3/backlog.md",
+      "coverage": "en",
+      "companion": "docs/phase-3/backlog.ar.md"
+    },
+    {
+      "path": "docs/phase-3/editorial.ar.md",
+      "coverage": "ar",
+      "companion": "docs/phase-3/editorial.md"
+    },
+    {
+      "path": "docs/phase-3/editorial.md",
+      "coverage": "en",
+      "companion": "docs/phase-3/editorial.ar.md"
+    },
+    {
+      "path": "docs/phase-3/modules.ar.md",
+      "coverage": "ar",
+      "companion": "docs/phase-3/modules.md"
+    },
+    {
+      "path": "docs/phase-3/modules.md",
+      "coverage": "en",
+      "companion": "docs/phase-3/modules.ar.md"
+    },
+    {
+      "path": "docs/phase-3/platform.ar.md",
+      "coverage": "ar",
+      "companion": "docs/phase-3/platform.md"
+    },
+    {
+      "path": "docs/phase-3/platform.md",
+      "coverage": "en",
+      "companion": "docs/phase-3/platform.ar.md"
+    },
+    {
       "path": "docs/plugins.ar.md",
       "coverage": "ar",
       "companion": "docs/plugins.md"

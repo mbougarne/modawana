@@ -262,6 +262,8 @@ provider account. Hosted plan billing uses a separate account and ledger.
 
 ## Delivery sequence
 
+The [post–Phase 2 architecture](phase-3/architecture.md) and [Phase 3 ticket register](phase-3/backlog.md) define the current proposed delivery order. The sequence below records the earlier proposal against its original baseline.
+
 Each phase can ship behind its own activation boundary. Phase 1 is the next
 implementation. Managed CMS provisioning can be exercised in parallel once the
 core extensions and builder are stable. Store hosting depends on the merchant

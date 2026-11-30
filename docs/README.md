@@ -27,6 +27,7 @@
 ## Development reference
 
 - [Architecture](architecture.md) and [configuration/learning contracts](architecture-appendix-configurable-learning.md).
+- [Phase 3 architecture](phase-3/architecture.md) and [owner-outcome tickets and release gates](phase-3/backlog.md).
 - [Proposed CMS platform and managed hosting](cms-platform-architecture.md), including the builder, first-party modules, and rollout sequence.
 - [Public languages, lead forms, and search metadata](cms-site-tools.md).
 - [Architecture decision records](decisions/README.md): the plugin host and server-rendered themes.
