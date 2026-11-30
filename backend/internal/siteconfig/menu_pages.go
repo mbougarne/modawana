@@ -112,6 +112,13 @@ func projectMenuPages(ctx context.Context, q query, site *Site, locale string) (
 			return nil, err
 		}
 	}
+	if proposal, ok := visibleSite(ctx); ok {
+		for _, ref := range refs {
+			if selected, found := proposal.Pages[locale][ref.key]; found {
+				pages[ref.key] = selected
+			}
+		}
+	}
 	var publishedMenu func([]MenuItem) []MenuItem
 	publishedMenu = func(items []MenuItem) []MenuItem {
 		items = slices.DeleteFunc(items, func(item MenuItem) bool {

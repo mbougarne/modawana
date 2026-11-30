@@ -51,7 +51,14 @@ func (s *Service) Public(ctx context.Context, locale string) (Public, error) {
 	if e != nil {
 		return out, e
 	}
-	_ = json.Unmarshal(a.Snapshot, &out.Site)
+	proposal, preview := visibleSite(ctx)
+	if preview {
+		// Clone through the snapshot projection before filtering menu fields.
+		_ = json.Unmarshal(raw(proposal.Site), &out.Site)
+		p, l.Snapshot = proposal.Profile, proposal.Labels
+	} else {
+		_ = json.Unmarshal(a.Snapshot, &out.Site)
+	}
 	out.Site.Redirects = nil
 	for selectedLocale := range out.Site.FrontPages {
 		key, _, err := FrontPage(ctx, tx, selectedLocale)
@@ -69,9 +76,13 @@ func (s *Service) Public(ctx context.Context, locale string) (Public, error) {
 	if e = s.projectMenuResources(ctx, tx, &out.Site, locale); e != nil {
 		return out, e
 	}
-	out.Theme, _, e = s.Themes.Appearance(ctx, tx, out.Site.PublicTheme)
-	if e != nil {
-		return out, e
+	if preview {
+		out.Theme = proposal.Theme
+	} else {
+		out.Theme, _, e = s.Themes.Appearance(ctx, tx, out.Site.PublicTheme)
+		if e != nil {
+			return out, e
+		}
 	}
 	out.Site.PublicTheme = out.Theme.ID
 	_ = json.Unmarshal(p.Snapshot, &out.Profile)

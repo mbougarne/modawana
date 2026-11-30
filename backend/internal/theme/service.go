@@ -101,6 +101,28 @@ func (s *Service) Appearance(ctx context.Context, q Query, id string) (Appearanc
 	return Appearance{}, false, err
 }
 
+// Artifact binds a proposed theme to the approval and verified bytes used to render it.
+func (s *Service) Artifact(ctx context.Context, q Query, id string) (string, Appearance, bool, error) {
+	if appearance, ok := Lookup(id); ok {
+		return id, appearance, true, nil
+	}
+	if s == nil || !IsPack(id) {
+		return "", Appearance{}, false, nil
+	}
+	a, err := approval(ctx, q, id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", Appearance{}, false, nil
+	}
+	if err != nil {
+		return "", Appearance{}, false, err
+	}
+	pack, err := ReadVerifiedPack(s.DataRoot, id, a.Checksum)
+	if errors.Is(err, ErrPack) || errors.Is(err, ErrPackFiles) || errors.Is(err, ErrPackChanged) {
+		return "", Appearance{}, false, nil
+	}
+	return a.Revision + ":" + a.Checksum, pack.Appearance, err == nil, err
+}
+
 func (s *Service) List(ctx context.Context) ([]Status, error) {
 	approved, err := Approvals(ctx, s.DB)
 	if err != nil {

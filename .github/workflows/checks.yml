@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  checks:
+  native:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -27,19 +27,16 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache: true
-          # PRs own race checks; main/manual runs keep race work in parallel.
-          cache-dependency-path: |
-            backend/go.sum
-            ${{ github.event_name == 'pull_request' && 'backend/go.mod' || '' }}
+          cache-dependency-path: backend/go.sum
       - run: node scripts/project.mjs install
       - name: Build the TypeScript WASI example
         run: |
           npm ci --prefix examples/plugins/typescript
           npm run build --prefix examples/plugins/typescript
-      - name: Source checks (PRs include the full Go race suite)
+      - name: Source checks
         env:
           MODAWANA_TYPESCRIPT_PLUGIN_WASM: ${{ github.workspace }}/build/plugins/typescript-example/plugin.wasm
-        run: node scripts/project.mjs check ${{ github.event_name == 'pull_request' && '--race' || '' }}
+        run: node scripts/project.mjs check
       - run: go mod verify
         working-directory: backend
       - run: npm --prefix frontend audit --audit-level=moderate
@@ -73,23 +70,75 @@ jobs:
             build/releases/acceptance.tar.gz
             build/releases/acceptance.tar.gz.sha256
 
-  container:
-    if: github.event_name != 'pull_request'
+  race:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [content, http, plugin, other]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: backend/go.mod
           cache: true
-          # Keep race outputs separate from the full native job.
           cache-dependency-path: |
             backend/go.sum
             backend/go.mod
-      - name: Run all Go tests with race detection
-        run: go test -race ./...
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: matrix.suite == 'plugin'
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: examples/plugins/typescript/package-lock.json
+      - name: Build the TypeScript WASI example
+        if: matrix.suite == 'plugin'
+        run: |
+          npm ci --prefix examples/plugins/typescript
+          npm run build --prefix examples/plugins/typescript
+      - name: Run Go tests with race detection
         working-directory: backend
+        shell: bash
+        env:
+          SUITE: ${{ matrix.suite }}
+          MODAWANA_TYPESCRIPT_PLUGIN_WASM: ${{ github.workspace }}/build/plugins/typescript-example/plugin.wasm
+        run: |
+          all_packages=$(go list ./...)
+          packages=()
+          for package in $all_packages; do
+            # Distribute the packages that dominate the race suite's runtime.
+            case "$package" in
+              */internal/content|*/internal/db|*/internal/portability) group=content ;;
+              */internal/http|*/internal/auth|*/internal/analytics|*/internal/media|*/internal/outbox) group=http ;;
+              */internal/plugin) group=plugin ;;
+              *) group=other ;;
+            esac
+            if [[ "$group" == "$SUITE" ]]; then
+              packages+=("$package")
+            fi
+          done
+          test "${#packages[@]}" -gt 0
+          go test -race "${packages[@]}"
+
+  checks:
+    if: always()
+    needs: [native, race]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify required jobs
+        env:
+          NATIVE_RESULT: ${{ needs.native.result }}
+          RACE_RESULT: ${{ needs.race.result }}
+        run: test "$NATIVE_RESULT" = success && test "$RACE_RESULT" = success
+
+  container:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Set up isolated Docker builder
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - name: Build the acceptance image with reusable layers

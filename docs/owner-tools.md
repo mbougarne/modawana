@@ -56,6 +56,27 @@ title or key. Choose the page and select **Save and apply**. You can select a
 draft. The link appears in each enabled language once its version is published,
 using that version’s published title and URL.
 
+## Preview and apply the full site
+
+1. Open **Full site preview** from Settings, Themes, Menus or Profile. Edit the
+   site's theme, identity, colours, profile and navigation in one proposal.
+2. Under **Saved articles and pages**, choose the content language and add the
+   saved revisions you want to include. Use **History** to start with an earlier
+   set of site settings. The review identifies any unavailable theme and shows
+   the Classic appearance used in its place.
+3. Choose **Prepare site preview** and review the changed settings and revisions.
+   Choose a site language and open **Desktop preview** or **Phone preview**.
+   Follow internal links to review pages in context. The banner switches viewport
+   for the current page and links back to the review.
+4. Confirm required translations and choose **Apply to public site**. One
+   operation applies the settings and publishes the selected article and page
+   revisions. If the live settings, approved theme or a selected revision
+   changed during review, reload and prepare a new proposal.
+
+The preview requires an owner session and expires after two hours. Visitors see
+the applied site until Apply succeeds. Unselected content uses its public version.
+The preview disables analytics consent, form submission and checkout.
+
 ## Collections, categories and tags
 
 Create or open a collection, set its localized details, search by content title,

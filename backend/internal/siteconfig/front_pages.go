@@ -14,6 +14,19 @@ import (
 func FrontPage(ctx context.Context, q interface {
 	QueryRowContext(context.Context, string, ...any) *sql.Row
 }, locale string) (key, slug string, err error) {
+	if proposal, ok := visibleSite(ctx); ok {
+		selection := proposal.Site.FrontPages[locale]
+		if selection == "" {
+			return "", "", nil
+		}
+		err = q.QueryRowContext(ctx, `SELECT i.key,v.slug FROM content_items i
+			JOIN content_versions v ON v.item_id=i.id AND v.locale=?
+			WHERE i.key=? AND i.kind='page' AND v.published_revision_id IS NOT NULL`, locale, selection).Scan(&key, &slug)
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", "", nil
+		}
+		return key, slug, err
+	}
 	err = q.QueryRowContext(ctx, `SELECT i.key,v.slug FROM content_items i
 		JOIN content_versions v ON v.item_id=i.id
 		JOIN revisions rev ON rev.id=v.published_revision_id AND rev.version_id=v.id

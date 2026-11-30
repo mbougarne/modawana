@@ -5,7 +5,7 @@ import { redirectOwnerToLogin } from '../auth/navigation';
 import { type FieldIssue, call, AuthError, requestErrorKey, type State } from '../auth/api';
 import { OwnerWorkspace, OwnerPageHeading } from '../owner/OwnerWorkspace';
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button, Label, useI18n, type LabelOverrides } from '@ui';
 import type {
   ConfigKind,
@@ -203,7 +203,13 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
       <OwnerPageHeading
         title={t(page === 'themes' || page === 'menus' ? 'owner.' + page : 'config.' + kind)}
         description={t(kind === 'labels' ? 'labels.description' : 'workspace.' + page + 'Help')}
-      />
+      >
+        {kind !== 'labels' && (
+          <Link className="vb-btn vb-btn-secondary" to={`/${locale}/admin/site-preview`}>
+            {t('sitePreview.title')}
+          </Link>
+        )}
+      </OwnerPageHeading>
       {notice && !issues.length && (
         <p
           role="status"

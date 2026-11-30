@@ -1,4 +1,197 @@
 {
+  "sitePreview.title": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.title",
+    "placeholders": [],
+    "values": {
+      "en": "Full site preview",
+      "fr": "Aperçu complet du site",
+      "ar": "معاينة الموقع بالكامل"
+    }
+  },
+  "sitePreview.help": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.help",
+    "placeholders": [],
+    "values": {
+      "en": "Review a proposed theme, brand, profile, navigation and saved revisions together before applying them to the public site.",
+      "fr": "Vérifiez le thème, l’identité, le profil, la navigation et les révisions enregistrées ensemble avant de les appliquer au site public.",
+      "ar": "راجع السمة والهوية والملف الشخصي والتنقّل والمراجعات المحفوظة معًا قبل تطبيقها على الموقع العام."
+    }
+  },
+  "sitePreview.banner": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.banner",
+    "placeholders": [],
+    "values": {
+      "en": "Private site preview",
+      "fr": "Aperçu privé du site",
+      "ar": "معاينة خاصة للموقع"
+    }
+  },
+  "sitePreview.desktop": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.desktop",
+    "placeholders": [],
+    "values": {
+      "en": "Desktop preview",
+      "fr": "Aperçu sur ordinateur",
+      "ar": "معاينة سطح المكتب"
+    }
+  },
+  "sitePreview.phone": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.phone",
+    "placeholders": [],
+    "values": {
+      "en": "Phone preview",
+      "fr": "Aperçu sur téléphone",
+      "ar": "معاينة الهاتف"
+    }
+  },
+  "sitePreview.review": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.review",
+    "placeholders": [],
+    "values": {
+      "en": "Review site changes",
+      "fr": "Vérifier les modifications du site",
+      "ar": "مراجعة تغييرات الموقع"
+    }
+  },
+  "sitePreview.content": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.content",
+    "placeholders": [],
+    "values": {
+      "en": "Saved articles and pages",
+      "fr": "Articles et pages enregistrés",
+      "ar": "المقالات والصفحات المحفوظة"
+    }
+  },
+  "sitePreview.contentLanguage": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.contentLanguage",
+    "placeholders": [],
+    "values": {
+      "en": "Content language",
+      "fr": "Langue du contenu",
+      "ar": "لغة المحتوى"
+    }
+  },
+  "sitePreview.previewLanguage": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.previewLanguage",
+    "placeholders": [],
+    "values": {
+      "en": "Preview language",
+      "fr": "Langue de l’aperçu",
+      "ar": "لغة المعاينة"
+    }
+  },
+  "sitePreview.choose": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.choose",
+    "placeholders": [],
+    "values": {
+      "en": "Add a saved revision",
+      "fr": "Ajouter une révision enregistrée",
+      "ar": "أضف مراجعة محفوظة"
+    }
+  },
+  "sitePreview.fallback": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.fallback",
+    "placeholders": [
+      "fallback",
+      "theme"
+    ],
+    "values": {
+      "en": "The theme {theme} is unavailable. This proposal uses {fallback}.",
+      "fr": "Le thème {theme} est indisponible. Cette proposition utilise {fallback}.",
+      "ar": "السمة {theme} غير متوفرة. يستخدم هذا المقترح سمة {fallback}."
+    }
+  },
+  "sitePreview.apply": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.apply",
+    "placeholders": [],
+    "values": {
+      "en": "Apply to public site",
+      "fr": "Appliquer au site public",
+      "ar": "طبّق على الموقع العام"
+    }
+  },
+  "sitePreview.applied": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.applied",
+    "placeholders": [],
+    "values": {
+      "en": "Site changes applied",
+      "fr": "Modifications du site appliquées",
+      "ar": "تم تطبيق تغييرات الموقع"
+    }
+  },
+  "sitePreview.create": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.create",
+    "placeholders": [],
+    "values": {
+      "en": "Prepare site preview",
+      "fr": "Préparer l’aperçu du site",
+      "ar": "جهّز معاينة الموقع"
+    }
+  },
+  "sitePreview.edit": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.edit",
+    "placeholders": [],
+    "values": {
+      "en": "Edit proposal",
+      "fr": "Modifier la proposition",
+      "ar": "عدّل المقترح"
+    }
+  },
+  "sitePreview.empty": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.empty",
+    "placeholders": [],
+    "values": {
+      "en": "This proposal has no changes to apply.",
+      "fr": "Cette proposition ne contient aucune modification à appliquer.",
+      "ar": "لا يتضمن هذا المقترح تغييرات لتطبيقها."
+    }
+  },
+  "sitePreview.useHistory": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.useHistory",
+    "placeholders": [],
+    "values": {
+      "en": "Use this site revision",
+      "fr": "Utiliser cette révision du site",
+      "ar": "استخدم مراجعة الموقع هذه"
+    }
+  },
+  "sitePreview.conflict": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.conflict",
+    "placeholders": [],
+    "values": {
+      "en": "The live settings, approved theme or a selected revision changed. Reload and prepare a new preview.",
+      "fr": "Les réglages publics, le thème approuvé ou une révision sélectionnée ont changé. Rechargez et préparez un nouvel aperçu.",
+      "ar": "تغيّرت الإعدادات المنشورة أو السمة المعتمدة أو مراجعة مختارة. أعد التحميل وجهّز معاينة جديدة."
+    }
+  },
+  "sitePreview.checkoutDisabled": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.checkoutDisabled",
+    "placeholders": [],
+    "values": {
+      "en": "Checkout is disabled in site preview",
+      "fr": "Le paiement est désactivé dans l’aperçu du site",
+      "ar": "الدفع معطّل في معاينة الموقع"
+    }
+  },
   "paypal.refreshRecovery": {
     "section": "paypal",
     "description": "Interface text: paypal.refreshRecovery",
@@ -7708,6 +7901,16 @@
       "en": "Review these exact translated values before applying.",
       "fr": "Vérifiez ces traductions exactes avant de les appliquer.",
       "ar": "راجع هذه القيم المترجمة المحددة قبل التطبيق."
+    }
+  },
+  "config.selectedRevisions": {
+    "section": "config",
+    "description": "Interface text: config.selectedRevisions",
+    "placeholders": [],
+    "values": {
+      "en": "Selected revisions",
+      "fr": "Révisions sélectionnées",
+      "ar": "المراجعات المختارة"
     }
   },
   "config.review": {

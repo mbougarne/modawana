@@ -10,6 +10,73 @@ export type L = Partial<Record<Locale, LabelText>> & Record<'en' | 'fr' | 'ar', 
 const l = (en: LabelText, fr: LabelText, ar: LabelText): L => ({ en, fr, ar });
 
 export const DEFAULT_LABELS = {
+  'sitePreview.title': l('Full site preview', 'Aperçu complet du site', 'معاينة الموقع بالكامل'),
+  'sitePreview.help': l(
+    'Review a proposed theme, brand, profile, navigation and saved revisions together before applying them to the public site.',
+    'Vérifiez le thème, l’identité, le profil, la navigation et les révisions enregistrées ensemble avant de les appliquer au site public.',
+    'راجع السمة والهوية والملف الشخصي والتنقّل والمراجعات المحفوظة معًا قبل تطبيقها على الموقع العام.',
+  ),
+  'sitePreview.banner': l('Private site preview', 'Aperçu privé du site', 'معاينة خاصة للموقع'),
+  'sitePreview.desktop': l('Desktop preview', 'Aperçu sur ordinateur', 'معاينة سطح المكتب'),
+  'sitePreview.phone': l('Phone preview', 'Aperçu sur téléphone', 'معاينة الهاتف'),
+  'sitePreview.review': l(
+    'Review site changes',
+    'Vérifier les modifications du site',
+    'مراجعة تغييرات الموقع',
+  ),
+  'sitePreview.content': l(
+    'Saved articles and pages',
+    'Articles et pages enregistrés',
+    'المقالات والصفحات المحفوظة',
+  ),
+  'sitePreview.contentLanguage': l('Content language', 'Langue du contenu', 'لغة المحتوى'),
+  'sitePreview.previewLanguage': l('Preview language', 'Langue de l’aperçu', 'لغة المعاينة'),
+  'sitePreview.choose': l(
+    'Add a saved revision',
+    'Ajouter une révision enregistrée',
+    'أضف مراجعة محفوظة',
+  ),
+  'sitePreview.fallback': l(
+    'The theme {theme} is unavailable. This proposal uses {fallback}.',
+    'Le thème {theme} est indisponible. Cette proposition utilise {fallback}.',
+    'السمة {theme} غير متوفرة. يستخدم هذا المقترح سمة {fallback}.',
+  ),
+  'sitePreview.apply': l(
+    'Apply to public site',
+    'Appliquer au site public',
+    'طبّق على الموقع العام',
+  ),
+  'sitePreview.applied': l(
+    'Site changes applied',
+    'Modifications du site appliquées',
+    'تم تطبيق تغييرات الموقع',
+  ),
+  'sitePreview.create': l(
+    'Prepare site preview',
+    'Préparer l’aperçu du site',
+    'جهّز معاينة الموقع',
+  ),
+  'sitePreview.edit': l('Edit proposal', 'Modifier la proposition', 'عدّل المقترح'),
+  'sitePreview.empty': l(
+    'This proposal has no changes to apply.',
+    'Cette proposition ne contient aucune modification à appliquer.',
+    'لا يتضمن هذا المقترح تغييرات لتطبيقها.',
+  ),
+  'sitePreview.useHistory': l(
+    'Use this site revision',
+    'Utiliser cette révision du site',
+    'استخدم مراجعة الموقع هذه',
+  ),
+  'sitePreview.conflict': l(
+    'The live settings, approved theme or a selected revision changed. Reload and prepare a new preview.',
+    'Les réglages publics, le thème approuvé ou une révision sélectionnée ont changé. Rechargez et préparez un nouvel aperçu.',
+    'تغيّرت الإعدادات المنشورة أو السمة المعتمدة أو مراجعة مختارة. أعد التحميل وجهّز معاينة جديدة.',
+  ),
+  'sitePreview.checkoutDisabled': l(
+    'Checkout is disabled in site preview',
+    'Le paiement est désactivé dans l’aperçu du site',
+    'الدفع معطّل في معاينة الموقع',
+  ),
   'paypal.refreshRecovery': l(
     'Refresh recovery status',
     'Actualiser l’état de la reprise',
@@ -2164,6 +2231,11 @@ export const DEFAULT_LABELS = {
     'Review these exact translated values before applying.',
     'Vérifiez ces traductions exactes avant de les appliquer.',
     'راجع هذه القيم المترجمة المحددة قبل التطبيق.',
+  ),
+  'config.selectedRevisions': l(
+    'Selected revisions',
+    'Révisions sélectionnées',
+    'المراجعات المختارة',
   ),
   'config.review': l('Translation review', 'Révision des traductions', 'مراجعة الترجمة'),
   'config.restore': l(

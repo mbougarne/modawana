@@ -24,11 +24,13 @@ export function PublicThemeSettings({
   saved,
   onChange,
   onCSRF,
+  sitePreview = false,
 }: {
   value?: PublicThemeID;
   saved?: PublicThemeID;
   onChange: (choice: PublicThemeID) => void;
   onCSRF: (csrf: string) => void;
+  sitePreview?: boolean;
 }) {
   const { t, locale } = useI18n();
   const { refresh } = usePublicConfiguration();
@@ -116,7 +118,7 @@ export function PublicThemeSettings({
             )}
           </select>
         </label>
-        {!unavailable && (
+        {!sitePreview && !unavailable && (
           <a
             className="vb-btn vb-btn-secondary vb-btn-sm"
             href={`/${locale}/admin/settings/theme-preview?theme=${encodeURIComponent(selected)}`}
@@ -128,51 +130,59 @@ export function PublicThemeSettings({
         )}
       </div>
       {usingFallback && <p role="status">{t('themePacks.fallback')}</p>}
-      <h3>
-        <Label name="themePacks.title" />
-      </h3>
-      <p>{t('themePacks.help')}</p>
-      {resource.loading && <p role="status">{t('public.loading')}</p>}
-      {resource.error && (
-        <p role="alert">
-          {t('public.error')}{' '}
-          <Button type="button" variant="quiet" onClick={resource.retry}>
-            {t('public.retry')}
-          </Button>
-        </p>
-      )}
-      {resource.data && items.length === 0 && <p>{t('themePacks.empty')}</p>}
-      {items.map((pack) => (
-        <div key={pack.id} className="config-field">
-          <strong dir="auto">{pack.candidate_name || pack.name || pack.id}</strong>
-          <span className="vb-meta">
-            <bdi>{pack.id}</bdi> · {t('plugins.state.' + pack.state)}
-          </span>
-          {pack.candidate_checksum && (
-            <span>
-              <code dir="ltr">{pack.candidate_checksum.slice(0, 12)}</code>
-            </span>
+      {!sitePreview && (
+        <>
+          <h3>
+            <Label name="themePacks.title" />
+          </h3>
+          <p>{t('themePacks.help')}</p>
+          {resource.loading && <p role="status">{t('public.loading')}</p>}
+          {resource.error && (
+            <p role="alert">
+              {t('public.error')}{' '}
+              <Button type="button" variant="quiet" onClick={resource.retry}>
+                {t('public.retry')}
+              </Button>
+            </p>
           )}
-          <div className="owner-fields">
-            {pack.candidate_checksum && (
-              <Button type="button" disabled={busy} onClick={() => changeApproval(pack, 'approve')}>
-                {t(pack.revision ? 'plugins.reapprove' : 'themePacks.approve')}
-              </Button>
-            )}
-            {pack.revision && (
-              <Button
-                type="button"
-                variant="quiet"
-                disabled={busy}
-                onClick={() => changeApproval(pack, 'remove')}
-              >
-                {t('themePacks.remove')}
-              </Button>
-            )}
-          </div>
-        </div>
-      ))}
-      {notice && <p role="status">{t(notice)}</p>}
+          {resource.data && items.length === 0 && <p>{t('themePacks.empty')}</p>}
+          {items.map((pack) => (
+            <div key={pack.id} className="config-field">
+              <strong dir="auto">{pack.candidate_name || pack.name || pack.id}</strong>
+              <span className="vb-meta">
+                <bdi>{pack.id}</bdi> · {t('plugins.state.' + pack.state)}
+              </span>
+              {pack.candidate_checksum && (
+                <span>
+                  <code dir="ltr">{pack.candidate_checksum.slice(0, 12)}</code>
+                </span>
+              )}
+              <div className="owner-fields">
+                {pack.candidate_checksum && (
+                  <Button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => changeApproval(pack, 'approve')}
+                  >
+                    {t(pack.revision ? 'plugins.reapprove' : 'themePacks.approve')}
+                  </Button>
+                )}
+                {pack.revision && (
+                  <Button
+                    type="button"
+                    variant="quiet"
+                    disabled={busy}
+                    onClick={() => changeApproval(pack, 'remove')}
+                  >
+                    {t('themePacks.remove')}
+                  </Button>
+                )}
+              </div>
+            </div>
+          ))}
+          {notice && <p role="status">{t(notice)}</p>}
+        </>
+      )}
     </Section>
   );
 }

@@ -28,10 +28,16 @@ func validPublicLocales(locales []string) bool {
 
 // VisibleLocales returns the published languages in default selection order.
 func (s *Service) VisibleLocales(ctx context.Context) ([]string, error) {
+	if config, ok := visibleSite(ctx); ok {
+		return config.Site.visibleLocales(), nil
+	}
 	return visibleLocalesIn(ctx, s.DB)
 }
 
 func LocaleVisibleIn(ctx context.Context, q query, code string) (bool, error) {
+	if config, ok := visibleSite(ctx); ok {
+		return slices.Contains(config.Site.visibleLocales(), code), nil
+	}
 	locales, err := visibleLocalesIn(ctx, q)
 	return slices.Contains(locales, code), err
 }
@@ -62,6 +68,10 @@ func (s Site) visibleLocales() []string {
 		visible = slices.Insert(slices.Delete(visible, index, index+1), 0, s.PublicDefaultLocale)
 	}
 	return visible
+}
+
+func (s Site) LocaleVisible(code string) bool {
+	return slices.Contains(s.visibleLocales(), code)
 }
 
 func (s Site) validPublicLanguageSettings() bool {

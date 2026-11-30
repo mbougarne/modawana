@@ -43,6 +43,13 @@ func (s *Service) resourceLocale(ctx context.Context, tx *sql.Tx, ref resource.R
 	if !visible {
 		return resource.Destination{Reason: "language_hidden"}, nil
 	}
+	if proposal, ok := ctx.Value(siteSelectionsKey{}).(siteSelections); ok {
+		for _, item := range proposal.items {
+			if item.Key == ref.Key && item.Kind == ref.Kind && item.Locale == locale {
+				return resource.Destination{Locale: locale, URL: item.Path(proposal.site), Title: item.Title}, nil
+			}
+		}
+	}
 	v, err := loadVersion(ctx, tx, ref.Key, locale)
 	if errors.Is(err, sql.ErrNoRows) {
 		return resource.Destination{Reason: "translation_unpublished"}, nil
