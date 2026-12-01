@@ -2,7 +2,6 @@ package theme
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 )
 
@@ -14,7 +13,7 @@ type GalleryEntry struct {
 }
 
 func (a Appearance) layoutOrigin(kind string) string {
-	if _, ok := a.views[kind]; ok {
+	if _, ok := a.views[layoutView(kind)]; ok {
 		return "view"
 	}
 	if len(a.Layout) != 0 {
@@ -47,7 +46,7 @@ func (s *Service) Gallery(ctx context.Context, q Query) ([]GalleryEntry, error) 
 	}
 	for _, approval := range approvals {
 		pack, err := ReadVerifiedPack(s.DataRoot, approval.ID, approval.Checksum)
-		if errors.Is(err, sql.ErrNoRows) || errors.Is(err, ErrPack) || errors.Is(err, ErrPackFiles) || errors.Is(err, ErrPackChanged) {
+		if errors.Is(err, ErrPack) || errors.Is(err, ErrPackFiles) || errors.Is(err, ErrPackChanged) {
 			continue
 		}
 		if err != nil {

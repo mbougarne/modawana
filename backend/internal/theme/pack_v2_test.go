@@ -44,6 +44,11 @@ func TestVersionTwoPackUsesHostLayoutsTokensAndPinnedAssets(t *testing.T) {
 		!strings.Contains(home.CSS, "[data-public-theme='pack-example'] .public-main") {
 		t.Fatal(home, article)
 	}
+	for _, view := range []string{"store", "product"} {
+		if pack.layoutOrigin(view) != "view" || strings.Join(pack.ForView(view).Layout, ",") != "header,content,footer" {
+			t.Fatalf("%s did not use the declared storefront layout", view)
+		}
+	}
 	m.Tokens["typeface"] = "url(https://example.test)"
 	if _, err := parse(); err == nil {
 		t.Fatal("arbitrary style accepted")
