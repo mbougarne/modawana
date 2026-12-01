@@ -11,6 +11,50 @@ const l = (en: LabelText, fr: LabelText, ar: LabelText): L => ({ en, fr, ar });
 
 export const DEFAULT_LABELS = {
   'themeCompare.title': l('Compare themes', 'Comparer les thèmes', 'قارن السمات'),
+  'themeSource.inspect': l('Inspect source', 'Examiner la source', 'افحص المصدر'),
+  'themeSource.inspectNamed': l(
+    'Inspect source for {theme}',
+    'Examiner la source du thème {theme}',
+    'افحص مصدر سمة {theme}',
+  ),
+  'themeSource.title': l('Source for {theme}', 'Source du thème {theme}', 'مصدر سمة {theme}'),
+  'themeSource.close': l('Close source', 'Fermer la source', 'أغلق المصدر'),
+  'themeSource.view': l('View to inspect', 'Vue à examiner', 'العرض المراد فحصه'),
+  'themeSource.article': l('Article', 'Article', 'مقال'),
+  'themeSource.page': l('Page', 'Page', 'صفحة'),
+  'themeSource.product': l('Product page', 'Fiche produit', 'صفحة المنتج'),
+  'themeSource.unavailable': l(
+    'This theme source is no longer available.',
+    'La source de ce thème n’est plus disponible.',
+    'مصدر هذه السمة غير متاح حاليًا.',
+  ),
+  'themeSource.packDigest': l('Pack SHA-256', 'SHA-256 du pack', 'بصمة الحزمة SHA-256'),
+  'themeSource.hostDigest': l(
+    'Shipped view SHA-256',
+    'SHA-256 de la vue livrée',
+    'بصمة العرض المضمّن SHA-256',
+  ),
+  'themeSource.content': l('Content column', 'Colonne de contenu', 'عمود المحتوى'),
+  'themeSource.openManifest': l(
+    'Show manifest value',
+    'Afficher la valeur du manifeste',
+    'اعرض قيمة البيان',
+  ),
+  'themeSource.openTemplate': l(
+    'Show host template',
+    'Afficher le gabarit du site',
+    'اعرض قالب النظام',
+  ),
+  'themeSource.layout': l('Layout slots', 'Zones du gabarit', 'مواضع التخطيط'),
+  'themeSource.brand': l('Brand colors', 'Couleurs de la marque', 'ألوان الهوية'),
+  'themeSource.brandOrigin': l(
+    'Saved in site settings',
+    'Enregistrées dans les paramètres du site',
+    'محفوظة في إعدادات الموقع',
+  ),
+  'themeSource.assets': l('Pack images', 'Images du pack', 'صور الحزمة'),
+  'themeSource.activeBanner': l('Banner for this view', 'Bannière de cette vue', 'لافتة هذا العرض'),
+  'themeSource.file': l('Source file', 'Fichier source', 'ملف المصدر'),
   'themeCompare.help': l(
     'Preview the same page, language and brand colors across themes. Choose an appearance to take to Save and apply.',
     'Prévisualisez la même page, la même langue et les mêmes couleurs avec plusieurs thèmes. Choisissez ensuite une apparence à enregistrer et appliquer.',

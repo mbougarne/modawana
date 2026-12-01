@@ -64,6 +64,10 @@
   padding: var(--space-3);
 }
 
+.theme-gallery-card-body > button {
+  justify-self: start;
+}
+
 .theme-gallery-card :is(h3, p, .config-check) {
   margin: 0;
   overflow-wrap: anywhere;

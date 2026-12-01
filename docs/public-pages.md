@@ -215,6 +215,20 @@ theme, viewport and color mode. **Use this appearance** stages the selected
 theme and brand colors for **Save and apply**. The comparison itself never
 changes public settings or publishes the content it previews.
 
+## Inspect theme source
+
+In **Themes → Compare themes**, open **Inspect source** on a theme and choose a
+view. The source panel lists layout slots and their origin, saved site brand
+colors, and the public templates for that view. Built-in views identify
+their embedded source with a SHA-256 digest. Approved packs show the verified
+package digest, exact `theme.json`, applied scoped CSS, and the names of any
+pack images. The panel identifies the banner selected for that view.
+
+For the example narrow theme, choose **Article**. Under **Content column**, use
+**Show manifest value** to find `content_width` in `theme.json` and **Show host
+template** to find the `<main>` that the rule styles. The source panel reads the
+approved appearance and saved site settings.
+
 ## Installable theme packs
 
 Stage a pack as `themes/pack-editorial/theme.json` under the external data root.
