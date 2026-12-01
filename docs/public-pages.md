@@ -201,6 +201,20 @@ drafts are excluded. Feed summaries come from published revisions and are
 escaped as text. Both XML endpoints support GET and HEAD and use `no-store`
 so publication and access changes appear on subsequent requests.
 
+## Compare themes
+
+Open **Themes → Compare themes** and include at least two built-in themes or
+approved packs. The gallery identifies the pack format and whether the current
+view uses the host layout, the pack default, or a layout specific to that view.
+Choose Home, a saved article or page, or the Store when enabled. Select a public
+language, viewport and color mode. You can also try different brand colors.
+
+**Prepare comparison** opens a private view of the same content. Switch themes
+in the gallery or the preview banner. Internal navigation keeps the comparison,
+theme, viewport and color mode. **Use this appearance** stages the selected
+theme and brand colors for **Save and apply**. The comparison itself never
+changes public settings or publishes the content it previews.
+
 ## Installable theme packs
 
 Stage a pack as `themes/pack-editorial/theme.json` under the external data root.

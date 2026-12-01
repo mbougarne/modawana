@@ -24,9 +24,10 @@ type Service struct {
 }
 
 type Input struct {
-	Site       siteconfig.Input        `json:"site"`
-	Profile    siteconfig.Input        `json:"profile"`
-	Selections []content.SiteSelection `json:"selections"`
+	Site          siteconfig.Input        `json:"site"`
+	Profile       siteconfig.Input        `json:"profile"`
+	Selections    []content.SiteSelection `json:"selections"`
+	CompareThemes []string                `json:"compare_themes,omitempty"`
 }
 
 type Candidate struct {
@@ -36,6 +37,7 @@ type Candidate struct {
 	Selections     []content.SiteRevision `json:"selections"`
 	SiteChanges    []string               `json:"site_changes"`
 	ProfileChanges []string               `json:"profile_changes"`
+	CompareThemes  []theme.GalleryEntry   `json:"compare_themes,omitempty"`
 	ThemeFallback  string                 `json:"theme_fallback,omitempty"`
 	ExpiresAt      int64                  `json:"expires_at"`
 	Applied        bool                   `json:"applied"`
@@ -43,9 +45,10 @@ type Candidate struct {
 
 type proposal struct {
 	Candidate
-	Artifact       string          `json:"artifact"`
-	LabelsRevision string          `json:"labels_revision"`
-	LabelsSnapshot json.RawMessage `json:"labels_snapshot"`
+	Comparisons    map[string]string `json:"comparison_artifacts,omitempty"`
+	Artifact       string            `json:"artifact"`
+	LabelsRevision string            `json:"labels_revision"`
+	LabelsSnapshot json.RawMessage   `json:"labels_snapshot"`
 }
 
 func changes(before, after json.RawMessage) []string {
@@ -65,7 +68,7 @@ func changes(before, after json.RawMessage) []string {
 
 func (s Service) Create(ctx context.Context, owner string, in Input) (Candidate, error) {
 	var c Candidate
-	if len(in.Selections) > 12 {
+	if len(in.Selections) > 12 || len(in.CompareThemes) == 1 || len(in.CompareThemes) > 8 {
 		return c, siteconfig.ErrInvalid
 	}
 	tx, err := s.Config.DB.BeginTx(ctx, nil)
@@ -106,6 +109,29 @@ func (s Service) Create(ctx context.Context, owner string, in Input) (Candidate,
 		artifact = theme.Classic
 	}
 
+	comparisons := map[string]string{}
+	if len(in.CompareThemes) > 0 {
+		gallery, err := s.Config.Themes.Gallery(ctx, tx)
+		if err != nil {
+			return c, err
+		}
+		for _, id := range in.CompareThemes {
+			index := slices.IndexFunc(gallery, func(entry theme.GalleryEntry) bool { return entry.ID == id })
+			if index == -1 || comparisons[id] != "" {
+				return c, siteconfig.ErrInvalid
+			}
+			digest, _, available, err := s.Config.Themes.Artifact(ctx, tx, id)
+			if err != nil {
+				return c, err
+			}
+			if !available {
+				return c, db.ErrVersionConflict
+			}
+			comparisons[id] = digest
+			c.CompareThemes = append(c.CompareThemes, gallery[index])
+		}
+	}
+
 	c.Selections = []content.SiteRevision{}
 	seen := map[string]bool{}
 	for _, selection := range in.Selections {
@@ -139,7 +165,7 @@ func (s Service) Create(ctx context.Context, owner string, in Input) (Candidate,
 	}
 	now := time.Now()
 	c.ExpiresAt = now.Add(lifetime).Unix()
-	encoded, err := json.Marshal(proposal{Candidate: c, Artifact: artifact, LabelsRevision: labels.RevisionID, LabelsSnapshot: labels.Snapshot})
+	encoded, err := json.Marshal(proposal{Candidate: c, Artifact: artifact, Comparisons: comparisons, LabelsRevision: labels.RevisionID, LabelsSnapshot: labels.Snapshot})
 	if err != nil {
 		return c, err
 	}
@@ -174,15 +200,15 @@ func (s Service) Get(ctx context.Context, owner, id string) (Candidate, error) {
 	return p.Candidate, err
 }
 
-func (s Service) appearance(ctx context.Context, tx *sql.Tx, p proposal, site siteconfig.Site) (theme.Appearance, error) {
-	artifact, appearance, available, err := s.Config.Themes.Artifact(ctx, tx, site.PublicTheme)
-	if err == nil && (!available || artifact != p.Artifact) {
+func (s Service) appearance(ctx context.Context, tx *sql.Tx, id, expected string) (theme.Appearance, error) {
+	artifact, appearance, available, err := s.Config.Themes.Artifact(ctx, tx, id)
+	if err == nil && (!available || artifact != expected) {
 		err = db.ErrVersionConflict
 	}
 	return appearance, err
 }
 
-func (s Service) Open(ctx context.Context, owner, id string) (context.Context, Candidate, siteconfig.Site, error) {
+func (s Service) Open(ctx context.Context, owner, id, comparison string) (context.Context, Candidate, siteconfig.Site, error) {
 	var site siteconfig.Site
 	tx, err := s.Config.DB.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
 	if err != nil {
@@ -196,7 +222,15 @@ func (s Service) Open(ctx context.Context, owner, id string) (context.Context, C
 	if err = json.Unmarshal(p.Site.Snapshot, &site); err != nil {
 		return ctx, Candidate{}, site, err
 	}
-	appearance, err := s.appearance(ctx, tx, p, site)
+	expected := p.Artifact
+	if len(p.Comparisons) > 0 {
+		expected = p.Comparisons[comparison]
+		site.PublicTheme = comparison
+	}
+	if expected == "" || (len(p.Comparisons) == 0 && comparison != "") {
+		return ctx, Candidate{}, site, sql.ErrNoRows
+	}
+	appearance, err := s.appearance(ctx, tx, site.PublicTheme, expected)
 	if err != nil {
 		return ctx, Candidate{}, site, err
 	}
@@ -226,6 +260,9 @@ func (s Service) Apply(ctx context.Context, owner, id string, confirmed bool) (C
 			return err
 		}
 		result = p.Candidate
+		if len(p.Comparisons) > 0 {
+			return siteconfig.ErrInvalid
+		}
 		if result.Applied {
 			return nil
 		}
@@ -248,7 +285,7 @@ func (s Service) Apply(ctx context.Context, owner, id string, confirmed bool) (C
 		if err = json.Unmarshal(p.Site.Snapshot, &site); err != nil {
 			return err
 		}
-		if _, err = s.appearance(ctx, tx, p, site); err != nil {
+		if _, err = s.appearance(ctx, tx, site.PublicTheme, p.Artifact); err != nil {
 			return err
 		}
 		if !confirmed && (len(p.Site.Required)+len(p.Profile.Required) > 0) {

@@ -65,12 +65,16 @@ func (d *Domain) siteCandidateRoutes(w http.ResponseWriter, r *http.Request) boo
 
 type previewPaths struct {
 	prefix, viewport, workbench string
+	theme, color                string
 }
 
 func (p previewPaths) wrap(viewport string, framed bool, target string) string {
 	path := p.prefix + "/" + viewport
 	if framed {
 		path += "/frame"
+	}
+	if p.theme != "" {
+		path += "/compare/" + p.theme + "/" + p.color
 	}
 	return path + target
 }
@@ -87,6 +91,8 @@ var sitePreviewBanner = template.Must(template.New("site-preview-banner").Parse(
 <a href="{{.Desktop}}" target="_top"{{if eq .Active "desktop"}} aria-current="true"{{end}}>{{.DesktopLabel}}</a>
 <a href="{{.Phone}}" target="_top"{{if eq .Active "phone"}} aria-current="true"{{end}}>{{.PhoneLabel}}</a>
 <a href="{{.Review}}" target="_top">{{.ReviewLabel}}</a>
+{{if .Themes}}<details><summary>{{.SwitchLabel}}</summary><ul>{{range .Themes}}<li><a href="{{.URL}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a></li>{{end}}</ul></details>
+{{range .Colors}}<a href="{{.URL}}"{{if .Current}} aria-current="true"{{end}}>{{.Label}}</a>{{end}}{{end}}
 </aside>`))
 
 func (s *Server) sitePreview(w http.ResponseWriter, r *http.Request, nonce string, parts []string) {
@@ -112,6 +118,19 @@ func (s *Server) sitePreview(w http.ResponseWriter, r *http.Request, nonce strin
 	if framed {
 		start++
 	}
+	choice, color := "", ""
+	if len(parts) > start && parts[start] == "compare" {
+		if len(parts) <= start+3 || (parts[start+2] != "light" && parts[start+2] != "dark") {
+			writeError(w, NotFound)
+			return
+		}
+		choice, color = parts[start+1], parts[start+2]
+		if choice == "" {
+			writeError(w, NotFound)
+			return
+		}
+		start += 3
+	}
 	if len(parts) <= start || !pageLocale(parts[start]) {
 		writeError(w, NotFound)
 		return
@@ -123,10 +142,12 @@ func (s *Server) sitePreview(w http.ResponseWriter, r *http.Request, nonce strin
 	paths := previewPaths{
 		prefix:    "/" + editorLocale + "/admin/site-preview/" + id,
 		viewport:  viewport,
+		theme:     choice,
+		color:     color,
 		workbench: "/" + editorLocale + "/admin/site-preview?candidate=" + id,
 	}
 	service := sitecandidate.Service{Config: domain.SiteConfig, Content: domain.Content}
-	ctx, candidate, site, err := service.Open(r.Context(), owner, id)
+	ctx, candidate, site, err := service.Open(r.Context(), owner, id, choice)
 	if err != nil {
 		domainError(w, err)
 		return
@@ -141,6 +162,11 @@ func (s *Server) sitePreview(w http.ResponseWriter, r *http.Request, nonce strin
 		return
 	}
 	title := pageLabel(siteconfig.Public{}, "sitePreview.banner", locale)
+	if choice != "" {
+		params := url.Values{"comparison": {id}, "theme": {choice}, "viewport": {viewport}, "color": {color}, "path": {target}}
+		paths.workbench = "/" + editorLocale + "/admin/themes?" + params.Encode()
+		title = pageLabel(siteconfig.Public{}, "themeCompare.private", locale)
+	}
 	if !framed {
 		var body bytes.Buffer
 		err = sitePreviewShell.Execute(&body, struct {
@@ -210,7 +236,7 @@ func (s *Server) sitePreview(w http.ResponseWriter, r *http.Request, nonce strin
 	if checkout {
 		metadata.Title = page.Title
 	}
-	head := headData{Locale: locale, Direction: locales.Direction(locale), Nonce: nonce, NoIndex: true, SitePreview: true,
+	head := headData{Locale: locale, Direction: locales.Direction(locale), Nonce: nonce, NoIndex: true, SitePreview: true, ColorMode: color,
 		Styles: s.options.Assets.Manifest.Styles, BrandCSS: template.CSS(settings.Palette.CSS()), Title: metadata.Title, Description: metadata.Description}
 	if settings.Site.FaviconID != "" {
 		head.Favicon = "/media/" + settings.Site.FaviconID
@@ -221,10 +247,31 @@ func (s *Server) sitePreview(w http.ResponseWriter, r *http.Request, nonce strin
 		return
 	}
 	var banner bytes.Buffer
-	err = sitePreviewBanner.Execute(&banner, struct {
-		Nonce, Title, Active, Desktop, Phone, Review, DesktopLabel, PhoneLabel, ReviewLabel string
-	}{nonce, title, viewport, paths.wrap("desktop", false, target), paths.wrap("phone", false, target), paths.workbench,
-		pageLabel(settings, "sitePreview.desktop", locale), pageLabel(settings, "sitePreview.phone", locale), pageLabel(settings, "sitePreview.review", locale)})
+	bannerData := previewBannerData{
+		Nonce: nonce, Title: title, Active: viewport, Desktop: paths.wrap("desktop", false, target),
+		Phone: paths.wrap("phone", false, target), Review: paths.workbench,
+		DesktopLabel: pageLabel(settings, "sitePreview.desktop", locale), PhoneLabel: pageLabel(settings, "sitePreview.phone", locale),
+		ReviewLabel: pageLabel(settings, "sitePreview.review", locale),
+	}
+	if choice != "" {
+		bannerData.ReviewLabel = pageLabel(settings, "themeCompare.back", locale)
+		bannerData.SwitchLabel = pageLabel(settings, "themeCompare.switch", locale)
+		for _, entry := range candidate.CompareThemes {
+			name := entry.Name
+			if name == "" {
+				name = pageLabel(settings, "publicTheme."+entry.ID, locale)
+			}
+			swap := paths
+			swap.theme = entry.ID
+			bannerData.Themes = append(bannerData.Themes, previewBannerLink{name, swap.wrap(viewport, true, target), entry.ID == choice})
+		}
+		for _, mode := range []string{"light", "dark"} {
+			swap := paths
+			swap.color = mode
+			bannerData.Colors = append(bannerData.Colors, previewBannerLink{pageLabel(settings, "config."+mode, locale), swap.wrap(viewport, true, target), mode == color})
+		}
+	}
+	err = sitePreviewBanner.Execute(&banner, bannerData)
 	if err != nil {
 		writeError(w, Unavailable)
 		return
@@ -243,6 +290,16 @@ func (s *Server) sitePreview(w http.ResponseWriter, r *http.Request, nonce strin
 	w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 	w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self' 'nonce-"+nonce+"'; style-src 'self' 'nonce-"+nonce+"'; img-src 'self'; font-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'self'")
 	writeSitePreviewHTML(w, r, status, rendered)
+}
+
+type previewBannerData struct {
+	Nonce, Title, Active, Desktop, Phone, Review, DesktopLabel, PhoneLabel, ReviewLabel, SwitchLabel string
+	Themes, Colors                                                                                   []previewBannerLink
+}
+
+type previewBannerLink struct {
+	Label, URL string
+	Current    bool
 }
 
 func writeSitePreviewHTML(w http.ResponseWriter, r *http.Request, status int, body []byte) {
