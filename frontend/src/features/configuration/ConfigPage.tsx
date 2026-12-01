@@ -17,6 +17,7 @@ import type {
 } from '../../api/configuration';
 import { SettingsForm } from '../../pages/admin/settings/SettingsForm';
 import { PublicThemeSettings } from '../../pages/admin/settings/PublicThemeSettings';
+import { ThemeComparison } from '../../pages/admin/settings/ThemeComparison';
 import { MenuSettings } from '../../pages/admin/settings/MenuSettings';
 import { useResource } from '../../pages/public/api';
 import { ProfileForm } from '../../pages/admin/profile/ProfileForm';
@@ -48,6 +49,7 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
   const [nextHistory, setNextHistory] = useState('');
   const [generation, setGeneration] = useState(0);
   const [uploads, setUploads] = useState(0);
+  const [catalogVersion, setCatalogVersion] = useState(0);
   function error(e: unknown) {
     setIssues(e instanceof AuthError ? e.fields : []);
     setNotice(
@@ -244,14 +246,28 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
             <UploadActivity.Provider value={(delta) => setUploads((n) => Math.max(0, n + delta))}>
               <fieldset key={generation} className="config-fields" disabled={busy}>
                 {page === 'themes' ? (
-                  <PublicThemeSettings
-                    value={(working as SiteSettings).public_theme}
-                    saved={(base.snapshot as SiteSettings).public_theme}
-                    onCSRF={setCSRF}
-                    onChange={(public_theme) =>
-                      edit({ ...(working as SiteSettings), public_theme })
-                    }
-                  />
+                  <>
+                    <ThemeComparison
+                      catalogVersion={catalogVersion}
+                      site={working as SiteSettings}
+                      version={base.version}
+                      applied={(base.snapshot as SiteSettings).public_theme ?? 'classic'}
+                      staged={(working as SiteSettings).public_theme ?? 'classic'}
+                      csrf={csrf}
+                      onStage={(appearance) =>
+                        edit({ ...(working as SiteSettings), ...appearance })
+                      }
+                    />
+                    <PublicThemeSettings
+                      onPacksChange={() => setCatalogVersion((version) => version + 1)}
+                      value={(working as SiteSettings).public_theme}
+                      saved={(base.snapshot as SiteSettings).public_theme}
+                      onCSRF={setCSRF}
+                      onChange={(public_theme) =>
+                        edit({ ...(working as SiteSettings), public_theme })
+                      }
+                    />
+                  </>
                 ) : page === 'menus' ? (
                   <MenuSettings value={working as SiteSettings} onChange={edit} />
                 ) : kind === 'settings' ? (

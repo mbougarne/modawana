@@ -1,0 +1,100 @@
+.theme-comparison {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.theme-comparison > :is(h2, p) {
+  margin: 0;
+}
+
+.theme-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: var(--space-3);
+}
+
+.theme-gallery-card {
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+
+.theme-gallery-card[data-chosen='true'] {
+  border-color: var(--majorelle-strong);
+}
+
+.theme-gallery-sample {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 0.25rem;
+  block-size: 5rem;
+  padding: var(--space-3);
+  background: var(--majorelle-soft);
+}
+
+.theme-gallery-sample span {
+  border-radius: var(--radius-sm);
+  background: var(--majorelle);
+  grid-column: span 4;
+}
+
+.theme-gallery-sample span:first-child {
+  grid-column: span 6;
+}
+
+.theme-gallery-sample span:nth-child(n + 3) {
+  background: var(--surface);
+}
+
+.theme-gallery-card[data-choice='folio'] .theme-gallery-sample span:nth-child(2) {
+  grid-column: span 6;
+  inline-size: 40%;
+}
+
+.theme-gallery-card[data-choice='studio'] .theme-gallery-sample span:nth-child(n + 2) {
+  grid-column: 2 / 6;
+}
+
+.theme-gallery-card-body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+
+.theme-gallery-card :is(h3, p, .config-check) {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.theme-comparison-controls > details {
+  margin-block: var(--space-3);
+}
+
+.theme-comparison-controls summary {
+  cursor: pointer;
+}
+
+.theme-comparison-frame {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--majorelle-soft);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+}
+
+.theme-comparison-frame iframe {
+  display: block;
+  flex: 1;
+  min-inline-size: 0;
+  block-size: clamp(26rem, 70vh, 55rem);
+  border: 0;
+  background: var(--paper);
+}
+
+.theme-comparison-frame[data-viewport='phone'] iframe {
+  max-inline-size: 390px;
+}

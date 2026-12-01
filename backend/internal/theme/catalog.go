@@ -37,13 +37,22 @@ func Lookup(id string) (Appearance, bool) {
 	}
 }
 
+func layoutView(kind string) string {
+	switch kind {
+	case "store", "product":
+		return "storefront"
+	default:
+		return kind
+	}
+}
+
 // ForView selects an optional per-route layout while preserving the common
 // appearance and the same host-owned template renderer.
 func (a Appearance) ForView(kind string) Appearance {
 	if a.ID == Classic && kind == "article" {
 		a.CSS = classicCSS
 	}
-	if view, ok := a.views[kind]; ok {
+	if view, ok := a.views[layoutView(kind)]; ok {
 		a.Layout, a.BannerURL = view.slots, view.bannerURL
 	}
 	return a

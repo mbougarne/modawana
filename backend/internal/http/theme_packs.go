@@ -11,10 +11,33 @@ import (
 )
 
 const packAPI = "/api/v1/settings/theme-packs"
+const themeGalleryAPI = "/api/v1/settings/theme-gallery"
 
 func (d *Domain) themeRoutes(w http.ResponseWriter, r *http.Request) bool {
 	p := r.URL.Path
 	packs := d.SiteConfig.Themes
+	if p == themeGalleryAPI {
+		if d.Auth == nil {
+			writeError(w, Unauthenticated)
+			return true
+		}
+		if _, err := d.Auth.OwnerRequest(r); err != nil {
+			domainError(w, err)
+			return true
+		}
+		if r.Method != http.MethodGet {
+			w.Header().Set("Allow", "GET")
+			writeError(w, MethodNotAllowed)
+			return true
+		}
+		items, err := packs.Gallery(r.Context(), d.SiteConfig.DB)
+		if err != nil {
+			domainError(w, err)
+		} else {
+			writeJSON(w, http.StatusOK, map[string]any{"items": items, "store_available": d.StoreEnabled(r.Context())})
+		}
+		return true
+	}
 	if packs == nil {
 		return false
 	}

@@ -1,4 +1,238 @@
 {
+  "themeCompare.title": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.title",
+    "placeholders": [],
+    "values": {
+      "en": "Compare themes",
+      "fr": "Comparer les thèmes",
+      "ar": "قارن السمات"
+    }
+  },
+  "themeCompare.help": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.help",
+    "placeholders": [],
+    "values": {
+      "en": "Preview the same page, language and brand colors across themes. Choose an appearance to take to Save and apply.",
+      "fr": "Prévisualisez la même page, la même langue et les mêmes couleurs avec plusieurs thèmes. Choisissez ensuite une apparence à enregistrer et appliquer.",
+      "ar": "عاين الصفحة واللغة وألوان الهوية نفسها مع سمات مختلفة. ثم اختر مظهرًا لحفظه وتطبيقه."
+    }
+  },
+  "themeCompare.builtin": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.builtin",
+    "placeholders": [],
+    "values": {
+      "en": "Built-in theme",
+      "fr": "Thème intégré",
+      "ar": "سمة مدمجة"
+    }
+  },
+  "themeCompare.pack": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.pack",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "Approved pack · API {n}",
+      "fr": "Pack approuvé · API {n}",
+      "ar": "حزمة معتمدة · API ‏{n}"
+    }
+  },
+  "themeCompare.layout.host": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.layout.host",
+    "placeholders": [],
+    "values": {
+      "en": "Host layout",
+      "fr": "Mise en page intégrée",
+      "ar": "تخطيط النظام"
+    }
+  },
+  "themeCompare.layout.default": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.layout.default",
+    "placeholders": [],
+    "values": {
+      "en": "Pack default layout",
+      "fr": "Mise en page par défaut du pack",
+      "ar": "التخطيط الافتراضي للحزمة"
+    }
+  },
+  "themeCompare.layout.view": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.layout.view",
+    "placeholders": [],
+    "values": {
+      "en": "Layout specific to this view",
+      "fr": "Mise en page propre à cette vue",
+      "ar": "تخطيط خاص بهذا العرض"
+    }
+  },
+  "themeCompare.live": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.live",
+    "placeholders": [],
+    "values": {
+      "en": "Live on the public site",
+      "fr": "En ligne sur le site public",
+      "ar": "مطبّقة على الموقع العام"
+    }
+  },
+  "themeCompare.include": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.include",
+    "placeholders": [
+      "theme"
+    ],
+    "values": {
+      "en": "Include {theme} in comparison",
+      "fr": "Comparer le thème {theme}",
+      "ar": "أدرج سمة {theme} في المقارنة"
+    }
+  },
+  "themeCompare.includeShort": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.includeShort",
+    "placeholders": [],
+    "values": {
+      "en": "Include in comparison",
+      "fr": "Inclure dans la comparaison",
+      "ar": "أدرج في المقارنة"
+    }
+  },
+  "themeCompare.view": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.view",
+    "placeholders": [],
+    "values": {
+      "en": "Page to preview",
+      "fr": "Page à prévisualiser",
+      "ar": "الصفحة المراد معاينتها"
+    }
+  },
+  "themeCompare.content": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.content",
+    "placeholders": [],
+    "values": {
+      "en": "Saved article or page",
+      "fr": "Article ou page enregistré",
+      "ar": "مقال أو صفحة محفوظة"
+    }
+  },
+  "themeCompare.findContent": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.findContent",
+    "placeholders": [],
+    "values": {
+      "en": "Find a saved article or page",
+      "fr": "Rechercher un article ou une page",
+      "ar": "ابحث عن مقال أو صفحة محفوظة"
+    }
+  },
+  "themeCompare.brand": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.brand",
+    "placeholders": [],
+    "values": {
+      "en": "Try brand colors",
+      "fr": "Essayer les couleurs de la marque",
+      "ar": "جرّب ألوان الهوية"
+    }
+  },
+  "themeCompare.viewport": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.viewport",
+    "placeholders": [],
+    "values": {
+      "en": "Viewport",
+      "fr": "Dimensions de l’aperçu",
+      "ar": "حجم المعاينة"
+    }
+  },
+  "themeCompare.colors": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.colors",
+    "placeholders": [],
+    "values": {
+      "en": "Color mode",
+      "fr": "Mode de couleur",
+      "ar": "وضع الألوان"
+    }
+  },
+  "themeCompare.open": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.open",
+    "placeholders": [],
+    "values": {
+      "en": "Prepare comparison",
+      "fr": "Préparer la comparaison",
+      "ar": "جهّز المقارنة"
+    }
+  },
+  "themeCompare.private": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.private",
+    "placeholders": [],
+    "values": {
+      "en": "Private theme comparison",
+      "fr": "Comparaison privée des thèmes",
+      "ar": "مقارنة خاصة للسمات"
+    }
+  },
+  "themeCompare.switch": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.switch",
+    "placeholders": [],
+    "values": {
+      "en": "Preview theme",
+      "fr": "Thème de l’aperçu",
+      "ar": "سمة المعاينة"
+    }
+  },
+  "themeCompare.back": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.back",
+    "placeholders": [],
+    "values": {
+      "en": "Back to theme gallery",
+      "fr": "Retour à la galerie des thèmes",
+      "ar": "العودة إلى معرض السمات"
+    }
+  },
+  "themeCompare.stage": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.stage",
+    "placeholders": [],
+    "values": {
+      "en": "Use this appearance",
+      "fr": "Utiliser cette apparence",
+      "ar": "استخدم هذا المظهر"
+    }
+  },
+  "themeCompare.openTab": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.openTab",
+    "placeholders": [],
+    "values": {
+      "en": "Open full preview",
+      "fr": "Ouvrir l’aperçu complet",
+      "ar": "افتح المعاينة الكاملة"
+    }
+  },
+  "themeCompare.expired": {
+    "section": "themeCompare",
+    "description": "Interface text: themeCompare.expired",
+    "placeholders": [],
+    "values": {
+      "en": "This comparison is unavailable. Prepare a new one.",
+      "fr": "La comparaison est indisponible. Préparez-en une nouvelle.",
+      "ar": "هذه المقارنة غير متاحة. جهّز مقارنة جديدة."
+    }
+  },
   "siteSetup.title": {
     "section": "siteSetup",
     "description": "Interface text: siteSetup.title",

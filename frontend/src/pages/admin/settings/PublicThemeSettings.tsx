@@ -25,12 +25,14 @@ export function PublicThemeSettings({
   onChange,
   onCSRF,
   sitePreview = false,
+  onPacksChange,
 }: {
   value?: PublicThemeID;
   saved?: PublicThemeID;
   onChange: (choice: PublicThemeID) => void;
   onCSRF: (csrf: string) => void;
   sitePreview?: boolean;
+  onPacksChange?: () => void;
 }) {
   const { t, locale } = useI18n();
   const { refresh } = usePublicConfiguration();
@@ -77,10 +79,12 @@ export function PublicThemeSettings({
       if (response.ok) {
         setNotice('themePacks.saved');
         resource.retry();
+        onPacksChange?.();
         void refresh();
       } else if (response.status === 409) {
         setNotice('themePacks.conflict');
         resource.retry();
+        onPacksChange?.();
       } else {
         setNotice('themePacks.failed');
       }

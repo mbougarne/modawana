@@ -10,6 +10,85 @@ export type L = Partial<Record<Locale, LabelText>> & Record<'en' | 'fr' | 'ar', 
 const l = (en: LabelText, fr: LabelText, ar: LabelText): L => ({ en, fr, ar });
 
 export const DEFAULT_LABELS = {
+  'themeCompare.title': l('Compare themes', 'Comparer les thèmes', 'قارن السمات'),
+  'themeCompare.help': l(
+    'Preview the same page, language and brand colors across themes. Choose an appearance to take to Save and apply.',
+    'Prévisualisez la même page, la même langue et les mêmes couleurs avec plusieurs thèmes. Choisissez ensuite une apparence à enregistrer et appliquer.',
+    'عاين الصفحة واللغة وألوان الهوية نفسها مع سمات مختلفة. ثم اختر مظهرًا لحفظه وتطبيقه.',
+  ),
+  'themeCompare.builtin': l('Built-in theme', 'Thème intégré', 'سمة مدمجة'),
+  'themeCompare.pack': l(
+    'Approved pack · API {n}',
+    'Pack approuvé · API {n}',
+    'حزمة معتمدة · API ‏{n}',
+  ),
+  'themeCompare.layout.host': l('Host layout', 'Mise en page intégrée', 'تخطيط النظام'),
+  'themeCompare.layout.default': l(
+    'Pack default layout',
+    'Mise en page par défaut du pack',
+    'التخطيط الافتراضي للحزمة',
+  ),
+  'themeCompare.layout.view': l(
+    'Layout specific to this view',
+    'Mise en page propre à cette vue',
+    'تخطيط خاص بهذا العرض',
+  ),
+  'themeCompare.live': l(
+    'Live on the public site',
+    'En ligne sur le site public',
+    'مطبّقة على الموقع العام',
+  ),
+  'themeCompare.include': l(
+    'Include {theme} in comparison',
+    'Comparer le thème {theme}',
+    'أدرج سمة {theme} في المقارنة',
+  ),
+  'themeCompare.includeShort': l(
+    'Include in comparison',
+    'Inclure dans la comparaison',
+    'أدرج في المقارنة',
+  ),
+  'themeCompare.view': l('Page to preview', 'Page à prévisualiser', 'الصفحة المراد معاينتها'),
+  'themeCompare.content': l(
+    'Saved article or page',
+    'Article ou page enregistré',
+    'مقال أو صفحة محفوظة',
+  ),
+  'themeCompare.findContent': l(
+    'Find a saved article or page',
+    'Rechercher un article ou une page',
+    'ابحث عن مقال أو صفحة محفوظة',
+  ),
+  'themeCompare.brand': l(
+    'Try brand colors',
+    'Essayer les couleurs de la marque',
+    'جرّب ألوان الهوية',
+  ),
+  'themeCompare.viewport': l('Viewport', 'Dimensions de l’aperçu', 'حجم المعاينة'),
+  'themeCompare.colors': l('Color mode', 'Mode de couleur', 'وضع الألوان'),
+  'themeCompare.open': l('Prepare comparison', 'Préparer la comparaison', 'جهّز المقارنة'),
+  'themeCompare.private': l(
+    'Private theme comparison',
+    'Comparaison privée des thèmes',
+    'مقارنة خاصة للسمات',
+  ),
+  'themeCompare.switch': l('Preview theme', 'Thème de l’aperçu', 'سمة المعاينة'),
+  'themeCompare.back': l(
+    'Back to theme gallery',
+    'Retour à la galerie des thèmes',
+    'العودة إلى معرض السمات',
+  ),
+  'themeCompare.stage': l('Use this appearance', 'Utiliser cette apparence', 'استخدم هذا المظهر'),
+  'themeCompare.openTab': l(
+    'Open full preview',
+    'Ouvrir l’aperçu complet',
+    'افتح المعاينة الكاملة',
+  ),
+  'themeCompare.expired': l(
+    'This comparison is unavailable. Prepare a new one.',
+    'La comparaison est indisponible. Préparez-en une nouvelle.',
+    'هذه المقارنة غير متاحة. جهّز مقارنة جديدة.',
+  ),
   'siteSetup.title': l('Set up your site', 'Configurer votre site', 'إعداد موقعك'),
   'siteSetup.help': l(
     'Use your own content to prepare the first public version of your site.',
