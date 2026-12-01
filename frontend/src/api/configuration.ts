@@ -4,7 +4,21 @@ import type { LabelOverrides } from '../../../ui/src/i18n/labels';
 
 export type Localized = Partial<Record<Locale, string>>;
 
-export type PublicThemeID = 'classic' | 'folio' | 'studio' | `pack-${string}`;
+export type PublicThemeID = 'classic' | 'folio' | 'studio' | `pack-${string}` | `variant-${string}`;
+
+export type ThemeVariantDefinition = {
+  format: 1;
+  name: string;
+  base_id: PublicThemeID;
+  base_digest: string;
+  article_width?: 'narrow' | 'standard' | 'wide';
+  store_cards?: 'list';
+};
+
+export type ThemeVariant = ThemeVariantDefinition & {
+  id: `variant-${string}`;
+  available: boolean;
+};
 
 export interface MenuItem {
   id: string;

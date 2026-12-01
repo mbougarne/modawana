@@ -49,7 +49,7 @@
   },
   "overrides": {
     "katex": "$katex",
-    "minimatch": "11.0.1"
+    "minimatch": "11.0.10"
   },
   "license": "MIT"
 }

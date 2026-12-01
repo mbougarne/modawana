@@ -249,6 +249,7 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
                   <>
                     <ThemeComparison
                       catalogVersion={catalogVersion}
+                      onCatalogChange={() => setCatalogVersion((version) => version + 1)}
                       site={working as SiteSettings}
                       version={base.version}
                       applied={(base.snapshot as SiteSettings).public_theme ?? 'classic'}
@@ -259,6 +260,7 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
                       }
                     />
                     <PublicThemeSettings
+                      catalogVersion={catalogVersion}
                       onPacksChange={() => setCatalogVersion((version) => version + 1)}
                       value={(working as SiteSettings).public_theme}
                       saved={(base.snapshot as SiteSettings).public_theme}

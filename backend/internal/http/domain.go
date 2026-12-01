@@ -177,7 +177,7 @@ func (d *Domain) Handle(w http.ResponseWriter, r *http.Request) bool {
 	if d.SiteConfig != nil && d.Content != nil && d.Auth != nil && d.siteCandidateRoutes(w, r) {
 		return true
 	}
-	if d.SiteConfig != nil && (d.themeRoutes(w, r) || d.configurationRoutes(w, r)) {
+	if d.SiteConfig != nil && (d.themeVariantRoutes(w, r) || d.themeRoutes(w, r) || d.configurationRoutes(w, r)) {
 		return true
 	}
 	if d.Deliveries != nil && d.deliveryRoutes(w, r) {

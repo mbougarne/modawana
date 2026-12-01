@@ -1,6 +1,9 @@
 package theme
 
-import _ "embed"
+import (
+	_ "embed"
+	"strings"
+)
 
 const (
 	Classic = "classic"
@@ -22,6 +25,7 @@ type Appearance struct {
 	ID, CSS, BannerURL string
 	Layout             []string
 	views              map[string]viewLayout
+	variant            VariantDefinition
 }
 
 func Lookup(id string) (Appearance, bool) {
@@ -46,14 +50,44 @@ func layoutView(kind string) string {
 	}
 }
 
+func (a Appearance) BaseID() string {
+	if a.variant.BaseID != "" {
+		return a.variant.BaseID
+	}
+	return a.ID
+}
+
+var articleMeasures = map[string]string{"narrow": "38rem", "standard": "44rem", "wide": "52rem"}
+
+const listCardsCSS = `
+THEME .public-store-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-inline-start: 0; }
+THEME .public-store-grid > .vb-card { display: grid; list-style: none; gap: var(--space-2); }
+@media (min-width: 48rem) {
+  THEME .public-store-grid > .vb-card:has(> img) { grid-template-columns: 12rem minmax(0, 1fr); }
+  THEME .public-store-grid > .vb-card > img { grid-column: 1; grid-row: 1 / span 3; inline-size: 100%; }
+  THEME .public-store-grid > .vb-card:has(> img) > :is(h2, p, bdi) { grid-column: 2; }
+}
+`
+
 // ForView selects an optional per-route layout while preserving the common
 // appearance and the same host-owned template renderer.
 func (a Appearance) ForView(kind string) Appearance {
-	if a.ID == Classic && kind == "article" {
+	if a.BaseID() == Classic && kind == "article" {
 		a.CSS = classicCSS
 	}
 	if view, ok := a.views[layoutView(kind)]; ok {
 		a.Layout, a.BannerURL = view.slots, view.bannerURL
+	}
+	if a.variant.BaseID != "" {
+		scope := "[data-public-theme='" + a.ID + "']"
+		a.CSS = strings.ReplaceAll(a.CSS, "[data-public-theme='"+a.variant.BaseID+"']", scope)
+		if kind == "article" && a.variant.ArticleWidth != "" {
+			a.CSS += "\n" + scope + " " + tokenStyles["content_width"][a.variant.ArticleWidth]
+			a.CSS += "\n" + scope + " .public-main { --measure: " + articleMeasures[a.variant.ArticleWidth] + "; }"
+		}
+		if kind == "store" && a.variant.StoreCards == "list" {
+			a.CSS += strings.ReplaceAll(listCardsCSS, "THEME", scope)
+		}
 	}
 	return a
 }

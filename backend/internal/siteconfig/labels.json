@@ -1,4 +1,244 @@
 {
+  "themeVariant.title": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.title",
+    "placeholders": [],
+    "values": {
+      "en": "Site-owned variants",
+      "fr": "Variantes du site",
+      "ar": "متغيرات الموقع"
+    }
+  },
+  "themeVariant.help": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.help",
+    "placeholders": [],
+    "values": {
+      "en": "Inspect a theme to start a variant, or import a variant file.",
+      "fr": "Examinez un thème pour créer une variante, ou importez un fichier de variante.",
+      "ar": "افحص سمة لإنشاء متغير منها أو استورد ملف متغير."
+    }
+  },
+  "themeVariant.fork": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.fork",
+    "placeholders": [],
+    "values": {
+      "en": "Create variant from this theme",
+      "fr": "Créer une variante de ce thème",
+      "ar": "أنشئ متغيرًا من هذه السمة"
+    }
+  },
+  "themeVariant.kind": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.kind",
+    "placeholders": [],
+    "values": {
+      "en": "Site-owned variant",
+      "fr": "Variante du site",
+      "ar": "متغير الموقع"
+    }
+  },
+  "themeVariant.base": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.base",
+    "placeholders": [],
+    "values": {
+      "en": "Base theme",
+      "fr": "Thème de base",
+      "ar": "السمة الأساسية"
+    }
+  },
+  "themeVariant.digest": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.digest",
+    "placeholders": [],
+    "values": {
+      "en": "Variant SHA-256",
+      "fr": "SHA-256 de la variante",
+      "ar": "بصمة المتغير SHA-256"
+    }
+  },
+  "themeVariant.name": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.name",
+    "placeholders": [],
+    "values": {
+      "en": "Variant name",
+      "fr": "Nom de la variante",
+      "ar": "اسم المتغير"
+    }
+  },
+  "themeVariant.width": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.width",
+    "placeholders": [],
+    "values": {
+      "en": "Article width",
+      "fr": "Largeur de l’article",
+      "ar": "عرض المقال"
+    }
+  },
+  "themeVariant.width.narrow": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.width.narrow",
+    "placeholders": [],
+    "values": {
+      "en": "Narrow",
+      "fr": "Étroite",
+      "ar": "ضيّق"
+    }
+  },
+  "themeVariant.width.standard": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.width.standard",
+    "placeholders": [],
+    "values": {
+      "en": "Standard",
+      "fr": "Standard",
+      "ar": "قياسي"
+    }
+  },
+  "themeVariant.width.wide": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.width.wide",
+    "placeholders": [],
+    "values": {
+      "en": "Wide",
+      "fr": "Large",
+      "ar": "واسع"
+    }
+  },
+  "themeVariant.cards": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.cards",
+    "placeholders": [],
+    "values": {
+      "en": "Store product cards",
+      "fr": "Cartes produit de la boutique",
+      "ar": "بطاقات منتجات المتجر"
+    }
+  },
+  "themeVariant.cards.list": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.cards.list",
+    "placeholders": [],
+    "values": {
+      "en": "List cards",
+      "fr": "Cartes en liste",
+      "ar": "بطاقات في قائمة"
+    }
+  },
+  "themeVariant.inherit": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.inherit",
+    "placeholders": [],
+    "values": {
+      "en": "Use base theme",
+      "fr": "Utiliser le thème de base",
+      "ar": "استخدم السمة الأساسية"
+    }
+  },
+  "themeVariant.save": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.save",
+    "placeholders": [],
+    "values": {
+      "en": "Save variant draft",
+      "fr": "Enregistrer le brouillon de variante",
+      "ar": "احفظ مسودة المتغير"
+    }
+  },
+  "themeVariant.cancel": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.cancel",
+    "placeholders": [],
+    "values": {
+      "en": "Close draft editor",
+      "fr": "Fermer l’éditeur du brouillon",
+      "ar": "أغلق محرّر المسودة"
+    }
+  },
+  "themeVariant.saved": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.saved",
+    "placeholders": [],
+    "values": {
+      "en": "Variant draft saved. It and its base are selected for comparison.",
+      "fr": "Le brouillon est enregistré. La variante et son thème de base sont sélectionnés pour la comparaison.",
+      "ar": "حُفظت مسودة المتغير. حُدّد المتغير وسمته الأساسية للمقارنة."
+    }
+  },
+  "themeVariant.baseUnavailable": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.baseUnavailable",
+    "placeholders": [],
+    "values": {
+      "en": "The matching base theme is unavailable.",
+      "fr": "Le thème de base correspondant est indisponible.",
+      "ar": "السمة الأساسية المطابقة غير متاحة."
+    }
+  },
+  "themeVariant.draft": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.draft",
+    "placeholders": [],
+    "values": {
+      "en": "Saved draft",
+      "fr": "Brouillon enregistré",
+      "ar": "مسودة محفوظة"
+    }
+  },
+  "themeVariant.restore": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.restore",
+    "placeholders": [],
+    "values": {
+      "en": "Restore as new draft",
+      "fr": "Restaurer en nouveau brouillon",
+      "ar": "استعد كمسودة جديدة"
+    }
+  },
+  "themeVariant.export": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.export",
+    "placeholders": [],
+    "values": {
+      "en": "Export variant",
+      "fr": "Exporter la variante",
+      "ar": "صدّر المتغير"
+    }
+  },
+  "themeVariant.import": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.import",
+    "placeholders": [],
+    "values": {
+      "en": "Import variant file",
+      "fr": "Importer un fichier de variante",
+      "ar": "استورد ملف متغير"
+    }
+  },
+  "themeVariant.fileInvalid": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.fileInvalid",
+    "placeholders": [],
+    "values": {
+      "en": "Choose a valid theme variant JSON file.",
+      "fr": "Choisissez un fichier JSON de variante valide.",
+      "ar": "اختر ملف JSON صالحًا لمتغير السمة."
+    }
+  },
+  "themeVariant.openDefinition": {
+    "section": "themeVariant",
+    "description": "Interface text: themeVariant.openDefinition",
+    "placeholders": [],
+    "values": {
+      "en": "Show variant value",
+      "fr": "Afficher la valeur de la variante",
+      "ar": "اعرض قيمة المتغير"
+    }
+  },
   "themeCompare.title": {
     "section": "themeCompare",
     "description": "Interface text: themeCompare.title",

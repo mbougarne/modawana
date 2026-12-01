@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, useI18n } from '@ui';
 import { useResource } from '../../public/api';
+import { highlightThemeSource } from './theme-source-syntax';
 import './theme-source.css';
 
 type View = 'home' | 'article' | 'page' | 'store' | 'product';
 type ThemeSource = {
   api_version?: number;
   digest: string;
+  base_digest: string;
   layout_origin: 'host' | 'default' | 'view';
   slots: string[];
   banner_url?: string;
-  content_width?: { value: string; rule: string };
+  content_width?: { value: string; rule: string; path: string; key: string };
   branding: { primary: string; secondary: string };
   assets?: { name: string; url: string }[];
   files: { path: string; content: string }[];
@@ -25,7 +27,6 @@ const viewLabels: Record<View, string> = {
 };
 
 const shell = 'templates/page.tmpl';
-const manifest = 'theme.json';
 
 export function ThemeSourceExplorer({
   id,
@@ -35,6 +36,7 @@ export function ThemeSourceExplorer({
   version,
   catalogVersion,
   onClose,
+  onFork,
 }: {
   id: string;
   name: string;
@@ -43,6 +45,7 @@ export function ThemeSourceExplorer({
   version: number;
   catalogVersion: number;
   onClose: () => void;
+  onFork?: (digest: string) => void;
 }) {
   const { t } = useI18n();
   const [selectedView, setView] = useState(initialView);
@@ -60,6 +63,8 @@ export function ThemeSourceExplorer({
       new URLSearchParams({ view, version: String(version), catalog: String(catalogVersion) }),
   );
   const source = resource.data;
+  const variant = id.startsWith('variant-');
+  const width = source?.content_width;
   const file = source?.files.find((item) => item.path === selection?.path) ?? source?.files[0];
   const find = selection?.find;
   const line = find ? file?.content.split('\n').find((value) => value.includes(find)) : undefined;
@@ -116,26 +121,40 @@ export function ThemeSourceExplorer({
       {source && file && (
         <>
           <p className="theme-source-digest vb-meta">
-            {t(source.api_version ? 'themeSource.packDigest' : 'themeSource.hostDigest')}{' '}
+            {t(
+              variant
+                ? 'themeVariant.digest'
+                : source.api_version
+                  ? 'themeSource.packDigest'
+                  : 'themeSource.hostDigest',
+            )}{' '}
             <code dir="ltr">{source.digest}</code>
           </p>
           <dl className="theme-source-summary">
             <div>
               <dt>{t('themeSource.content')}</dt>
               <dd>
-                {source.content_width && (
+                {width && (
                   <>
                     <p>
-                      <code dir="ltr">content_width: {source.content_width.value}</code>
+                      <code dir="ltr">
+                        {width.key}: {width.value}
+                      </code>
                     </p>
                     <p>
-                      <code dir="ltr">{source.content_width.rule}</code>
+                      <code dir="ltr">{width.rule}</code>
                     </p>
                     <Button
                       variant="quiet"
-                      onClick={() => setSelection({ path: manifest, find: '"content_width"' })}
+                      onClick={() =>
+                        setSelection({ path: width.path, find: '"' + width.key + '"' })
+                      }
                     >
-                      {t('themeSource.openManifest')}
+                      {t(
+                        width.path === 'variant.json'
+                          ? 'themeVariant.openDefinition'
+                          : 'themeSource.openManifest',
+                      )}
                     </Button>
                   </>
                 )}
@@ -199,15 +218,20 @@ export function ThemeSourceExplorer({
             <code>
               {line && offset >= 0 ? (
                 <>
-                  {file.content.slice(0, offset)}
-                  <mark>{line}</mark>
-                  {file.content.slice(offset + line.length)}
+                  {highlightThemeSource(file.path, file.content.slice(0, offset))}
+                  <mark>{highlightThemeSource(file.path, line)}</mark>
+                  {highlightThemeSource(file.path, file.content.slice(offset + line.length))}
                 </>
               ) : (
-                file.content
+                highlightThemeSource(file.path, file.content)
               )}
             </code>
           </pre>
+          {onFork && (
+            <div>
+              <Button onClick={() => onFork(source.base_digest)}>{t('themeVariant.fork')}</Button>
+            </div>
+          )}
         </>
       )}
     </section>

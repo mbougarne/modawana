@@ -9,6 +9,7 @@ type GalleryEntry struct {
 	ID         string            `json:"id"`
 	Name       string            `json:"name,omitempty"`
 	APIVersion int               `json:"api_version,omitempty"`
+	Variant    bool              `json:"variant,omitempty"`
 	Layouts    map[string]string `json:"layouts"`
 }
 
@@ -53,6 +54,19 @@ func (s *Service) Gallery(ctx context.Context, q Query) ([]GalleryEntry, error) 
 			return nil, err
 		}
 		out = append(out, galleryEntry(pack.Appearance, pack.Name, pack.APIVersion))
+	}
+	variants, err := s.Variants(ctx, q)
+	if err != nil {
+		return nil, err
+	}
+	bases := make(map[string]GalleryEntry, len(out))
+	for _, row := range out {
+		bases[row.ID] = row
+	}
+	for _, variant := range variants {
+		if base, ok := bases[variant.BaseID]; ok && variant.Available {
+			out = append(out, GalleryEntry{ID: variant.ID, Name: variant.Name, Variant: true, Layouts: base.Layouts})
+		}
 	}
 	return out, nil
 }

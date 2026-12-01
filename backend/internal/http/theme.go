@@ -218,7 +218,7 @@ func (s *Server) themeReader(ctx context.Context, c *content.PublicContent, sett
 	var body template.HTML
 	var sections []theme.ArticleSection
 	var err error
-	classic := c.Kind == "article" && settings.Theme.ID == theme.Classic
+	classic := c.Kind == "article" && settings.Theme.BaseID() == theme.Classic
 	if c.Kind == "page" && c.BodyFormat == content.BlockBodyFormat {
 		body, err = s.themePageBlocks(ctx, c, head, label)
 	} else if classic {

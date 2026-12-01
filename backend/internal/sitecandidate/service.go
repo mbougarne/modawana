@@ -100,7 +100,7 @@ func (s Service) Create(ctx context.Context, owner string, in Input) (Candidate,
 	if err != nil {
 		return c, err
 	}
-	if !available && theme.IsPack(themeID) {
+	if !available && (theme.IsPack(themeID) || theme.IsVariant(themeID)) {
 		c.ThemeFallback = themeID
 		var fields map[string]json.RawMessage
 		_ = json.Unmarshal(in.Site.Snapshot, &fields)

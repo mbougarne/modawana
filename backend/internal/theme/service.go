@@ -91,6 +91,10 @@ func (s *Service) Appearance(ctx context.Context, q Query, id string) (Appearanc
 	if ok {
 		return builtin, true, nil
 	}
+	if IsVariant(id) && s != nil {
+		_, appearance, found, err := s.variantArtifact(ctx, q, id)
+		return appearance, found, err
+	}
 	pack, err := s.ApprovedPack(ctx, q, id)
 	if err == nil {
 		return pack.Appearance, true, nil
@@ -105,6 +109,9 @@ func (s *Service) Appearance(ctx context.Context, q Query, id string) (Appearanc
 func (s *Service) Artifact(ctx context.Context, q Query, id string) (string, Appearance, bool, error) {
 	if appearance, ok := Lookup(id); ok {
 		return id, appearance, true, nil
+	}
+	if IsVariant(id) && s != nil {
+		return s.variantArtifact(ctx, q, id)
 	}
 	if s == nil || !IsPack(id) {
 		return "", Appearance{}, false, nil

@@ -8,11 +8,13 @@ import type {
   ProfileSettings,
   PublicThemeID,
   SiteSettings,
+  ThemeVariantDefinition,
 } from '../../../api/configuration';
 import { call, requestErrorKey } from '../../../features/auth/api';
 import { ReferencePicker } from '../../../features/owner/ReferencePicker';
 import { useResource } from '../../public/api';
 import { ThemeSourceExplorer } from './ThemeSourceExplorer';
+import { ThemeVariants } from './ThemeVariants';
 import './theme-comparison.css';
 
 type View = 'home' | 'content' | 'store';
@@ -23,6 +25,7 @@ type Theme = {
   id: PublicThemeID;
   name?: string;
   api_version?: number;
+  variant?: boolean;
   layouts: Partial<Record<'home' | 'article' | 'page' | 'store' | 'product', LayoutOrigin>>;
 };
 type Selection = { key: string; locale: Locale; revision_id: string; expected_version: number };
@@ -77,6 +80,7 @@ export function ThemeComparison({
   csrf,
   onStage,
   catalogVersion,
+  onCatalogChange,
 }: {
   site: SiteSettings;
   version: number;
@@ -84,6 +88,7 @@ export function ThemeComparison({
   applied: PublicThemeID;
   csrf: string;
   catalogVersion: number;
+  onCatalogChange: () => void;
   onStage: (appearance: Pick<SiteSettings, 'public_theme' | 'primary' | 'secondary'>) => void;
 }) {
   const { t, locale } = useI18n();
@@ -108,6 +113,7 @@ export function ThemeComparison({
   const [notice, setNotice] = useState('');
   const [position, setPosition] = useState<Pick<Preview, 'path' | 'theme' | 'color'>>();
   const [inspection, setInspection] = useState<{ id: PublicThemeID; trigger: HTMLElement }>();
+  const [fork, setFork] = useState<ThemeVariantDefinition>();
   const gallery = resource.data?.items ?? [];
   const visible = site.public_locales ?? publicLocaleDefaults;
   const chosenLocale = visible.includes(draftLocale)
@@ -260,9 +266,11 @@ export function ThemeComparison({
               <div className="theme-gallery-card-body">
                 <h3 dir="auto">{names(item)}</h3>
                 <p className="vb-meta">
-                  {item.api_version
-                    ? t('themeCompare.pack', { n: item.api_version })
-                    : t('themeCompare.builtin')}
+                  {item.variant
+                    ? t('themeVariant.kind')
+                    : item.api_version
+                      ? t('themeCompare.pack', { n: item.api_version })
+                      : t('themeCompare.builtin')}
                 </p>
                 <p className="vb-meta">{t('themeCompare.layout.' + origin)}</p>
                 {item.id === applied && <p className="vb-meta">{t('themeCompare.live')}</p>}
@@ -309,12 +317,29 @@ export function ThemeComparison({
           storeAvailable={!!resource.data?.store_available}
           version={version}
           catalogVersion={catalogVersion}
+          onFork={
+            sourceTheme.variant
+              ? undefined
+              : (base_digest) =>
+                  setFork({ format: 1, name: '', base_id: sourceTheme.id, base_digest })
+          }
           onClose={() => {
             inspection.trigger.focus();
             setInspection(undefined);
           }}
         />
       )}
+      <ThemeVariants
+        fork={fork}
+        catalogVersion={catalogVersion}
+        applied={applied}
+        csrf={csrf}
+        onCreated={(variant) => {
+          setChoices([variant.base_id, variant.id]);
+          setInspection(undefined);
+          onCatalogChange();
+        }}
+      />
       {gallery.length > 1 && (
         <div className="theme-comparison-controls">
           <div className="owner-fields">
