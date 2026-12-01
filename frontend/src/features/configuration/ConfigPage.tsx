@@ -49,6 +49,7 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
   const [nextHistory, setNextHistory] = useState('');
   const [generation, setGeneration] = useState(0);
   const [uploads, setUploads] = useState(0);
+  const [catalogVersion, setCatalogVersion] = useState(0);
   function error(e: unknown) {
     setIssues(e instanceof AuthError ? e.fields : []);
     setNotice(
@@ -247,6 +248,7 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
                 {page === 'themes' ? (
                   <>
                     <ThemeComparison
+                      catalogVersion={catalogVersion}
                       site={working as SiteSettings}
                       version={base.version}
                       applied={(base.snapshot as SiteSettings).public_theme ?? 'classic'}
@@ -257,6 +259,7 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
                       }
                     />
                     <PublicThemeSettings
+                      onPacksChange={() => setCatalogVersion((version) => version + 1)}
                       value={(working as SiteSettings).public_theme}
                       saved={(base.snapshot as SiteSettings).public_theme}
                       onCSRF={setCSRF}

@@ -75,17 +75,19 @@ export function ThemeComparison({
   applied,
   csrf,
   onStage,
+  catalogVersion,
 }: {
   site: SiteSettings;
   version: number;
   staged: PublicThemeID;
   applied: PublicThemeID;
   csrf: string;
+  catalogVersion: number;
   onStage: (appearance: Pick<SiteSettings, 'public_theme' | 'primary' | 'secondary'>) => void;
 }) {
   const { t, locale } = useI18n();
   const resource = useResource<{ items: Theme[]; store_available: boolean }>(
-    '/api/v1/settings/theme-gallery',
+    '/api/v1/settings/theme-gallery?version=' + catalogVersion,
   );
   const [query] = useSearchParams();
   const id = query.get('comparison');
