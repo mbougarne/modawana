@@ -19,7 +19,7 @@ var menuPageKey = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,119}$`)
 func siteIssues(s Site) []FieldIssue {
 	issues := []FieldIssue{}
 	add := func(path, code string) { issues = append(issues, FieldIssue{path, code}) }
-	if _, ok := theme.Lookup(s.PublicTheme); !ok && !theme.IsPack(s.PublicTheme) {
+	if _, ok := theme.Lookup(s.PublicTheme); !ok && !theme.IsPack(s.PublicTheme) && !theme.IsVariant(s.PublicTheme) {
 		add("public_theme", "public_theme")
 	}
 	seenSections := map[string]bool{}

@@ -10,6 +10,74 @@ export type L = Partial<Record<Locale, LabelText>> & Record<'en' | 'fr' | 'ar', 
 const l = (en: LabelText, fr: LabelText, ar: LabelText): L => ({ en, fr, ar });
 
 export const DEFAULT_LABELS = {
+  'themeVariant.title': l('Site-owned variants', 'Variantes du site', 'متغيرات الموقع'),
+  'themeVariant.help': l(
+    'Inspect a theme to start a variant, or import a variant file.',
+    'Examinez un thème pour créer une variante, ou importez un fichier de variante.',
+    'افحص سمة لإنشاء متغير منها أو استورد ملف متغير.',
+  ),
+  'themeVariant.fork': l(
+    'Create variant from this theme',
+    'Créer une variante de ce thème',
+    'أنشئ متغيرًا من هذه السمة',
+  ),
+  'themeVariant.kind': l('Site-owned variant', 'Variante du site', 'متغير الموقع'),
+  'themeVariant.base': l('Base theme', 'Thème de base', 'السمة الأساسية'),
+  'themeVariant.digest': l('Variant SHA-256', 'SHA-256 de la variante', 'بصمة المتغير SHA-256'),
+  'themeVariant.name': l('Variant name', 'Nom de la variante', 'اسم المتغير'),
+  'themeVariant.width': l('Article width', 'Largeur de l’article', 'عرض المقال'),
+  'themeVariant.width.narrow': l('Narrow', 'Étroite', 'ضيّق'),
+  'themeVariant.width.standard': l('Standard', 'Standard', 'قياسي'),
+  'themeVariant.width.wide': l('Wide', 'Large', 'واسع'),
+  'themeVariant.cards': l(
+    'Store product cards',
+    'Cartes produit de la boutique',
+    'بطاقات منتجات المتجر',
+  ),
+  'themeVariant.cards.list': l('List cards', 'Cartes en liste', 'بطاقات في قائمة'),
+  'themeVariant.inherit': l('Use base theme', 'Utiliser le thème de base', 'استخدم السمة الأساسية'),
+  'themeVariant.save': l(
+    'Save variant draft',
+    'Enregistrer le brouillon de variante',
+    'احفظ مسودة المتغير',
+  ),
+  'themeVariant.cancel': l(
+    'Close draft editor',
+    'Fermer l’éditeur du brouillon',
+    'أغلق محرّر المسودة',
+  ),
+  'themeVariant.saved': l(
+    'Variant draft saved. It and its base are selected for comparison.',
+    'Le brouillon est enregistré. La variante et son thème de base sont sélectionnés pour la comparaison.',
+    'حُفظت مسودة المتغير. حُدّد المتغير وسمته الأساسية للمقارنة.',
+  ),
+  'themeVariant.baseUnavailable': l(
+    'The matching base theme is unavailable.',
+    'Le thème de base correspondant est indisponible.',
+    'السمة الأساسية المطابقة غير متاحة.',
+  ),
+  'themeVariant.draft': l('Saved draft', 'Brouillon enregistré', 'مسودة محفوظة'),
+  'themeVariant.restore': l(
+    'Restore as new draft',
+    'Restaurer en nouveau brouillon',
+    'استعد كمسودة جديدة',
+  ),
+  'themeVariant.export': l('Export variant', 'Exporter la variante', 'صدّر المتغير'),
+  'themeVariant.import': l(
+    'Import variant file',
+    'Importer un fichier de variante',
+    'استورد ملف متغير',
+  ),
+  'themeVariant.fileInvalid': l(
+    'Choose a valid theme variant JSON file.',
+    'Choisissez un fichier JSON de variante valide.',
+    'اختر ملف JSON صالحًا لمتغير السمة.',
+  ),
+  'themeVariant.openDefinition': l(
+    'Show variant value',
+    'Afficher la valeur de la variante',
+    'اعرض قيمة المتغير',
+  ),
   'themeCompare.title': l('Compare themes', 'Comparer les thèmes', 'قارن السمات'),
   'themeSource.inspect': l('Inspect source', 'Examiner la source', 'افحص المصدر'),
   'themeSource.inspectNamed': l(

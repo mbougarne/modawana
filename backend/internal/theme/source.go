@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"maps"
 	"slices"
@@ -27,11 +28,14 @@ type SourceAsset struct {
 type SourceToken struct {
 	Value string `json:"value"`
 	Rule  string `json:"rule"`
+	Path  string `json:"path"`
+	Key   string `json:"key"`
 }
 
 type Source struct {
 	APIVersion   int           `json:"api_version,omitempty"`
 	Digest       string        `json:"digest"`
+	BaseDigest   string        `json:"base_digest"`
 	LayoutOrigin string        `json:"layout_origin"`
 	Slots        []string      `json:"slots"`
 	BannerURL    string        `json:"banner_url,omitempty"`
@@ -55,6 +59,9 @@ func (s *Service) InspectSource(ctx context.Context, q Query, id, view string) (
 	default:
 		return Source{}, ErrSourceNotFound
 	}
+	if IsVariant(id) && s != nil {
+		return s.inspectVariant(ctx, q, id, view)
+	}
 	var out Source
 	appearance, builtin := Lookup(id)
 	if !builtin {
@@ -67,6 +74,7 @@ func (s *Service) InspectSource(ctx context.Context, q Query, id, view string) (
 		}
 		appearance = pack.Appearance
 		out.APIVersion, out.Digest = pack.APIVersion, pack.Checksum
+		out.BaseDigest = pack.Checksum
 		out.Files = append(out.Files, SourceFile{Path: "theme.json", Content: string(pack.Raw)})
 		if pack.APIVersion == 2 {
 			var m manifest
@@ -74,7 +82,7 @@ func (s *Service) InspectSource(ctx context.Context, q Query, id, view string) (
 				return Source{}, err
 			}
 			if width := m.Tokens["content_width"]; width != "" {
-				out.ContentWidth = &SourceToken{Value: width, Rule: tokenStyles["content_width"][width]}
+				out.ContentWidth = &SourceToken{Value: width, Rule: tokenStyles["content_width"][width], Path: "theme.json", Key: "content_width"}
 			}
 		}
 		assetNames := slices.Sorted(maps.Keys(pack.assets))
@@ -103,6 +111,11 @@ func (s *Service) InspectSource(ctx context.Context, q Query, id, view string) (
 		out.Files = append(out.Files, SourceFile{Path: path, Content: string(content)})
 	}
 	if builtin {
+		_, baseDigest, err := s.variantBase(ctx, q, id)
+		if err != nil {
+			return Source{}, err
+		}
+		out.BaseDigest = baseDigest
 		digest := sha256.New()
 		for _, source := range out.Files {
 			_, _ = digest.Write([]byte(source.Path + "\x00" + source.Content + "\x00"))
@@ -110,4 +123,38 @@ func (s *Service) InspectSource(ctx context.Context, q Query, id, view string) (
 		out.Digest = hex.EncodeToString(digest.Sum(nil))
 	}
 	return out, nil
+}
+
+func (s *Service) inspectVariant(ctx context.Context, q Query, id, view string) (Source, error) {
+	_, appearance, found, err := s.variantArtifact(ctx, q, id)
+	if err != nil {
+		return Source{}, err
+	}
+	if !found {
+		return Source{}, ErrSourceNotFound
+	}
+	base := appearance.variant
+	source, err := s.InspectSource(ctx, q, base.BaseID, view)
+	if err != nil {
+		return Source{}, err
+	}
+	if source.BaseDigest != base.BaseDigest {
+		return Source{}, ErrSourceNotFound
+	}
+	definition, err := json.MarshalIndent(base, "", "  ")
+	if err != nil {
+		return Source{}, err
+	}
+	sum := sha256.Sum256(definition)
+	source.Digest = hex.EncodeToString(sum[:])
+	resolved := appearance.ForView(view)
+	variantFiles := []SourceFile{{Path: "variant.json", Content: string(definition)}}
+	if resolved.CSS != "" {
+		variantFiles = append(variantFiles, SourceFile{Path: "variant.css", Content: resolved.CSS})
+	}
+	source.Files = append(variantFiles, source.Files...)
+	if view == "article" && base.ArticleWidth != "" {
+		source.ContentWidth = &SourceToken{Value: base.ArticleWidth, Rule: tokenStyles["content_width"][base.ArticleWidth], Path: "variant.json", Key: "article_width"}
+	}
+	return source, nil
 }

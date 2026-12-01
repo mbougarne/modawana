@@ -6,6 +6,7 @@ import { usePublicConfiguration } from '../../../features/configuration/PublicCo
 import { Section } from '../../../features/configuration/controls';
 import { useFieldIssue } from '../../../features/configuration/ValidationIssues';
 import { useResource } from '../../public/api';
+import { useThemeVariants } from './ThemeVariants';
 
 const builtinThemes = ['classic', 'folio', 'studio'] as const;
 const packsPath = '/api/v1/settings/theme-packs';
@@ -26,6 +27,7 @@ export function PublicThemeSettings({
   onCSRF,
   sitePreview = false,
   onPacksChange,
+  catalogVersion = 0,
 }: {
   value?: PublicThemeID;
   saved?: PublicThemeID;
@@ -33,20 +35,28 @@ export function PublicThemeSettings({
   onCSRF: (csrf: string) => void;
   sitePreview?: boolean;
   onPacksChange?: () => void;
+  catalogVersion?: number;
 }) {
   const { t, locale } = useI18n();
   const { refresh } = usePublicConfiguration();
   const resource = useResource<{ items: ThemePack[] }>(packsPath);
+  const variants = useThemeVariants(catalogVersion);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const selected = value ?? 'classic';
   const themeIssue = useFieldIssue('public_theme');
   const items = resource.data?.items ?? [];
   const available = items.filter((pack) => pack.state === 'installed');
+  const availableVariants = variants.data?.items.filter((variant) => variant.available) ?? [];
   const unavailable =
-    selected.startsWith('pack-') && !available.some((pack) => pack.id === selected);
+    (selected.startsWith('pack-') && !available.some((pack) => pack.id === selected)) ||
+    (selected.startsWith('variant-') &&
+      !availableVariants.some((variant) => variant.id === selected));
   const usingFallback =
-    resource.data && saved?.startsWith('pack-') && !available.some((pack) => pack.id === saved);
+    (saved?.startsWith('pack-') && resource.data && !available.some((pack) => pack.id === saved)) ||
+    (saved?.startsWith('variant-') &&
+      variants.data &&
+      !availableVariants.some((variant) => variant.id === saved));
 
   async function changeApproval(pack: ThemePack, action: 'approve' | 'remove') {
     if (busy) {
@@ -113,6 +123,11 @@ export function PublicThemeSettings({
             {available.map((pack) => (
               <option key={pack.id} value={pack.id}>
                 {pack.name}
+              </option>
+            ))}
+            {availableVariants.map((variant) => (
+              <option key={variant.id} value={variant.id}>
+                {variant.name}
               </option>
             ))}
             {unavailable && (

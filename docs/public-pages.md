@@ -229,6 +229,25 @@ For the example narrow theme, choose **Article**. Under **Content column**, use
 template** to find the `<main>` that the rule styles. The source panel reads the
 approved appearance and saved site settings.
 
+The viewer uses syntax colors in JSON, CSS and host Go templates. The selected
+line stays marked when you open a value or the host content column.
+
+## Customize and transfer a theme variant
+
+Open **Inspect source** for a built-in theme or an approved pack, then choose
+**Create variant from this theme**. Name the variant and choose an article width,
+a list treatment for storefront product cards, or both. **Save variant draft**
+records the overrides and their exact base digest and selects the variant and
+base for comparison. Compare a saved article or storefront, then use **Use this
+appearance** and **Save and apply** to make the variant live.
+
+Use **Export variant** to download its JSON definition. **Import variant file**
+creates a draft on an installation that has the same built-in or approved pack
+digest. **Restore as new draft** opens a saved definition for review and creates
+a separate draft when saved. If the exact base is unavailable, the variant is
+unavailable for activation and an already applied variant uses the Classic
+fallback. Variant files contain the selected options and the base digest.
+
 ## Installable theme packs
 
 Stage a pack as `themes/pack-editorial/theme.json` under the external data root.
