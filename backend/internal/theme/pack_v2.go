@@ -69,7 +69,7 @@ func parsePackV2(id, checksum string, m manifest, raw []byte) (Pack, error) {
 			if _, ok := m.Assets[layout.Banner]; !ok {
 				return Pack{}, ErrPack
 			}
-			view.bannerURL = "/theme-assets/" + id + "/" + checksum + "/" + layout.Banner
+			view.bannerURL = packAssetURL(id, checksum, layout.Banner)
 		}
 		views[kind] = view
 	}

@@ -143,7 +143,7 @@ func parsePack(id string, raw []byte) (Pack, error) {
 		if !validBanner(m.Banner) {
 			return Pack{}, ErrPack
 		}
-		appearance.BannerURL = "/theme-assets/" + id + "/" + checksum + "/banner.png"
+		appearance.BannerURL = packAssetURL(id, checksum, "banner.png")
 	}
 	layout, err := parseLayout(m.Layout, appearance.BannerURL != "")
 	if err != nil {
@@ -170,6 +170,10 @@ func (p Pack) Asset(name string) []byte {
 		return p.BannerPNG
 	}
 	return p.assets[name]
+}
+
+func packAssetURL(id, checksum, name string) string {
+	return "/theme-assets/" + id + "/" + checksum + "/" + name
 }
 
 // parseLayout compiles an allowlisted sequence of host partials. Pack source

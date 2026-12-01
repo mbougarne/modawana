@@ -2,6 +2,7 @@ package httpserver
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
@@ -16,7 +17,7 @@ const themeGalleryAPI = "/api/v1/settings/theme-gallery"
 func (d *Domain) themeRoutes(w http.ResponseWriter, r *http.Request) bool {
 	p := r.URL.Path
 	packs := d.SiteConfig.Themes
-	if p == themeGalleryAPI {
+	if p == themeGalleryAPI || strings.HasPrefix(p, themeGalleryAPI+"/") {
 		if d.Auth == nil {
 			writeError(w, Unauthenticated)
 			return true
@@ -28,6 +29,10 @@ func (d *Domain) themeRoutes(w http.ResponseWriter, r *http.Request) bool {
 		if r.Method != http.MethodGet {
 			w.Header().Set("Allow", "GET")
 			writeError(w, MethodNotAllowed)
+			return true
+		}
+		if p != themeGalleryAPI {
+			d.themeSource(w, r)
 			return true
 		}
 		items, err := packs.Gallery(r.Context(), d.SiteConfig.DB)
@@ -111,6 +116,44 @@ func (d *Domain) themeRoutes(w http.ResponseWriter, r *http.Request) bool {
 		domainError(w, err)
 	}
 	return true
+}
+
+func (d *Domain) themeSource(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	id, action, ok := strings.Cut(strings.TrimPrefix(r.URL.Path, themeGalleryAPI+"/"), "/")
+	if !ok || action != "source" {
+		writeError(w, NotFound)
+		return
+	}
+	ctx := r.Context()
+	settings := d.SiteConfig
+	source, err := settings.Themes.InspectSource(ctx, settings.DB, id, r.URL.Query().Get("view"))
+	if errors.Is(err, theme.ErrSourceNotFound) {
+		writeError(w, NotFound)
+		return
+	}
+	if err != nil {
+		domainError(w, err)
+		return
+	}
+	current, err := settings.Get(ctx, "site")
+	if err != nil {
+		domainError(w, err)
+		return
+	}
+	type brandColors struct {
+		Primary   string `json:"primary"`
+		Secondary string `json:"secondary"`
+	}
+	var branding brandColors
+	if err := json.Unmarshal(current.Snapshot, &branding); err != nil {
+		domainError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, struct {
+		theme.Source
+		Branding brandColors `json:"branding"`
+	}{source, branding})
 }
 
 func (d *Domain) themeAsset(w http.ResponseWriter, r *http.Request) {

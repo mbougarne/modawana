@@ -9,6 +9,210 @@
       "ar": "قارن السمات"
     }
   },
+  "themeSource.inspect": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.inspect",
+    "placeholders": [],
+    "values": {
+      "en": "Inspect source",
+      "fr": "Examiner la source",
+      "ar": "افحص المصدر"
+    }
+  },
+  "themeSource.inspectNamed": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.inspectNamed",
+    "placeholders": [
+      "theme"
+    ],
+    "values": {
+      "en": "Inspect source for {theme}",
+      "fr": "Examiner la source du thème {theme}",
+      "ar": "افحص مصدر سمة {theme}"
+    }
+  },
+  "themeSource.title": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.title",
+    "placeholders": [
+      "theme"
+    ],
+    "values": {
+      "en": "Source for {theme}",
+      "fr": "Source du thème {theme}",
+      "ar": "مصدر سمة {theme}"
+    }
+  },
+  "themeSource.close": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.close",
+    "placeholders": [],
+    "values": {
+      "en": "Close source",
+      "fr": "Fermer la source",
+      "ar": "أغلق المصدر"
+    }
+  },
+  "themeSource.view": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.view",
+    "placeholders": [],
+    "values": {
+      "en": "View to inspect",
+      "fr": "Vue à examiner",
+      "ar": "العرض المراد فحصه"
+    }
+  },
+  "themeSource.article": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.article",
+    "placeholders": [],
+    "values": {
+      "en": "Article",
+      "fr": "Article",
+      "ar": "مقال"
+    }
+  },
+  "themeSource.page": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.page",
+    "placeholders": [],
+    "values": {
+      "en": "Page",
+      "fr": "Page",
+      "ar": "صفحة"
+    }
+  },
+  "themeSource.product": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.product",
+    "placeholders": [],
+    "values": {
+      "en": "Product page",
+      "fr": "Fiche produit",
+      "ar": "صفحة المنتج"
+    }
+  },
+  "themeSource.unavailable": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.unavailable",
+    "placeholders": [],
+    "values": {
+      "en": "This theme source is no longer available.",
+      "fr": "La source de ce thème n’est plus disponible.",
+      "ar": "مصدر هذه السمة غير متاح حاليًا."
+    }
+  },
+  "themeSource.packDigest": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.packDigest",
+    "placeholders": [],
+    "values": {
+      "en": "Pack SHA-256",
+      "fr": "SHA-256 du pack",
+      "ar": "بصمة الحزمة SHA-256"
+    }
+  },
+  "themeSource.hostDigest": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.hostDigest",
+    "placeholders": [],
+    "values": {
+      "en": "Shipped view SHA-256",
+      "fr": "SHA-256 de la vue livrée",
+      "ar": "بصمة العرض المضمّن SHA-256"
+    }
+  },
+  "themeSource.content": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.content",
+    "placeholders": [],
+    "values": {
+      "en": "Content column",
+      "fr": "Colonne de contenu",
+      "ar": "عمود المحتوى"
+    }
+  },
+  "themeSource.openManifest": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.openManifest",
+    "placeholders": [],
+    "values": {
+      "en": "Show manifest value",
+      "fr": "Afficher la valeur du manifeste",
+      "ar": "اعرض قيمة البيان"
+    }
+  },
+  "themeSource.openTemplate": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.openTemplate",
+    "placeholders": [],
+    "values": {
+      "en": "Show host template",
+      "fr": "Afficher le gabarit du site",
+      "ar": "اعرض قالب النظام"
+    }
+  },
+  "themeSource.layout": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.layout",
+    "placeholders": [],
+    "values": {
+      "en": "Layout slots",
+      "fr": "Zones du gabarit",
+      "ar": "مواضع التخطيط"
+    }
+  },
+  "themeSource.brand": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.brand",
+    "placeholders": [],
+    "values": {
+      "en": "Brand colors",
+      "fr": "Couleurs de la marque",
+      "ar": "ألوان الهوية"
+    }
+  },
+  "themeSource.brandOrigin": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.brandOrigin",
+    "placeholders": [],
+    "values": {
+      "en": "Saved in site settings",
+      "fr": "Enregistrées dans les paramètres du site",
+      "ar": "محفوظة في إعدادات الموقع"
+    }
+  },
+  "themeSource.assets": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.assets",
+    "placeholders": [],
+    "values": {
+      "en": "Pack images",
+      "fr": "Images du pack",
+      "ar": "صور الحزمة"
+    }
+  },
+  "themeSource.activeBanner": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.activeBanner",
+    "placeholders": [],
+    "values": {
+      "en": "Banner for this view",
+      "fr": "Bannière de cette vue",
+      "ar": "لافتة هذا العرض"
+    }
+  },
+  "themeSource.file": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.file",
+    "placeholders": [],
+    "values": {
+      "en": "Source file",
+      "fr": "Fichier source",
+      "ar": "ملف المصدر"
+    }
+  },
   "themeCompare.help": {
     "section": "themeCompare",
     "description": "Interface text: themeCompare.help",

@@ -12,6 +12,7 @@ import type {
 import { call, requestErrorKey } from '../../../features/auth/api';
 import { ReferencePicker } from '../../../features/owner/ReferencePicker';
 import { useResource } from '../../public/api';
+import { ThemeSourceExplorer } from './ThemeSourceExplorer';
 import './theme-comparison.css';
 
 type View = 'home' | 'content' | 'store';
@@ -106,6 +107,7 @@ export function ThemeComparison({
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [position, setPosition] = useState<Pick<Preview, 'path' | 'theme' | 'color'>>();
+  const [inspection, setInspection] = useState<{ id: PublicThemeID; trigger: HTMLElement }>();
   const gallery = resource.data?.items ?? [];
   const visible = site.public_locales ?? publicLocaleDefaults;
   const chosenLocale = visible.includes(draftLocale)
@@ -113,6 +115,7 @@ export function ThemeComparison({
     : (site.public_default_locale ?? visible[0] ?? 'en');
   const chosen = gallery.filter((item) => choices.includes(item.id));
   const names = (item: Theme) => item.name || t('publicTheme.' + item.id);
+  const sourceTheme = gallery.find((item) => item.id === inspection?.id);
   const comparedView =
     view === 'content' ? (selection?.kind === 'page' ? 'page' : 'article') : view;
 
@@ -277,11 +280,41 @@ export function ThemeComparison({
                   />
                   {t('themeCompare.includeShort')}
                 </label>
+                <Button
+                  variant="quiet"
+                  aria-label={t('themeSource.inspectNamed', { theme: names(item) })}
+                  aria-expanded={sourceTheme?.id === item.id}
+                  aria-controls={sourceTheme?.id === item.id ? 'theme-source' : undefined}
+                  onClick={(event) => {
+                    if (inspection?.id === item.id) {
+                      document.getElementById('theme-source-title')?.focus();
+                      return;
+                    }
+                    setInspection({ id: item.id, trigger: event.currentTarget });
+                  }}
+                >
+                  {t('themeSource.inspect')}
+                </Button>
               </div>
             </article>
           );
         })}
       </div>
+      {sourceTheme && inspection && (
+        <ThemeSourceExplorer
+          key={sourceTheme.id}
+          id={sourceTheme.id}
+          name={names(sourceTheme)}
+          initialView={comparedView}
+          storeAvailable={!!resource.data?.store_available}
+          version={version}
+          catalogVersion={catalogVersion}
+          onClose={() => {
+            inspection.trigger.focus();
+            setInspection(undefined);
+          }}
+        />
+      )}
       {gallery.length > 1 && (
         <div className="theme-comparison-controls">
           <div className="owner-fields">
