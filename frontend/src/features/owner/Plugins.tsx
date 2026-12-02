@@ -8,6 +8,7 @@ import { authenticatedTransfer } from '../auth/reauthenticate';
 import { PluginConfiguration, type PluginManifest } from './PluginConfiguration';
 import { localizedContribution, useExtensionCatalog } from './ExtensionCatalog';
 import { PluginDeliveries } from './PluginDeliveries';
+import { PluginDirectory, type PluginCatalog } from './PluginDirectory';
 
 type PluginItem = {
   slug: string;
@@ -36,7 +37,11 @@ export function Plugins({ csrf }: { csrf: string }) {
   const { t, locale } = useI18n();
   const { items: catalog, refresh } = useExtensionCatalog();
   const { hash } = useLocation();
-  const resource = useResource<{ items: PluginItem[] }>('/api/v1/plugins');
+  const resource = useResource<{
+    items: PluginItem[];
+    host_api_version: number;
+    catalog: PluginCatalog;
+  }>('/api/v1/plugins');
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState('');
   const [impact, setImpact] = useState('');
@@ -102,6 +107,13 @@ export function Plugins({ csrf }: { csrf: string }) {
     <>
       <OwnerPageHeading title={t('owner.plugins')} description={t('workspace.pluginsHelp')} />
       <ResourceState resource={resource} />
+      {resource.data && (
+        <PluginDirectory
+          inventory={items}
+          hostAPI={resource.data.host_api_version}
+          catalog={resource.data.catalog}
+        />
+      )}
       {nativeModules.map(({ slug, page, adapters }) => (
         <section
           key={slug}

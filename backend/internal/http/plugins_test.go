@@ -3,7 +3,9 @@ package httpserver
 import (
 	"bytes"
 	"context"
+	"crypto/ed25519"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"net/http"
@@ -17,6 +19,7 @@ import (
 	"time"
 
 	"github.com/mbougarne/modawana/backend/internal/auth"
+	"github.com/mbougarne/modawana/backend/internal/catalog"
 	"github.com/mbougarne/modawana/backend/internal/config"
 	"github.com/mbougarne/modawana/backend/internal/dashboard"
 	"github.com/mbougarne/modawana/backend/internal/db"
@@ -99,7 +102,7 @@ func TestPluginRoutesOwnerBoundaryAndLifecycle(t *testing.T) {
 	}
 	defer runtime.Close(context.Background())
 	plugins := &plugin.Service{DB: d, Dir: filepath.Join(root, "plugins"), Host: host, Runtime: runtime}
-	handler := New(Options{Config: cfg, Auth: a, Domain: &Domain{Auth: a, Extensions: host, Plugins: plugins, Deliveries: &outbox.Worker{DB: d}, Dashboard: &dashboard.Service{DB: d}}})
+	handler := New(Options{Config: cfg, Auth: a, Domain: &Domain{Auth: a, Extensions: host, Plugins: plugins, PluginCatalogRoot: root, Deliveries: &outbox.Worker{DB: d}, Dashboard: &dashboard.Service{DB: d}}})
 	request := func(method, path, body string, cookie, withCSRF bool) *httptest.ResponseRecorder {
 		t.Helper()
 		r := httptest.NewRequest(method, "https://example.test"+path, bytes.NewBufferString(body))
@@ -192,6 +195,50 @@ func TestPluginRoutesOwnerBoundaryAndLifecycle(t *testing.T) {
 	if w = request("POST", "/api/v1/plugins/example/install", `{"expected_version":0}`, true, true); w.Code != 200 {
 		t.Fatal("install", w.Code, w.Body.String())
 	}
+	pub, priv, e := ed25519.GenerateKey(nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	folder := filepath.Join(root, "extension-catalog")
+	if e = os.Mkdir(folder, 0700); e != nil {
+		t.Fatal(e)
+	}
+	write := func(path string, data []byte) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(folder, path), data, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("trusted-keys.json", []byte(`{"keys":{"fixture":"`+base64.StdEncoding.EncodeToString(pub)+`"},"revoked":[]}`))
+	signedCatalog := func(expires time.Time) {
+		t.Helper()
+		index := []byte(`{"schema":2,"expires_at":"` + expires.UTC().Format(time.RFC3339) + `","entries":[{"kind":"plugin","id":"calendar","version":"1.0.0","api_version":1,"bytes":7,"sha256":"` + strings.Repeat("a", 64) + `","discovery":{"purpose":{"en":"Handle booking requests"}}}]}`)
+		write("catalog.json", index)
+		write("catalog.sig.json", []byte(`{"key_id":"fixture","signature":"`+base64.StdEncoding.EncodeToString(ed25519.Sign(priv, index))+`"}`))
+	}
+	checkDirectory := func(state string, count int) {
+		t.Helper()
+		read := request("GET", "/api/v1/plugins", "", true, false)
+		var list struct {
+			Items   []plugin.Status   `json:"items"`
+			Catalog catalog.Directory `json:"catalog"`
+		}
+		if read.Code != 200 || read.Header().Get("Cache-Control") != "no-store" || json.Unmarshal(read.Body.Bytes(), &list) != nil ||
+			len(list.Items) != 1 || list.Items[0].Slug != "example" || list.Items[0].State != "installed" ||
+			list.Catalog.State != state || len(list.Catalog.Items) != count {
+			t.Fatalf("local inventory and catalog were not projected together: %d %s", read.Code, read.Body.String())
+		}
+	}
+	signedCatalog(now.Add(time.Hour))
+	checkDirectory("verified", 1)
+	if read := request("GET", "/api/v1/plugins", "", false, false); read.Code != 401 || strings.Contains(read.Body.String(), "calendar") {
+		t.Fatal("catalog disclosed without an owner session", read.Code)
+	}
+	if read := request("POST", "/api/v1/plugins/calendar/install", `{"expected_version":0}`, true, true); read.Code == 200 {
+		t.Fatal("catalog discovery installed a bundle without a local candidate")
+	}
+	signedCatalog(now.Add(-time.Hour))
+	checkDirectory("expired", 0)
 	var record struct {
 		Enabled    bool  `json:"enabled"`
 		RowVersion int64 `json:"row_version"`

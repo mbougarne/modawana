@@ -51,6 +51,8 @@ type Domain struct {
 	Webhooks   *webhook.Inbox
 	Dashboard  *dashboard.Service
 
+	PluginCatalogRoot string
+
 	builtinOnce sync.Once
 }
 

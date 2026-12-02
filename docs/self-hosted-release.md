@@ -55,7 +55,7 @@ See [release readiness](release-readiness.md) for the public release review.
 | First-party modules | Social publishing, analytics, editorial AI, store and PayPal are built into the host. Optional providers need installation-specific credentials. |
 | WASI extensions | Plugin manifest schema 1, host API versions 1 through 5. The package ships a compiled sample and a TypeScript source example. |
 | Themes | Public pack API 1 (host partials and scoped CSS) and API 2 (host layouts and tokens). The package ships a sample API 2 pack. |
-| Catalog | Index schema 1, detached Ed25519 signature, SHA-256 package digests. Local checksum approval is also supported. |
+| Catalog | Index schemas 1 and 2, detached Ed25519 signature, SHA-256 package digests. Local checksum approval is also supported. |
 
 ## Publish the curated catalog
 
@@ -83,6 +83,34 @@ multiple key IDs. To rotate a key, authenticate the new public key, add it to
 remains present. Replace cached catalogs and review previously installed versions
 from that key. Revocation affects subsequent verification. Use the dashboard to
 disable affected plugins or switch away from an affected theme.
+
+### Show the catalog in the dashboard
+
+Place `catalog.json`, `catalog.sig.json` and the operator's authenticated
+`trusted-keys.json` in `extension-catalog/` under `BLOG_DATA_ROOT`, as readable
+regular files. The **Plugins** directory rechecks the signature, keyring and
+expiry on each load. It lists only plugin releases from the verified current
+index. An expired or invalid index shows a notice alongside the local inventory.
+The directory is read-only. The offline installer checks trust, expiry and the
+exact bundle again before approval.
+
+To make a plugin release searchable by purpose, add an optional `discovery`
+object to its entry in the catalog spec. The index command emits schema 2 when
+an entry includes discovery metadata and schema 1 otherwise. Clients and offline
+installers need schema 2 support to read the new index.
+
+```json
+{
+  "title": { "en": "Booking inbox", "ar": "صندوق طلبات الحجز" },
+  "purpose": { "en": "Organize booking requests" },
+  "categories": { "en": ["Scheduling"], "ar": ["الجدولة"] }
+}
+```
+
+Use supported locale codes for each map and provide at least one field. Titles
+allow 120 characters and purposes 320. Each locale can include up to eight
+category labels of up to 48 characters. The signature binds these labels to
+the exact catalog entry and package digest.
 
 ## Preview, approve and recover
 

@@ -1,0 +1,64 @@
+.plugin-directory,
+.plugin-directory-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.plugin-directory-filters {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+}
+
+.plugin-directory-filters > .config-field {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+}
+
+.plugin-directory-filters > .config-check {
+  min-block-size: var(--target);
+  margin-block-end: 0;
+}
+
+.owner-panel.plugin-directory > p,
+.plugin-directory-list {
+  margin: 0;
+}
+
+.plugin-directory-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  list-style: none;
+  padding: 0;
+}
+
+.plugin-directory-entry {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+
+.plugin-directory-entry-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.plugin-directory-entry :is(h3, p) {
+  margin: 0;
+}
+
+.plugin-directory-entry .vb-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+}

@@ -5,7 +5,9 @@ import (
 	"errors"
 	"net/http"
 	"strings"
+	"time"
 
+	"github.com/mbougarne/modawana/backend/internal/catalog"
 	"github.com/mbougarne/modawana/backend/internal/extension"
 	"github.com/mbougarne/modawana/backend/internal/plugin"
 	"github.com/mbougarne/modawana/backend/internal/siteconfig"
@@ -48,6 +50,10 @@ func (d *Domain) pluginRoutes(w http.ResponseWriter, r *http.Request) bool {
 	if p != "/api/v1/plugins" && !strings.HasPrefix(p, "/api/v1/plugins/") {
 		return false
 	}
+	if d.Auth == nil {
+		writeError(w, Unauthenticated)
+		return true
+	}
 	if _, e := d.Auth.OwnerRequest(r); e != nil {
 		domainError(w, e)
 		return true
@@ -61,7 +67,10 @@ func (d *Domain) pluginRoutes(w http.ResponseWriter, r *http.Request) bool {
 		if e != nil {
 			pluginError(w, e)
 		} else {
-			writeJSON(w, 200, map[string]any{"items": items, "host_api_version": plugin.HostAPIVersion})
+			writeJSON(w, 200, map[string]any{
+				"items": items, "host_api_version": plugin.HostAPIVersion,
+				"catalog": catalog.PluginDirectory(d.PluginCatalogRoot, time.Now()),
+			})
 		}
 		return true
 	}

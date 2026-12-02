@@ -17,7 +17,7 @@ if (command === 'index' && args.length === 3) {
   }
   const spec = JSON.parse(await readFile(specFile, 'utf8'));
   const entries = [];
-  for (const { kind, id, version, api_version, bundle } of spec.entries) {
+  for (const { kind, id, version, api_version, bundle, discovery } of spec.entries) {
     const payload = await readFile(resolve(dirname(specFile), bundle));
     entries.push({
       kind,
@@ -26,9 +26,14 @@ if (command === 'index' && args.length === 3) {
       api_version,
       bytes: payload.length,
       sha256: createHash('sha256').update(payload).digest('hex'),
+      discovery,
     });
   }
-  await writeJSON(output, { schema: 1, expires_at: expiresAt, entries });
+  await writeJSON(output, {
+    schema: entries.some((entry) => entry.discovery) ? 2 : 1,
+    expires_at: expiresAt,
+    entries,
+  });
 } else if (command === 'sign' && args.length === 4 && keyID.test(args[2])) {
   const [index, privatePEM, id, output] = args;
   const key = createPrivateKey(await readFile(privatePEM));
