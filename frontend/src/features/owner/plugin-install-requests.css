@@ -1,0 +1,41 @@
+.plugin-install-requests,
+.plugin-install-request-list,
+.plugin-install-request-list > li,
+.plugin-install-request-status {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.plugin-install-request-list {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.plugin-install-request-list > li {
+  padding: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+
+.plugin-install-request-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.plugin-install-request-label :is(h2, span),
+.plugin-install-request-status p,
+.plugin-candidate-checksum {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.plugin-install-request-status > .vb-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+}

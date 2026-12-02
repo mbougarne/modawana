@@ -65,7 +65,7 @@ export function OwnerArea({
         ) : page === 'plugins' ? (
           <Plugins csrf={csrf} />
         ) : page === 'plugin-package' ? (
-          <PluginPackage />
+          <PluginPackage csrf={csrf} />
         ) : page === 'media' ? (
           <>
             <OwnerPageHeading title={t('owner.media')} description={t('workspace.mediaHelp')} />

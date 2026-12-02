@@ -2,7 +2,9 @@ package httpserver
 
 import (
 	"bytes"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strings"
 	"time"
@@ -12,6 +14,7 @@ import (
 )
 
 const pluginPackagesAPI = "/api/v1/plugin-packages/"
+const pluginRequestsAPI = "/api/v1/plugin-requests"
 
 func (d *Domain) pluginPackage(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
@@ -29,8 +32,10 @@ func (d *Domain) pluginPackage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	media := len(parts) == 6 && parts[4] == "media"
-	if (r.Method != http.MethodGet && !(media && r.Method == http.MethodHead)) ||
-		(len(parts) != 4 && !media) || parts[0] != "catalog" {
+	details := len(parts) == 4 && r.Method == http.MethodGet
+	image := media && (r.Method == http.MethodGet || r.Method == http.MethodHead)
+	requesting := len(parts) == 5 && parts[4] == "request" && r.Method == http.MethodPost
+	if (!details && !image && !requesting) || parts[0] != "catalog" {
 		writeError(w, NotFound)
 		return
 	}
@@ -39,13 +44,49 @@ func (d *Domain) pluginPackage(w http.ResponseWriter, r *http.Request) {
 		writeError(w, NotFound)
 		return
 	}
+	if requesting {
+		if !DecodeJSON(w, r, &struct{}{}, 1024) {
+			return
+		}
+		// An exact replay can return the request even if the catalog since expired.
+		previous, err := d.Plugins.RequestForPackage(r.Context(), parts[1], version, parts[3])
+		if err == nil {
+			writeJSON(w, http.StatusOK, previous)
+			return
+		}
+		if !errors.Is(err, sql.ErrNoRows) {
+			pluginError(w, err)
+			return
+		}
+	}
 	release, ok := catalog.PluginPackage(d.PluginCatalogRoot, parts[1], version, parts[3], time.Now())
 	if !ok {
 		writeError(w, NotFound)
 		return
 	}
-	if !media {
-		writeJSON(w, http.StatusOK, map[string]any{"catalog": release})
+	if requesting {
+		if !release.Compatible {
+			writeError(w, InvalidFields)
+			return
+		}
+		out, err := d.Plugins.QueueInstallRequest(r.Context(), release.ID, release.Version, release.SHA256)
+		if err != nil {
+			pluginError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, out)
+		return
+	}
+	if details {
+		out := map[string]any{"catalog": release}
+		item, err := d.Plugins.RequestForPackage(r.Context(), release.ID, release.Version, release.SHA256)
+		if err == nil {
+			out["install_request"] = item
+		} else if !errors.Is(err, sql.ErrNoRows) {
+			pluginError(w, err)
+			return
+		}
+		writeJSON(w, http.StatusOK, out)
 		return
 	}
 	data, err := release.ExampleImage(d.PluginCatalogRoot, parts[5])
@@ -55,6 +96,29 @@ func (d *Domain) pluginPackage(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "image/png")
 	http.ServeContent(w, r, parts[5], time.Time{}, bytes.NewReader(data))
+}
+
+func (d *Domain) pluginInstallRequests(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	if d.Auth == nil {
+		writeError(w, Unauthenticated)
+		return
+	}
+	if _, err := d.Auth.OwnerRequest(r); err != nil {
+		domainError(w, err)
+		return
+	}
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", "GET")
+		writeError(w, MethodNotAllowed)
+		return
+	}
+	items, err := d.Plugins.InstallRequests(r.Context())
+	if err != nil {
+		pluginError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"items": items})
 }
 
 func (d *Domain) localPluginPackage(w http.ResponseWriter, r *http.Request, slug string) {

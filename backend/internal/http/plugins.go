@@ -39,6 +39,10 @@ func (d *Domain) pluginRoutes(w http.ResponseWriter, r *http.Request) bool {
 		d.pluginPackage(w, r)
 		return true
 	}
+	if p == pluginRequestsAPI {
+		d.pluginInstallRequests(w, r)
+		return true
+	}
 	if p == "/api/v1/extension-contributions" || strings.HasPrefix(p, "/api/v1/plugin-usage/") {
 		d.extensionRead(w, r)
 		return true

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Tag, useI18n, type Locale } from '@ui';
 import { ResourceState } from '../../pages/public/ResourceState';
 import { useResource } from '../../pages/public/api';
+import { PackageInstallRequest, type InstallRequest } from './PluginInstallRequests';
 import { localized, inventoryState, type Discovery, type InventoryItem } from './PluginDirectory';
 import './plugin-package.css';
 
@@ -40,7 +41,8 @@ type LocalRelease = Pick<
   permissions?: string[];
   host_api_version: number;
 };
-type Detail = { catalog: CatalogRelease } | { local: LocalRelease };
+type Detail =
+  { catalog: CatalogRelease; install_request?: InstallRequest } | { local: LocalRelease };
 
 const knownCapabilities = new Set([
   'hooks',
@@ -65,15 +67,16 @@ function ExamplePreview({ src, alt, language }: { src: string; alt: string; lang
   );
 }
 
-export function PluginPackage() {
+export function PluginPackage({ csrf }: { csrf: string }) {
   const { slug, release, digest } = useParams();
   const { t, locale } = useI18n();
-  const path = `/api/v1/plugin-packages/${
+  const requestPath = `/plugin-packages/${
     release && digest
       ? `catalog/${encodeURIComponent(slug ?? '')}/${encodeURIComponent(release)}/${encodeURIComponent(digest)}`
       : `local/${encodeURIComponent(slug ?? '')}`
   }`;
-  const resource = useResource<Detail>(path);
+  const path = '/api/v1' + requestPath;
+  const resource = useResource<Detail>(path, false, false, true);
   const data = resource.data;
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -196,10 +199,18 @@ export function PluginPackage() {
             >
               {t('pluginDirectory.manage')}
             </Link>
+          ) : 'catalog' in data && (compatible || data.install_request) ? (
+            <PackageInstallRequest
+              key={path}
+              initial={data.install_request}
+              path={requestPath}
+              csrf={csrf}
+              onRefresh={resource.retry}
+            />
           ) : (
             <div className="plugin-package-next">
               <h3>{t('pluginPackage.next')}</h3>
-              <p>{t(compatible ? 'pluginPackage.askOperator' : 'pluginPackage.findCompatible')}</p>
+              <p>{t('pluginPackage.findCompatible')}</p>
             </div>
           )}
         </section>
