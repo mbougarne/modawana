@@ -66,20 +66,34 @@ func TestCatalogApprovalAndRecovery(t *testing.T) {
 		Kind: "plugin", ID: "example", Version: "1"}
 	trusted := keyring{Keys: map[string]string{"test": base64.StdEncoding.EncodeToString(pub)}}
 	writeJSON(t, req.Keyring, trusted)
-	signBundle := func(payload []byte, api int, expires time.Time) {
+	signBundle := func(payload []byte, api int, expires time.Time, details ...PackageDetails) {
 		t.Helper()
 		if err := os.WriteFile(req.Bundle, payload, 0600); err != nil {
 			t.Fatal(err)
 		}
-		raw := writeJSON(t, req.Index, index{Schema: 1, ExpiresAt: expires.Format(time.RFC3339), Entries: []Entry{{
+		spec := index{Schema: 1, ExpiresAt: expires.Format(time.RFC3339), Entries: []Entry{{
 			Kind: req.Kind, ID: req.ID, Version: req.Version, APIVersion: api, Bytes: int64(len(payload)), SHA256: digest(payload),
-		}}})
+		}}}
+		if len(details) > 0 {
+			spec.Schema, spec.Entries[0].Details = 2, &details[0]
+		}
+		raw := writeJSON(t, req.Index, spec)
 		writeJSON(t, req.Signature, signature{KeyID: "test", Signature: base64.StdEncoding.EncodeToString(ed25519.Sign(priv, raw))})
 	}
 
 	first := plugin.Manifest{SchemaVersion: 1, HostAPIVersion: 1, Slug: "example", Name: "Example", Version: "1",
 		Module: "plugin.wasm", Capabilities: []string{"storage", "routes"}, Routes: []plugin.ManifestRoute{{Method: "GET", Path: "/hello", Public: true}}}
 	firstZIP := pluginZIP(t, first, module)
+	misleading := []string{"storage"}
+	signBundle(firstZIP, 1, now.Add(time.Hour), PackageDetails{Permissions: &misleading})
+	if _, err := installer.Run(ctx, req, "", now); err == nil {
+		t.Fatal("installer accepted a signed access claim that differed from the bundle manifest")
+	}
+	exact := []string{"routes", "storage"}
+	signBundle(firstZIP, 1, now.Add(time.Hour), PackageDetails{Permissions: &exact})
+	if _, err := installer.Run(ctx, req, "", now); err != nil {
+		t.Fatal("installer rejected matching schema 2 permissions", err)
+	}
 	signBundle(firstZIP, 1, now.Add(time.Hour))
 	review, err := installer.Run(ctx, req, "", now)
 	if err != nil || review.Plugin.Candidate.Version != "1" || review.Plugin.Enabled {

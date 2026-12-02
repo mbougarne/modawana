@@ -65,58 +65,70 @@ type Directory struct {
 // PluginDirectory reads the operator's local index. Only a current, verified
 // index supplies entries. Neither looking up nor displaying an entry installs it.
 func PluginDirectory(dataRoot string, now time.Time) Directory {
-	out := Directory{State: "unconfigured", Items: []DirectoryEntry{}}
-	if dataRoot == "" {
+	index, keyID, state := readCatalog(dataRoot, now)
+	out := Directory{State: state, KeyID: keyID, ExpiresAt: index.ExpiresAt, Items: []DirectoryEntry{}}
+	if out.State != "verified" {
 		return out
+	}
+	for _, entry := range index.Entries {
+		if entry.Kind == "plugin" {
+			entry.Details = nil
+			out.Items = append(out.Items, DirectoryEntry{Entry: entry, Compatible: compatible(entry)})
+		}
+	}
+	return out
+}
+
+func openCatalog(dataRoot string) (*os.Root, error) {
+	if dataRoot == "" {
+		return nil, os.ErrNotExist
 	}
 	root, err := os.OpenRoot(dataRoot)
 	if err != nil {
-		out.State = "invalid"
-		return out
+		return nil, ErrVerification
 	}
 	defer root.Close()
 	const folder = "extension-catalog"
 	info, err := root.Lstat(folder)
 	if os.IsNotExist(err) {
-		return out
+		return nil, os.ErrNotExist
 	}
-	out.State = "invalid"
 	if err != nil || !info.IsDir() {
-		return out
+		return nil, ErrVerification
 	}
-	dir, err := root.OpenRoot(folder)
+	return root.OpenRoot(folder)
+}
+
+func readCatalogFile(dir *os.Root, name string, limit int64) ([]byte, error) {
+	f, err := dir.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
 	if err != nil {
-		return out
+		return nil, err
+	}
+	defer f.Close()
+	return readRegular(f, limit)
+}
+
+func readCatalog(dataRoot string, now time.Time) (index, string, string) {
+	dir, err := openCatalog(dataRoot)
+	if os.IsNotExist(err) {
+		return index{}, "", "unconfigured"
+	}
+	if err != nil {
+		return index{}, "", "invalid"
 	}
 	defer dir.Close()
-	read := func(name string, limit int64) ([]byte, error) {
-		f, err := dir.OpenFile(name, os.O_RDONLY|syscall.O_NONBLOCK|syscall.O_NOFOLLOW, 0)
-		if err != nil {
-			return nil, err
-		}
-		defer f.Close()
-		return readRegular(f, limit)
-	}
-	raw, err1 := read("catalog.json", maxCatalog)
-	signed, err2 := read("catalog.sig.json", 4096)
-	trusted, err3 := read("trusted-keys.json", maxCatalog)
+	raw, err1 := readCatalogFile(dir, "catalog.json", maxCatalog)
+	signed, err2 := readCatalogFile(dir, "catalog.sig.json", 4096)
+	trusted, err3 := readCatalogFile(dir, "trusted-keys.json", maxCatalog)
 	if err1 != nil || err2 != nil || err3 != nil {
-		return out
+		return index{}, "", "invalid"
 	}
-	index, keyID, err := verifyIndex(raw, signed, trusted)
+	verified, keyID, err := verifyIndex(raw, signed, trusted)
 	if err != nil {
-		return out
+		return index{}, "", "invalid"
 	}
-	out.ExpiresAt, out.KeyID = index.ExpiresAt, keyID
-	if !now.Before(index.expires) {
-		out.State = "expired"
-		return out
+	if !now.Before(verified.expires) {
+		return verified, keyID, "expired"
 	}
-	out.State = "verified"
-	for _, entry := range index.Entries {
-		if entry.Kind == "plugin" {
-			out.Items = append(out.Items, DirectoryEntry{Entry: entry, Compatible: compatible(entry)})
-		}
-	}
-	return out
+	return verified, keyID, "verified"
 }

@@ -96,7 +96,7 @@ exact bundle again before approval.
 
 To make a plugin release searchable by purpose, add an optional `discovery`
 object to its entry in the catalog spec. The index command emits schema 2 when
-an entry includes discovery metadata and schema 1 otherwise. Clients and offline
+an entry includes discovery metadata or release details and schema 1 otherwise. Clients and offline
 installers need schema 2 support to read the new index.
 
 ```json
@@ -111,6 +111,25 @@ Use supported locale codes for each map and provide at least one field. Titles
 allow 120 characters and purposes 320. Each locale can include up to eight
 category labels of up to 48 characters. The signature binds these labels to
 the exact catalog entry and package digest.
+
+### Describe an individual release
+
+A plugin entry may also include `details` in its catalog spec. Supported fields
+are `publisher`, `maintainer`, `license`, an HTTPS `support` URL, localized
+`instructions` and `release_notes`, and `permissions` with the bundle manifest's
+capability names. The installer checks declared permissions against the bundle
+before creating a review. Omit information that the curator cannot confirm.
+
+Each `examples` entry supports a localized `title`, `description`, and one
+optional PNG. Use `image.file` relative to the spec and supply localized
+`image.alt`. The index command records the filename, byte count and SHA-256.
+Publish the PNGs beside the catalog assets. To display a verified image, place
+its exact bytes at `extension-catalog/media/<package-sha256>/<filename>` under
+the data root. Images may be up to 2 MiB and 1920 × 1080 pixels.
+
+A package link identifies the plugin ID, version and package SHA-256. The host
+rechecks the current catalog on package and image reads. A superseded digest,
+expired signature, or changed image cannot be served through the saved link.
 
 ## Preview, approve and recover
 

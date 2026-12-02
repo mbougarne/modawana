@@ -9,6 +9,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/mbougarne/modawana/backend/internal/plugin"
@@ -102,6 +103,10 @@ func (i Installer) Run(ctx context.Context, req Request, approval string, now ti
 			return Review{}, err
 		}
 		if dir.Manifest.Version != entry.Version || dir.Manifest.HostAPIVersion != entry.APIVersion {
+			return Review{}, ErrVerification
+		}
+		if entry.Details != nil && entry.Details.Permissions != nil &&
+			!slices.Equal(slices.Sorted(slices.Values(dir.Manifest.Capabilities)), slices.Sorted(slices.Values(*entry.Details.Permissions))) {
 			return Review{}, ErrVerification
 		}
 		check, err := i.Plugins.ReviewCatalog(ctx, dir)

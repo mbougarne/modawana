@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
 	"sort"
 	"sync"
 	"sync/atomic"
@@ -142,31 +143,7 @@ func (s *Service) List(ctx context.Context) ([]Status, error) {
 	out := make([]Status, 0, len(installed))
 	for _, record := range installed {
 		known[record.Slug] = true
-		status := Status{Install: record, State: "installed", Running: s.running(record.Slug)}
-		if status.Running {
-			status.JobStatus = s.Host.JobStatuses(record.Slug)
-		}
-		var approved Manifest
-		if err = json.Unmarshal(record.Manifest, &approved); err == nil {
-			status.Capabilities = approved.Capabilities
-		}
-		directory, readErr := ReadDirectory(s.Dir, record.Slug)
-		if readErr != nil {
-			directory, readErr = s.verifiedDirectory(record)
-		}
-		switch {
-		case readErr != nil:
-			status.State = "missing"
-			status.Reason = "plugin files are missing or rejected"
-		case !SameFiles(directory.Files, record.Files):
-			status.State = "changed"
-			status.NextManifest = json.RawMessage(directory.RawManifest)
-			status.CandidateChecksum = fileSetChecksum(directory.Files)
-			status.AddedCapabilities = AddedCapabilities(approved, directory.Manifest)
-		case record.Enabled && !status.Running:
-			status.Reason = "approved plugin could not be started"
-		}
-		out = append(out, status)
+		out = append(out, s.approvedStatus(record))
 	}
 	entries, err := os.ReadDir(s.Dir)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -177,23 +154,76 @@ func (s *Service) List(ctx context.Context) ([]Status, error) {
 		if !entry.IsDir() || known[slug] || !slugPattern.MatchString(slug) {
 			continue
 		}
-		status := Status{Install: Install{Slug: slug}, State: "available"}
-		directory, readErr := ReadDirectory(s.Dir, slug)
-		if readErr != nil {
-			status.State = "invalid"
-			status.Reason = "plugin files were rejected"
-		} else {
-			status.Name = directory.Manifest.Name
-			status.Version = directory.Manifest.Version
-			status.APIVersion = directory.Manifest.HostAPIVersion
-			status.Capabilities = directory.Manifest.Capabilities
-			status.NextManifest = json.RawMessage(directory.RawManifest)
-			status.CandidateChecksum = fileSetChecksum(directory.Files)
-		}
-		out = append(out, status)
+		out = append(out, s.stagedStatus(slug))
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Slug < out[j].Slug })
 	return out, nil
+}
+
+func (s *Service) Status(ctx context.Context, slug string) (Status, error) {
+	if !slugPattern.MatchString(slug) {
+		return Status{}, sql.ErrNoRows
+	}
+	record, err := s.install(ctx, slug)
+	if err == nil {
+		return s.approvedStatus(record), nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return Status{}, err
+	}
+	info, err := os.Lstat(filepath.Join(s.Dir, slug))
+	if errors.Is(err, os.ErrNotExist) || (err == nil && !info.IsDir()) {
+		return Status{}, sql.ErrNoRows
+	}
+	if err != nil {
+		return Status{}, ErrFiles
+	}
+	return s.stagedStatus(slug), nil
+}
+
+func (s *Service) approvedStatus(record Install) Status {
+	status := Status{Install: record, State: "installed", Running: s.running(record.Slug)}
+	if status.Running {
+		status.JobStatus = s.Host.JobStatuses(record.Slug)
+	}
+	var approved Manifest
+	if json.Unmarshal(record.Manifest, &approved) == nil {
+		status.Capabilities = approved.Capabilities
+	}
+	directory, err := ReadDirectory(s.Dir, record.Slug)
+	if err != nil {
+		directory, err = s.verifiedDirectory(record)
+	}
+	switch {
+	case err != nil:
+		status.State = "missing"
+		status.Reason = "plugin files are missing or rejected"
+	case !SameFiles(directory.Files, record.Files):
+		status.State = "changed"
+		status.NextManifest = json.RawMessage(directory.RawManifest)
+		status.CandidateChecksum = fileSetChecksum(directory.Files)
+		status.AddedCapabilities = AddedCapabilities(approved, directory.Manifest)
+	case record.Enabled && !status.Running:
+		status.Reason = "approved plugin could not be started"
+	}
+	return status
+}
+
+func (s *Service) stagedStatus(slug string) Status {
+	status := Status{Install: Install{Slug: slug}, State: "available"}
+	directory, err := ReadDirectory(s.Dir, slug)
+	if err != nil {
+		status.State = "invalid"
+		status.Reason = "plugin files were rejected"
+		return status
+	}
+	status.Name = directory.Manifest.Name
+	status.Version = directory.Manifest.Version
+	status.APIVersion = directory.Manifest.HostAPIVersion
+	status.Capabilities = directory.Manifest.Capabilities
+	status.NextManifest = json.RawMessage(directory.RawManifest)
+	status.CandidateChecksum = fileSetChecksum(directory.Files)
+	return status
 }
 
 // Approve records the plugin directory as the owner-approved install: the

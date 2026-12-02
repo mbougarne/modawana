@@ -6,7 +6,8 @@ import type { PluginManifest } from './PluginConfiguration';
 import './plugin-directory.css';
 
 type Localized<T> = Partial<Record<Locale, T>>;
-type Discovery = {
+
+export type Discovery = {
   title?: Localized<string>;
   purpose?: Localized<string>;
   categories?: Localized<string[]>;
@@ -20,12 +21,13 @@ export type PluginCatalog = {
     id: string;
     version: string;
     api_version: number;
+    sha256: string;
     compatible: boolean;
     discovery?: Discovery;
   }[];
 };
 
-type InventoryItem = {
+export type InventoryItem = {
   slug: string;
   name?: string;
   version?: string;
@@ -36,7 +38,7 @@ type InventoryItem = {
   next_manifest?: PluginManifest;
 };
 
-function localized<T>(values: Localized<T> | undefined, locale: Locale) {
+export function localized<T>(values: Localized<T> | undefined, locale: Locale) {
   const language = [locale, 'en' as const, ...localeCodes].find((code) => values?.[code] != null);
   return language ? { value: values?.[language], language } : undefined;
 }
@@ -45,7 +47,7 @@ function searchable(text: string) {
   return text.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '');
 }
 
-function inventoryState(item: InventoryItem) {
+export function inventoryState(item: Pick<InventoryItem, 'running' | 'state'>) {
   if (item.running) {
     return 'pluginDirectory.active';
   }
@@ -89,6 +91,7 @@ export function PluginDirectory({
         stagedUpdate: item.running && item.state === 'changed',
         compatible,
         local: true,
+        detailsPath: 'local/' + encodeURIComponent(item.slug),
         text: [
           item.slug,
           item.name,
@@ -112,6 +115,7 @@ export function PluginDirectory({
         stagedUpdate: false,
         compatible: item.compatible,
         local: false,
+        detailsPath: `catalog/${encodeURIComponent(item.id)}/v-${encodeURIComponent(item.version)}/${item.sha256}`,
         text: [
           item.id,
           item.version,
@@ -207,17 +211,28 @@ export function PluginDirectory({
               <p className="vb-meta">
                 {t(entry.local ? 'pluginDirectory.local' : 'pluginDirectory.signed')}
               </p>
-              {entry.local && (
+              <div className="plugin-directory-actions">
                 <Link
                   className="vb-link"
-                  to={{ hash: '#extension-' + entry.id }}
-                  aria-label={t('pluginDirectory.manageNamed', {
+                  to={`/${locale}/admin/plugins/${entry.detailsPath}`}
+                  aria-label={t('pluginPackage.detailsNamed', {
                     name: entry.title.value || entry.id,
                   })}
                 >
-                  {t('pluginDirectory.manage')}
+                  {t('pluginPackage.details')}
                 </Link>
-              )}
+                {entry.local && (
+                  <Link
+                    className="vb-link"
+                    to={{ hash: '#extension-' + entry.id }}
+                    aria-label={t('pluginDirectory.manageNamed', {
+                      name: entry.title.value || entry.id,
+                    })}
+                  >
+                    {t('pluginDirectory.manage')}
+                  </Link>
+                )}
+              </div>
             </li>
           ))}
         </ul>

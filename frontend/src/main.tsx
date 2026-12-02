@@ -70,6 +70,7 @@ function LocaleRoot({
     | 'taxonomy'
     | 'transfer'
     | 'plugins'
+    | 'plugin-package'
     | 'forms'
     | 'social'
     | 'analytics'
@@ -134,6 +135,14 @@ const router = createBrowserRouter(
       <Route path="/:locale/admin/store" element={<LocaleRoot owner="store" />} />
       <Route path="/:locale/admin/forms" element={<LocaleRoot owner="forms" />} />
       <Route path="/:locale/admin/plugins" element={<LocaleRoot owner="plugins" />} />
+      <Route
+        path="/:locale/admin/plugins/local/:slug"
+        element={<LocaleRoot owner="plugin-package" />}
+      />
+      <Route
+        path="/:locale/admin/plugins/catalog/:slug/:release/:digest"
+        element={<LocaleRoot owner="plugin-package" />}
+      />
       <Route path="/:locale/admin/media" element={<LocaleRoot owner="media" />} />
       <Route path="/:locale/admin/site-preview" element={<LocaleRoot sitePreview />} />
       <Route path="/:locale/admin/oauth" element={<LocaleRoot oauth />} />

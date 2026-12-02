@@ -30,13 +30,14 @@ var versionPattern = regexp.MustCompile(`^[0-9A-Za-z.+-]{1,64}$`)
 var digestPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
 
 type Entry struct {
-	Kind       string     `json:"kind"`
-	ID         string     `json:"id"`
-	Version    string     `json:"version"`
-	APIVersion int        `json:"api_version"`
-	Bytes      int64      `json:"bytes"`
-	SHA256     string     `json:"sha256"`
-	Discovery  *Discovery `json:"discovery,omitempty"`
+	Kind       string          `json:"kind"`
+	ID         string          `json:"id"`
+	Version    string          `json:"version"`
+	APIVersion int             `json:"api_version"`
+	Bytes      int64           `json:"bytes"`
+	SHA256     string          `json:"sha256"`
+	Discovery  *Discovery      `json:"discovery,omitempty"`
+	Details    *PackageDetails `json:"details,omitempty"`
 }
 
 type index struct {
@@ -122,6 +123,9 @@ func verifyIndex(raw, signed, trusted []byte) (index, string, error) {
 			return items, "", ErrVerification
 		}
 		if entry.Discovery != nil && (items.Schema != 2 || entry.Kind != "plugin" || !entry.Discovery.valid()) {
+			return items, "", ErrVerification
+		}
+		if entry.Details != nil && (items.Schema != 2 || entry.Kind != "plugin" || !entry.Details.valid()) {
 			return items, "", ErrVerification
 		}
 		switch entry.Kind {

@@ -35,6 +35,10 @@ func pluginError(w http.ResponseWriter, e error) {
 // mutation's transaction, like other sensitive owner operations.
 func (d *Domain) pluginRoutes(w http.ResponseWriter, r *http.Request) bool {
 	p := r.URL.Path
+	if strings.HasPrefix(p, pluginPackagesAPI) {
+		d.pluginPackage(w, r)
+		return true
+	}
 	if p == "/api/v1/extension-contributions" || strings.HasPrefix(p, "/api/v1/plugin-usage/") {
 		d.extensionRead(w, r)
 		return true
