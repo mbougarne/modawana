@@ -7848,6 +7848,218 @@
       "ar": "راجع الأثر قبل التعطيل"
     }
   },
+  "pluginReview.update": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.update",
+    "placeholders": [],
+    "values": {
+      "en": "Review update",
+      "fr": "Examiner la mise à jour",
+      "ar": "راجع التحديث"
+    }
+  },
+  "pluginReview.remove": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.remove",
+    "placeholders": [],
+    "values": {
+      "en": "Review removal",
+      "fr": "Examiner la suppression",
+      "ar": "راجع الإزالة"
+    }
+  },
+  "pluginReview.removeApproval": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.removeApproval",
+    "placeholders": [],
+    "values": {
+      "en": "Remove approval and data",
+      "fr": "Supprimer l’approbation et les données",
+      "ar": "أزل الاعتماد والبيانات"
+    }
+  },
+  "pluginReview.cancel": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.cancel",
+    "placeholders": [],
+    "values": {
+      "en": "Cancel review",
+      "fr": "Annuler l’examen",
+      "ar": "ألغِ المراجعة"
+    }
+  },
+  "pluginReview.current": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.current",
+    "placeholders": [],
+    "values": {
+      "en": "Installed version",
+      "fr": "Version installée",
+      "ar": "الإصدار المثبّت"
+    }
+  },
+  "pluginReview.candidate": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.candidate",
+    "placeholders": [],
+    "values": {
+      "en": "Staged version",
+      "fr": "Version préparée",
+      "ar": "الإصدار المُجهَّز"
+    }
+  },
+  "pluginReview.checksum": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.checksum",
+    "placeholders": [],
+    "values": {
+      "en": "File checksum",
+      "fr": "Somme de contrôle des fichiers",
+      "ar": "بصمة الملفات"
+    }
+  },
+  "pluginReview.none": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.none",
+    "placeholders": [],
+    "values": {
+      "en": "None",
+      "fr": "Aucun",
+      "ar": "لا يوجد"
+    }
+  },
+  "pluginReview.migrations": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.migrations",
+    "placeholders": [],
+    "values": {
+      "en": "Data migrations",
+      "fr": "Migrations de données",
+      "ar": "ترحيلات البيانات"
+    }
+  },
+  "pluginReview.applied": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.applied",
+    "placeholders": [],
+    "values": {
+      "en": "Applied",
+      "fr": "Appliquée",
+      "ar": "مطبَّق"
+    }
+  },
+  "pluginReview.pending": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.pending",
+    "placeholders": [],
+    "values": {
+      "en": "Pending",
+      "fr": "En attente",
+      "ar": "قيد الانتظار"
+    }
+  },
+  "pluginReview.settingsRevisions": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.settingsRevisions",
+    "placeholders": [],
+    "values": {
+      "en": "Saved settings revisions",
+      "fr": "Révisions des paramètres enregistrées",
+      "ar": "مراجعات الإعدادات المحفوظة"
+    }
+  },
+  "pluginReview.previewPage": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.previewPage",
+    "placeholders": [
+      "title"
+    ],
+    "values": {
+      "en": "Preview {title}",
+      "fr": "Prévisualiser {title}",
+      "ar": "عاين {title}"
+    }
+  },
+  "pluginReview.recovery": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.recovery",
+    "placeholders": [],
+    "values": {
+      "en": "Recovery",
+      "fr": "Récupération",
+      "ar": "الاستعادة"
+    }
+  },
+  "pluginReview.recovery.install": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.recovery.install",
+    "placeholders": [],
+    "values": {
+      "en": "To repair an update, review a package that preserves every applied migration. Restore older settings from Settings if the package still supports them. Re-enter any credentials the update removed.",
+      "fr": "Pour corriger une mise à jour, examinez un paquet qui conserve chaque migration appliquée. Restaurez les anciens paramètres si le paquet les prend toujours en charge. Saisissez à nouveau les identifiants supprimés.",
+      "ar": "لإصلاح تحديث، راجع حزمة تحافظ على كل الترحيلات المطبّقة. استعد الإعدادات الأقدم إن كانت الحزمة لا تزال تدعمها. أعد إدخال بيانات الاعتماد التي أزالها التحديث."
+    }
+  },
+  "pluginReview.recovery.disable": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.recovery.disable",
+    "placeholders": [],
+    "values": {
+      "en": "Disabling pauses the plugin and hides its contributions. It keeps stored data, settings, and saved blocks. Enable the same approved files again to restore them.",
+      "fr": "La désactivation met l’extension en pause et masque ses contributions. Elle conserve les données, les paramètres et les blocs enregistrés. Réactivez les mêmes fichiers approuvés pour les restaurer.",
+      "ar": "يوقف التعطيل الإضافة ويخفي مساهماتها مع الإبقاء على البيانات والإعدادات والكتل المحفوظة. أعد تفعيل الملفات المعتمدة نفسها لاستعادتها."
+    }
+  },
+  "pluginReview.recovery.remove": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.recovery.remove",
+    "placeholders": [],
+    "values": {
+      "en": "Removing approval deletes the plugin’s data, settings, and credentials. Saved page blocks stay. An operator can delete package files separately. Recover stored data from a site backup and re-enter credentials.",
+      "fr": "La suppression de l’approbation efface les données, les paramètres et les identifiants de l’extension. Les blocs enregistrés restent en place. L’opérateur peut retirer les fichiers séparément. Récupérez les données depuis une sauvegarde du site et ressaisissez les identifiants.",
+      "ar": "تؤدي إزالة الاعتماد إلى حذف بيانات الإضافة وإعداداتها وبيانات اعتمادها. تبقى كتل الصفحات المحفوظة. يمكن للمشغّل إزالة ملفات الحزمة بشكل مستقل. استعد البيانات من نسخة احتياطية للموقع وأعد إدخال بيانات الاعتماد."
+    }
+  },
+  "pluginReview.migrationConflict": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.migrationConflict",
+    "placeholders": [],
+    "values": {
+      "en": "This package changes an applied migration. Review a compatible package that preserves the migration history, or restore the matching pre-upgrade site backup.",
+      "fr": "Ce paquet modifie une migration appliquée. Examinez un paquet compatible qui préserve l’historique des migrations, ou restaurez la sauvegarde du site créée avant la mise à jour.",
+      "ar": "تغيّر هذه الحزمة ترحيلاً مطبّقاً. راجع حزمة متوافقة تحافظ على سجل الترحيلات، أو استعد النسخة الاحتياطية المطابقة للموقع قبل التحديث."
+    }
+  },
+  "pluginReview.backupRequired": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.backupRequired",
+    "placeholders": [],
+    "values": {
+      "en": "This update adds or replaces a pending migration. An operator must use the signed offline installer with --backup-file to create a matching recovery archive before applying it.",
+      "fr": "Cette mise à jour ajoute ou remplace une migration en attente. L’opérateur doit utiliser l’installateur signé hors ligne avec --backup-file pour créer une archive de récupération correspondante avant de l’appliquer.",
+      "ar": "يضيف هذا التحديث ترحيلاً معلقاً أو يستبدله. يجب على المشغّل استخدام أداة التثبيت الموقّعة دون اتصال مع الخيار --backup-file لإنشاء أرشيف استعادة مطابق قبل تطبيقه."
+    }
+  },
+  "pluginReview.stale": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.stale",
+    "placeholders": [],
+    "values": {
+      "en": "The installed revision or staged files changed. Refresh the review before applying.",
+      "fr": "La révision installée ou les fichiers préparés ont changé. Actualisez l’examen avant d’appliquer.",
+      "ar": "تغيّرت المراجعة المثبّتة أو الملفات المُجهَّزة. حدّث المراجعة قبل التطبيق."
+    }
+  },
+  "pluginReview.refresh": {
+    "section": "pluginReview",
+    "description": "Interface text: pluginReview.refresh",
+    "placeholders": [],
+    "values": {
+      "en": "Refresh review",
+      "fr": "Actualiser l’examen",
+      "ar": "حدّث المراجعة"
+    }
+  },
   "plugins.affectedPages": {
     "section": "plugins",
     "description": "Interface text: plugins.affectedPages",
@@ -14010,6 +14222,18 @@
       "en": "Page",
       "fr": "Page",
       "ar": "صفحة"
+    }
+  },
+  "pageBlocks.pluginUnavailable": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.pluginUnavailable",
+    "placeholders": [
+      "plugin"
+    ],
+    "values": {
+      "en": "Block unavailable because plugin {plugin} is unavailable.",
+      "fr": "Bloc indisponible car l’extension {plugin} est indisponible.",
+      "ar": "الكتلة غير متاحة لأن الإضافة {plugin} غير متاحة."
     }
   },
   "pageBlocks.unavailable": {

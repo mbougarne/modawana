@@ -8,6 +8,18 @@ import (
 )
 
 var ErrMigration = errors.New("plugin migration history or execution rejected")
+var ErrMigrationBackup = errors.New("plugin update requires a matching pre-upgrade backup")
+
+// An existing, already reviewed pending step can still run on first enable.
+// Every new or replaced pending step is treated as irreversible.
+func requiresMigrationBackup(current, candidate []Migration, applied int) bool {
+	for i := applied; i < len(candidate); i++ {
+		if i >= len(current) || current[i] != candidate[i] {
+			return true
+		}
+	}
+	return false
+}
 
 func appliedMigrations(ctx context.Context, tx *sql.Tx, id string, steps []Migration) (int, error) {
 	rows, err := tx.QueryContext(ctx, "SELECT position,name,checksum FROM plugin_migrations WHERE plugin_id=? ORDER BY position", id)

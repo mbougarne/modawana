@@ -9,11 +9,12 @@ import (
 )
 
 type ExtensionPageUse struct {
-	Key       string `json:"key"`
-	Locale    string `json:"locale"`
-	Title     string `json:"title"`
-	Draft     bool   `json:"draft"`
-	Published bool   `json:"published"`
+	Key             string `json:"key"`
+	Locale          string `json:"locale"`
+	Title           string `json:"title"`
+	Draft           bool   `json:"draft"`
+	Published       bool   `json:"published"`
+	PreviewRevision string `json:"preview_revision"`
 }
 
 type ExtensionPageUses struct {
@@ -34,7 +35,7 @@ func (s *Service) PageUses(ctx context.Context, slug, cursor string) (ExtensionP
 	}
 	const scanLimit = 50
 	rows, err := s.DB.QueryContext(ctx, `
-		SELECT v.id,i.key,v.locale,d.title,
+		SELECT v.id,i.key,v.locale,d.title,d.id,coalesce(p.id,''),
 		       d.markdown_path,d.sha256,d.byte_size,
 		       coalesce(p.markdown_path,''),coalesce(p.sha256,''),coalesce(p.byte_size,0)
 		FROM content_versions v JOIN content_items i ON i.id=v.item_id
@@ -53,7 +54,9 @@ func (s *Service) PageUses(ctx context.Context, slug, cursor string) (ExtensionP
 		}
 		var item ExtensionPageUse
 		var draft, published storage.File
+		var draftID, publishedID string
 		if err = rows.Scan(&cursor, &item.Key, &item.Locale, &item.Title,
+			&draftID, &publishedID,
 			&draft.Key, &draft.SHA256, &draft.Size, &published.Key, &published.SHA256, &published.Size); err != nil {
 			return out, err
 		}
@@ -66,6 +69,10 @@ func (s *Service) PageUses(ctx context.Context, slug, cursor string) (ExtensionP
 			return out, err
 		}
 		if item.Draft || item.Published {
+			item.PreviewRevision = publishedID
+			if item.Draft {
+				item.PreviewRevision = draftID
+			}
 			out.Items = append(out.Items, item)
 		}
 	}

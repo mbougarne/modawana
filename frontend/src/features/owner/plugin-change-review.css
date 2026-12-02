@@ -1,0 +1,37 @@
+.plugin-change-review {
+  display: grid;
+  gap: var(--space-4);
+  border-block-start: 1px solid var(--hairline);
+  padding-block-start: var(--space-4);
+}
+
+.plugin-change-versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-4);
+}
+
+.plugin-change-version {
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.plugin-change-version dt {
+  font-weight: 600;
+}
+
+.plugin-change-version dd {
+  margin-inline-start: 0;
+  margin-block-end: var(--space-3);
+}
+
+.plugin-change-version dd :is(ul, ol) {
+  padding-inline-start: var(--space-5);
+}
+
+.plugin-change-version dd li + li {
+  margin-block-start: var(--space-2);
+}

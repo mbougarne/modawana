@@ -141,7 +141,14 @@ func TestStageTwoLifecycle(t *testing.T) {
 	m.Migrations = append(m.Migrations, Migration{Name: "fail", Checksum: strings.Repeat("b", 64)})
 	m.Version = "2"
 	update := stage()
-	if _, err := s.ApproveCandidate(ctx, m.Slug, update.CandidateChecksum, record.RowVersion, pass); !errors.Is(err, ErrMigration) {
+	review, err := s.ReviewChange(ctx, m.Slug, "install")
+	if err != nil || !review.RequiresBackup || review.MigrationConflict || review.AppliedMigrations != 1 {
+		t.Fatal("new migration was not flagged in the review", review, err)
+	}
+	if _, err := s.ApproveCandidate(ctx, m.Slug, update.CandidateChecksum, record.RowVersion, pass); !errors.Is(err, ErrMigrationBackup) {
+		t.Fatal("web approval bypassed the migration backup", err)
+	}
+	if _, err := s.Approve(ctx, m.Slug, record.RowVersion, pass); !errors.Is(err, ErrMigration) {
 		t.Fatal("failing migration was accepted", err)
 	}
 	if _, err := s.Runtime.storage.kvGet(ctx, record.ID, "fail"); !errors.Is(err, ErrNotFound) || !p.enabled.Load() {
@@ -149,6 +156,10 @@ func TestStageTwoLifecycle(t *testing.T) {
 	}
 	m.Migrations = nil
 	update = stage()
+	review, err = s.ReviewChange(ctx, m.Slug, "install")
+	if err != nil || !review.MigrationConflict {
+		t.Fatal("incompatible migration history was not flagged in the review", review, err)
+	}
 	if _, err := s.ApproveCandidate(ctx, m.Slug, update.CandidateChecksum, record.RowVersion, pass); !errors.Is(err, ErrMigration) {
 		t.Fatal("migration downgrade was accepted", err)
 	}

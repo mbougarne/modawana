@@ -21,6 +21,7 @@ import (
 	"github.com/mbougarne/modawana/backend/internal/db"
 	"github.com/mbougarne/modawana/backend/internal/extension"
 	"github.com/mbougarne/modawana/backend/internal/media"
+	"github.com/mbougarne/modawana/backend/internal/plugin"
 	"github.com/mbougarne/modawana/backend/internal/siteconfig"
 )
 
@@ -57,7 +58,7 @@ func TestSavedPagePreviewMatchesPublicRenderer(t *testing.T) {
 		t.Fatal(err)
 	}
 	h := New(Options{Assets: assets, Config: cfg, Auth: a, SiteConfig: settings, Extensions: host,
-		Domain: &Domain{Content: c, Auth: a, SiteConfig: settings, Media: mediaService}})
+		Domain: &Domain{Content: c, Auth: a, SiteConfig: settings, Media: mediaService, Plugins: &plugin.Service{DB: c.DB}}})
 	raw := strings.Repeat("p", 43)
 	sum := sha256.Sum256([]byte(raw))
 	session, _ := db.NewID()
@@ -189,8 +190,34 @@ func TestSavedPagePreviewMatchesPublicRenderer(t *testing.T) {
 	}
 	host.Uninstall("editorial-notes")
 	body := request("/ar/pages/marhaban", false, 200).Body.String()
-	if strings.Contains(body, "&lt;Editorial note&gt;") || strings.Contains(body, "ملاحظة &lt;عربية&gt;") {
+	if strings.Contains(body, "&lt;Editorial note&gt;") || strings.Contains(body, "ملاحظة &lt;عربية&gt;") || strings.Contains(body, "editorial-notes") {
 		t.Fatal("disabled contributions still render")
+	}
+	impact := request("/api/v1/plugin-usage/editorial-notes", true, 200)
+	var used content.ExtensionPageUses
+	if err := json.Unmarshal(impact.Body.Bytes(), &used); err != nil || len(used.Items) != 3 {
+		t.Fatal("missing affected page previews", impact.Body.String(), err)
+	}
+	arDraft, err := c.Draft(ctx, key, "ar")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, item := range used.Items {
+		if item.Locale == "ar" && item.PreviewRevision != arDraft.Revision.ID {
+			t.Fatal("affected page did not point to the saved Arabic draft", item)
+		}
+	}
+	previewPath := "/en/admin/page-preview/" + key + "/ar/" + arDraft.Revision.ID
+	preview := pageBody(request(previewPath, true, 200))
+	if !strings.Contains(preview, "الكتلة غير متاحة لأن الإضافة editorial-notes غير متاحة.") ||
+		strings.Contains(preview, "&lt;Editorial note&gt;") {
+		t.Fatal("private preview didn't identify the missing plugin")
+	}
+	if err := host.Install(pagePreviewExtension{}); err != nil {
+		t.Fatal(err)
+	}
+	if preview := pageBody(request(previewPath, true, 200)); !strings.Contains(preview, "&lt;Editorial note&gt;") {
+		t.Fatal("re-enabling the plugin did not restore the saved block")
 	}
 }
 

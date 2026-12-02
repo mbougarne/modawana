@@ -77,97 +77,120 @@ func syncDir(p string) error {
 }
 func Backup(ctx context.Context, d *sql.DB, files *storage.Store, dataRoot string, out io.Writer) error {
 	return files.Exclusive(ctx, func() error {
-		root, e := os.MkdirTemp("", "blog-backup-")
-		if e != nil {
-			return e
-		}
-		defer os.RemoveAll(root)
-		started := time.Now().Unix()
-		if e = db.Snapshot(ctx, d, filepath.Join(root, "blog.sqlite")); e != nil {
-			return e
-		}
-		if e = prepareSnapshot(ctx, root, started); e != nil {
-			return e
-		}
-		snapshot, e := openSnapshot(root)
-		if e != nil {
-			return e
-		}
-		refs, e := References(ctx, snapshot)
-		if e == nil {
-			e = db.VerifySchema(ctx, snapshot)
-		}
-		if e != nil {
-			snapshot.Close()
-			return e
-		}
-		approved, e := theme.Approvals(ctx, snapshot)
-		if e != nil {
-			snapshot.Close()
-			return e
-		}
-		plugins, e := plugin.ArchiveRecords(ctx, snapshot)
-		snapshot.Close()
-		if e != nil {
-			return e
-		}
-		paths := []string{"blog.sqlite"}
-		for _, f := range refs {
-			p := filepath.Join(root, f.Key)
-			if e = os.MkdirAll(filepath.Dir(p), 0700); e != nil {
-				return e
-			}
-			if strings.HasPrefix(f.Key, "content/") {
-				b, e := readRevisionArtifact(files, f)
-				if e != nil {
-					return e
-				}
-				if e = os.WriteFile(p, b, 0600); e != nil {
-					return e
-				}
-			} else {
-				r, e := files.OpenUpload(f)
-				if e != nil {
-					return e
-				}
-				w, e := os.OpenFile(p, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-				if e != nil {
-					r.Close()
-					return e
-				}
-				_, e = io.Copy(w, r)
-				r.Close()
-				w.Close()
-				if e != nil {
-					return e
-				}
-			}
-			paths = append(paths, f.Key)
-		}
-		for _, a := range approved {
-			pack, err := theme.ReadVerifiedPack(dataRoot, a.ID, a.Checksum)
-			if err != nil {
-				continue // Keep the approval and restore to the built-in fallback.
-			}
-			key := theme.PackPath(a.ID)
-			p := filepath.Join(root, key)
-			if e = os.MkdirAll(filepath.Dir(p), 0700); e != nil {
-				return e
-			}
-			if e = os.WriteFile(p, pack.Raw, 0600); e != nil {
-				return e
-			}
-			paths = append(paths, key)
-		}
-		for _, record := range plugins {
-			files, err := record.CopyVerifiedFiles(dataRoot, root)
-			if err != nil {
-				return err
-			}
-			paths = append(paths, files...)
-		}
-		return bundle.Write(out, "backup", root, paths)
+		return writeBackup(ctx, d, files, dataRoot, out, nil)
 	})
+}
+
+// BackupPluginUpgrade requires the caller to hold the exclusive storage lock
+// and the offline runtime lease until the plugin update has committed.
+func BackupPluginUpgrade(ctx context.Context, d *sql.DB, files *storage.Store, dataRoot string, out io.Writer, upgrade plugin.CatalogReview) error {
+	return writeBackup(ctx, d, files, dataRoot, out, &upgrade)
+}
+
+func writeBackup(ctx context.Context, d *sql.DB, files *storage.Store, dataRoot string, out io.Writer, upgrade *plugin.CatalogReview) error {
+	root, e := os.MkdirTemp("", "blog-backup-")
+	if e != nil {
+		return e
+	}
+	defer os.RemoveAll(root)
+	started := time.Now().Unix()
+	if e = db.Snapshot(ctx, d, filepath.Join(root, "blog.sqlite")); e != nil {
+		return e
+	}
+	if e = prepareSnapshot(ctx, root, started); e != nil {
+		return e
+	}
+	snapshot, e := openSnapshot(root)
+	if e != nil {
+		return e
+	}
+	refs, e := References(ctx, snapshot)
+	if e == nil {
+		e = db.VerifySchema(ctx, snapshot)
+	}
+	if e != nil {
+		snapshot.Close()
+		return e
+	}
+	approved, e := theme.Approvals(ctx, snapshot)
+	if e != nil {
+		snapshot.Close()
+		return e
+	}
+	plugins, e := plugin.ArchiveRecords(ctx, snapshot)
+	if e != nil {
+		snapshot.Close()
+		return e
+	}
+	if upgrade != nil {
+		var id string
+		var revision int64
+		err := snapshot.QueryRowContext(ctx, "SELECT id,version FROM plugin_installs WHERE slug=?", upgrade.Current.Slug).Scan(&id, &revision)
+		if err != nil || id != upgrade.InstallID || revision != upgrade.ExpectedVersion {
+			snapshot.Close()
+			return plugin.ErrMigrationBackup
+		}
+	}
+	snapshot.Close()
+	paths := []string{"blog.sqlite"}
+	for _, f := range refs {
+		p := filepath.Join(root, f.Key)
+		if e = os.MkdirAll(filepath.Dir(p), 0700); e != nil {
+			return e
+		}
+		if strings.HasPrefix(f.Key, "content/") {
+			b, e := readRevisionArtifact(files, f)
+			if e != nil {
+				return e
+			}
+			if e = os.WriteFile(p, b, 0600); e != nil {
+				return e
+			}
+		} else {
+			r, e := files.OpenUpload(f)
+			if e != nil {
+				return e
+			}
+			w, e := os.OpenFile(p, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+			if e != nil {
+				r.Close()
+				return e
+			}
+			_, e = io.Copy(w, r)
+			r.Close()
+			w.Close()
+			if e != nil {
+				return e
+			}
+		}
+		paths = append(paths, f.Key)
+	}
+	for _, a := range approved {
+		pack, err := theme.ReadVerifiedPack(dataRoot, a.ID, a.Checksum)
+		if err != nil {
+			continue // Keep the approval and restore to the built-in fallback.
+		}
+		key := theme.PackPath(a.ID)
+		p := filepath.Join(root, key)
+		if e = os.MkdirAll(filepath.Dir(p), 0700); e != nil {
+			return e
+		}
+		if e = os.WriteFile(p, pack.Raw, 0600); e != nil {
+			return e
+		}
+		paths = append(paths, key)
+	}
+	for _, record := range plugins {
+		files, err := record.CopyVerifiedFiles(dataRoot, root)
+		if err != nil {
+			return err
+		}
+		if upgrade != nil && record.Slug == upgrade.Current.Slug && len(files) != len(record.Files) {
+			return plugin.ErrMigrationBackup
+		}
+		paths = append(paths, files...)
+	}
+	return bundle.Write(out, "backup", root, paths)
 }
 func openSnapshot(root string) (*sql.DB, error) {
 	return openSnapshotMode(root, "ro")

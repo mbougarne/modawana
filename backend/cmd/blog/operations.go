@@ -57,34 +57,12 @@ func operate(ctx context.Context, command, archive, root string, d *sql.DB) erro
 	case "resume":
 		return operations.Resume(ctx, d, root)
 	case "export", "backup":
-		rel, e := filepath.Rel(root, archive)
-		if e != nil || rel == "." || (!strings.HasPrefix(rel, ".."+string(filepath.Separator)) && rel != "..") {
-			return errors.New("archive must be outside the data directory")
-		}
-		f, e := os.OpenFile(archive, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
-		if e != nil {
-			return e
-		}
-		good := false
-		defer func() {
-			f.Close()
-			if !good {
-				os.Remove(archive)
+		return writeOperationArchive(root, archive, func(out io.Writer) error {
+			if command == "backup" {
+				return operations.Backup(ctx, d, files, root, out)
 			}
-		}()
-		if command == "backup" {
-			e = operations.Backup(ctx, d, files, root, f)
-		} else {
-			e = (&portability.Service{DB: d, Files: files}).Export(ctx, f)
-		}
-		if e != nil {
-			return e
-		}
-		if e = f.Sync(); e != nil {
-			return e
-		}
-		good = true
-		return nil
+			return (&portability.Service{DB: d, Files: files}).Export(ctx, out)
+		})
 	case "import":
 		var owner string
 		if e = d.QueryRowContext(ctx, "SELECT id FROM owner").Scan(&owner); e != nil {
@@ -97,6 +75,52 @@ func operate(ctx context.Context, command, archive, root string, d *sql.DB) erro
 		return json.NewEncoder(os.Stdout).Encode(out)
 	}
 	return errors.New("unknown operation")
+}
+
+func writeOperationArchive(root, archive string, write func(io.Writer) error) error {
+	parent, err := filepath.EvalSymlinks(filepath.Dir(archive))
+	if err != nil {
+		return err
+	}
+	dataRoot, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		return err
+	}
+	destination := filepath.Join(parent, filepath.Base(archive))
+	rel, err := filepath.Rel(dataRoot, destination)
+	if err != nil || !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return errors.New("archive must be outside the data directory")
+	}
+	f, err := os.OpenFile(destination, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+	if err != nil {
+		return err
+	}
+	good := false
+	defer func() {
+		f.Close()
+		if !good {
+			os.Remove(destination)
+		}
+	}()
+	if err := write(f); err != nil {
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	dir, err := os.Open(parent)
+	if err != nil {
+		return err
+	}
+	defer dir.Close()
+	if err := dir.Sync(); err != nil {
+		return err
+	}
+	good = true
+	return nil
 }
 
 func readiness(address string) error {
