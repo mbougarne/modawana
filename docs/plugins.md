@@ -67,6 +67,14 @@ for this host. Catalog entries are labeled separately from staged, installed
 and active local plugins. **Manage plugin** opens the local entry's existing
 controls. Search uses the available signed translations and local manifests.
 
+**View details** opens a package page. A catalog link selects one version and
+its exact SHA-256 digest. You can see the publisher, maintainer, license,
+support, compatibility, declared access, instructions, examples, and release
+notes the catalog includes. The page gives the next step for the selected
+release. For an approved or staged local plugin, it links to your existing
+management controls. Fields absent from a local manifest or the signed entry
+show as unknown.
+
 Nothing executes before approval. From the dashboard **Plugins** page
 (`/{locale}/admin/plugins`), backed by owner-only API routes under
 `/api/v1/plugins`:

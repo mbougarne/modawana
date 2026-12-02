@@ -8,6 +8,8 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"image"
+	"image/png"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -210,9 +212,32 @@ func TestPluginRoutesOwnerBoundaryAndLifecycle(t *testing.T) {
 		}
 	}
 	write("trusted-keys.json", []byte(`{"keys":{"fixture":"`+base64.StdEncoding.EncodeToString(pub)+`"},"revoked":[]}`))
+	const packageDigest = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	var previewImage bytes.Buffer
+	if e = png.Encode(&previewImage, image.NewRGBA(image.Rect(0, 0, 2, 2))); e != nil {
+		t.Fatal(e)
+	}
+	imageHash := sha256.Sum256(previewImage.Bytes())
+	mediaDir := filepath.Join(folder, "media", packageDigest)
+	if e = os.MkdirAll(mediaDir, 0700); e != nil {
+		t.Fatal(e)
+	}
+	mediaName := filepath.Join("media", packageDigest, "inbox.png")
+	write(mediaName, previewImage.Bytes())
 	signedCatalog := func(expires time.Time) {
 		t.Helper()
-		index := []byte(`{"schema":2,"expires_at":"` + expires.UTC().Format(time.RFC3339) + `","entries":[{"kind":"plugin","id":"calendar","version":"1.0.0","api_version":1,"bytes":7,"sha256":"` + strings.Repeat("a", 64) + `","discovery":{"purpose":{"en":"Handle booking requests"}}}]}`)
+		permissions := []string{"storage"}
+		entry := catalog.Entry{Kind: "plugin", ID: "calendar", Version: "1.0.0", APIVersion: 1, Bytes: 7, SHA256: packageDigest,
+			Discovery: &catalog.Discovery{Purpose: map[string]string{"en": "Handle booking requests"}},
+			Details: &catalog.PackageDetails{Maintainer: "Fixture publisher", License: "MIT", Permissions: &permissions,
+				ReleaseNotes: map[string]string{"ar": "الإصدار الأول"}, Examples: []catalog.Example{{
+					Image: &catalog.ExampleImage{Name: "inbox.png", SHA256: hex.EncodeToString(imageHash[:]), Bytes: int64(previewImage.Len()), Alt: map[string]string{"en": "Calendar inbox"}},
+				}},
+			}}
+		index, err := json.Marshal(map[string]any{"schema": 2, "expires_at": expires.UTC().Format(time.RFC3339), "entries": []catalog.Entry{entry}})
+		if err != nil {
+			t.Fatal(err)
+		}
 		write("catalog.json", index)
 		write("catalog.sig.json", []byte(`{"key_id":"fixture","signature":"`+base64.StdEncoding.EncodeToString(ed25519.Sign(priv, index))+`"}`))
 	}
@@ -231,6 +256,34 @@ func TestPluginRoutesOwnerBoundaryAndLifecycle(t *testing.T) {
 	}
 	signedCatalog(now.Add(time.Hour))
 	checkDirectory("verified", 1)
+	const details = pluginPackagesAPI + "catalog/calendar/v-1.0.0/" + packageDigest
+	for _, path := range []string{details, details + "/media/inbox.png", pluginPackagesAPI + "local/example"} {
+		if read := request("GET", path, "", false, false); read.Code != 401 {
+			t.Fatal("package details or media disclosed without owner session", path, read.Code)
+		}
+	}
+	if read := request("GET", details, "", true, false); read.Code != 200 || read.Header().Get("Cache-Control") != "no-store" ||
+		!strings.Contains(read.Body.String(), "Fixture publisher") || !strings.Contains(read.Body.String(), "الإصدار الأول") {
+		t.Fatal("exact catalog release metadata missing", read.Code, read.Body.String())
+	}
+	if read := request("GET", pluginPackagesAPI+"local/example", "", true, false); read.Code != 200 ||
+		!strings.Contains(read.Body.String(), `"state":"installed"`) || strings.Contains(read.Body.String(), "Fixture publisher") {
+		t.Fatal("legacy package detail mixed in catalog metadata", read.Code, read.Body.String())
+	}
+	for _, path := range []string{strings.Replace(details, packageDigest, strings.Repeat("b", 64), 1), details + "/media/undeclared.png"} {
+		if read := request("GET", path, "", true, false); read.Code != 404 {
+			t.Fatal("unverified package selection resolved", path, read.Code)
+		}
+	}
+	mediaURL := details + "/media/inbox.png"
+	if read := request("GET", mediaURL, "", true, false); read.Code != 200 || read.Header().Get("Content-Type") != "image/png" || !bytes.Equal(read.Body.Bytes(), previewImage.Bytes()) {
+		t.Fatal("approved media bytes did not resolve", read.Code)
+	}
+	write(mediaName, bytes.Repeat([]byte{'x'}, previewImage.Len()))
+	if read := request("GET", mediaURL, "", true, false); read.Code != 404 {
+		t.Fatal("changed media remained available", read.Code)
+	}
+	write(mediaName, previewImage.Bytes())
 	if read := request("GET", "/api/v1/plugins", "", false, false); read.Code != 401 || strings.Contains(read.Body.String(), "calendar") {
 		t.Fatal("catalog disclosed without an owner session", read.Code)
 	}
@@ -239,6 +292,11 @@ func TestPluginRoutesOwnerBoundaryAndLifecycle(t *testing.T) {
 	}
 	signedCatalog(now.Add(-time.Hour))
 	checkDirectory("expired", 0)
+	for _, path := range []string{details, mediaURL} {
+		if read := request("GET", path, "", true, false); read.Code != 404 {
+			t.Fatal("expired package remained available", path, read.Code)
+		}
+	}
 	var record struct {
 		Enabled    bool  `json:"enabled"`
 		RowVersion int64 `json:"row_version"`

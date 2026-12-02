@@ -1,0 +1,77 @@
+.plugin-package,
+.plugin-package-content,
+.plugin-package-example {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.plugin-package > .vb-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+}
+
+.plugin-package-layout {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(0, 1.65fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.owner-panel.plugin-package-section {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.plugin-package-fields,
+.plugin-package-fields dd,
+.owner-panel.plugin-package-section > :is(p, ul),
+.plugin-package-next :is(h3, p),
+.plugin-package-example :is(h3, p) {
+  margin: 0;
+}
+
+.plugin-package-fields {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.plugin-package-fields > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--space-2);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--hairline);
+}
+
+.plugin-package-fields dt {
+  font-weight: 600;
+}
+
+.plugin-package-next {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--majorelle-soft);
+}
+
+.plugin-package-prose {
+  white-space: pre-wrap;
+}
+
+.plugin-package-example img {
+  max-inline-size: 100%;
+  block-size: auto;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 56rem) {
+  .plugin-package-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

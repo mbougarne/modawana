@@ -62,3 +62,9 @@
   align-items: center;
   min-block-size: var(--target);
 }
+
+.plugin-directory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

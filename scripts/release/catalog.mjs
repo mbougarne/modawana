@@ -1,11 +1,35 @@
 import { createHash, createPrivateKey, createPublicKey, sign } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 
 const [command, ...args] = process.argv.slice(2);
 const keyID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const writeJSON = (path, value) =>
   writeFile(path, JSON.stringify(value, null, 2) + '\n', { flag: 'wx' });
+
+async function packageDetails(details, directory) {
+  if (!details?.examples) {
+    return details;
+  }
+  const examples = await Promise.all(
+    details.examples.map(async ({ image, ...example }) => {
+      if (!image) {
+        return example;
+      }
+      const payload = await readFile(resolve(directory, image.file));
+      return {
+        ...example,
+        image: {
+          name: basename(image.file),
+          alt: image.alt,
+          bytes: payload.length,
+          sha256: createHash('sha256').update(payload).digest('hex'),
+        },
+      };
+    }),
+  );
+  return { ...details, examples };
+}
 
 if (command === 'index' && args.length === 3) {
   const [specFile, output, expiresAt] = args;
@@ -17,7 +41,7 @@ if (command === 'index' && args.length === 3) {
   }
   const spec = JSON.parse(await readFile(specFile, 'utf8'));
   const entries = [];
-  for (const { kind, id, version, api_version, bundle, discovery } of spec.entries) {
+  for (const { kind, id, version, api_version, bundle, discovery, details } of spec.entries) {
     const payload = await readFile(resolve(dirname(specFile), bundle));
     entries.push({
       kind,
@@ -27,10 +51,11 @@ if (command === 'index' && args.length === 3) {
       bytes: payload.length,
       sha256: createHash('sha256').update(payload).digest('hex'),
       discovery,
+      details: await packageDetails(details, dirname(specFile)),
     });
   }
   await writeJSON(output, {
-    schema: entries.some((entry) => entry.discovery) ? 2 : 1,
+    schema: entries.some((entry) => entry.discovery || entry.details) ? 2 : 1,
     expires_at: expiresAt,
     entries,
   });

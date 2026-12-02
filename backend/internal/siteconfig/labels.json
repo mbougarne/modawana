@@ -7144,6 +7144,388 @@
       "ar": "إدارة {name}"
     }
   },
+  "pluginPackage.details": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.details",
+    "placeholders": [],
+    "values": {
+      "en": "View details",
+      "fr": "Voir les détails",
+      "ar": "اعرض التفاصيل"
+    }
+  },
+  "pluginPackage.detailsNamed": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.detailsNamed",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "View details for {name}",
+      "fr": "Voir les détails de {name}",
+      "ar": "اعرض تفاصيل {name}"
+    }
+  },
+  "pluginPackage.back": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.back",
+    "placeholders": [],
+    "values": {
+      "en": "Back to Plugins",
+      "fr": "Retour aux extensions",
+      "ar": "العودة إلى الإضافات"
+    }
+  },
+  "pluginPackage.unavailable": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.unavailable",
+    "placeholders": [],
+    "values": {
+      "en": "This exact release is unavailable. Open the directory to see current releases.",
+      "fr": "Cette version précise est indisponible. Consultez le répertoire pour voir les versions actuelles.",
+      "ar": "هذا الإصدار المحدّد غير متاح. افتح الدليل للاطّلاع على الإصدارات الحالية."
+    }
+  },
+  "pluginPackage.unknown": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.unknown",
+    "placeholders": [],
+    "values": {
+      "en": "Unknown",
+      "fr": "Inconnu",
+      "ar": "غير معروف"
+    }
+  },
+  "pluginPackage.identityHeading": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.identityHeading",
+    "placeholders": [],
+    "values": {
+      "en": "Package details",
+      "fr": "Détails du paquet",
+      "ar": "تفاصيل الحزمة"
+    }
+  },
+  "pluginPackage.identity": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.identity",
+    "placeholders": [],
+    "values": {
+      "en": "Package ID",
+      "fr": "Identifiant du paquet",
+      "ar": "معرّف الحزمة"
+    }
+  },
+  "pluginPackage.version": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.version",
+    "placeholders": [],
+    "values": {
+      "en": "Version",
+      "fr": "Version",
+      "ar": "الإصدار"
+    }
+  },
+  "pluginPackage.publisher": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.publisher",
+    "placeholders": [],
+    "values": {
+      "en": "Publisher",
+      "fr": "Éditeur",
+      "ar": "الناشر"
+    }
+  },
+  "pluginPackage.maintainer": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.maintainer",
+    "placeholders": [],
+    "values": {
+      "en": "Maintainer",
+      "fr": "Responsable de maintenance",
+      "ar": "مسؤول الصيانة"
+    }
+  },
+  "pluginPackage.license": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.license",
+    "placeholders": [],
+    "values": {
+      "en": "License",
+      "fr": "Licence",
+      "ar": "الترخيص"
+    }
+  },
+  "pluginPackage.support": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.support",
+    "placeholders": [],
+    "values": {
+      "en": "Support",
+      "fr": "Assistance",
+      "ar": "الدعم"
+    }
+  },
+  "pluginPackage.supportLink": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.supportLink",
+    "placeholders": [],
+    "values": {
+      "en": "Open support",
+      "fr": "Ouvrir l’assistance",
+      "ar": "افتح صفحة الدعم"
+    }
+  },
+  "pluginPackage.compatibility": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.compatibility",
+    "placeholders": [],
+    "values": {
+      "en": "Compatibility",
+      "fr": "Compatibilité",
+      "ar": "التوافق"
+    }
+  },
+  "pluginPackage.compatible": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.compatible",
+    "placeholders": [],
+    "values": {
+      "en": "Compatible with this site",
+      "fr": "Compatible avec ce site",
+      "ar": "متوافقة مع هذا الموقع"
+    }
+  },
+  "pluginPackage.provenance": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.provenance",
+    "placeholders": [],
+    "values": {
+      "en": "Provenance",
+      "fr": "Provenance",
+      "ar": "المصدر"
+    }
+  },
+  "pluginPackage.signer": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.signer",
+    "placeholders": [],
+    "values": {
+      "en": "Signing key",
+      "fr": "Clé de signature",
+      "ar": "مفتاح التوقيع"
+    }
+  },
+  "pluginPackage.checksum": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.checksum",
+    "placeholders": [],
+    "values": {
+      "en": "Package SHA-256",
+      "fr": "SHA-256 du paquet",
+      "ar": "بصمة الحزمة SHA-256"
+    }
+  },
+  "pluginPackage.next": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.next",
+    "placeholders": [],
+    "values": {
+      "en": "Next step",
+      "fr": "Étape suivante",
+      "ar": "الخطوة التالية"
+    }
+  },
+  "pluginPackage.askOperator": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.askOperator",
+    "placeholders": [],
+    "values": {
+      "en": "Share the package ID, version, and SHA-256 with your operator for installation review.",
+      "fr": "Transmettez l’identifiant, la version et le SHA-256 au responsable du site pour faire examiner l’installation.",
+      "ar": "شارك معرّف الحزمة وإصدارها وبصمة SHA-256 مع المشغّل لمراجعة التثبيت."
+    }
+  },
+  "pluginPackage.findCompatible": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.findCompatible",
+    "placeholders": [],
+    "values": {
+      "en": "Use the directory to find a release compatible with this site.",
+      "fr": "Consultez le répertoire pour trouver une version compatible avec ce site.",
+      "ar": "استخدم الدليل للعثور على إصدار متوافق مع هذا الموقع."
+    }
+  },
+  "pluginPackage.permissions": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.permissions",
+    "placeholders": [],
+    "values": {
+      "en": "Requested access",
+      "fr": "Accès demandés",
+      "ar": "صلاحيات الوصول المطلوبة"
+    }
+  },
+  "pluginPackage.noPermissions": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.noPermissions",
+    "placeholders": [],
+    "values": {
+      "en": "No access permissions declared.",
+      "fr": "Aucune autorisation d’accès déclarée.",
+      "ar": "لم تُعلن أي صلاحيات وصول."
+    }
+  },
+  "pluginPackage.unrecognizedPermission": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.unrecognizedPermission",
+    "placeholders": [],
+    "values": {
+      "en": "Permission unknown to this host",
+      "fr": "Autorisation inconnue de cet hôte",
+      "ar": "صلاحية غير معروفة لهذا المضيف"
+    }
+  },
+  "pluginPackage.permission.hooks": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.permission.hooks",
+    "placeholders": [],
+    "values": {
+      "en": "Respond to host hooks during site operations.",
+      "fr": "Réagir aux points d’extension pendant les opérations du site.",
+      "ar": "الاستجابة لنقاط ربط المضيف أثناء عمليات الموقع."
+    }
+  },
+  "pluginPackage.permission.routes": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.permission.routes",
+    "placeholders": [],
+    "values": {
+      "en": "Handle requests on its own plugin routes.",
+      "fr": "Traiter les requêtes sur ses propres routes.",
+      "ar": "معالجة الطلبات على مسارات الإضافة الخاصة."
+    }
+  },
+  "pluginPackage.permission.storage": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.permission.storage",
+    "placeholders": [],
+    "values": {
+      "en": "Read and store its own plugin data.",
+      "fr": "Lire et stocker les données de l’extension.",
+      "ar": "قراءة بيانات الإضافة الخاصة وتخزينها."
+    }
+  },
+  "pluginPackage.permission.settings": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.permission.settings",
+    "placeholders": [],
+    "values": {
+      "en": "Read its configuration settings.",
+      "fr": "Lire ses paramètres de configuration.",
+      "ar": "قراءة إعدادات تكوين الإضافة."
+    }
+  },
+  "pluginPackage.permission.jobs": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.permission.jobs",
+    "placeholders": [],
+    "values": {
+      "en": "Run scheduled background jobs.",
+      "fr": "Exécuter des tâches planifiées en arrière-plan.",
+      "ar": "تشغيل مهام مجدولة في الخلفية."
+    }
+  },
+  "pluginPackage.permission.http_fetch": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.permission.http_fetch",
+    "placeholders": [],
+    "values": {
+      "en": "Contact the HTTPS hosts approved for this plugin.",
+      "fr": "Contacter les hôtes HTTPS approuvés pour cette extension.",
+      "ar": "الاتصال بمضيفي HTTPS المعتمدين لهذه الإضافة."
+    }
+  },
+  "pluginPackage.permission.secrets": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.permission.secrets",
+    "placeholders": [],
+    "values": {
+      "en": "Use its configured credentials in approved requests.",
+      "fr": "Utiliser ses identifiants configurés dans les requêtes approuvées.",
+      "ar": "استخدام بيانات الاعتماد المضبوطة في الطلبات المعتمدة."
+    }
+  },
+  "pluginPackage.permission.mcp_tools": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.permission.mcp_tools",
+    "placeholders": [],
+    "values": {
+      "en": "Offer tools through the authenticated publishing MCP server.",
+      "fr": "Proposer des outils via le serveur MCP de publication authentifié.",
+      "ar": "إتاحة أدوات عبر خادم MCP للنشر بعد المصادقة."
+    }
+  },
+  "pluginPackage.permission.contributions": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.permission.contributions",
+    "placeholders": [],
+    "values": {
+      "en": "Add blocks, widgets, or controls rendered by the host.",
+      "fr": "Ajouter des blocs, widgets ou contrôles rendus par l’hôte.",
+      "ar": "إضافة كتل أو أدوات أو عناصر تحكّم يعرضها المضيف."
+    }
+  },
+  "pluginPackage.permission.events": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.permission.events",
+    "placeholders": [],
+    "values": {
+      "en": "Receive the site events it subscribes to.",
+      "fr": "Recevoir les événements du site auxquels elle est abonnée.",
+      "ar": "استقبال أحداث الموقع التي تشترك فيها الإضافة."
+    }
+  },
+  "pluginPackage.instructions": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.instructions",
+    "placeholders": [],
+    "values": {
+      "en": "Instructions",
+      "fr": "Instructions",
+      "ar": "التعليمات"
+    }
+  },
+  "pluginPackage.examples": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.examples",
+    "placeholders": [],
+    "values": {
+      "en": "Examples",
+      "fr": "Exemples",
+      "ar": "أمثلة"
+    }
+  },
+  "pluginPackage.imageUnavailable": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.imageUnavailable",
+    "placeholders": [],
+    "values": {
+      "en": "This example image is unavailable.",
+      "fr": "Cette image d’exemple est indisponible.",
+      "ar": "صورة المثال غير متاحة."
+    }
+  },
+  "pluginPackage.releaseNotes": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.releaseNotes",
+    "placeholders": [],
+    "values": {
+      "en": "Release notes",
+      "fr": "Notes de version",
+      "ar": "ملاحظات الإصدار"
+    }
+  },
   "plugins.running": {
     "section": "plugins",
     "description": "Interface text: plugins.running",

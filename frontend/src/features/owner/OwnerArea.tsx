@@ -5,6 +5,7 @@ import { FormsPage } from './FormsPage';
 import { SocialPublishing } from './SocialPublishing';
 import { Portability } from './Portability';
 import { Plugins } from './Plugins';
+import { PluginPackage } from './PluginPackage';
 import { DashboardLayoutSettings, OwnerDashboard } from './DashboardScreens';
 import { Organization } from './Organization';
 import { OwnerPageHeading } from './OwnerWorkspace';
@@ -26,6 +27,7 @@ export function OwnerArea({
     | 'taxonomy'
     | 'transfer'
     | 'plugins'
+    | 'plugin-package'
     | 'forms'
     | 'social'
     | 'analytics'
@@ -36,7 +38,9 @@ export function OwnerArea({
 }) {
   const { t } = useI18n();
   return (
-    <OwnerFrame current={page === 'editor' ? 'posts' : page}>
+    <OwnerFrame
+      current={page === 'editor' ? 'posts' : page === 'plugin-package' ? 'plugins' : page}
+    >
       {(csrf) =>
         page === 'posts' || page === 'pages' ? (
           <OwnerPosts csrf={csrf} pagesOnly={page === 'pages'} />
@@ -60,6 +64,8 @@ export function OwnerArea({
           <FormsPage csrf={csrf} />
         ) : page === 'plugins' ? (
           <Plugins csrf={csrf} />
+        ) : page === 'plugin-package' ? (
+          <PluginPackage />
         ) : page === 'media' ? (
           <>
             <OwnerPageHeading title={t('owner.media')} description={t('workspace.mediaHelp')} />
