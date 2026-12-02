@@ -60,6 +60,13 @@ refused, as are more than 256 files or 64 MiB in total.
 For signed bundles, use the offline [extension catalog](self-hosted-release.md).
 The dashboard also supports checksum approval for local directories.
 
+Use **Plugin directory** at the top of **Plugins** to search the current
+verified catalog and local inventory by purpose, name or category. The
+compatibility filter uses the host API and the catalog entry's eligibility
+for this host. Catalog entries are labeled separately from staged, installed
+and active local plugins. **Manage plugin** opens the local entry's existing
+controls. Search uses the available signed translations and local manifests.
+
 Nothing executes before approval. From the dashboard **Plugins** page
 (`/{locale}/admin/plugins`), backed by owner-only API routes under
 `/api/v1/plugins`:

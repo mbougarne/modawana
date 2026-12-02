@@ -30,18 +30,20 @@ var versionPattern = regexp.MustCompile(`^[0-9A-Za-z.+-]{1,64}$`)
 var digestPattern = regexp.MustCompile(`^[a-f0-9]{64}$`)
 
 type Entry struct {
-	Kind       string `json:"kind"`
-	ID         string `json:"id"`
-	Version    string `json:"version"`
-	APIVersion int    `json:"api_version"`
-	Bytes      int64  `json:"bytes"`
-	SHA256     string `json:"sha256"`
+	Kind       string     `json:"kind"`
+	ID         string     `json:"id"`
+	Version    string     `json:"version"`
+	APIVersion int        `json:"api_version"`
+	Bytes      int64      `json:"bytes"`
+	SHA256     string     `json:"sha256"`
+	Discovery  *Discovery `json:"discovery,omitempty"`
 }
 
 type index struct {
 	Schema    int     `json:"schema"`
 	ExpiresAt string  `json:"expires_at"`
 	Entries   []Entry `json:"entries"`
+	expires   time.Time
 }
 
 type signature struct {
@@ -65,6 +67,10 @@ func readInput(filename string, limit int64) ([]byte, error) {
 		return nil, ErrVerification
 	}
 	defer f.Close()
+	return readRegular(f, limit)
+}
+
+func readRegular(f *os.File, limit int64) ([]byte, error) {
 	info, err := f.Stat()
 	if err != nil || !info.Mode().IsRegular() || info.Size() < 1 || info.Size() > limit {
 		return nil, ErrVerification
@@ -77,6 +83,14 @@ func readInput(filename string, limit int64) ([]byte, error) {
 }
 
 func verify(raw, signed, trusted []byte, now time.Time) (index, string, error) {
+	items, keyID, err := verifyIndex(raw, signed, trusted)
+	if err != nil || !now.Before(items.expires) {
+		return index{}, "", ErrVerification
+	}
+	return items, keyID, nil
+}
+
+func verifyIndex(raw, signed, trusted []byte) (index, string, error) {
 	var record signature
 	var keys keyring
 	var items index
@@ -95,8 +109,8 @@ func verify(raw, signed, trusted []byte, now time.Time) (index, string, error) {
 		!ed25519.Verify(ed25519.PublicKey(key), raw, sig) || bundle.Decode(raw, &items) != nil {
 		return items, "", ErrVerification
 	}
-	expires, err := time.Parse(time.RFC3339, items.ExpiresAt)
-	if err != nil || !now.Before(expires) || items.Schema != 1 || len(items.Entries) == 0 || len(items.Entries) > 256 {
+	items.expires, err = time.Parse(time.RFC3339, items.ExpiresAt)
+	if err != nil || (items.Schema != 1 && items.Schema != 2) || len(items.Entries) == 0 || len(items.Entries) > 256 {
 		return items, "", ErrVerification
 	}
 	seen := map[[3]string]bool{}
@@ -105,6 +119,9 @@ func verify(raw, signed, trusted []byte, now time.Time) (index, string, error) {
 		if seen[slot] || !identityPattern.MatchString(entry.ID) || !versionPattern.MatchString(entry.Version) ||
 			!digestPattern.MatchString(entry.SHA256) || entry.Bytes < 1 || entry.Bytes > maxBundle ||
 			entry.APIVersion < 1 {
+			return items, "", ErrVerification
+		}
+		if entry.Discovery != nil && (items.Schema != 2 || entry.Kind != "plugin" || !entry.Discovery.valid()) {
 			return items, "", ErrVerification
 		}
 		switch entry.Kind {
@@ -168,6 +185,9 @@ func writeFile(root *os.Root, name string, reader io.Reader, size int64) error {
 func compatible(entry Entry) bool {
 	switch entry.Kind {
 	case "plugin":
+		if entry.APIVersion < 1 {
+			return false
+		}
 		switch entry.ID {
 		case "maintenance", "social-cards", "publisher-mcp", "social-publishing", "analytics", "editorial-ai", "store", "paypal", "notion-delivery", "lesson-scheduler":
 			return false

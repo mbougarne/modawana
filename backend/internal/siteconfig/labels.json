@@ -6835,9 +6835,9 @@
     "description": "Interface text: workspace.pluginsHelp",
     "placeholders": [],
     "values": {
-      "en": "Review each plugin manifest, then approve, enable, disable or remove it. Plugin folders are added under plugins/ in the data directory; sensitive changes ask for a recent sign-in.",
-      "fr": "Examinez le manifeste de chaque extension, puis approuvez, activez, désactivez ou supprimez-la. Les dossiers d’extensions s’ajoutent sous plugins/ dans le répertoire de données ; les changements sensibles exigent une connexion récente.",
-      "ar": "راجع بيان كل إضافة ثم اعتمدها أو فعّلها أو عطّلها أو أزلها. تُضاف مجلدات الإضافات داخل plugins/ في مجلد البيانات، وتتطلب التغييرات الحساسة تسجيل دخول حديثًا."
+      "en": "Find compatible plugins and manage the extensions on this site.",
+      "fr": "Trouvez des extensions compatibles et gérez celles de ce site.",
+      "ar": "اعثر على الإضافات المتوافقة وأدر إضافات هذا الموقع."
     }
   },
   "plugins.empty": {
@@ -6845,9 +6845,9 @@
     "description": "Interface text: plugins.empty",
     "placeholders": [],
     "values": {
-      "en": "No plugins found. Add a plugin folder under plugins/ in the data directory.",
-      "fr": "Aucune extension. Ajoutez un dossier d’extension sous plugins/ dans le répertoire de données.",
-      "ar": "لا توجد إضافات. أضف مجلد إضافة داخل plugins/ في مجلد البيانات."
+      "en": "No local plugins. Add a plugin folder under plugins/ in the data directory.",
+      "fr": "Aucune extension locale. Ajoutez un dossier d’extension sous plugins/ dans le répertoire de données.",
+      "ar": "لا توجد إضافات محلية. أضف مجلد إضافة داخل plugins/ في مجلد البيانات."
     }
   },
   "plugins.settings": {
@@ -6958,6 +6958,190 @@
       "en": "Host API",
       "fr": "API hôte",
       "ar": "واجهة المضيف"
+    }
+  },
+  "pluginDirectory.title": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.title",
+    "placeholders": [],
+    "values": {
+      "en": "Plugin directory",
+      "fr": "Répertoire des extensions",
+      "ar": "دليل الإضافات"
+    }
+  },
+  "pluginDirectory.search": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.search",
+    "placeholders": [],
+    "values": {
+      "en": "Search by purpose, name, or category",
+      "fr": "Rechercher par fonction, nom ou catégorie",
+      "ar": "ابحث حسب الوظيفة أو الاسم أو الفئة"
+    }
+  },
+  "pluginDirectory.compatibleOnly": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.compatibleOnly",
+    "placeholders": [],
+    "values": {
+      "en": "Compatible only",
+      "fr": "Extensions compatibles uniquement",
+      "ar": "الإضافات المتوافقة فقط"
+    }
+  },
+  "pluginDirectory.verified": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.verified",
+    "placeholders": [],
+    "values": {
+      "en": "Catalog verified · Signing key",
+      "fr": "Catalogue vérifié · Clé de signature",
+      "ar": "كتالوج موثّق · مفتاح التوقيع"
+    }
+  },
+  "pluginDirectory.catalog.unconfigured": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.catalog.unconfigured",
+    "placeholders": [],
+    "values": {
+      "en": "The catalog is not configured. Local plugins appear here.",
+      "fr": "Le catalogue n’est pas configuré. Les extensions locales apparaissent ici.",
+      "ar": "لم يُضبط الكتالوج بعد. تظهر الإضافات المحلية هنا."
+    }
+  },
+  "pluginDirectory.catalog.invalid": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.catalog.invalid",
+    "placeholders": [],
+    "values": {
+      "en": "The catalog could not be verified. Local plugins are still available here.",
+      "fr": "Le catalogue n’a pas pu être vérifié. Les extensions locales restent accessibles ici.",
+      "ar": "تعذّر التحقق من الكتالوج. تظل الإضافات المحلية متاحة هنا."
+    }
+  },
+  "pluginDirectory.catalog.expired": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.catalog.expired",
+    "placeholders": [],
+    "values": {
+      "en": "The catalog expired. The operator can publish a fresh signed catalog.",
+      "fr": "Le catalogue a expiré. L’opérateur peut publier un nouveau catalogue signé.",
+      "ar": "انتهت صلاحية الكتالوج. يمكن للمشغّل نشر كتالوج موقّع حديث."
+    }
+  },
+  "pluginDirectory.results": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.results",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "Matching entries · {n}",
+      "fr": "Résultats · {n}",
+      "ar": "النتائج المطابقة · {n}"
+    }
+  },
+  "pluginDirectory.noResults": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.noResults",
+    "placeholders": [],
+    "values": {
+      "en": "No matching plugins.",
+      "fr": "Aucune extension correspondante.",
+      "ar": "لا توجد إضافات مطابقة."
+    }
+  },
+  "pluginDirectory.available": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.available",
+    "placeholders": [],
+    "values": {
+      "en": "Available in catalog",
+      "fr": "Disponible dans le catalogue",
+      "ar": "متاحة في الكتالوج"
+    }
+  },
+  "pluginDirectory.active": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.active",
+    "placeholders": [],
+    "values": {
+      "en": "Active",
+      "fr": "Active",
+      "ar": "نشطة"
+    }
+  },
+  "pluginDirectory.staged": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.staged",
+    "placeholders": [],
+    "values": {
+      "en": "Staged",
+      "fr": "En attente d’approbation",
+      "ar": "بانتظار الاعتماد"
+    }
+  },
+  "pluginDirectory.updateStaged": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.updateStaged",
+    "placeholders": [],
+    "values": {
+      "en": "Update staged",
+      "fr": "Mise à jour en attente",
+      "ar": "تحديث بانتظار الاعتماد"
+    }
+  },
+  "pluginDirectory.incompatible": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.incompatible",
+    "placeholders": [],
+    "values": {
+      "en": "Incompatible",
+      "fr": "Incompatible",
+      "ar": "غير متوافقة"
+    }
+  },
+  "pluginDirectory.signed": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.signed",
+    "placeholders": [],
+    "values": {
+      "en": "Verified catalog",
+      "fr": "Catalogue vérifié",
+      "ar": "كتالوج موثّق"
+    }
+  },
+  "pluginDirectory.local": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.local",
+    "placeholders": [],
+    "values": {
+      "en": "Local inventory · Signing provenance unrecorded",
+      "fr": "Inventaire local · Signature d’origine non consignée",
+      "ar": "المخزون المحلي · مصدر التوقيع غير مسجّل"
+    }
+  },
+  "pluginDirectory.manage": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.manage",
+    "placeholders": [],
+    "values": {
+      "en": "Manage plugin",
+      "fr": "Gérer l’extension",
+      "ar": "إدارة الإضافة"
+    }
+  },
+  "pluginDirectory.manageNamed": {
+    "section": "pluginDirectory",
+    "description": "Interface text: pluginDirectory.manageNamed",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Manage {name}",
+      "fr": "Gérer {name}",
+      "ar": "إدارة {name}"
     }
   },
   "plugins.running": {

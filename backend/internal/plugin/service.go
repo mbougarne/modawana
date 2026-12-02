@@ -185,6 +185,7 @@ func (s *Service) List(ctx context.Context) ([]Status, error) {
 		} else {
 			status.Name = directory.Manifest.Name
 			status.Version = directory.Manifest.Version
+			status.APIVersion = directory.Manifest.HostAPIVersion
 			status.Capabilities = directory.Manifest.Capabilities
 			status.NextManifest = json.RawMessage(directory.RawManifest)
 			status.CandidateChecksum = fileSetChecksum(directory.Files)

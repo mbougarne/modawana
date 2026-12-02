@@ -274,7 +274,7 @@ func run() int {
 	}
 	catalog.PaymentConnection = payments.Active
 	policy.StoreImage = catalog.ImageVisible
-	domain := &httpserver.Domain{Store: catalog, PayPal: payments, Editorial: editorialAI, Analytics: siteAnalytics, Social: socialPublishing, Forms: leadForms, Learning: identities, SiteConfig: settings, Content: contents, Auth: authentication, Media: media.New(database, files, policy), Extensions: host, Plugins: plugins, Deliveries: deliveries, Webhooks: webhooks, Dashboard: &dashboard.Service{DB: database}}
+	domain := &httpserver.Domain{Store: catalog, PayPal: payments, Editorial: editorialAI, Analytics: siteAnalytics, Social: socialPublishing, Forms: leadForms, Learning: identities, SiteConfig: settings, Content: contents, Auth: authentication, Media: media.New(database, files, policy), Extensions: host, Plugins: plugins, PluginCatalogRoot: cfg.DataRoot, Deliveries: deliveries, Webhooks: webhooks, Dashboard: &dashboard.Service{DB: database}}
 	publishing, err := publisher.Extensions(cfg.BaseURL, os.Getenv, plugins.Maintenance)
 	if err != nil {
 		logger.Error("publisher extension configuration rejected", "reason", err.Error())

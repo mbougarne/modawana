@@ -10,6 +10,7 @@ type SettingValue = string | number | boolean;
 type Labels = Partial<Record<import('@ui/types').Locale, string>>;
 
 export type PluginManifest = {
+  description?: string;
   settings?: { name: string; label: Labels; type: 'string' | 'integer' | 'boolean' }[];
   secrets?: { name: string; label: Labels }[];
   events?: { name: string; version: number }[];
