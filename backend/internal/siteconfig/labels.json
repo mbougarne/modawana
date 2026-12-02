@@ -7341,9 +7341,179 @@
     "description": "Interface text: pluginPackage.askOperator",
     "placeholders": [],
     "values": {
-      "en": "Share the package ID, version, and SHA-256 with your operator for installation review.",
-      "fr": "Transmettez l’identifiant, la version et le SHA-256 au responsable du site pour faire examiner l’installation.",
-      "ar": "شارك معرّف الحزمة وإصدارها وبصمة SHA-256 مع المشغّل لمراجعة التثبيت."
+      "en": "Share the request ID with your operator for installation review.",
+      "fr": "Transmettez l’identifiant de la demande à l’opérateur pour faire examiner l’installation.",
+      "ar": "شارك معرّف الطلب مع المشغّل لمراجعة التثبيت."
+    }
+  },
+  "pluginRequests.title": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.title",
+    "placeholders": [],
+    "values": {
+      "en": "Install requests",
+      "fr": "Demandes d’installation",
+      "ar": "طلبات التثبيت"
+    }
+  },
+  "pluginRequests.heading": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.heading",
+    "placeholders": [],
+    "values": {
+      "en": "Installation",
+      "fr": "Installation",
+      "ar": "التثبيت"
+    }
+  },
+  "pluginRequests.help": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.help",
+    "placeholders": [],
+    "values": {
+      "en": "Request this exact release for operator review.",
+      "fr": "Demandez cette version précise pour examen par l’opérateur.",
+      "ar": "اطلب مراجعة المشغّل لهذا الإصدار المحدّد."
+    }
+  },
+  "pluginRequests.request": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.request",
+    "placeholders": [],
+    "values": {
+      "en": "Request installation",
+      "fr": "Demander l’installation",
+      "ar": "اطلب التثبيت"
+    }
+  },
+  "pluginRequests.refresh": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.refresh",
+    "placeholders": [],
+    "values": {
+      "en": "Refresh status",
+      "fr": "Actualiser le statut",
+      "ar": "حدّث الحالة"
+    }
+  },
+  "pluginRequests.id": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.id",
+    "placeholders": [],
+    "values": {
+      "en": "Request ID",
+      "fr": "Identifiant de la demande",
+      "ar": "معرّف الطلب"
+    }
+  },
+  "pluginRequests.candidate": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.candidate",
+    "placeholders": [],
+    "values": {
+      "en": "Staged files SHA-256",
+      "fr": "SHA-256 des fichiers préparés",
+      "ar": "بصمة الملفات المجهّزة SHA-256"
+    }
+  },
+  "pluginRequests.state.waiting": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.state.waiting",
+    "placeholders": [],
+    "values": {
+      "en": "Waiting",
+      "fr": "En attente",
+      "ar": "قيد الانتظار"
+    }
+  },
+  "pluginRequests.state.failed": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.state.failed",
+    "placeholders": [],
+    "values": {
+      "en": "Failed",
+      "fr": "Échec",
+      "ar": "فشل"
+    }
+  },
+  "pluginRequests.state.declined": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.state.declined",
+    "placeholders": [],
+    "values": {
+      "en": "Declined",
+      "fr": "Refusée",
+      "ar": "مرفوض"
+    }
+  },
+  "pluginRequests.state.installed": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.state.installed",
+    "placeholders": [],
+    "values": {
+      "en": "Installed",
+      "fr": "Installée",
+      "ar": "مثبّت"
+    }
+  },
+  "pluginRequests.next.staged": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.next.staged",
+    "placeholders": [],
+    "values": {
+      "en": "The operator linked a local candidate. Review its checksum and approve it in Plugins.",
+      "fr": "L’opérateur a associé une version locale. Vérifiez sa somme de contrôle et approuvez-la dans Extensions.",
+      "ar": "ربط المشغّل نسخة محلية. راجع بصمتها واعتمدها من صفحة الإضافات."
+    }
+  },
+  "pluginRequests.manageStaged": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.manageStaged",
+    "placeholders": [],
+    "values": {
+      "en": "Review staged plugin",
+      "fr": "Examiner l’extension préparée",
+      "ar": "راجع الإضافة المجهّزة"
+    }
+  },
+  "pluginRequests.next.installed": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.next.installed",
+    "placeholders": [],
+    "values": {
+      "en": "Open the local plugin controls to review or enable it.",
+      "fr": "Ouvrez les contrôles locaux de l’extension pour la vérifier ou l’activer.",
+      "ar": "افتح أدوات الإضافة المحلية لمراجعتها أو تفعيلها."
+    }
+  },
+  "pluginRequests.next.declined": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.next.declined",
+    "placeholders": [],
+    "values": {
+      "en": "The operator declined this release. Contact the operator or choose another release.",
+      "fr": "L’opérateur a refusé cette version. Contactez-le ou choisissez une autre version.",
+      "ar": "رفض المشغّل هذا الإصدار. تواصل معه أو اختر إصدارًا آخر."
+    }
+  },
+  "pluginRequests.next.review_required": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.next.review_required",
+    "placeholders": [],
+    "values": {
+      "en": "The operator needs a fresh review. If the release changed, request the new digest from the directory.",
+      "fr": "Un nouvel examen est nécessaire. Si la version a changé, demandez la nouvelle empreinte depuis le répertoire.",
+      "ar": "يحتاج المشغّل إلى مراجعة جديدة. إذا تغيّر الإصدار، فاطلب البصمة الجديدة من الدليل."
+    }
+  },
+  "pluginRequests.next.installation_failed": {
+    "section": "pluginRequests",
+    "description": "Interface text: pluginRequests.next.installation_failed",
+    "placeholders": [],
+    "values": {
+      "en": "Ask the operator to check the installation and retry this request.",
+      "fr": "Demandez à l’opérateur de vérifier l’installation et de réessayer cette demande.",
+      "ar": "اطلب من المشغّل فحص التثبيت وإعادة محاولة هذا الطلب."
     }
   },
   "pluginPackage.findCompatible": {

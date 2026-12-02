@@ -131,6 +131,31 @@ A package link identifies the plugin ID, version and package SHA-256. The host
 rechecks the current catalog on package and image reads. A superseded digest,
 expired signature, or changed image cannot be served through the saved link.
 
+### Fulfill an owner’s installation request
+
+During the offline review window, use `./blog extension requests` to list
+requests, or `./blog extension decline --request "$REQUEST_ID"` to decline one.
+Preview and install a request with the authenticated keyring and the exact bundle:
+
+```sh
+./blog extension preview --request "$REQUEST_ID" --catalog catalog.json \
+  --signature catalog.sig.json --keyring trusted-keys.json --bundle plugin.zip
+./blog extension install --request "$REQUEST_ID" --catalog catalog.json \
+  --signature catalog.sig.json --keyring trusted-keys.json --bundle plugin.zip \
+  --approve "$REVIEW_SHA256"
+```
+
+Installation and the installed status commit together. Repeating the exact
+completed request returns its review receipt. If installation fails, use a
+fresh preview before retrying. A changed catalog digest requires a request
+for the new digest.
+
+To use local checksum approval, deliberately stage the reviewed files in
+`plugins/<slug>/` and run the same command with `link-staged` in place of
+`install`. The operator's staged files must match the exact verified bundle.
+The owner can then approve that candidate from **Plugins** using the existing
+checksum approval. The request reports installed once those files are approved.
+
 ## Preview, approve and recover
 
 On the self-host, save the catalog, signature, trusted keyring and exact bundle

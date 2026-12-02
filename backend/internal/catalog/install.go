@@ -3,6 +3,7 @@ package catalog
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"io/fs"
@@ -12,6 +13,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/mbougarne/modawana/backend/internal/db"
 	"github.com/mbougarne/modawana/backend/internal/plugin"
 	"github.com/mbougarne/modawana/backend/internal/theme"
 )
@@ -19,6 +21,8 @@ import (
 type Request struct {
 	Index, Signature, Keyring, Bundle string
 	Kind, ID, Version                 string
+	RequestID                         string
+	LinkStaged                        bool
 }
 
 type Review struct {
@@ -29,6 +33,7 @@ type Review struct {
 	CurrentTheme   *theme.Approval       `json:"current_theme,omitempty"`
 	CandidateTheme string                `json:"candidate_theme,omitempty"`
 	ReviewSHA256   string                `json:"review_sha256"`
+	RequestID      string                `json:"request_id,omitempty"`
 }
 
 type Installer struct {
@@ -37,10 +42,48 @@ type Installer struct {
 	Themes  *theme.Service
 }
 
-// Run previews or installs an entry under the caller's offline runtime lease.
+var errReviewChanged = errors.New("extension review changed; preview again")
+
+// Run previews, installs or links an entry under the caller's offline runtime lease.
 // Approval is the only switch to the new version. The published path is
 // content-addressed and never replaces a previously approved directory.
-func (i Installer) Run(ctx context.Context, req Request, approval string, now time.Time) (Review, error) {
+func (i Installer) Run(ctx context.Context, req Request, approval string, now time.Time) (out Review, runErr error) {
+	var tracked plugin.InstallRequest
+	if req.RequestID != "" {
+		var err error
+		tracked, err = i.Plugins.InstallRequest(ctx, req.RequestID)
+		if err != nil {
+			return Review{}, err
+		}
+		if tracked.State == "installed" {
+			if approval != "" && approval != tracked.ReviewSHA256 {
+				return Review{}, errReviewChanged
+			}
+			err := tracked.ReadReceipt(&out)
+			return out, err
+		}
+		if !tracked.Pending() {
+			return Review{}, db.ErrVersionConflict
+		}
+		req.Kind, req.ID, req.Version = "plugin", tracked.Slug, tracked.Version
+		if approval != "" {
+			defer func() {
+				if runErr == nil {
+					return
+				}
+				reason := "installation_failed"
+				if errors.Is(runErr, errReviewChanged) || errors.Is(runErr, ErrVerification) || errors.Is(runErr, db.ErrVersionConflict) {
+					reason = "review_required"
+				}
+				recordCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+				defer cancel()
+				runErr = errors.Join(runErr, i.Plugins.FailInstallRequest(recordCtx, tracked.ID, reason))
+			}()
+		}
+	}
+	if req.LinkStaged && (tracked.ID == "" || approval == "") {
+		return Review{}, ErrVerification
+	}
 	indexBytes, err := readInput(req.Index, maxCatalog)
 	if err != nil {
 		return Review{}, err
@@ -67,6 +110,9 @@ func (i Installer) Run(ctx context.Context, req Request, approval string, now ti
 	if !compatible(entry) {
 		return Review{}, ErrVerification
 	}
+	if tracked.ID != "" && entry.SHA256 != tracked.Digest {
+		return Review{}, errReviewChanged
+	}
 	payload, err := readInput(req.Bundle, entry.Bytes)
 	if err != nil || int64(len(payload)) != entry.Bytes || digest(payload) != entry.SHA256 {
 		return Review{}, ErrVerification
@@ -91,9 +137,11 @@ func (i Installer) Run(ctx context.Context, req Request, approval string, now ti
 	}
 	defer candidate.Close()
 
-	review := Review{Entry: entry, KeyID: keyID, CatalogSHA256: digest(indexBytes)}
+	review := Review{Entry: entry, KeyID: keyID, CatalogSHA256: digest(indexBytes), RequestID: tracked.ID}
 	var location string
 	var commit func() error
+	var pluginDirectory plugin.Directory
+	var receipt []byte
 	if entry.Kind == "plugin" {
 		if err := unpackPlugin(payload, candidate); err != nil {
 			return Review{}, err
@@ -114,9 +162,15 @@ func (i Installer) Run(ctx context.Context, req Request, approval string, now ti
 			return Review{}, err
 		}
 		review.Plugin = &check
+		pluginDirectory = dir
 		location = path.Join("plugins", dir.CatalogPath())
 		commit = func() error {
-			_, err := i.Plugins.ApproveCatalog(ctx, dir, check.ExpectedVersion)
+			_, err := i.Plugins.ApproveCatalog(ctx, dir, check.ExpectedVersion, func(tx *sql.Tx) error {
+				if tracked.ID == "" {
+					return nil
+				}
+				return plugin.CompleteInstallRequest(ctx, tx, tracked, review.ReviewSHA256, receipt)
+			})
 			return err
 		}
 	} else {
@@ -150,7 +204,19 @@ func (i Installer) Run(ctx context.Context, req Request, approval string, now ti
 		return review, nil
 	}
 	if approval != review.ReviewSHA256 {
-		return Review{}, errors.New("extension review changed; preview again")
+		return Review{}, errReviewChanged
+	}
+	if tracked.ID != "" {
+		receipt, err = json.Marshal(review)
+		if err != nil {
+			return Review{}, err
+		}
+	}
+	if req.LinkStaged {
+		if err := i.Plugins.LinkStagedRequest(ctx, tracked.ID, pluginDirectory, review.ReviewSHA256, receipt); err != nil {
+			return Review{}, err
+		}
+		return review, nil
 	}
 	if err := publish(i.Root, filepath.Base(stage), entry.ID, location, candidate); err != nil {
 		return Review{}, err

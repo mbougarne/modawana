@@ -62,7 +62,7 @@ func (s *Service) ReviewCatalog(ctx context.Context, directory Directory) (Catal
 
 // ApproveCatalog must be called offline with the runtime lease. It reads the
 // published immutable candidate again before changing the SQLite approval.
-func (s *Service) ApproveCatalog(ctx context.Context, directory Directory, expected int64) (Install, error) {
+func (s *Service) ApproveCatalog(ctx context.Context, directory Directory, expected int64, check func(*sql.Tx) error) (Install, error) {
 	slug := directory.Manifest.Slug
 	root, err := os.OpenRoot(s.Dir)
 	if err != nil {
@@ -80,5 +80,5 @@ func (s *Service) ApproveCatalog(ctx context.Context, directory Directory, expec
 	if !SameFiles(published.Files, directory.Files) {
 		return Install{}, ErrChecksum
 	}
-	return s.approve(ctx, slug, "", expected, func(*sql.Tx) error { return nil }, false, &published)
+	return s.approve(ctx, slug, "", expected, check, false, &published)
 }

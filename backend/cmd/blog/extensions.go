@@ -20,12 +20,13 @@ import (
 )
 
 func extensionCommand(cfg config.Config, args []string, out io.Writer) error {
-	const usage = "usage: blog extension preview|install --catalog PATH --signature PATH --keyring PATH --bundle PATH --kind plugin|theme --id ID --version VERSION [--approve REVIEW_SHA256]"
-	if len(args) == 0 || (args[0] != "preview" && args[0] != "install") {
+	const usage = "usage: blog extension requests | decline --request ID | preview|install|link-staged --catalog PATH --signature PATH --keyring PATH --bundle PATH [--request ID | --kind plugin|theme --id ID --version VERSION] [--approve REVIEW_SHA256]"
+	if len(args) == 0 {
 		return errors.New(usage)
 	}
+	action := args[0]
 	var req catalog.Request
-	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
+	flags := flag.NewFlagSet(action, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	flags.StringVar(&req.Index, "catalog", "", "signed index")
 	flags.StringVar(&req.Signature, "signature", "", "signature envelope")
@@ -34,10 +35,25 @@ func extensionCommand(cfg config.Config, args []string, out io.Writer) error {
 	flags.StringVar(&req.Kind, "kind", "", "extension kind")
 	flags.StringVar(&req.ID, "id", "", "extension slug or theme ID")
 	flags.StringVar(&req.Version, "version", "", "catalog version")
+	flags.StringVar(&req.RequestID, "request", "", "owner installation request ID")
 	approval := flags.String("approve", "", "preview SHA-256")
-	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 || req.Index == "" || req.Signature == "" ||
-		req.Keyring == "" || req.Bundle == "" || req.Kind == "" || req.ID == "" || req.Version == "" ||
-		(args[0] == "install" && len(*approval) != 64) || (args[0] == "preview" && *approval != "") {
+	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 {
+		return errors.New(usage)
+	}
+	switch action {
+	case "requests", "decline":
+		if (action == "requests" && flags.NFlag() != 0) || (action == "decline" && (flags.NFlag() != 1 || req.RequestID == "")) {
+			return errors.New(usage)
+		}
+	case "preview", "install", "link-staged":
+		req.LinkStaged = action == "link-staged"
+		if req.Index == "" || req.Signature == "" || req.Keyring == "" || req.Bundle == "" ||
+			(req.RequestID == "" && (req.Kind == "" || req.ID == "" || req.Version == "" || req.LinkStaged)) ||
+			(req.RequestID != "" && (req.Kind != "" || req.ID != "" || req.Version != "")) ||
+			(action == "preview" && *approval != "") || (action != "preview" && len(*approval) != 64) {
+			return errors.New(usage)
+		}
+	default:
 		return errors.New(usage)
 	}
 	if err := os.MkdirAll(cfg.DataRoot, 0700); err != nil {
@@ -60,6 +76,25 @@ func extensionCommand(cfg config.Config, args []string, out io.Writer) error {
 		return err
 	}
 	defer database.Close()
+	encoder := json.NewEncoder(out)
+	encoder.SetIndent("", "  ")
+	if action == "requests" || action == "decline" {
+		return files.Exclusive(ctx, func() error {
+			plugins := &plugin.Service{DB: database}
+			if action == "decline" {
+				request, err := plugins.DeclineInstallRequest(ctx, req.RequestID)
+				if err != nil {
+					return err
+				}
+				return encoder.Encode(request)
+			}
+			items, err := plugins.InstallRequests(ctx)
+			if err != nil {
+				return err
+			}
+			return encoder.Encode(items)
+		})
+	}
 	runtime, err := plugin.NewRuntime(ctx, database)
 	if err != nil {
 		return err
@@ -76,8 +111,6 @@ func extensionCommand(cfg config.Config, args []string, out io.Writer) error {
 		if err != nil {
 			return err
 		}
-		encoder := json.NewEncoder(out)
-		encoder.SetIndent("", "  ")
 		return encoder.Encode(review)
 	})
 }

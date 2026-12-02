@@ -75,6 +75,13 @@ release. For an approved or staged local plugin, it links to your existing
 management controls. Fields absent from a local manifest or the signed entry
 show as unknown.
 
+Choose **Request installation** on a compatible catalog release. The request
+tracks the exact plugin, version, and digest. Share its request ID with the
+operator. **Install requests** in Plugins reports waiting, failed, declined, or
+installed. A linked local candidate offers **Review staged plugin**. Installed
+requests open the local plugin controls. Enable a first-time installation there
+after reviewing it. A new digest has its own request and review.
+
 Nothing executes before approval. From the dashboard **Plugins** page
 (`/{locale}/admin/plugins`), backed by owner-only API routes under
 `/api/v1/plugins`:

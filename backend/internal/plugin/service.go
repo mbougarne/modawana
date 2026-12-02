@@ -323,6 +323,14 @@ func (s *Service) approve(ctx context.Context, slug, checksum string, expected i
 		}
 		defer s.Host.Uninstall(slug)
 	}
+	if catalog == nil {
+		if err := completeStagedRequest(ctx, tx, directory); err != nil {
+			if candidate != nil {
+				_ = candidate.compiled.Close(ctx)
+			}
+			return Install{}, err
+		}
+	}
 	if err = tx.Commit(); err != nil {
 		if catalog == nil && candidate != nil {
 			_ = candidate.compiled.Close(ctx)

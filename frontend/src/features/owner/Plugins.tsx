@@ -9,6 +9,7 @@ import { PluginConfiguration, type PluginManifest } from './PluginConfiguration'
 import { localizedContribution, useExtensionCatalog } from './ExtensionCatalog';
 import { PluginDeliveries } from './PluginDeliveries';
 import { PluginDirectory, type PluginCatalog } from './PluginDirectory';
+import { PluginInstallRequests, type InstallRequest } from './PluginInstallRequests';
 
 type PluginItem = {
   slug: string;
@@ -42,6 +43,12 @@ export function Plugins({ csrf }: { csrf: string }) {
     host_api_version: number;
     catalog: PluginCatalog;
   }>('/api/v1/plugins');
+  const requests = useResource<{ items: InstallRequest[] }>(
+    '/api/v1/plugin-requests',
+    false,
+    false,
+    true,
+  );
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState('');
   const [impact, setImpact] = useState('');
@@ -83,6 +90,7 @@ export function Plugins({ csrf }: { csrf: string }) {
       );
       if (response.ok) {
         resource.retry();
+        requests.retry();
         refresh();
       }
     } catch (error) {
@@ -114,6 +122,7 @@ export function Plugins({ csrf }: { csrf: string }) {
           catalog={resource.data.catalog}
         />
       )}
+      <PluginInstallRequests resource={requests} />
       {nativeModules.map(({ slug, page, adapters }) => (
         <section
           key={slug}
@@ -166,6 +175,11 @@ export function Plugins({ csrf }: { csrf: string }) {
               ) : null}
               {item.enabled && <Tag>{t(item.running ? 'plugins.running' : 'plugins.stopped')}</Tag>}
             </p>
+            {item.candidate_checksum && (
+              <p className="vb-meta plugin-candidate-checksum">
+                {t('pluginRequests.candidate')} <bdi>{item.candidate_checksum}</bdi>
+              </p>
+            )}
             {manifest?.mcp_tools?.length ? (
               <p>
                 {t('plugins.mcpTools')}{' '}

@@ -8,6 +8,7 @@ import (
 	"database/sql"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -95,15 +96,33 @@ func TestCatalogApprovalAndRecovery(t *testing.T) {
 		t.Fatal("installer rejected matching schema 2 permissions", err)
 	}
 	signBundle(firstZIP, 1, now.Add(time.Hour))
-	review, err := installer.Run(ctx, req, "", now)
+	queued, err := plugins.QueueInstallRequest(ctx, req.ID, req.Version, digest(firstZIP))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tracked := req
+	tracked.RequestID = queued.ID
+	review, err := installer.Run(ctx, tracked, "", now)
 	if err != nil || review.Plugin.Candidate.Version != "1" || review.Plugin.Enabled {
 		t.Fatal(review, err)
 	}
-	if _, err := installer.Run(ctx, req, strings.Repeat("a", 64), now); err == nil {
+	if _, err := installer.Run(ctx, tracked, strings.Repeat("a", 64), now); err == nil {
 		t.Fatal("unreviewed install succeeded")
 	}
-	if _, err := installer.Run(ctx, req, review.ReviewSHA256, now); err != nil {
+	if failed, err := plugins.InstallRequest(ctx, queued.ID); err != nil || failed.State != "failed" || failed.Failure != "review_required" {
+		t.Fatal("missing tracked review failure", failed, err)
+	}
+	if _, err := installer.Run(ctx, tracked, review.ReviewSHA256, now); err != nil {
 		t.Fatal(err)
+	}
+	if replay, err := installer.Run(ctx, tracked, review.ReviewSHA256, now.Add(2*time.Hour)); err != nil || replay.ReviewSHA256 != review.ReviewSHA256 || replay.RequestID != queued.ID {
+		t.Fatal("completed install did not replay exactly", replay, err)
+	}
+	if installed, err := plugins.InstallRequest(ctx, queued.ID); err != nil || installed.State != "installed" {
+		t.Fatal("installed request was not committed", installed, err)
+	}
+	if status, err := plugins.Status(ctx, req.ID); err != nil || status.Enabled || status.RowVersion != 1 {
+		t.Fatal("replayed install changed the first approval or enabled the plugin", status, err)
 	}
 	pass := func(tx *sql.Tx) error { return nil }
 	record, err := plugins.SetEnabled(ctx, "example", true, 1, pass)
@@ -120,12 +139,26 @@ func TestCatalogApprovalAndRecovery(t *testing.T) {
 	next.Migrations = []plugin.Migration{{Name: "fail", Checksum: strings.Repeat("a", 64)}}
 	nextZIP := pluginZIP(t, next, module)
 	signBundle(nextZIP, 2, now.Add(time.Hour))
-	review, err = installer.Run(ctx, req, "", now)
+	upgradeRequest, err := offline.QueueInstallRequest(ctx, req.ID, req.Version, digest(nextZIP))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tracked = req
+	tracked.RequestID = upgradeRequest.ID
+	review, err = installer.Run(ctx, tracked, "", now)
 	if err != nil || !review.Plugin.Enabled || len(review.Plugin.Candidate.Migrations) != 1 || len(review.Plugin.Current.Migrations) != 0 {
 		t.Fatal(review, err)
 	}
-	if _, err := installer.Run(ctx, req, review.ReviewSHA256, now); err == nil {
+	signBundle(append(bytes.Clone(nextZIP), 0), 2, now.Add(time.Hour))
+	if _, err := installer.Run(ctx, tracked, review.ReviewSHA256, now); !errors.Is(err, errReviewChanged) {
+		t.Fatal("different digest could use the original request", err)
+	}
+	signBundle(nextZIP, 2, now.Add(time.Hour))
+	if _, err := installer.Run(ctx, tracked, review.ReviewSHA256, now); err == nil {
 		t.Fatal("failing migration accepted")
+	}
+	if result, err := offline.InstallRequest(ctx, upgradeRequest.ID); err != nil || result.State != "failed" || result.Failure != "installation_failed" {
+		t.Fatal("plugin approval rollback lost the failure status", result, err)
 	}
 
 	signBundle(nextZIP, plugin.HostAPIVersion+1, now.Add(time.Hour))
@@ -234,6 +267,53 @@ func TestCatalogApprovalAndRecovery(t *testing.T) {
 	}
 	if _, err := (&theme.Service{DB: reopened, DataRoot: restored}).ApprovedPack(ctx, reopened, "pack-example"); err != nil {
 		t.Fatal(err)
+	}
+	if result, err := (&plugin.Service{DB: reopened}).InstallRequest(ctx, queued.ID); err != nil || result.State != "installed" {
+		t.Fatal("restored database missed the tracked install", result, err)
+	}
+
+	req.Kind, req.ID, req.Version = "plugin", "example", "4"
+	next.Version = req.Version
+	stagedZIP := pluginZIP(t, next, module)
+	signBundle(stagedZIP, 2, now.Add(time.Hour))
+	staged, err := offline.QueueInstallRequest(ctx, req.ID, req.Version, digest(stagedZIP))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tracked = req
+	tracked.RequestID = staged.ID
+	review, err = installer.Run(ctx, tracked, "", now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	local := filepath.Join(offline.Dir, req.ID)
+	if err := os.Mkdir(local, 0700); err != nil {
+		t.Fatal(err)
+	}
+	writeJSON(t, filepath.Join(local, "manifest.json"), next)
+	if err := os.WriteFile(filepath.Join(local, "plugin.wasm"), module, 0600); err != nil {
+		t.Fatal(err)
+	}
+	tracked.LinkStaged = true
+	if _, err := installer.Run(ctx, tracked, review.ReviewSHA256, now); err != nil {
+		t.Fatal("could not link the prepared local directory", err)
+	}
+	linked, err := offline.InstallRequest(ctx, staged.ID)
+	if err != nil || linked.State != "waiting" || linked.CandidateChecksum == "" {
+		t.Fatal(linked, err)
+	}
+	if _, err := offline.ApproveCandidate(ctx, req.ID, linked.CandidateChecksum, review.Plugin.ExpectedVersion, pass); err != nil {
+		t.Fatal("owner could not approve the linked candidate", err)
+	}
+	if result, err := offline.InstallRequest(ctx, staged.ID); err != nil || result.State != "installed" {
+		t.Fatal("local approval did not complete the linked request", result, err)
+	}
+	if item, err := offline.DeclineInstallRequest(ctx, upgradeRequest.ID); err != nil || item.State != "declined" {
+		t.Fatal("operator could not decline failed request", item, err)
+	}
+	tracked.RequestID = upgradeRequest.ID
+	if _, err := installer.Run(ctx, tracked, "", now); !errors.Is(err, db.ErrVersionConflict) {
+		t.Fatal("declined request could be reviewed again", err)
 	}
 }
 

@@ -290,12 +290,39 @@ func TestPluginRoutesOwnerBoundaryAndLifecycle(t *testing.T) {
 	if read := request("POST", "/api/v1/plugins/calendar/install", `{"expected_version":0}`, true, true); read.Code == 200 {
 		t.Fatal("catalog discovery installed a bundle without a local candidate")
 	}
+	requestURL := details + "/request"
+	if result := request("POST", requestURL, `{}`, false, false); result.Code != 401 {
+		t.Fatal("request endpoint accepted an anonymous request", result.Code)
+	}
+	if result := request("POST", requestURL, `{}`, true, false); result.Code != 403 {
+		t.Fatal("request endpoint accepted missing CSRF", result.Code)
+	}
+	created := request("POST", requestURL, `{}`, true, true)
+	var queued plugin.InstallRequest
+	if created.Code != 200 || json.Unmarshal(created.Body.Bytes(), &queued) != nil || queued.State != "waiting" || queued.Digest != packageDigest {
+		t.Fatal("valid request failed", created.Code, created.Body.String())
+	}
+	if again := request("POST", requestURL, `{}`, true, true); again.Code != 200 || !bytes.Equal(again.Body.Bytes(), created.Body.Bytes()) {
+		t.Fatal("replayed request did not return one record", again.Code, again.Body.String())
+	}
+	if read := request("GET", pluginRequestsAPI, "", false, false); read.Code != 401 {
+		t.Fatal("requests list disclosed anonymously", read.Code)
+	}
+	if read := request("GET", pluginRequestsAPI, "", true, false); read.Code != 200 || strings.Count(read.Body.String(), queued.ID) != 1 {
+		t.Fatal("requests list did not contain the request", read.Code, read.Body.String())
+	}
 	signedCatalog(now.Add(-time.Hour))
 	checkDirectory("expired", 0)
 	for _, path := range []string{details, mediaURL} {
 		if read := request("GET", path, "", true, false); read.Code != 404 {
 			t.Fatal("expired package remained available", path, read.Code)
 		}
+	}
+	if again := request("POST", requestURL, `{}`, true, true); again.Code != 200 || !bytes.Equal(again.Body.Bytes(), created.Body.Bytes()) {
+		t.Fatal("expired catalog hid exact request replay", again.Code, again.Body.String())
+	}
+	if other := request("POST", strings.Replace(requestURL, packageDigest, strings.Repeat("b", 64), 1), `{}`, true, true); other.Code != 404 {
+		t.Fatal("expired catalog accepted a new digest", other.Code)
 	}
 	var record struct {
 		Enabled    bool  `json:"enabled"`
