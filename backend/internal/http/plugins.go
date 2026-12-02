@@ -1,6 +1,7 @@
 package httpserver
 
 import (
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -8,6 +9,7 @@ import (
 	"time"
 
 	"github.com/mbougarne/modawana/backend/internal/catalog"
+	"github.com/mbougarne/modawana/backend/internal/db"
 	"github.com/mbougarne/modawana/backend/internal/extension"
 	"github.com/mbougarne/modawana/backend/internal/plugin"
 	"github.com/mbougarne/modawana/backend/internal/siteconfig"
@@ -19,7 +21,7 @@ func pluginError(w http.ResponseWriter, e error) {
 		// Validation reasons are stable strings without data-root paths; the
 		// owner needs them to fix the plugin directory.
 		writeJSON(w, 422, map[string]any{"error": map[string]any{"code": "invalid_fields", "message": messages[InvalidFields], "request_id": w.Header().Get("X-Request-ID"), "fields": []siteconfig.FieldIssue{{Path: "plugin", Code: e.Error()}}}})
-	case errors.Is(e, plugin.ErrStorageInvalid), errors.Is(e, plugin.ErrMigration):
+	case errors.Is(e, plugin.ErrStorageInvalid), errors.Is(e, plugin.ErrMigration), errors.Is(e, plugin.ErrMigrationBackup):
 		writeError(w, InvalidFields)
 	case errors.Is(e, plugin.ErrInvoke), errors.Is(e, plugin.ErrSecretKey):
 		writeError(w, Unavailable)
@@ -41,6 +43,10 @@ func (d *Domain) pluginRoutes(w http.ResponseWriter, r *http.Request) bool {
 	}
 	if p == pluginRequestsAPI {
 		d.pluginInstallRequests(w, r)
+		return true
+	}
+	if strings.HasPrefix(p, "/api/v1/plugin-change-review/") {
+		d.pluginChangeReview(w, r)
 		return true
 	}
 	if p == "/api/v1/extension-contributions" || strings.HasPrefix(p, "/api/v1/plugin-usage/") {
@@ -91,10 +97,38 @@ func (d *Domain) pluginRoutes(w http.ResponseWriter, r *http.Request) bool {
 	return true
 }
 
+func (d *Domain) pluginChangeReview(w http.ResponseWriter, r *http.Request) {
+	if d.Auth == nil {
+		writeError(w, Unauthenticated)
+		return
+	}
+	if _, err := d.Auth.OwnerRequest(r); err != nil {
+		domainError(w, err)
+		return
+	}
+	if r.Method != http.MethodGet {
+		writeError(w, MethodNotAllowed)
+		return
+	}
+	slug := strings.TrimPrefix(r.URL.Path, "/api/v1/plugin-change-review/")
+	action := r.URL.Query().Get("action")
+	if action != "install" && action != "disable" && action != "remove" {
+		writeError(w, InvalidFields)
+		return
+	}
+	out, err := d.Plugins.ReviewChange(r.Context(), slug, action)
+	if err != nil {
+		pluginError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, out)
+}
+
 func (d *Domain) managePlugin(w http.ResponseWriter, r *http.Request, slug, action string) {
 	var in struct {
 		ExpectedVersion int64  `json:"expected_version"`
 		Checksum        string `json:"candidate_checksum,omitempty"`
+		InstallID       string `json:"install_id,omitempty"`
 	}
 	if !DecodeJSON(w, r, &in, 4096) {
 		return
@@ -103,6 +137,20 @@ func (d *Domain) managePlugin(w http.ResponseWriter, r *http.Request, slug, acti
 	if e != nil {
 		domainError(w, e)
 		return
+	}
+	if action == "disable" || action == "remove" || (action == "install" && in.ExpectedVersion != 0) {
+		fresh := check
+		check = func(tx *sql.Tx) error {
+			if err := fresh(tx); err != nil {
+				return err
+			}
+			var id string
+			err := tx.QueryRowContext(r.Context(), "SELECT id FROM plugin_installs WHERE slug=?", slug).Scan(&id)
+			if errors.Is(err, sql.ErrNoRows) || (err == nil && id != in.InstallID) {
+				return db.ErrVersionConflict
+			}
+			return err
+		}
 	}
 	switch action {
 	case "install":

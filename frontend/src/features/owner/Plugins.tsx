@@ -10,6 +10,12 @@ import { localizedContribution, useExtensionCatalog } from './ExtensionCatalog';
 import { PluginDeliveries } from './PluginDeliveries';
 import { PluginDirectory, type PluginCatalog } from './PluginDirectory';
 import { PluginInstallRequests, type InstallRequest } from './PluginInstallRequests';
+import {
+  PluginChangeReview,
+  PluginPageImpact,
+  type ChangeAction,
+  type ReviewBinding,
+} from './PluginChangeReview';
 
 type PluginItem = {
   slug: string;
@@ -50,56 +56,70 @@ export function Plugins({ csrf }: { csrf: string }) {
     true,
   );
   const [busy, setBusy] = useState('');
-  const [notice, setNotice] = useState('');
+  const [feedback, setFeedback] = useState<{ slug: string; label: string }>();
+  const [review, setReview] = useState<{ slug: string; action: ChangeAction }>();
   const [impact, setImpact] = useState('');
   useEffect(() => {
     if (resource.data && hash.startsWith('#extension-')) {
       document.getElementById(hash.slice(1))?.focus();
     }
   }, [resource.data, hash]);
-  const [failed, setFailed] = useState(false);
-  async function act(item: PluginItem, action: 'install' | 'enable' | 'disable' | 'remove') {
+  async function act(item: PluginItem, action: ChangeAction | 'enable', binding?: ReviewBinding) {
     if (busy) {
       return;
     }
-    if (action === 'remove' && !window.confirm(t('plugins.removeConfirm'))) {
-      return;
-    }
     setBusy(item.slug + ':' + action);
-    setNotice('');
+    setFeedback(undefined);
     try {
       const response = await authenticatedTransfer(`/api/v1/plugins/${item.slug}/${action}`, {
         method: 'POST',
         credentials: 'same-origin',
         cache: 'no-store',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          expected_version: item.row_version || 0,
-          candidate_checksum: action === 'install' ? item.candidate_checksum : undefined,
-        }),
+        body: JSON.stringify(
+          binding ?? {
+            expected_version: item.row_version || 0,
+            candidate_checksum: action === 'install' ? item.candidate_checksum : undefined,
+          },
+        ),
       });
-      setFailed(!response.ok);
-      setNotice(
-        response.ok
+      setFeedback({
+        slug: item.slug,
+        label: response.ok
           ? 'plugins.saved'
           : response.status === 401 || response.status === 403
             ? 'plugins.reauth'
             : response.status === 409
               ? 'plugins.conflict'
               : 'plugins.failed',
-      );
+      });
       if (response.ok) {
+        setReview(undefined);
+        if (action === 'disable') {
+          setImpact(item.slug);
+        }
+        if (binding) {
+          document.getElementById('extension-' + item.slug)?.focus();
+        }
         resource.retry();
         requests.retry();
         refresh();
       }
     } catch (error) {
-      setFailed(true);
-      setNotice(error instanceof DOMException ? 'plugins.reauth' : 'plugins.failed');
+      setFeedback({
+        slug: item.slug,
+        label: error instanceof DOMException ? 'plugins.reauth' : 'plugins.failed',
+      });
     } finally {
       setBusy('');
     }
   }
+  function startReview(slug: string, action: ChangeAction) {
+    setFeedback(undefined);
+    setImpact('');
+    setReview({ slug, action });
+  }
+
   const items = resource.data?.items || [];
   const nativeModules = [
     { slug: 'social-publishing', page: 'social' },
@@ -146,6 +166,8 @@ export function Plugins({ csrf }: { csrf: string }) {
         <p>{t('plugins.empty')}</p>
       )}
       {items.map((item) => {
+        const activeReview = review?.slug === item.slug ? review : undefined;
+        const message = feedback?.slug === item.slug ? feedback.label : undefined;
         const manifest = item.next_manifest || item.manifest;
         const contributions = catalog.filter((entry) => entry.extension === item.slug);
         const settings = contributions.find((entry) => entry.kind === 'settings');
@@ -289,98 +311,81 @@ export function Plugins({ csrf }: { csrf: string }) {
             ) : null}
             {impact === item.slug && <PluginPageImpact slug={item.slug} />}
             {item.reason && <p className="vb-meta">{item.reason}</p>}
-            <div className="owner-fields">
-              {(item.state === 'available' || item.state === 'changed') && (
-                <Button disabled={!!busy} onClick={() => act(item, 'install')}>
-                  {t(item.state === 'available' ? 'plugins.install' : 'plugins.reapprove')}
-                </Button>
-              )}
-              {item.state !== 'available' && item.state !== 'invalid' && (
-                <>
+            {activeReview ? (
+              <PluginChangeReview
+                key={activeReview.action}
+                slug={item.slug}
+                action={activeReview.action}
+                busy={!!busy}
+                stale={message === 'plugins.conflict'}
+                onRefresh={() => setFeedback(undefined)}
+                onCancel={() => {
+                  setReview(undefined);
+                  setFeedback(undefined);
+                  document.getElementById('extension-' + item.slug)?.focus();
+                }}
+                onApply={(binding) => act(item, activeReview.action, binding)}
+              />
+            ) : (
+              <div className="owner-fields">
+                {(item.state === 'available' || item.state === 'changed') && (
                   <Button
-                    disabled={!!busy || (!item.enabled && item.state !== 'installed')}
+                    disabled={!!busy}
                     onClick={() =>
-                      item.enabled && impact !== item.slug
-                        ? setImpact(item.slug)
-                        : act(item, item.enabled ? 'disable' : 'enable')
+                      item.state === 'available'
+                        ? act(item, 'install')
+                        : startReview(item.slug, 'install')
                     }
                   >
-                    {t(
-                      item.enabled
-                        ? impact === item.slug
-                          ? 'plugins.disable'
-                          : 'plugins.reviewDisable'
-                        : 'plugins.enable',
-                    )}
+                    {t(item.state === 'available' ? 'plugins.install' : 'pluginReview.update')}
                   </Button>
-                  {!item.enabled && impact !== item.slug && (
-                    <Button variant="quiet" onClick={() => setImpact(item.slug)}>
-                      {t('plugins.affectedPages')}
+                )}
+                {item.state !== 'available' && item.state !== 'invalid' && (
+                  <>
+                    <Button
+                      disabled={!!busy || (!item.enabled && item.state !== 'installed')}
+                      onClick={() =>
+                        item.enabled ? startReview(item.slug, 'disable') : act(item, 'enable')
+                      }
+                    >
+                      {t(item.enabled ? 'plugins.reviewDisable' : 'plugins.enable')}
                     </Button>
-                  )}
-                  <Button variant="quiet" disabled={!!busy} onClick={() => act(item, 'remove')}>
-                    {t('plugins.remove')}
-                  </Button>
-                </>
-              )}
-            </div>
+                    {!item.enabled && impact !== item.slug && (
+                      <Button variant="quiet" onClick={() => setImpact(item.slug)}>
+                        {t('plugins.affectedPages')}
+                      </Button>
+                    )}
+                    <Button
+                      variant="quiet"
+                      disabled={!!busy}
+                      onClick={() => startReview(item.slug, 'remove')}
+                    >
+                      {t('pluginReview.remove')}
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+            {message && (
+              <p
+                role="status"
+                className="workspace-alert"
+                data-tone={message === 'plugins.saved' ? 'success' : 'warning'}
+              >
+                {t(activeReview && message === 'plugins.conflict' ? 'pluginReview.stale' : message)}
+              </p>
+            )}
           </section>
         );
       })}
       <PluginDeliveries csrf={csrf} />
-      {notice && (
-        <p role="status" className="workspace-alert" data-tone={failed ? 'warning' : 'success'}>
-          {t(notice)}
-        </p>
-      )}
+      {resource.data &&
+        feedback?.label === 'plugins.saved' &&
+        !items.some((item) => item.slug === feedback.slug) && (
+          <p role="status" className="workspace-alert" data-tone="success">
+            {t(feedback.label)}
+          </p>
+        )}
     </>
-  );
-}
-
-type PageUse = { key: string; locale: string; title: string; draft: boolean; published: boolean };
-
-function PluginPageImpact({ slug }: { slug: string }) {
-  const { locale, t } = useI18n();
-  const [cursors, setCursors] = useState(['']);
-  const cursor = cursors[cursors.length - 1];
-  const resource = useResource<{ items: PageUse[]; next?: string }>(
-    `/api/v1/plugin-usage/${slug}?cursor=${encodeURIComponent(cursor)}`,
-  );
-  const page = resource.data;
-  const next = page?.next;
-  return (
-    <div>
-      <h3>{t('plugins.affectedPages')}</h3>
-      <ResourceState resource={resource} />
-      {page && (
-        <>
-          {page.items.length === 0 ? (
-            <p>{t(page.next || cursor ? 'plugins.noPageUsesBatch' : 'plugins.noPageUses')}</p>
-          ) : (
-            <ul>
-              {page.items.map((item) => (
-                <li key={item.key + ':' + item.locale}>
-                  <Link to={`/${locale}/admin/editor/${item.key}/${item.locale}`}>
-                    <bdi>{item.title}</bdi>
-                  </Link>{' '}
-                  <Tag>{item.locale}</Tag> {item.draft && <Tag>{t('plugins.pageDraft')}</Tag>}{' '}
-                  {item.published && <Tag>{t('plugins.pagePublished')}</Tag>}
-                </li>
-              ))}
-            </ul>
-          )}
-          {cursors.length > 1 && (
-            <Button variant="quiet" onClick={() => setCursors(cursors.slice(0, -1))}>
-              {t('plugins.previousPageUses')}
-            </Button>
-          )}
-          {next && (
-            <Button variant="quiet" onClick={() => setCursors([...cursors, next])}>
-              {t('plugins.nextPageUses')}
-            </Button>
-          )}
-        </>
-      )}
-    </div>
   );
 }

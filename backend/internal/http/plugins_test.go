@@ -134,7 +134,7 @@ func TestPluginRoutesOwnerBoundaryAndLifecycle(t *testing.T) {
 			t.Fatal(e)
 		}
 	}
-	for _, path := range []string{"/api/v1/extension-contributions", "/api/v1/plugin-usage/example"} {
+	for _, path := range []string{"/api/v1/extension-contributions", "/api/v1/plugin-usage/example", "/api/v1/plugin-change-review/example?action=disable"} {
 		if w := request("GET", path, "", false, false); w.Code != 401 {
 			t.Fatal(path, w.Code)
 		}
@@ -373,15 +373,62 @@ func TestPluginRoutesOwnerBoundaryAndLifecycle(t *testing.T) {
 	if w = request("GET", "/api/v1/plugins/example/absent", "", true, false); w.Code != 404 {
 		t.Fatal("unregistered owner route", w.Code)
 	}
-	if w = request("POST", "/api/v1/plugins/example/disable", `{"expected_version":2}`, true, true); w.Code != 200 {
-		t.Fatal("disable", w.Code, w.Body.String())
+	reviewChange := func(action string) plugin.ChangeReview {
+		t.Helper()
+		w := request("GET", "/api/v1/plugin-change-review/example?action="+action, "", true, false)
+		var review plugin.ChangeReview
+		if w.Code != 200 || w.Header().Get("Cache-Control") != "no-store" ||
+			json.Unmarshal(w.Body.Bytes(), &review) != nil || review.InstallID == "" {
+			t.Fatal("review", action, w.Code, w.Body.String())
+		}
+		return review
+	}
+	applyChange := func(action string, review plugin.ChangeReview, status int) {
+		t.Helper()
+		body, err := json.Marshal(map[string]any{"install_id": review.InstallID, "expected_version": review.ExpectedVersion,
+			"candidate_checksum": review.CandidateChecksum})
+		if err != nil {
+			t.Fatal(err)
+		}
+		w := request("POST", "/api/v1/plugins/example/"+action, string(body), true, true)
+		if w.Code != status {
+			t.Fatal("apply", action, w.Code, w.Body.String())
+		}
+	}
+	stageVersion := func(version string) {
+		t.Helper()
+		candidate := bytes.Replace(manifest, []byte(`"0.1.0"`), []byte(`"`+version+`"`), 1)
+		if err := os.WriteFile(filepath.Join(pluginDir, "manifest.json"), candidate, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	oldDisable := reviewChange("disable")
+	stageVersion("0.2.0")
+	update := reviewChange("install")
+	if update.Current.Version != "0.1.0" || update.Candidate == nil || update.Candidate.Version != "0.2.0" ||
+		update.CandidateChecksum == "" || update.CandidateChecksum == update.CurrentChecksum {
+		t.Fatal("review didn't distinguish versions", update)
+	}
+	stageVersion("0.3.0")
+	applyChange("install", update, 409)
+	if got := reviewChange("install"); got.Current.Version != "0.1.0" || got.Candidate.Version != "0.3.0" {
+		t.Fatal("stale change affected approval", got)
+	} else {
+		applyChange("install", got, 200)
+	}
+	applyChange("disable", oldDisable, 409)
+	disable := reviewChange("disable")
+	if w = request("POST", "/api/v1/plugins/example/disable", `{"expected_version":3}`, true, true); w.Code != 409 {
+		t.Fatal("disable without install identity", w.Code, w.Body.String())
+	}
+	applyChange("disable", disable, 200)
+	if disable.ExpectedVersion != 3 {
+		t.Fatal("disable review used the wrong revision", disable.ExpectedVersion)
 	}
 	if w = request("GET", "/plugins/example/hello", "", false, false); w.Code != 404 {
 		t.Fatal("disabled plugin served", w.Code)
 	}
-	if w = request("POST", "/api/v1/plugins/example/remove", `{"expected_version":3}`, true, true); w.Code != 200 {
-		t.Fatal("remove", w.Code, w.Body.String())
-	}
+	applyChange("remove", reviewChange("remove"), 200)
 	w = request("GET", "/api/v1/plugins", "", true, false)
 	if w.Code != 200 || !strings.Contains(w.Body.String(), `"state":"available"`) {
 		t.Fatal("list after removal", w.Code, w.Body.String())

@@ -14,13 +14,14 @@ import (
 	"github.com/mbougarne/modawana/backend/internal/config"
 	"github.com/mbougarne/modawana/backend/internal/db"
 	"github.com/mbougarne/modawana/backend/internal/extension"
+	"github.com/mbougarne/modawana/backend/internal/operations"
 	"github.com/mbougarne/modawana/backend/internal/plugin"
 	"github.com/mbougarne/modawana/backend/internal/storage"
 	"github.com/mbougarne/modawana/backend/internal/theme"
 )
 
 func extensionCommand(cfg config.Config, args []string, out io.Writer) error {
-	const usage = "usage: blog extension requests | decline --request ID | preview|install|link-staged --catalog PATH --signature PATH --keyring PATH --bundle PATH [--request ID | --kind plugin|theme --id ID --version VERSION] [--approve REVIEW_SHA256]"
+	const usage = "usage: blog extension requests | decline --request ID | preview|install|link-staged --catalog PATH --signature PATH --keyring PATH --bundle PATH [--request ID | --kind plugin|theme --id ID --version VERSION] [--approve REVIEW_SHA256] [--backup-file /absolute/archive.zip]"
 	if len(args) == 0 {
 		return errors.New(usage)
 	}
@@ -37,6 +38,7 @@ func extensionCommand(cfg config.Config, args []string, out io.Writer) error {
 	flags.StringVar(&req.Version, "version", "", "catalog version")
 	flags.StringVar(&req.RequestID, "request", "", "owner installation request ID")
 	approval := flags.String("approve", "", "preview SHA-256")
+	backup := flags.String("backup-file", "", "create a matching backup before a plugin update with new migrations")
 	if flags.Parse(args[1:]) != nil || flags.NArg() != 0 {
 		return errors.New(usage)
 	}
@@ -50,7 +52,8 @@ func extensionCommand(cfg config.Config, args []string, out io.Writer) error {
 		if req.Index == "" || req.Signature == "" || req.Keyring == "" || req.Bundle == "" ||
 			(req.RequestID == "" && (req.Kind == "" || req.ID == "" || req.Version == "" || req.LinkStaged)) ||
 			(req.RequestID != "" && (req.Kind != "" || req.ID != "" || req.Version != "")) ||
-			(action == "preview" && *approval != "") || (action != "preview" && len(*approval) != 64) {
+			(action == "preview" && *approval != "") || (action != "preview" && len(*approval) != 64) ||
+			(*backup != "" && (action != "install" || req.Kind == "theme" || !filepath.IsAbs(*backup))) {
 			return errors.New(usage)
 		}
 	default:
@@ -105,6 +108,13 @@ func extensionCommand(cfg config.Config, args []string, out io.Writer) error {
 		Root:    cfg.DataRoot,
 		Plugins: &plugin.Service{DB: database, Dir: filepath.Join(cfg.DataRoot, "plugins"), Host: extension.NewHost(nil), Runtime: runtime},
 		Themes:  &theme.Service{DB: database, DataRoot: cfg.DataRoot},
+	}
+	if *backup != "" {
+		installer.BackupPluginUpgrade = func(ctx context.Context, review plugin.CatalogReview) error {
+			return writeOperationArchive(cfg.DataRoot, *backup, func(out io.Writer) error {
+				return operations.BackupPluginUpgrade(ctx, database, files, cfg.DataRoot, out, review)
+			})
+		}
 	}
 	return files.Exclusive(ctx, func() error {
 		review, err := installer.Run(ctx, req, *approval, time.Now())

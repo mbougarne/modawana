@@ -85,11 +85,11 @@ func (s *Service) logger() *slog.Logger {
 	return s.Logger
 }
 
-func (s *Service) install(ctx context.Context, slug string) (Install, error) {
+func readInstall(ctx context.Context, q pluginReader, slug string) (Install, error) {
 	var out Install
 	var manifest, files string
 	var enabled int
-	err := s.DB.QueryRowContext(ctx, "SELECT id,slug,name,plugin_version,api_version,manifest,files,enabled,version,updated_at FROM plugin_installs WHERE slug=?", slug).
+	err := q.QueryRowContext(ctx, "SELECT id,slug,name,plugin_version,api_version,manifest,files,enabled,version,updated_at FROM plugin_installs WHERE slug=?", slug).
 		Scan(&out.ID, &out.Slug, &out.Name, &out.Version, &out.APIVersion, &manifest, &files, &enabled, &out.RowVersion, &out.Updated)
 	if err != nil {
 		return out, err
@@ -100,6 +100,10 @@ func (s *Service) install(ctx context.Context, slug string) (Install, error) {
 		return out, err
 	}
 	return out, nil
+}
+
+func (s *Service) install(ctx context.Context, slug string) (Install, error) {
+	return readInstall(ctx, s.DB, slug)
 }
 
 func (s *Service) installs(ctx context.Context) ([]Install, error) {
@@ -251,12 +255,15 @@ func (s *Service) approve(ctx context.Context, slug, checksum string, expected i
 	if catalog == nil {
 		directory, err = ReadDirectory(s.Dir, slug)
 		if err != nil {
+			if bindCandidate && checksum != "" {
+				return Install{}, db.ErrVersionConflict
+			}
 			return Install{}, err
 		}
 	} else {
 		directory = *catalog
 	}
-	if bindCandidate && (checksum != "" || directory.Manifest.HostAPIVersion >= 2) && fileSetChecksum(directory.Files) != checksum {
+	if bindCandidate && (expected != 0 || checksum != "" || directory.Manifest.HostAPIVersion >= 2) && fileSetChecksum(directory.Files) != checksum {
 		return Install{}, db.ErrVersionConflict
 	}
 	files, err := json.Marshal(directory.Files)
@@ -272,10 +279,9 @@ func (s *Service) approve(ctx context.Context, slug, checksum string, expected i
 	if err = check(tx); err != nil {
 		return Install{}, err
 	}
-	var id string
-	var enabled bool
 	now := db.UTC(time.Now())
-	err = tx.QueryRowContext(ctx, "SELECT id,enabled FROM plugin_installs WHERE slug=?", slug).Scan(&id, &enabled)
+	record, err := readInstall(ctx, tx, slug)
+	id := record.ID
 	switch {
 	case errors.Is(err, sql.ErrNoRows):
 		if expected != 0 {
@@ -304,11 +310,21 @@ func (s *Service) approve(ctx context.Context, slug, checksum string, expected i
 	if err := pruneRemovedSecrets(ctx, tx, id, m); err != nil {
 		return Install{}, err
 	}
-	if err := checkMigrationHistory(ctx, tx, id, m.Migrations); err != nil {
+	applied, err := appliedMigrations(ctx, tx, id, m.Migrations)
+	if err != nil {
 		return Install{}, err
 	}
+	if bindCandidate && record.ID != "" {
+		var current Manifest
+		if err := json.Unmarshal(record.Manifest, &current); err != nil {
+			return Install{}, err
+		}
+		if requiresMigrationBackup(current.Migrations, m.Migrations, applied) {
+			return Install{}, ErrMigrationBackup
+		}
+	}
 	var candidate *loaded
-	if enabled {
+	if record.Enabled {
 		candidate, err = s.prepare(ctx, tx, id, directory)
 		if err != nil {
 			return Install{}, err

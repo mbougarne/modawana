@@ -48,6 +48,8 @@ func TestContributionApprovalAndDisable(t *testing.T) {
 	}
 	updated := manifest
 	updated.Contributions[0].Key = "different-notice"
+	updated.Contributions[3].Text["en"] = "Updated widget text"
+	updated.Version = "0.2.0"
 	raw, err = json.Marshal(updated)
 	if err != nil {
 		t.Fatal(err)
@@ -62,6 +64,13 @@ func TestContributionApprovalAndDisable(t *testing.T) {
 	}
 	if _, ok := host.RenderBlock(slug+".different-notice", 1, json.RawMessage(`{"text":"Changed"}`)); ok {
 		t.Fatal("unapproved contribution became available")
+	}
+	review, err := s.ReviewChange(ctx, slug, "install")
+	if err != nil || review.Candidate == nil || review.Current.Version != "0.1.0" ||
+		review.Candidate.Version != "0.2.0" || review.CandidateChecksum != items[0].CandidateChecksum ||
+		review.Current.Contributions[3].Text["en"] == "Updated widget text" ||
+		review.Candidate.Contributions[3].Text["en"] != "Updated widget text" {
+		t.Fatal("review did not compare the approved and staged widget text", review, err)
 	}
 	if _, err := s.ApproveCandidate(ctx, slug, "", record.RowVersion, pass); !errors.Is(err, db.ErrVersionConflict) {
 		t.Fatal("approval without checksum accepted", err)

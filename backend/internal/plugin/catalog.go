@@ -10,6 +10,7 @@ import (
 )
 
 type CatalogReview struct {
+	InstallID           string   `json:"install_id,omitempty"`
 	ExpectedVersion     int64    `json:"expected_version"`
 	Enabled             bool     `json:"enabled"`
 	Current             Manifest `json:"current"`
@@ -17,6 +18,7 @@ type CatalogReview struct {
 	AddedCapabilities   []string `json:"added_capabilities"`
 	RemovedCapabilities []string `json:"removed_capabilities"`
 	AppliedMigrations   int      `json:"applied_migrations"`
+	RequiresBackup      bool     `json:"requires_backup,omitempty"`
 }
 
 // ReviewCatalog validates WASM imports and registrations without running the
@@ -45,7 +47,7 @@ func (s *Service) ReviewCatalog(ctx context.Context, directory Directory) (Catal
 	if err != nil {
 		return out, err
 	}
-	out.Enabled, out.ExpectedVersion = record.Enabled, record.RowVersion
+	out.Enabled, out.ExpectedVersion, out.InstallID = record.Enabled, record.RowVersion, record.ID
 	if err := json.Unmarshal(record.Manifest, &out.Current); err != nil {
 		return out, err
 	}
@@ -57,6 +59,9 @@ func (s *Service) ReviewCatalog(ctx context.Context, directory Directory) (Catal
 	}
 	defer tx.Rollback()
 	out.AppliedMigrations, err = appliedMigrations(ctx, tx, record.ID, directory.Manifest.Migrations)
+	if err == nil {
+		out.RequiresBackup = requiresMigrationBackup(out.Current.Migrations, out.Candidate.Migrations, out.AppliedMigrations)
+	}
 	return out, err
 }
 

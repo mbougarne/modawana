@@ -10,12 +10,15 @@ type SettingValue = string | number | boolean;
 type Labels = Partial<Record<import('@ui/types').Locale, string>>;
 
 export type PluginManifest = {
+  version: string;
   description?: string;
+  capabilities?: string[];
   settings?: { name: string; label: Labels; type: 'string' | 'integer' | 'boolean' }[];
   secrets?: { name: string; label: Labels }[];
   events?: { name: string; version: number }[];
   jobs?: { name: string; every_seconds: number }[];
   https_hosts?: string[];
+  migrations?: { name: string; checksum: string }[];
   contributions?: Contribution[];
   mcp_tools?: { name: string }[];
 };

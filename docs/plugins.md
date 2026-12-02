@@ -94,14 +94,24 @@ Nothing executes before approval. From the dashboard **Plugins** page
    and only then registers its hooks, routes, jobs, and tools. **Disable** unloads
    it immediately; a disabled plugin never runs.
 3. Changing any file on disk moves the plugin to **Files changed since
-   approval**: it will not load again until the owner re-approves, and the
-   page shows the pending manifest with any added capabilities highlighted.
-4. **Remove** deletes the approval record and, through the schema, the
-   plugin's stored data. Files under `plugins/` stay on disk for the operator.
+   approval**. **Review update** compares the approved and staged versions,
+   file checksums, capabilities, HTTPS destinations, contributions and
+   migration steps. Widget text is shown in the current interface language.
+4. **Review impact before disabling** identifies saved pages and preserves the
+   plugin's data and settings when it is disabled. **Review removal** explains
+   the effect before deleting approval, stored data, settings and credentials.
+   Package files under `plugins/` are removed separately by the operator.
 
 Install, enable, disable, and remove require recent reauthentication, checked
 again inside the mutation's transaction, exactly like other sensitive owner
 operations. All records use optimistic versions (`expected_version`).
+
+Read a change review at `GET /api/v1/plugin-change-review/{slug}?action=install`
+for a staged update, or use `action=disable` or `action=remove`. Apply using
+the matching management action under `/api/v1/plugins/{slug}/`, with the
+reviewed `install_id` and `expected_version`. A staged update also requires
+`candidate_checksum`. A changed installation or file set requires a fresh
+review.
 
 ## Sandbox and limits
 
@@ -226,6 +236,16 @@ checksums, plus plugin data and settings history. They omit plugin secret
 values. Restore verifies the files and disables plugins with missing files.
 Re-enter their secrets before resuming integrations that need credentials.
 
+An update that adds or replaces a pending migration requires a matching
+pre-upgrade archive. Use the [signed offline installer](self-hosted-release.md)
+and add `--backup-file /absolute/pre-upgrade.zip` to the approved
+`blog extension install` command. The installer creates a new private archive
+outside the data root, checks that it contains the reviewed installed revision
+and its approved files, and completes the archive before changing the approval.
+Keep the approved files available when staging the update. The archive can be
+used with the normal [restore process](operations/recovery.md). A compatible
+forward repair preserves every applied step by name and checksum.
+
 Plugin-managed content reads, public static assets, and archive signatures
 remain outside these API versions.
 
@@ -310,11 +330,11 @@ version. APIs 1–3 remain supported. The Plugins screen shows the installed
 version, approvals, and current scheduler state, including the next scheduled run
 and consecutive failure count. Scheduler status reflects the current server process.
 
-When reviewing a disable, **Affected pages** scans current draft and published
-page revisions in batches. Disabling removes the contributions from the host
-registry. Saved blocks stay in their revisions, display an unavailable message,
-and require an active matching contract to publish again. Re-enabling a matching
-contract restores rendering.
+**Affected pages** scans current draft and published page revisions in batches
+during a change review and links to their private previews. Disabling removes
+the contributions from the host registry. Saved blocks stay in their revisions,
+and private previews identify the unavailable plugin. Publishing again requires
+an active matching contract. Re-enabling that contract restores rendering.
 
 For a reference plugin, run:
 

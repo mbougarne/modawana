@@ -146,7 +146,7 @@ func TestCatalogApprovalAndRecovery(t *testing.T) {
 	tracked = req
 	tracked.RequestID = upgradeRequest.ID
 	review, err = installer.Run(ctx, tracked, "", now)
-	if err != nil || !review.Plugin.Enabled || len(review.Plugin.Candidate.Migrations) != 1 || len(review.Plugin.Current.Migrations) != 0 {
+	if err != nil || !review.Plugin.Enabled || !review.Plugin.RequiresBackup || len(review.Plugin.Candidate.Migrations) != 1 || len(review.Plugin.Current.Migrations) != 0 {
 		t.Fatal(review, err)
 	}
 	signBundle(append(bytes.Clone(nextZIP), 0), 2, now.Add(time.Hour))
@@ -154,8 +154,33 @@ func TestCatalogApprovalAndRecovery(t *testing.T) {
 		t.Fatal("different digest could use the original request", err)
 	}
 	signBundle(nextZIP, 2, now.Add(time.Hour))
-	if _, err := installer.Run(ctx, tracked, review.ReviewSHA256, now); err == nil {
+	if _, err := installer.Run(ctx, tracked, review.ReviewSHA256, now); !errors.Is(err, plugin.ErrMigrationBackup) {
+		t.Fatal("offline approval bypassed the migration backup", err)
+	}
+	var preUpgrade bytes.Buffer
+	installer.BackupPluginUpgrade = func(ctx context.Context, reviewed plugin.CatalogReview) error {
+		return operations.BackupPluginUpgrade(ctx, database, files, root, &preUpgrade, reviewed)
+	}
+	yetToApply := func() error {
+		_, err := installer.Run(ctx, tracked, review.ReviewSHA256, now)
+		return err
+	}
+	if err := files.Exclusive(ctx, yetToApply); !errors.Is(err, plugin.ErrMigration) {
 		t.Fatal("failing migration accepted")
+	}
+	upgradeArchive, err := zip.NewReader(bytes.NewReader(preUpgrade.Bytes()), int64(preUpgrade.Len()))
+	if err != nil {
+		t.Fatal("upgrade did not preserve a recovery archive", err)
+	}
+	approvedManifest, err := upgradeArchive.Open("plugins/example/manifest.json")
+	if err != nil {
+		t.Fatal("backup omitted the installed plugin", err)
+	}
+	var backedUp plugin.Manifest
+	err = json.NewDecoder(approvedManifest).Decode(&backedUp)
+	approvedManifest.Close()
+	if err != nil || backedUp.Version != "1" {
+		t.Fatal("backup did not contain the pre-upgrade package", backedUp.Version, err)
 	}
 	if result, err := offline.InstallRequest(ctx, upgradeRequest.ID); err != nil || result.State != "failed" || result.Failure != "installation_failed" {
 		t.Fatal("plugin approval rollback lost the failure status", result, err)

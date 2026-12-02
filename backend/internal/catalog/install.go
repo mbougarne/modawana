@@ -37,9 +37,10 @@ type Review struct {
 }
 
 type Installer struct {
-	Root    string
-	Plugins *plugin.Service
-	Themes  *theme.Service
+	Root                string
+	Plugins             *plugin.Service
+	Themes              *theme.Service
+	BackupPluginUpgrade func(context.Context, plugin.CatalogReview) error
 }
 
 var errReviewChanged = errors.New("extension review changed; preview again")
@@ -217,6 +218,14 @@ func (i Installer) Run(ctx context.Context, req Request, approval string, now ti
 			return Review{}, err
 		}
 		return review, nil
+	}
+	if review.Plugin != nil && review.Plugin.RequiresBackup {
+		if i.BackupPluginUpgrade == nil {
+			return Review{}, plugin.ErrMigrationBackup
+		}
+		if err := i.BackupPluginUpgrade(ctx, *review.Plugin); err != nil {
+			return Review{}, err
+		}
 	}
 	if err := publish(i.Root, filepath.Base(stage), entry.ID, location, candidate); err != nil {
 		return Review{}, err

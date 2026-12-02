@@ -14,8 +14,15 @@ func (s *Server) themePageBlocks(ctx context.Context, c *content.PublicContent, 
 	listContext := access.WithPrincipal(ctx, access.Principal{})
 	cache := map[string][]content.PageBlockLink{}
 	resolved := map[resource.Reference]resource.Destination{}
+	var unavailableExtension func(string) string
+	if head.PrivatePreview || head.SitePreview {
+		unavailableExtension = func(slug string) string {
+			return interpolate(label("pageBlocks.pluginUnavailable"), map[string]string{"plugin": slug})
+		}
+	}
 	return content.RenderPageBlocks(c.PageBlocks, content.PageBlockRenderOptions{
-		ExtensionBlock: s.extensions().RenderBlock,
+		ExtensionBlock:       s.extensions().RenderBlock,
+		UnavailableExtension: unavailableExtension,
 		Form: func(id string, ref forms.Reference) (template.HTML, error) {
 			return s.themeLeadForm(ctx, c, head, label, id, ref)
 		},

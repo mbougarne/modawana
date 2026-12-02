@@ -440,6 +440,7 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, nonce string) {
 	}
 
 	if public || preview || pagePreview || status >= 400 {
+		head.PrivatePreview = preview || pagePreview
 		if preview {
 			settings.Site.PublicTheme = previewTheme.ID
 			settings.Theme = previewTheme
@@ -511,17 +512,17 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, nonce string) {
 
 // headData feeds the owner shell and server-rendered public document heads.
 type headData struct {
-	Analytics                           *theme.AnalyticsChoice
-	Locale, Direction, Nonce, ColorMode string
-	Scripts, Styles                     []string
-	BrandCSS, ExtraCSS, ThemeCSS        template.CSS
-	Boot, ReaderLabels, Structured      template.JS
-	NoIndex, SitePreview                bool
-	Favicon                             string
-	Title, Description, Canonical       string
-	Feed                                string
-	Alternatives                        []content.Alternative
-	Social                              socialMetadata
+	Analytics                            *theme.AnalyticsChoice
+	Locale, Direction, Nonce, ColorMode  string
+	Scripts, Styles                      []string
+	BrandCSS, ExtraCSS, ThemeCSS         template.CSS
+	Boot, ReaderLabels, Structured       template.JS
+	NoIndex, SitePreview, PrivatePreview bool
+	Favicon                              string
+	Title, Description, Canonical        string
+	Feed                                 string
+	Alternatives                         []content.Alternative
+	Social                               socialMetadata
 }
 
 func (s *Server) serveAsset(w http.ResponseWriter, r *http.Request) {

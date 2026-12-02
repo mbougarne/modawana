@@ -74,20 +74,7 @@ func (s *Service) Configuration(ctx context.Context, slug string) (Configuration
 	if err != nil {
 		return out, err
 	}
-	rows, err := tx.QueryContext(ctx, "SELECT version FROM plugin_settings_revisions WHERE plugin_id=? ORDER BY version DESC LIMIT 50", id)
-	if err != nil {
-		return out, err
-	}
-	for rows.Next() {
-		var revision int64
-		if err := rows.Scan(&revision); err != nil {
-			rows.Close()
-			return out, err
-		}
-		out.History = append(out.History, revision)
-	}
-	err = rows.Err()
-	rows.Close()
+	out.History, err = settingsHistory(ctx, tx, id)
 	if err != nil {
 		return out, err
 	}
@@ -99,6 +86,23 @@ func (s *Service) Configuration(ctx context.Context, slug string) (Configuration
 		out.Secrets[secret.Name] = exists
 	}
 	return out, nil
+}
+
+func settingsHistory(ctx context.Context, tx *sql.Tx, id string) ([]int64, error) {
+	history := []int64{}
+	rows, err := tx.QueryContext(ctx, "SELECT version FROM plugin_settings_revisions WHERE plugin_id=? ORDER BY version DESC LIMIT 50", id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var revision int64
+		if err := rows.Scan(&revision); err != nil {
+			return nil, err
+		}
+		history = append(history, revision)
+	}
+	return history, rows.Err()
 }
 
 type SettingsInput struct {

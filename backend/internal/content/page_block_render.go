@@ -17,14 +17,15 @@ type PageBlockLink struct {
 }
 
 type PageBlockRenderOptions struct {
-	Form           func(string, forms.Reference) (template.HTML, error)
-	Media          []PublicMedia
-	Unavailable    string
-	Empty          string
-	Markdown       func(string) (template.HTML, error)
-	Links          func(section string, limit int) ([]PageBlockLink, error)
-	Resource       func(resource.Reference) (resource.Destination, error)
-	ExtensionBlock func(string, int, json.RawMessage) (extension.TextPanel, bool)
+	Form                 func(string, forms.Reference) (template.HTML, error)
+	Media                []PublicMedia
+	Unavailable          string
+	UnavailableExtension func(string) string
+	Empty                string
+	Markdown             func(string) (template.HTML, error)
+	Links                func(section string, limit int) ([]PageBlockLink, error)
+	Resource             func(resource.Reference) (resource.Destination, error)
+	ExtensionBlock       func(string, int, json.RawMessage) (extension.TextPanel, bool)
 }
 
 type renderedBlock struct {
@@ -96,6 +97,10 @@ func (r pageBlockRenderer) blocks(blocks []pageBlock) ([]renderedBlock, error) {
 				if panel, ok := r.ExtensionBlock(b.Type, b.Version, b.Properties); ok {
 					view.Kind, view.Heading, view.Text, view.Fallback = "extension_text", panel.Heading, panel.Text, ""
 				}
+			}
+			namespace, _, _ := strings.Cut(b.Type, ".")
+			if view.Fallback != "" && namespace != "core" && r.UnavailableExtension != nil {
+				view.Fallback = r.UnavailableExtension(namespace)
 			}
 		} else {
 			view.Kind = strings.TrimPrefix(b.Type, "core.")
