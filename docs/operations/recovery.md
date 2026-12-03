@@ -34,6 +34,58 @@ operator binary of the **same revision** or a reviewed wrapper invoking
 `docker compose exec -T blog /app/blog backup --file /backups/...`; the supplied
 native runner's temporary path must be visible at the identical container path.
 
+### Backup and restore receipt
+
+Open **Import and export → Backup and recovery** as the owner. The latest
+encrypted off-host copy has its own verification time, source commit, snapshot
+start and age. The age is the conservative window of changes that could be lost
+if that copy were restored now. The receipt marks copies older than 24 hours
+and copies without a successful drill. The last successful drill stays visible
+when a newer copy is untested. The drill reports elapsed time from retrieval
+through the recorded checks, the potential loss window at drill start, and the
+services to reconnect after a real restore.
+
+Set `BLOG_BACKUP_RELEASE` to the full source commit verified against the
+deployed package's `release.json` or the deployed image's revision metadata.
+The daily runner then records completion after encryption and both transfers.
+Update this value with each release. Without it, scheduled backups run with no
+receipt. For an equivalent transfer job, record a copy only after confirmed
+off-host upload. Supply the conservative UTC Unix time captured before starting
+the snapshot and the exact binary age file that was transferred. Keep the
+encrypted file private to the operator account:
+
+```sh
+./blog backup-receipt backup --file "$encrypted" --release "$release" --started-at "$snapshot_start"
+```
+
+Start the drill clock before retrieving the exact encrypted file from off-host
+storage. Verify the matching release package or image, use a fresh data root and
+keep the destination isolated from public traffic, production credentials and
+outbound deliveries. Follow the restore procedure below. Compare hashes for
+referenced files against the snapshot, verify exact draft and published
+revisions and approved extension checksums, and confirm that the old credentials
+and reader cookies fail. Prove owner re-enrollment and reopening on the isolated
+site. Record a successful drill on the **source installation**, using the
+retrieved encrypted file and the same full source commit:
+
+```sh
+./blog backup-receipt restore --file "$retrieved" --release "$release" --started-at "$drill_start" --reconnect publisher,social
+```
+
+Use UTC Unix seconds for `drill_start`. Select applicable categories from
+`staff,publisher,social,editorial,plugin-secrets,paypal`. Owner re-enrollment is
+included automatically. Omit `--reconnect` when no other service needs action.
+The command matches the encrypted bytes to a recorded copy and checks the
+release. The operator attests to the off-host transfer and observed restore
+results. Keep private archive locations, keys and the detailed operator record
+separately. Receipt history is local to the installation and excluded from
+backup archives.
+
+The packaged test `node scripts/release/smoke-restore.mjs RELEASE_ARCHIVE` uses
+real age encryption, a local directory standing in for the off-host target, and
+a virtual passkey. Actual off-host retrieval and physical-device verification
+are separate release checks for the installation.
+
 Restore drill (use the matching release and loaded private environment):
 
 ```sh
@@ -197,6 +249,60 @@ BLOG_DATA_ROOT=/srv/modawana/restored ./blog restore --file /private/restore.zip
 يُعد هذا التصريح سراً بالغ الأهمية: فلا تسجله في التذاكر أو ملفات السجلات. ويرفض الأمر `resume` استئناف العمل ما لم يتم اختبار مفتاح مرور جديد بنجاح. أضف عاملاً احتياطياً مستقلاً، وولّد رموز استرداد جديدة غير متصلة بالإنترنت، وقم بتدوير رموز الناشر قبل استئناف عمليات النشر العادية. وسيبدأ القراء المجهولون تقدمهم من جديد؛ حيث لا تُعيد ملفات الارتباط القديمة تقدمهم السابق. تحقق من سلامة المحتوى، والوسائط، وحجب الدروس المقفلة، وتسجيل الدخول الجديد، وتوليد نسخة مشفرة جديدة قبل التخلص من وحدة التخزين القديمة. واحذف ملفات الأرشيف المؤقتة المفكوكة بأمان وفق سياسة مشغل التخزين، وإياك والاستعادة فوق مجلد بيانات حي.
 
 تتولى مهمة الصيانة التلقائية كل ساعة تنظيف دفعات محددة من بيانات المصادقة والتعلّم منتهية الصلاحية، وسجلات التدقيق التي تجاوز عمرها 180 يوماً. وتجري عملية تنظيف الملفات اليتيمة تحت حماية قفل التخزين نفسه؛ حيث تحمي كافة الملفات الثابتة المشار إليها، وتنتظر 24 ساعة للملفات اليتيمة كفترة أمان، وتفحص ما لا يتجاوز 20,000 مسار وتحذف 500 ملف كحد أقصى في كل دورة تشغيل. وتُترك الملفات ذات الأسماء المجهولة دون حذف، وتُرفض الروابط الرمزية بصورة آمنة. وقد تتطلب المجلدات الضخمة تدخلاً ومراجعة يدوية من المشغل؛ فلا تفترض إزالة كافة الملفات اليتيمة دفعة واحدة. ويُظهر الأمر `blog maintenance` الأعداد والإحصائيات الفعلية. وتغطي الاختبارات المحلية حالات تلف الملفات أو فقدانها، وعمليات الكتابة المتزامنة، وإلغاء الاعتمادات بعد أخذ اللقطة. وتتحقق تجربة المتصفح على خادم حقيقي من حجب الوصول أثناء الصيانة، وإعادة تسجيل مفتاح مرور افتراضي، وإعادة فتح الخدمة؛ ولكنها لا تُثبت التوافقية مع المفاتيح العتادية الحقيقية.
+
+<a id="backup-receipt-ar"></a>
+
+### إيصال النسخ الاحتياطي والاستعادة
+
+افتح **الاستيراد والتصدير ← النسخ الاحتياطي والاستعادة** بحساب المالك.
+تعرض أحدث نسخة مشفّرة خارج المضيف وقت التحقّق ومعرّف الإصدار وبدء
+اللقطة وعمرها. يمثّل عمر النسخة تقديرًا تحفظيًا لفترة التغييرات التي
+قد تُفقد عند استعادتها الآن. يميّز الإيصال النسخ الأقدم من 24 ساعة
+والنسخ التي لم تنجح استعادتها بعد. يبقى آخر تمرين ناجح ظاهرًا عند
+توفر نسخة أحدث لم تُختبر. يعرض التمرين الوقت من بدء الاسترجاع
+إلى انتهاء الفحوص المسجّلة وفترة الفقد المحتملة عند بدايته والخدمات
+التي تحتاج إلى إعادة ربط بعد استعادة فعلية.
+
+اضبط `BLOG_BACKUP_RELEASE` على معرّف المراجعة الكامل وتحقّق من
+مطابقته لملف `release.json` في الحزمة المنشورة أو لبيانات مراجعة
+الصورة المنشورة. يسجّل المجدول اليومي اكتمال النسخ بعد التشفير
+ونجاح عمليتَي النقل. حدّث القيمة مع كل إصدار. عند غيابها يستمر
+النسخ المجدول دون إنشاء إيصال. في مهام النقل الأخرى، سجّل النسخة
+بعد تأكيد رفعها خارج المضيف. استخدم وقت Unix بالثواني بتوقيت UTC
+قبل بدء أخذ اللقطة وملف age الثنائي المشفّر الذي نُقل. اجعل صلاحيات
+قراءة الملف المشفّر محصورة بحساب المشغّل:
+
+```sh
+./blog backup-receipt backup --file "$encrypted" --release "$release" --started-at "$snapshot_start"
+```
+
+ابدأ توقيت التمرين قبل استرجاع الملف المشفّر نفسه من التخزين خارج
+المضيف. تحقّق من الحزمة أو الصورة المطابقة، واستخدم مجلد بيانات
+جديدًا، واعزل الوجهة عن الزيارات العامة واعتمادات الإنتاج وعمليات
+الإرسال الخارجي. اتبع خطوات الاستعادة أعلاه. طابق بصمات الملفات
+المشار إليها مع اللقطة، وتحقّق من مراجعات المسودات والمراجعات المنشورة
+وبصمات الإضافات المعتمدة. تحقّق من رفض الاعتمادات وملفات ارتباط
+القراء القديمة ومن نجاح إعادة تسجيل المالك وإعادة فتح الموقع المعزول.
+سجّل نجاح التمرين على **التثبيت الأصلي** بالملف المشفّر المسترجع
+ومعرّف المراجعة الكامل نفسه:
+
+```sh
+./blog backup-receipt restore --file "$retrieved" --release "$release" --started-at "$drill_start" --reconnect publisher,social
+```
+
+استخدم وقت Unix بالثواني بتوقيت UTC للمتغير `drill_start`. اختر
+الفئات المعنية من `staff,publisher,social,editorial,plugin-secrets,paypal`.
+تُدرج إعادة تسجيل المالك تلقائيًا. احذف خيار `--reconnect` إذا لم
+تحتج خدمات أخرى إلى إجراء. يطابق الأمر بيانات الملف المشفّرة
+مع نسخة مسجّلة ويتحقّق من الإصدار. يؤكّد المشغّل النقل خارج المضيف
+ونتائج الاستعادة التي لاحظها. احتفظ بمواقع الأرشيف والمفاتيح والسجل
+التشغيلي المفصّل بشكل منفصل. يظل سجل الإيصالات محليًا للتثبيت
+ويُستبعد من أرشيفات النسخ الاحتياطية.
+
+يستخدم اختبار الحزمة `node scripts/release/smoke-restore.mjs RELEASE_ARCHIVE`
+تشفير age الفعلي ومجلدًا محليًا يحاكي وجهة التخزين ومفتاح مرور افتراضيًا.
+يُختبر الاسترجاع الفعلي خارج المضيف والتحقق على الأجهزة الفعلية بشكل
+مستقل عند تأهيل التثبيت للإصدار.
 
 <a id="commerce-recovery-ar"></a>
 

@@ -48,6 +48,14 @@ func TestBackupRestoreDisablesSnapshotCredentialsAndKeepsFiles(t *testing.T) {
 	}
 
 	for _, query := range []string{
+		"UPDATE owner SET totp_cipher=x'cafe',totp_step=42",
+		"INSERT INTO auth_grants(token_hash,purpose,expires_at) VALUES('restore-grant','recovery','2099-01-01T00:00:00.000Z')",
+		"INSERT INTO auth_flows(token_hash,kind,expires_at) VALUES('restore-flow','anonymous','2099-01-01T00:00:00.000Z')",
+		"INSERT INTO recovery_codes(code_hash,owner_id) SELECT 'restore-code',id FROM owner",
+		"INSERT INTO staff_invites(id,token_hash,owner_id,name,role,expires_at) SELECT 'invite','invite-hash',id,'Test editor','editor','2099-01-01T00:00:00.000Z' FROM owner",
+		"INSERT INTO staff_members(id,owner_id,name,role,credential_id,credential) SELECT 'member',id,'Test editor','editor','staff-key','{}' FROM owner",
+		"INSERT INTO staff_sessions VALUES('staff-session','member','2099-01-01T00:00:00.000Z')",
+		"INSERT INTO staff_flows(token_hash,invite_id,ceremony,challenge,expires_at) VALUES('staff-flow','invite','enroll','{}','2099-01-01T00:00:00.000Z')",
 		"INSERT INTO oauth_clients VALUES('oauth-client','https://chatgpt.com/connector_platform_oauth_redirect','2099-01-01T00:00:00.000Z')",
 		"INSERT INTO oauth_requests(id,client_id,state,challenge,expires_at) VALUES('pending','oauth-client','state','challenge','2099-01-01T00:00:00.000Z')",
 		"INSERT INTO oauth_grants(id,code_hash,client_id,token_id,auth_version,access_hash,access_expires,refresh_hash,expires_at) SELECT 'grant','code','oauth-client',id,1,'access','2099-01-01T00:00:00.000Z','refresh','2099-01-01T00:00:00.000Z' FROM api_tokens LIMIT 1",
@@ -95,15 +103,18 @@ func TestBackupRestoreDisablesSnapshotCredentialsAndKeepsFiles(t *testing.T) {
 	defer restored.Close()
 	rf, _ := storage.Open(target)
 	defer rf.Close()
-	for _, table := range []string{"oauth_clients", "oauth_requests", "oauth_grants", "oauth_refresh_used", "passkeys", "api_tokens", "sessions", "auth_flows", "auth_grants", "recovery_codes", "learning_identities"} {
+	for _, table := range []string{"oauth_clients", "oauth_requests", "oauth_grants", "oauth_refresh_used", "passkeys", "api_tokens", "sessions", "auth_flows", "auth_grants", "recovery_codes", "staff_flows", "staff_sessions", "learning_identities"} {
 		var n int
 		if e = restored.QueryRow("SELECT count(*) FROM " + table).Scan(&n); e != nil || n != 0 {
 			t.Fatal(table, n, e)
 		}
 	}
 	var hasSecret bool
-	if e = restored.QueryRow("SELECT password_hash IS NOT NULL OR totp_cipher IS NOT NULL FROM owner").Scan(&hasSecret); e != nil || hasSecret {
+	if e = restored.QueryRow("SELECT password_hash IS NOT NULL OR totp_cipher IS NOT NULL OR totp_step <> -1 FROM owner").Scan(&hasSecret); e != nil || hasSecret {
 		t.Fatal("restored password/TOTP", e)
+	}
+	if e = restored.QueryRow("SELECT EXISTS(SELECT 1 FROM staff_members WHERE revoked_at IS NULL) OR EXISTS(SELECT 1 FROM staff_invites WHERE revoked_at IS NULL)").Scan(&hasSecret); e != nil || hasSecret {
+		t.Fatal("restored staff access", e)
 	}
 	var checkoutEnabled, paymentReview bool
 	if e = restored.QueryRow("SELECT enabled,payment_review_required FROM store_checkout_settings WHERE id=1").Scan(&checkoutEnabled, &paymentReview); e != nil || checkoutEnabled || !paymentReview {

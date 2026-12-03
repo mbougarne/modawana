@@ -1581,6 +1581,112 @@ export const DEFAULT_LABELS = {
     'أرشيفات تصدير المدونة',
   ),
   'owner.transfer': l('Import and export', 'Import et export', 'الاستيراد والتصدير'),
+  'backupReceipt.title': l(
+    'Backup and recovery',
+    'Sauvegarde et restauration',
+    'النسخ الاحتياطي والاستعادة',
+  ),
+  'backupReceipt.attested': l(
+    'The operator records completed transfers and successful isolated restore drills here.',
+    'L’opérateur consigne ici les transferts terminés et les exercices de restauration isolée réussis.',
+    'يسجّل المشغّل هنا عمليات النقل المكتملة وتمارين الاستعادة المعزولة الناجحة.',
+  ),
+  'backupReceipt.latest': l(
+    'Latest encrypted off-host backup',
+    'Dernière sauvegarde chiffrée hors serveur',
+    'أحدث نسخة مشفّرة خارج المضيف',
+  ),
+  'backupReceipt.empty': l(
+    'No verified encrypted off-host backup is recorded.',
+    'Aucune sauvegarde chiffrée hors serveur vérifiée n’est enregistrée.',
+    'لم تُسجّل نسخة مشفّرة متحقّق منها خارج المضيف.',
+  ),
+  'backupReceipt.untested': l(
+    'This backup has no successful isolated restore on record.',
+    'Aucune restauration isolée réussie n’est enregistrée pour cette sauvegarde.',
+    'لا يوجد سجل لاستعادة معزولة ناجحة من هذه النسخة.',
+  ),
+  'backupReceipt.stale': l(
+    'This backup is older than the 24-hour site recovery target.',
+    'Cette sauvegarde dépasse l’objectif de reprise du site de 24 heures.',
+    'يتجاوز عمر هذه النسخة هدف استعادة الموقع البالغ 24 ساعة.',
+  ),
+  'backupReceipt.lastRestore': l(
+    'Last successful isolated restore',
+    'Dernière restauration isolée réussie',
+    'آخر استعادة معزولة ناجحة',
+  ),
+  'backupReceipt.copyVerified': l(
+    'Off-host backup verified',
+    'Sauvegarde hors serveur vérifiée',
+    'وقت التحقّق من النسخة خارج المضيف',
+  ),
+  'backupReceipt.snapshot': l('Snapshot started', 'Début de la capture', 'بدء أخذ اللقطة'),
+  'backupReceipt.release': l(
+    'Matching release commit',
+    'Commit de la version correspondante',
+    'معرّف الإصدار المطابق',
+  ),
+  'backupReceipt.age': l(
+    'Backup age and potential data-loss window',
+    'Âge de la sauvegarde et fenêtre de perte potentielle',
+    'عمر النسخة وفترة فقدان البيانات المحتملة',
+  ),
+  'backupReceipt.restoreVerified': l(
+    'Isolated restore verified',
+    'Restauration isolée vérifiée',
+    'وقت التحقّق من الاستعادة المعزولة',
+  ),
+  'backupReceipt.elapsed': l(
+    'Restore drill duration',
+    'Durée de l’exercice de restauration',
+    'مدة تمرين الاستعادة',
+  ),
+  'backupReceipt.drillLoss': l(
+    'Potential data loss at drill start',
+    'Perte potentielle au début de l’exercice',
+    'فترة فقدان البيانات المحتملة عند بدء التمرين',
+  ),
+  'backupReceipt.reconnect': l(
+    'Required after restore',
+    'Actions requises après la restauration',
+    'إجراءات مطلوبة بعد الاستعادة',
+  ),
+  'backupReceipt.service.owner': l(
+    'Re-enroll owner access and regenerate recovery codes.',
+    'Réinscrire l’accès propriétaire et régénérer les codes de récupération.',
+    'أعد تسجيل دخول المالك وأنشئ رموز استرداد جديدة.',
+  ),
+  'backupReceipt.service.staff': l(
+    'Reinvite staff.',
+    'Réinviter le personnel.',
+    'أعد دعوة الموظفين.',
+  ),
+  'backupReceipt.service.publisher': l(
+    'Reissue publisher tokens and reconnect publishing clients.',
+    'Réémettre les jetons de publication et reconnecter les clients.',
+    'أصدِر رموز النشر من جديد وأعد ربط عملاء النشر.',
+  ),
+  'backupReceipt.service.social': l(
+    'Reconnect social publishing accounts.',
+    'Reconnecter les comptes de publication sur les réseaux sociaux.',
+    'أعد ربط حسابات النشر الاجتماعي.',
+  ),
+  'backupReceipt.service.editorial': l(
+    'Reconnect the editorial provider.',
+    'Reconnecter le fournisseur éditorial.',
+    'أعد ربط مزوّد خدمات التحرير.',
+  ),
+  'backupReceipt.service.plugin-secrets': l(
+    'Re-enter extension secrets.',
+    'Ressaisir les secrets des extensions.',
+    'أعد إدخال أسرار الإضافات.',
+  ),
+  'backupReceipt.service.paypal': l(
+    'Reconnect PayPal and reconcile payment activity.',
+    'Reconnecter PayPal et rapprocher les paiements.',
+    'أعد ربط PayPal وطابق نشاط المدفوعات.',
+  ),
   'transfer.help': l(
     'Export retained content revisions, quizzes, configuration and referenced media. Credentials and reader progress are excluded. This is not a disaster-recovery backup.',
     'Exportez les révisions conservées, quiz, configuration et médias référencés. Les identifiants et la progression sont exclus. Ceci ne remplace pas une sauvegarde complète.',

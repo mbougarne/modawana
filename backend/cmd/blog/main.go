@@ -82,6 +82,13 @@ func run() int {
 		}
 		return 0
 	}
+	if len(os.Args) > 1 && os.Args[1] == "backup-receipt" {
+		if err := backupReceiptCommand(context.Background(), cfg.DataRoot, os.Args[2:]); err != nil {
+			logger.Error("backup receipt rejected", "reason", err.Error())
+			return 1
+		}
+		return 0
+	}
 	command, archive, err := operationArgs(os.Args[1:])
 	if err != nil {
 		logger.Error(err.Error())

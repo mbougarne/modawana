@@ -19,6 +19,7 @@ exec 9>"$BLOG_BACKUP_DIR/runner.lock"
 flock -n 9
 work=$(mktemp -d "$BLOG_BACKUP_DIR/.pending-XXXXXX")
 trap 'rm -rf -- "$work"' EXIT HUP INT TERM
+started=$(date -u +%s)
 "$BLOG_BINARY" backup --file "$work/data.zip"
 age -r "$BLOG_BACKUP_RECIPIENT" -o "$work/data.zip.age" "$work/data.zip"
 day=$(date -u +%F)
@@ -30,6 +31,9 @@ fi
 ssh -o BatchMode=yes "$host" "umask 077; mkdir -p '$remote/daily' '$remote/weekly'"
 rsync -a --checksum -e 'ssh -o BatchMode=yes' -- "$BLOG_BACKUP_DIR/daily/$day.zip.age" "$BLOG_BACKUP_REMOTE/daily/"
 rsync -a --checksum -e 'ssh -o BatchMode=yes' -- "$BLOG_BACKUP_DIR/weekly/$week.zip.age" "$BLOG_BACKUP_REMOTE/weekly/"
+if [ -n "${BLOG_BACKUP_RELEASE:-}" ]; then
+    "$BLOG_BINARY" backup-receipt backup --file "$BLOG_BACKUP_DIR/daily/$day.zip.age" --release "$BLOG_BACKUP_RELEASE" --started-at "$started"
+fi
 # Prune only after both transfers succeeded. The same reviewed script runs remotely.
 script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ssh -o BatchMode=yes "$host" "sh -s -- '$remote'" < "$script_dir/backup-retain.sh"
