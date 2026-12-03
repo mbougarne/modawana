@@ -174,9 +174,15 @@ export async function smokeOAuth({ context, page, origin, root, locale, t }) {
       .last();
     await connection.getByText(label, { exact: true }).waitFor();
     await connection.getByText(title, { exact: true }).waitFor();
+    const tokenRow = page.getByRole('listitem').filter({
+      has: page.getByRole('heading', { name: label, exact: true }),
+    });
+    const dependent = tokenRow.getByText(t('publisher.connectedCount', { n: 1 }), { exact: true });
+    await dependent.waitFor();
     const disconnect = connection.getByRole('button', { name: t('oauth.disconnect'), exact: true });
     await disconnect.click();
     await disconnect.waitFor({ state: 'detached' });
+    await dependent.waitFor({ state: 'detached' });
     const denied = (grant) =>
       context.request.post(resource, {
         headers: { Authorization: 'Bearer ' + grant.access_token },
@@ -194,15 +200,12 @@ export async function smokeOAuth({ context, page, origin, root, locale, t }) {
 
     const second = await consent(false);
     await invoke(second, 'get_publishing_access', { locale });
-    const currentSession = await (await context.request.get(origin + '/api/v1/session')).json();
-    const revoke = await context.request.delete(origin + '/api/v1/security/publisher-tokens', {
-      headers: { Origin: origin, 'X-CSRF-Token': currentSession.csrf },
-      data: { id: parent.id },
-    });
-    assert.equal(revoke.status(), 200);
-    assert.equal((await denied(second)).status(), 401);
     await page.goto(ownerSecurity);
+    await dependent.waitFor();
+    await connection.getByText(label, { exact: true }).waitFor();
+    await tokenRow.getByRole('button', { name: t('publisher.revoke'), exact: true }).click();
     await connection.getByText(t('oauth.none'), { exact: true }).waitFor();
+    assert.equal((await denied(second)).status(), 401);
   } finally {
     await page.unroute(callback + '**');
   }

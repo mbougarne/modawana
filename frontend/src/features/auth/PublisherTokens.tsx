@@ -2,7 +2,7 @@ import { ValidationIssues } from '../configuration/ValidationIssues';
 import { useState } from 'react';
 import { Button, Field, useI18n } from '@ui';
 import { call, AuthError, requestErrorKey, type FieldIssue } from './api';
-import { useResource } from '../../pages/public/api';
+import type { Resource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
 import { ReferencePicker } from '../owner/ReferencePicker';
 import {
@@ -12,11 +12,16 @@ import {
 } from './PublishingAccess';
 import styles from './auth.module.css';
 
-export function PublisherTokens({ csrf }: { csrf: string }) {
+export function PublisherTokens({
+  csrf,
+  resource,
+  onChange,
+}: {
+  csrf: string;
+  resource: Resource<PublisherToken[]>;
+  onChange: () => void;
+}) {
   const { t, locale } = useI18n();
-  const resource = useResource<PublisherToken[]>(
-    `/api/v1/security/publisher-tokens?locale=${locale}`,
-  );
   const [label, setLabel] = useState('');
   const [collections, setCollections] = useState<PublishingCollection[]>([]);
   const [articles, setArticles] = useState(false);
@@ -32,7 +37,7 @@ export function PublisherTokens({ csrf }: { csrf: string }) {
     setIssues([]);
     try {
       await action();
-      resource.retry();
+      onChange();
     } catch (error) {
       setError(requestErrorKey(error));
       setIssues(error instanceof AuthError ? error.fields : []);

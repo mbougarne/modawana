@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Button, useI18n } from '@ui';
 import { call, requestErrorKey } from './api';
-import { useResource } from '../../pages/public/api';
+import type { Resource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
 import { PublishingAccessDetails, type PublishingAccess } from './PublishingAccess';
 import styles from './auth.module.css';
 
-type OAuthConnection = PublishingAccess & {
+export type OAuthConnection = PublishingAccess & {
   id: string;
   label: string;
   expires_at: string;
@@ -14,9 +14,16 @@ type OAuthConnection = PublishingAccess & {
   redirect_uri: string;
 };
 
-export function OAuthConnections({ csrf }: { csrf: string }) {
-  const { t, date, locale } = useI18n();
-  const resource = useResource<OAuthConnection[]>(`/api/v1/security/oauth?locale=${locale}`);
+export function OAuthConnections({
+  csrf,
+  resource,
+  onChange,
+}: {
+  csrf: string;
+  resource: Resource<OAuthConnection[]>;
+  onChange: () => void;
+}) {
+  const { t, date } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function revoke(id: string) {
@@ -24,7 +31,7 @@ export function OAuthConnections({ csrf }: { csrf: string }) {
     setError('');
     try {
       await call('/security/oauth', 'DELETE', { id }, csrf);
-      resource.retry();
+      onChange();
     } catch (failure) {
       setError(requestErrorKey(failure));
     } finally {
