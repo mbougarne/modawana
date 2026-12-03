@@ -18,7 +18,7 @@ var keyPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,119}$`)
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: publisher get|draft|publish|upload|deliver|schedule [flags]; credentials: BLOG_URL, BLOG_PUBLISHER_TOKEN")
+		return errors.New("usage: publisher get|draft|publish|upload|deliver|schedule|resume [flags]; credentials: BLOG_URL, BLOG_PUBLISHER_TOKEN")
 	}
 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
@@ -30,15 +30,15 @@ func run(args []string) error {
 	file := flags.String("file", "", "upload file")
 	mime := flags.String("mime", "", "upload MIME type")
 	retry := flags.String("idempotency", "", "stable retry key")
-	revision := flags.String("revision", "", "exact revision to publish")
+	revision := flags.String("revision", "", "exact revision to publish or saved source revision to resume")
 	expected := flags.Int64("expected-version", 0, "current content version")
 	if e := flags.Parse(args[1:]); e != nil || flags.NArg() != 0 {
 		return errors.New("invalid publisher flags")
 	}
-	if args[0] != "upload" && args[0] != "deliver" && args[0] != "schedule" && (!keyPattern.MatchString(*key) || (*locale != "en" && *locale != "ar" && *locale != "fr")) {
+	if args[0] != "upload" && args[0] != "deliver" && args[0] != "schedule" && args[0] != "resume" && (!keyPattern.MatchString(*key) || (*locale != "en" && *locale != "ar" && *locale != "fr")) {
 		return errors.New("valid --key and --locale are required")
 	}
-	if args[0] != "get" && args[0] != "deliver" && args[0] != "schedule" && *retry == "" {
+	if args[0] != "get" && args[0] != "deliver" && args[0] != "schedule" && args[0] != "resume" && *retry == "" {
 		return errors.New("--idempotency is required; reuse it for an interrupted retry")
 	}
 	var ca []byte
@@ -54,6 +54,15 @@ func run(args []string) error {
 		return e
 	}
 	ctx := context.Background()
+	if args[0] == "resume" {
+		ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+		defer cancel()
+		state, err := publisher.ResumeScheduled(ctx, client, publisher.NewNotion(os.Getenv("NOTION_API_KEY")), *stateDir, *key, *locale, *revision)
+		if state.Key != "" {
+			_ = json.NewEncoder(os.Stdout).Encode(state)
+		}
+		return err
+	}
 	if args[0] == "schedule" {
 		ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
 		defer cancel()

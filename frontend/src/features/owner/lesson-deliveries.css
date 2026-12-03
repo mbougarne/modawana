@@ -1,0 +1,23 @@
+.lesson-receipt {
+  overflow-wrap: anywhere;
+}
+
+.lesson-receipt-destinations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+}
+
+.lesson-receipt dl {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+}
+
+.lesson-receipt dd {
+  margin: 0;
+}
+
+.lesson-receipt-command {
+  unicode-bidi: isolate;
+}

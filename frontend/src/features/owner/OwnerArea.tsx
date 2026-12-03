@@ -7,6 +7,7 @@ import { Portability } from './Portability';
 import { Plugins } from './Plugins';
 import { PluginPackage } from './PluginPackage';
 import { PluginWorkspace } from './PluginWorkspace';
+import { LessonDeliveries } from './LessonDeliveries';
 import { DashboardLayoutSettings, OwnerDashboard } from './DashboardScreens';
 import { Organization } from './Organization';
 import { OwnerPageHeading } from './OwnerWorkspace';
@@ -30,6 +31,7 @@ export function OwnerArea({
     | 'plugins'
     | 'plugin-package'
     | 'plugin-workspace'
+    | 'plugin-lesson-deliveries'
     | 'forms'
     | 'social'
     | 'analytics'
@@ -70,6 +72,8 @@ export function OwnerArea({
           <PluginPackage csrf={csrf} />
         ) : page === 'plugin-workspace' ? (
           <PluginWorkspace csrf={csrf} />
+        ) : page === 'plugin-lesson-deliveries' ? (
+          <LessonDeliveries />
         ) : page === 'media' ? (
           <>
             <OwnerPageHeading title={t('owner.media')} description={t('workspace.mediaHelp')} />
