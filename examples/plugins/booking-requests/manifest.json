@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "host_api_version": 7,
+  "slug": "booking-requests",
+  "name": "Booking requests",
+  "version": "1.0.0",
+  "description": "Track reservation inquiries and confirm or decline requests entered by the site owner.",
+  "module": "plugin.wasm",
+  "capabilities": ["workspace"],
+  "workspace": {
+    "version": 1,
+    "key": "requests",
+    "label": { "en": "Booking requests", "ar": "طلبات الحجز", "fr": "Demandes de réservation" },
+    "title_field": "requester",
+    "initial_state": "pending",
+    "fields": [
+      {
+        "key": "requester",
+        "label": { "en": "Requester name", "ar": "اسم مقدّم الطلب", "fr": "Nom du demandeur" },
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "contact_email",
+        "label": { "en": "Contact email", "ar": "البريد الإلكتروني للتواصل", "fr": "Adresse e-mail de contact" },
+        "type": "email"
+      },
+      {
+        "key": "requested_time",
+        "label": { "en": "Requested date and time", "ar": "التاريخ والوقت المطلوبان", "fr": "Date et heure demandées" },
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "notes",
+        "label": { "en": "Notes", "ar": "ملاحظات", "fr": "Notes" },
+        "type": "text"
+      }
+    ],
+    "states": [
+      { "key": "pending", "label": { "en": "Pending", "ar": "قيد الانتظار", "fr": "En attente" } },
+      { "key": "confirmed", "label": { "en": "Confirmed", "ar": "مؤكّد", "fr": "Confirmée" } },
+      { "key": "declined", "label": { "en": "Declined", "ar": "مرفوض", "fr": "Refusée" } }
+    ],
+    "actions": [
+      {
+        "key": "confirm",
+        "label": { "en": "Confirm request", "ar": "أكّد الطلب", "fr": "Confirmer la demande" },
+        "from": ["pending"],
+        "to": "confirmed"
+      },
+      {
+        "key": "decline",
+        "label": { "en": "Decline request", "ar": "ارفض الطلب", "fr": "Refuser la demande" },
+        "from": ["pending"],
+        "to": "declined"
+      }
+    ]
+  }
+}

@@ -53,14 +53,14 @@ See [release readiness](release-readiness.md) for the public release review.
 | Native archive | Match target OS and CPU in `release.json`. Linux x86-64 is exercised in CI. |
 | Runtime | Go binaries, Webpack assets, local SQLite and immutable files. Node is only needed for building or catalog publishing. |
 | First-party modules | Social publishing, analytics, editorial AI, store and PayPal are built into the host. Optional providers need installation-specific credentials. |
-| WASI extensions | Plugin manifest schema 1, host API versions 1 through 5. The package ships a compiled sample and a TypeScript source example. |
+| WASI extensions | Plugin manifest schema 1, with host API 7 workspaces. The package ships compiled examples, including Booking requests, and a TypeScript source example. |
 | Themes | Public pack API 1 (host partials and scoped CSS) and API 2 (host layouts and tokens). The package ships a sample API 2 pack. |
 | Catalog | Index schemas 1 and 2, detached Ed25519 signature, SHA-256 package digests. Local checksum approval is also supported. |
 
 ## Publish the curated catalog
 
 The release includes `examples/catalog-spec.json` for the first-party sample
-plugin and theme. Include only reviewed extensions and use a new version for
+plugins and theme. Include only reviewed extensions and use a new version for
 changed bytes. A plugin bundle is a ZIP of regular files, headed by
 `manifest.json` and its WASM module at the ZIP root. A theme bundle is its
 original `theme.json`. From the extracted release directory, prepare the ZIP
@@ -68,6 +68,7 @@ and sign the index with an offline Ed25519 key. Choose a future UTC expiry.
 
 ```sh
 (cd examples/plugins/example && zip -X ../../plugin-example.zip manifest.json plugin.wasm)
+(cd examples/plugins/booking-requests && zip -X ../../plugin-booking-requests.zip manifest.json plugin.wasm)
 node scripts/release/catalog.mjs index examples/catalog-spec.json catalog.json "$CATALOG_EXPIRY"
 node scripts/release/catalog.mjs sign catalog.json /private/catalog-signing.pem release-1 catalog.sig.json
 node scripts/release/catalog.mjs keyring /private/catalog-public.pem release-1 trusted-keys.json

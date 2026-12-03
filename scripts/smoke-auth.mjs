@@ -6,7 +6,7 @@ import { smokeOAuth } from './smoke-oauth.mjs';
 import { smokePublisher } from './smoke-publisher.mjs';
 import { smokeLearning } from './smoke-learning.mjs';
 import { smokeOwner } from './smoke-owner.mjs';
-import { smokePluginWorkspace } from './smoke-plugin-workspace.mjs';
+import { smokeBookingPlugin } from './smoke-booking-plugin.mjs';
 // Real Go/SQLite/HTTPS + browser ceremonies. Authenticators are simulated, not hardware.
 import { spawn, spawnSync, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -380,13 +380,13 @@ try {
     await login();
     await page.waitForURL((url) => url.pathname === `/${locale}/admin/security`);
     await page.getByRole('heading', { name: t('auth.security'), exact: true }).waitFor();
+    await stage(locale, 'booking-plugin', () =>
+      smokeBookingPlugin({ context, origin, root, data, locale, t, env, stop, startServer }),
+    );
     if (locale === 'en') {
       await stage(locale, 'media', () => smokeMedia({ context, page, origin, root }));
       await stage(locale, 'content', () => smokeContent({ context, origin, root }));
     }
-    await stage(locale, 'workspace', () =>
-      smokePluginWorkspace({ context, origin, root, data, locale, t }),
-    );
     assert.equal(
       (
         await context.request.post(origin + '/api/v1/security/recovery-codes', {

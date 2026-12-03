@@ -52,14 +52,14 @@ node scripts/release/check-reproducible.mjs vX.Y.Z
 | الأرشيف الأصلي | طابق نظام التشغيل والمعمارية في `release.json`. يُختبر Linux x86-64 في التكامل المستمر. |
 | بيئة التشغيل | ملفات Go التنفيذية وملفات Webpack وSQLite محلية وملفات ثابتة. يُستخدم Node للبناء أو نشر الكتالوج. |
 | الوحدات الرسمية | النشر الاجتماعي والإحصاءات والمساعد التحريري والمتجر وPayPal مضمّنة. تحتاج الخدمات الاختيارية إلى بيانات اعتماد التثبيت. |
-| إضافات WASI | مخطط بيان الإضافة 1 وواجهات المضيف من 1 إلى 5. تضم الحزمة مثالاً مبنياً ومثالاً بمصدر TypeScript. |
+| إضافات WASI | مخطط بيان الإضافة 1، مع مساحات الإدارة من الإصدار 7 من واجهة المضيف. تضم الحزمة أمثلة مبنية، منها طلبات الحجز، ومثالاً بمصدر TypeScript. |
 | القوالب | واجهة الحزم العامة 1 (أجزاء المضيف وCSS مقيّد النطاق) و2 (تخطيطات ورموز المضيف). تضم الحزمة مثالاً للإصدار 2. |
 | الكتالوج | مخطّطا الفهرس 1 و2 وتوقيع Ed25519 منفصل وبصمات SHA-256 للحزم. يتوفر أيضًا الاعتماد المحلي بالبصمة. |
 
 ## نشر الكتالوج المنتقى
 
-يضم الإصدار ملف `examples/catalog-spec.json` للإضافة والقالب النموذجيين
-الرسميين. أدرج الإضافات التي خضعت للمراجعة وأصدر رقماً جديداً عند تغيير
+يضم الإصدار ملف `examples/catalog-spec.json` للإضافات والقالب النموذجية.
+أدرج الإضافات التي خضعت للمراجعة وأصدر رقماً جديداً عند تغيير
 بايتات الحزمة. حزمة الإضافة هي ZIP لملفات عادية، منها `manifest.json`
 ووحدة WASM في جذر الأرشيف. حزمة القالب هي ملف `theme.json` الأصلي.
 من مجلد الإصدار المستخرج، جهّز الحزمة ووقّع الفهرس بمفتاح Ed25519 غير متصل.
@@ -67,6 +67,7 @@ node scripts/release/check-reproducible.mjs vX.Y.Z
 
 ```sh
 (cd examples/plugins/example && zip -X ../../plugin-example.zip manifest.json plugin.wasm)
+(cd examples/plugins/booking-requests && zip -X ../../plugin-booking-requests.zip manifest.json plugin.wasm)
 node scripts/release/catalog.mjs index examples/catalog-spec.json catalog.json "$CATALOG_EXPIRY"
 node scripts/release/catalog.mjs sign catalog.json /private/catalog-signing.pem release-1 catalog.sig.json
 node scripts/release/catalog.mjs keyring /private/catalog-public.pem release-1 trusted-keys.json

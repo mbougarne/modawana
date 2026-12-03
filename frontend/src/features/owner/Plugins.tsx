@@ -328,6 +328,14 @@ export function Plugins({ csrf }: { csrf: string }) {
               />
             ) : (
               <div className="owner-fields">
+                {item.running && approved?.workspace && (
+                  <Link
+                    className="vb-btn vb-btn-primary"
+                    to={`/${locale}/admin/plugins/local/${encodeURIComponent(item.slug)}/workspace`}
+                  >
+                    {t('pluginWorkspace.open')}
+                  </Link>
+                )}
                 {(item.state === 'available' || item.state === 'changed') && (
                   <Button
                     disabled={!!busy}
