@@ -85,6 +85,9 @@ try {
   const page = await enroll(owner, origin, setup, 'source');
   const write = await author(owner, origin);
   const fixture = await seedSite(owner, origin);
+  await write('PUT', '/api/v1/owner/store/settings', {
+    data: { version: 1, enabled: true, currency: 'USD' },
+  });
   const expectedTheme = await readFile(resolve(live, themePath));
   await write('POST', '/api/v1/settings/theme-packs/pack-example/approve', {
     data: { expected_revision: '', expected_checksum: sha256(expectedTheme) },
@@ -108,6 +111,7 @@ try {
   const publisher = { headers: { Authorization: 'Bearer ' + secret } };
   const publisherPath = content.replace('/content/', '/publisher/content/');
   await request(visitor, origin, publisherPath, publisher);
+  await request(visitor, origin, '/api/v1/publisher/session', publisher);
   const progress = await smokeLearning({
     context: owner,
     origin,
@@ -194,6 +198,23 @@ try {
   await operation(release, restored, ['restore', '--file', decrypted]);
   await start(release, restored, 503);
   await request(visitor, origin, publicArticle, {}, 503);
+  await request(visitor, origin, '/readyz', {}, 503);
+  await request(visitor, origin, '/api/v1/publisher/session', publisher, 503);
+  const visitorPage = await visitor.newPage();
+  for (const locale of ['en', 'ar', 'fr']) {
+    const t = smokeTranslator(locale);
+    const response = await visitorPage.goto(origin + '/' + locale);
+    assert.equal(response.status(), 503);
+    assert.equal(response.headers()['content-language'], locale);
+    assert.equal(response.headers()['retry-after'], '60');
+    assert.equal(
+      await visitorPage.locator('html').getAttribute('dir'),
+      locale === 'ar' ? 'rtl' : 'ltr',
+    );
+    await visitorPage.getByRole('heading', { name: t('maintenance.title'), exact: true }).waitFor();
+    assert.equal(await visitorPage.getByRole('status').innerText(), t('maintenance.message'));
+  }
+  await request(visitor, origin, '/api/v1/owner/recovery-checklist', {}, 401);
   await request(owner, origin, '/api/v1/security/factors', {}, 401);
   await operation(release, restored, ['resume'], 1);
   for (const table of clearedTables) {
@@ -204,11 +225,27 @@ try {
   assert.equal(query(restored, 'SELECT count(*) FROM backup_receipts'), '0');
   const recovery = await operation(release, restored, ['recover']);
   const recovered = await browser.newContext({ ignoreHTTPSErrors: true });
-  await enroll(recovered, origin, recovery, 'isolated restore');
+  const recoveredPage = await enroll(recovered, origin, recovery, 'isolated restore');
+  const tRecovery = smokeTranslator('en');
+  const recoveryPanel = recoveredPage.getByRole('region', {
+    name: tRecovery('maintenance.checklist'),
+  });
+  await recoveryPanel.getByText(tRecovery('maintenance.paused'), { exact: true }).waitFor();
+  await recoveryPanel.getByText(tRecovery('maintenance.publisher'), { exact: true }).waitFor();
+  await recoveryPanel.getByText(tRecovery('maintenance.paymentReview'), { exact: true }).waitFor();
+  const recoveryStatus = async () =>
+    (await request(recovered, origin, '/api/v1/owner/recovery-checklist')).json();
+  assert.equal((await recoveryStatus()).checkout_enabled, false);
   await operation(release, restored, ['resume']);
   await request(visitor, origin, '/readyz');
+  await recoveredPage.reload();
+  await recoveryPanel.getByText(tRecovery('maintenance.resumed'), { exact: true }).waitFor();
+  const reopened = await recoveryStatus();
+  assert.equal(reopened.payment_review, true);
+  assert.equal(reopened.checkout_enabled, false);
   assert.deepEqual(await inspect(recovered, visitor, origin, fixture), before);
   await request(visitor, origin, publisherPath, publisher, 401);
+  await request(visitor, origin, '/api/v1/publisher/session', publisher, 401);
   const locked = await request(reader, origin, progress.lockedPath, {}, 403);
   assert.doesNotMatch(await locked.text(), /PROTECTED FOURTH/);
   await stop();

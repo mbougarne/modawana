@@ -26,6 +26,7 @@ inside their mutation transactions.
 
 | Route | Capability and behavior |
 | --- | --- |
+| `GET /session` | `draft`; confirms an active publisher grant before scheduled work or external delivery. |
 | `GET /content/{key}/{locale}` | `draft`; read the scoped current draft for reconciliation. Quiz-bearing drafts additionally require `quiz`. |
 | `PUT /content/{key}/{locale}` | `draft`; same draft JSON as the owner API. Adding/changing/removing a quiz requires `quiz`. |
 | `POST /content/{key}/{locale}/publish` | `publish`; exact `{expected_version,revision_id}`. Translation review and active assessment constraints remain enforced. No path-plan application. |

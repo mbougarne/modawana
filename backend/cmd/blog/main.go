@@ -282,7 +282,7 @@ func run() int {
 	}
 	catalog.PaymentConnection = payments.Active
 	policy.StoreImage = catalog.ImageVisible
-	domain := &httpserver.Domain{Store: catalog, PayPal: payments, Editorial: editorialAI, Analytics: siteAnalytics, Social: socialPublishing, Forms: leadForms, Learning: identities, SiteConfig: settings, Content: contents, Auth: authentication, Media: media.New(database, files, policy), Extensions: host, Plugins: plugins, PluginCatalogRoot: cfg.DataRoot, Deliveries: deliveries, Webhooks: webhooks, Dashboard: &dashboard.Service{DB: database}}
+	domain := &httpserver.Domain{Store: catalog, PayPal: payments, Editorial: editorialAI, Analytics: siteAnalytics, Social: socialPublishing, Forms: leadForms, Learning: identities, SiteConfig: settings, Content: contents, Auth: authentication, Media: media.New(database, files, policy), Extensions: host, Plugins: plugins, PluginCatalogRoot: cfg.DataRoot, Deliveries: deliveries, Webhooks: webhooks, Dashboard: &dashboard.Service{DB: database}, Maintenance: plugins.Maintenance}
 	publishing, err := publisher.Extensions(cfg.BaseURL, os.Getenv, plugins.Maintenance)
 	if err != nil {
 		logger.Error("publisher extension configuration rejected", "reason", err.Error())
@@ -326,7 +326,7 @@ func run() int {
 	if cfg.Environment == "production" && len(cfg.TrustedProxies) == 0 {
 		logger.Warn("no trusted proxies configured; reverse-proxy deployments must set BLOG_TRUSTED_PROXIES to observed proxy peers for per-client throttling")
 	}
-	handler := httpserver.New(httpserver.Options{Analytics: siteAnalytics, Maintenance: func() bool { return operations.Maintenance(cfg.DataRoot) }, SiteConfig: settings, Config: cfg, Assets: assets, Logger: logger, Extensions: host, Ready: database.PingContext, Auth: authentication, Domain: domain})
+	handler := httpserver.New(httpserver.Options{Analytics: siteAnalytics, Maintenance: plugins.Maintenance, SiteConfig: settings, Config: cfg, Assets: assets, Logger: logger, Extensions: host, Ready: database.PingContext, Auth: authentication, Domain: domain})
 	srv := &http.Server{Addr: cfg.ListenAddr, Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 << 10, ErrorLog: slog.NewLogLogger(logger.Handler(), slog.LevelError)}
 	done := make(chan error, 1)
 	go func() { done <- srv.ListenAndServe() }()

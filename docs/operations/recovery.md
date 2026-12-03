@@ -100,8 +100,10 @@ compatible when their SQLite schema matches. It removes all restored
 passkeys, passwords/TOTP, sessions, API tokens, grants and recovery codes, and resets
 browser learning identities/attempts/progress. A credential revoked after backup
 cannot become usable again. The login email remains as the recovery identifier,
-not an authentication factor. Restore writes a maintenance marker: public pages,
-media, publisher and readiness return 503; owner authentication/re-enrollment stays
+not an authentication factor. Restore writes a maintenance marker. Browser
+navigations to localized pages receive an HTML page in English, Arabic or French
+with HTTP 503. API, media, feed and readiness requests receive the structured 503
+and a retry interval. The liveness probe, owner login and re-enrollment stay
 available. Configure the service to the restored directory and start it. Then:
 
 ```sh
@@ -113,10 +115,23 @@ available. Configure the service to the restored directory and start it. Then:
 ./blog maintenance
 ```
 
-The grant is secret: do not record it in tickets/logs. `resume` refuses until a new
-passkey has been tested. Add an independent backup factor, generate new offline
-recovery codes and rotate publisher credentials before normal publishing. Anonymous
-readers start again; restored old cookies cannot recover their prior progress.
+Keep the grant out of tickets and logs. Sign in with the replacement passkey
+and open **Security → Reopen after recovery**. The checklist shows which access
+and integrations need attention and whether checkout still requires payment
+review or separate activation. `resume` requires a tested replacement passkey.
+Add and test an independent backup factor and generate new offline recovery
+codes. Anonymous readers start again with a fresh identity.
+
+Reopening the public site leaves checkout disabled for payment review and
+explicit activation. Reinvite staff as needed and reconnect the applicable
+editorial provider and social accounts. Review blocked or uncertain social
+deliveries and schedule replacements only after reconciling their outcomes.
+Restore leaves extensions with external scheduled jobs disabled. Re-enter their
+secrets and enable them individually after checking their scheduled work. Use
+the matching publisher release on scheduled runners with a newly issued grant.
+The scheduled runner checks the grant before generation or delivery and checks
+it again before sending to Notion.
+
 Verify content, uploads, gated denial, new login and a fresh encrypted backup before
 retiring old storage. Delete decrypted temporary archives securely according to the
 storage operator's policy. Never restore over the live directory.
@@ -249,6 +264,28 @@ BLOG_DATA_ROOT=/srv/modawana/restored ./blog restore --file /private/restore.zip
 يُعد هذا التصريح سراً بالغ الأهمية: فلا تسجله في التذاكر أو ملفات السجلات. ويرفض الأمر `resume` استئناف العمل ما لم يتم اختبار مفتاح مرور جديد بنجاح. أضف عاملاً احتياطياً مستقلاً، وولّد رموز استرداد جديدة غير متصلة بالإنترنت، وقم بتدوير رموز الناشر قبل استئناف عمليات النشر العادية. وسيبدأ القراء المجهولون تقدمهم من جديد؛ حيث لا تُعيد ملفات الارتباط القديمة تقدمهم السابق. تحقق من سلامة المحتوى، والوسائط، وحجب الدروس المقفلة، وتسجيل الدخول الجديد، وتوليد نسخة مشفرة جديدة قبل التخلص من وحدة التخزين القديمة. واحذف ملفات الأرشيف المؤقتة المفكوكة بأمان وفق سياسة مشغل التخزين، وإياك والاستعادة فوق مجلد بيانات حي.
 
 تتولى مهمة الصيانة التلقائية كل ساعة تنظيف دفعات محددة من بيانات المصادقة والتعلّم منتهية الصلاحية، وسجلات التدقيق التي تجاوز عمرها 180 يوماً. وتجري عملية تنظيف الملفات اليتيمة تحت حماية قفل التخزين نفسه؛ حيث تحمي كافة الملفات الثابتة المشار إليها، وتنتظر 24 ساعة للملفات اليتيمة كفترة أمان، وتفحص ما لا يتجاوز 20,000 مسار وتحذف 500 ملف كحد أقصى في كل دورة تشغيل. وتُترك الملفات ذات الأسماء المجهولة دون حذف، وتُرفض الروابط الرمزية بصورة آمنة. وقد تتطلب المجلدات الضخمة تدخلاً ومراجعة يدوية من المشغل؛ فلا تفترض إزالة كافة الملفات اليتيمة دفعة واحدة. ويُظهر الأمر `blog maintenance` الأعداد والإحصائيات الفعلية. وتغطي الاختبارات المحلية حالات تلف الملفات أو فقدانها، وعمليات الكتابة المتزامنة، وإلغاء الاعتمادات بعد أخذ اللقطة. وتتحقق تجربة المتصفح على خادم حقيقي من حجب الوصول أثناء الصيانة، وإعادة تسجيل مفتاح مرور افتراضي، وإعادة فتح الخدمة؛ ولكنها لا تُثبت التوافقية مع المفاتيح العتادية الحقيقية.
+
+### إعادة فتح الموقع والخدمات
+
+تعرض صفحات الموقع المترجمة أثناء الصيانة صفحة HTML مختصرة بالإنجليزية
+أو العربية أو الفرنسية مع رمز 503. وتستمر استجابات واجهات البرمجة
+والوسائط والخلاصات وفحص الجاهزية بصيغة 503 المنظّمة مع مهلة إعادة
+المحاولة. يظل فحص عمل الخادم وتسجيل دخول المالك وإعادة تسجيله متاحًا.
+
+بعد الدخول بمفتاح المرور البديل، افتح **الأمان ← إعادة الفتح بعد الاستعادة**.
+تعرض القائمة صلاحيات الوصول والتكاملات التي تتطلّب إجراءً وحالة مطابقة
+المدفوعات وتفعيل إتمام الطلبات. يتطلّب الأمر `blog resume` اختبار
+المفتاح البديل. أضف وسيلة احتياطية مستقلة واختبرها، ثم ولّد رموز
+استرداد جديدة دون اتصال.
+
+تظل عملية إتمام الطلبات معطّلة بعد فتح الموقع إلى أن تُطابق المدفوعات
+وتُفعّل العملية بشكل مستقل. أعد دعوة الموظفين عند الحاجة وأعد ربط
+مزوّد التحرير والحسابات الاجتماعية ذات الصلة. راجع نتائج الإرسال
+المحجوبة أو غير المؤكّدة قبل جدولة منشورات بديلة. تظل الإضافات التي
+لها مهام خارجية مجدولة معطّلة بعد الاستعادة. أعد إدخال أسرارها وفعّلها
+واحدة تلو الأخرى بعد التحقّق من مهامها. استخدم إصدار الناشر المطابق
+على المشغّلات المجدولة مع تصريح جديد. يتحقّق مشغّل النشر من التصريح
+قبل التوليد أو الإرسال ويتحقّق منه مجددًا قبل الإرسال إلى Notion.
 
 <a id="backup-receipt-ar"></a>
 

@@ -56,6 +56,12 @@ func TestBackupRestoreDisablesSnapshotCredentialsAndKeepsFiles(t *testing.T) {
 		"INSERT INTO staff_members(id,owner_id,name,role,credential_id,credential) SELECT 'member',id,'Test editor','editor','staff-key','{}' FROM owner",
 		"INSERT INTO staff_sessions VALUES('staff-session','member','2099-01-01T00:00:00.000Z')",
 		"INSERT INTO staff_flows(token_hash,invite_id,ceremony,challenge,expires_at) VALUES('staff-flow','invite','enroll','{}','2099-01-01T00:00:00.000Z')",
+		"INSERT INTO social_connections(id,provider,instance,account_id,account,account_url,token) VALUES('original','mastodon','example.test','account','account','https://example.test/account',x'cafe')",
+		"INSERT INTO outbox_events(id,name,contract_version,source_id,source_version,payload,created_at) VALUES('event-1','social.scheduled',1,'queued',1,'{}',1),('event-2','social.scheduled',1,'dispatched',1,'{}',1)",
+		"INSERT INTO outbox_deliveries(id,event_id,plugin_id,plugin_slug,available_at,updated_at) VALUES('queued','event-1','','social',1,1),('dispatched','event-2','','social',1,1)",
+		`INSERT INTO social_posts(id,connection_id,instance,account,content_key,locale,revision_id,path,body,request_hash,created_at,scheduled_at,first_dispatch_at)
+			VALUES('queued','original','example.test','account','kept','en','fixture','/en/kept','queued','hash',1,1,0),
+				('dispatched','original','example.test','account','kept','en','fixture','/en/kept','dispatched','hash',1,1,1)`,
 		"INSERT INTO oauth_clients VALUES('oauth-client','https://chatgpt.com/connector_platform_oauth_redirect','2099-01-01T00:00:00.000Z')",
 		"INSERT INTO oauth_requests(id,client_id,state,challenge,expires_at) VALUES('pending','oauth-client','state','challenge','2099-01-01T00:00:00.000Z')",
 		"INSERT INTO oauth_grants(id,code_hash,client_id,token_id,auth_version,access_hash,access_expires,refresh_hash,expires_at) SELECT 'grant','code','oauth-client',id,1,'access','2099-01-01T00:00:00.000Z','refresh','2099-01-01T00:00:00.000Z' FROM api_tokens LIMIT 1",
@@ -103,7 +109,7 @@ func TestBackupRestoreDisablesSnapshotCredentialsAndKeepsFiles(t *testing.T) {
 	defer restored.Close()
 	rf, _ := storage.Open(target)
 	defer rf.Close()
-	for _, table := range []string{"oauth_clients", "oauth_requests", "oauth_grants", "oauth_refresh_used", "passkeys", "api_tokens", "sessions", "auth_flows", "auth_grants", "recovery_codes", "staff_flows", "staff_sessions", "learning_identities"} {
+	for _, table := range []string{"oauth_clients", "oauth_requests", "oauth_grants", "oauth_refresh_used", "passkeys", "api_tokens", "sessions", "auth_flows", "auth_grants", "recovery_codes", "staff_flows", "staff_sessions", "social_connections", "learning_identities"} {
 		var n int
 		if e = restored.QueryRow("SELECT count(*) FROM " + table).Scan(&n); e != nil || n != 0 {
 			t.Fatal(table, n, e)
@@ -122,6 +128,19 @@ func TestBackupRestoreDisablesSnapshotCredentialsAndKeepsFiles(t *testing.T) {
 	}
 	if e = restored.QueryRow("SELECT enabled OR credential IS NOT NULL FROM editorial_settings").Scan(&hasSecret); e != nil || hasSecret {
 		t.Fatal("restored editorial credential", e)
+	}
+	checklist, e := ReadRecoveryChecklist(ctx, restored, true)
+	if e != nil || checklist == nil || !checklist.Maintenance || !checklist.Staff || !checklist.Publisher ||
+		!checklist.Social || !checklist.Editorial || !checklist.Store || !checklist.PaymentReview || checklist.CheckoutEnabled {
+		t.Fatal("incorrect recovery checklist", checklist, e)
+	}
+	for id, expected := range map[string]string{"queued": "blocked:restore_review_required", "dispatched": "uncertain:delivery_unconfirmed"} {
+		var outcome, state string
+		e = restored.QueryRow(`SELECT p.outcome||':'||p.reason,d.state FROM social_posts p
+			JOIN outbox_deliveries d ON d.id=p.id WHERE p.id=?`, id).Scan(&outcome, &state)
+		if e != nil || state != "failed" || outcome != expected {
+			t.Fatal("restored external post could be replayed", id, state, outcome, e)
+		}
 	}
 	authentication := auth.New(restored, config.Config{})
 	grant, e := authentication.Grant(ctx, true)
@@ -371,12 +390,16 @@ func TestBackupKeepsApprovedPluginFilesAndScrubsSecrets(t *testing.T) {
 	plugins := &plugin.Service{DB: d, Dir: filepath.Join(root, "plugins")}
 	const sentinel = "opaque-test-ciphertext-bytes"
 	const removed = "previously-deleted-test-ciphertext"
-	for _, slug := range []string{"retained", "missing"} {
+	for _, slug := range []string{"retained", "missing", "remote-job"} {
 		dir := filepath.Join(plugins.Dir, slug)
 		if err := os.MkdirAll(dir, 0700); err != nil {
 			t.Fatal(err)
 		}
 		manifest := `{"schema_version":1,"host_api_version":1,"slug":"` + slug + `","name":"Backup fixture","version":"1","module":"plugin.wasm","capabilities":["storage"]}`
+		if slug == "remote-job" {
+			manifest = `{"schema_version":1,"host_api_version":2,"slug":"remote-job","name":"Remote job","version":"1","module":"plugin.wasm",
+				"capabilities":["jobs","http_fetch"],"https_hosts":["example.test"],"jobs":[{"name":"sync","every_seconds":60}]}`
+		}
 		for name, payload := range map[string]string{"manifest.json": manifest, "plugin.wasm": "module fixture"} {
 			if err := os.WriteFile(filepath.Join(dir, name), []byte(payload), 0600); err != nil {
 				t.Fatal(err)
@@ -389,8 +412,10 @@ func TestBackupKeepsApprovedPluginFilesAndScrubsSecrets(t *testing.T) {
 		if _, err := d.Exec("UPDATE plugin_installs SET enabled=1 WHERE id=?", record.ID); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := d.Exec("INSERT INTO plugin_secrets VALUES(?,?,?)", record.ID, "token", []byte(sentinel)); err != nil {
-			t.Fatal(err)
+		if slug != "remote-job" {
+			if _, err := d.Exec("INSERT INTO plugin_secrets VALUES(?,?,?)", record.ID, "token", []byte(sentinel)); err != nil {
+				t.Fatal(err)
+			}
 		}
 		if slug == "missing" {
 			if _, err := d.Exec("INSERT INTO plugin_secrets VALUES(?,?,?)", record.ID, "removed", []byte(removed)); err != nil {
@@ -434,13 +459,15 @@ func TestBackupKeepsApprovedPluginFilesAndScrubsSecrets(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer restored.Close()
-	for _, slug := range []string{"retained", "missing"} {
+	for _, slug := range []string{"retained", "missing", "remote-job"} {
 		var enabled bool
 		if err := restored.QueryRow("SELECT enabled FROM plugin_installs WHERE slug=?", slug).Scan(&enabled); err != nil || enabled != (slug == "retained") {
 			t.Fatal(slug, enabled, err)
 		}
 	}
-	if _, err := plugin.ReadDirectory(filepath.Join(dest, "plugins"), "retained"); err != nil {
-		t.Fatal("approved files did not survive restore", err)
+	for _, slug := range []string{"retained", "remote-job"} {
+		if _, err := plugin.ReadDirectory(filepath.Join(dest, "plugins"), slug); err != nil {
+			t.Fatal("approved files did not survive restore", err)
+		}
 	}
 }

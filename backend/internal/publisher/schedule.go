@@ -248,6 +248,9 @@ func RunSchedule(ctx context.Context, client *Client, notion NotionDelivery, gen
 	if !filepath.IsAbs(dir) {
 		return errors.New("runner state path must be absolute")
 	}
+	if e := client.requireGrant(ctx); e != nil {
+		return e
+	}
 	if e := os.MkdirAll(dir, 0700); e != nil {
 		return e
 	}

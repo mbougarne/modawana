@@ -52,7 +52,16 @@ func TestSchedulePersistsGenerationAndIndependentRetryAcrossMidnight(t *testing.
 		t.Fatal(e)
 	}
 	writes, generations := 0, 0
+	revoked := false
 	transport := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/publisher/session" {
+			if revoked {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+			_, _ = w.Write([]byte(`{"authorized":true}`))
+			return
+		}
 		if r.URL.Host == "api.openai.com" {
 			generations++
 			if r.Header.Get("Authorization") != "Bearer openai-secret" {
@@ -94,12 +103,22 @@ func TestSchedulePersistsGenerationAndIndependentRetryAcrossMidnight(t *testing.
 		t.Fatal("schedule ran during maintenance", e)
 	}
 	maintenance = false
+	revoked = true
+	if e := job.Run(ctx); e == nil || generations != 0 || writes != 0 || notion.calls != 0 {
+		t.Fatal("schedule started with a revoked grant", e)
+	}
+	revoked = false
 	if e := job.Run(ctx); e == nil {
 		t.Fatal("missing destination reported success")
 	}
 	notion.fail = false
 	// An unfinished delivery is retried next day before the next lesson is due.
 	now = now.Add(6 * time.Hour)
+	revoked = true
+	if e := job.Run(ctx); e == nil || notion.calls != 1 {
+		t.Fatal("unfinished Notion delivery retried with a revoked grant", e)
+	}
+	revoked = false
 	if e := job.Run(ctx); e != nil {
 		t.Fatal(e)
 	}
@@ -129,7 +148,14 @@ func TestScheduleBudgetRetryLimitAndCrashLock(t *testing.T) {
 	path := filepath.Join(root, "schedule.json")
 	saveRunnerJSON(path, config)
 	requests := 0
-	transport := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { requests++; w.WriteHeader(429) }))
+	transport := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/publisher/session" {
+			_, _ = w.Write([]byte(`{"authorized":true}`))
+			return
+		}
+		requests++
+		w.WriteHeader(429)
+	}))
 	client, _ := New(transport.URL, "blog", nil)
 	client.HTTP.Transport = transport
 	g := NewLessonGenerator("openai")
