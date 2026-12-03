@@ -7656,6 +7656,216 @@
       "ar": "استقبال أحداث الموقع التي تشترك فيها الإضافة."
     }
   },
+  "pluginPackage.permission.workspace": {
+    "section": "pluginPackage",
+    "description": "Interface text: pluginPackage.permission.workspace",
+    "placeholders": [],
+    "values": {
+      "en": "Provide a dashboard workspace for this plugin’s own records.",
+      "fr": "Proposer un espace de gestion pour les dossiers de cette extension.",
+      "ar": "توفير مساحة في لوحة التحكم لإدارة سجلات هذه الإضافة."
+    }
+  },
+  "pluginWorkspace.open": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.open",
+    "placeholders": [],
+    "values": {
+      "en": "Open workspace",
+      "fr": "Ouvrir l’espace de gestion",
+      "ar": "افتح مساحة الإدارة"
+    }
+  },
+  "pluginWorkspace.back": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.back",
+    "placeholders": [],
+    "values": {
+      "en": "Back to plugin details",
+      "fr": "Retour à la fiche de l’extension",
+      "ar": "العودة إلى تفاصيل الإضافة"
+    }
+  },
+  "pluginWorkspace.unavailable": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.unavailable",
+    "placeholders": [],
+    "values": {
+      "en": "This plugin workspace is unavailable.",
+      "fr": "Cet espace de gestion est indisponible.",
+      "ar": "مساحة إدارة هذه الإضافة غير متاحة."
+    }
+  },
+  "pluginWorkspace.records": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.records",
+    "placeholders": [],
+    "values": {
+      "en": "Records",
+      "fr": "Dossiers",
+      "ar": "السجلات"
+    }
+  },
+  "pluginWorkspace.filter": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.filter",
+    "placeholders": [],
+    "values": {
+      "en": "Filter by status",
+      "fr": "Filtrer par statut",
+      "ar": "التصفية حسب الحالة"
+    }
+  },
+  "pluginWorkspace.allStates": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.allStates",
+    "placeholders": [],
+    "values": {
+      "en": "All statuses",
+      "fr": "Tous les statuts",
+      "ar": "كل الحالات"
+    }
+  },
+  "pluginWorkspace.new": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.new",
+    "placeholders": [],
+    "values": {
+      "en": "New record",
+      "fr": "Nouveau dossier",
+      "ar": "سجل جديد"
+    }
+  },
+  "pluginWorkspace.empty": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.empty",
+    "placeholders": [],
+    "values": {
+      "en": "No records match this view.",
+      "fr": "Aucun dossier dans cette vue.",
+      "ar": "لا توجد سجلات في هذا العرض."
+    }
+  },
+  "pluginWorkspace.recordPages": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.recordPages",
+    "placeholders": [],
+    "values": {
+      "en": "Record pages",
+      "fr": "Pages de dossiers",
+      "ar": "صفحات السجلات"
+    }
+  },
+  "pluginWorkspace.first": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.first",
+    "placeholders": [],
+    "values": {
+      "en": "First page",
+      "fr": "Première page",
+      "ar": "الصفحة الأولى"
+    }
+  },
+  "pluginWorkspace.next": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.next",
+    "placeholders": [],
+    "values": {
+      "en": "Next page",
+      "fr": "Page suivante",
+      "ar": "الصفحة التالية"
+    }
+  },
+  "pluginWorkspace.create": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.create",
+    "placeholders": [],
+    "values": {
+      "en": "Create record",
+      "fr": "Créer le dossier",
+      "ar": "أنشئ السجل"
+    }
+  },
+  "pluginWorkspace.viewRecord": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.viewRecord",
+    "placeholders": [],
+    "values": {
+      "en": "View saved record",
+      "fr": "Voir le dossier enregistré",
+      "ar": "اعرض السجل المحفوظ"
+    }
+  },
+  "pluginWorkspace.changed": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.changed",
+    "placeholders": [],
+    "values": {
+      "en": "This workspace or record changed. Reload it before applying an action.",
+      "fr": "Cet espace ou dossier a changé. Rechargez-le avant d’appliquer une action.",
+      "ar": "تغيّرت مساحة الإدارة أو السجل. أعد التحميل قبل تنفيذ الإجراء."
+    }
+  },
+  "pluginWorkspace.review": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.review",
+    "placeholders": [],
+    "values": {
+      "en": "Reload and review",
+      "fr": "Recharger et vérifier",
+      "ar": "أعد التحميل وراجع"
+    }
+  },
+  "pluginWorkspace.retry": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.retry",
+    "placeholders": [],
+    "values": {
+      "en": "Retry same action",
+      "fr": "Réessayer la même action",
+      "ar": "أعد محاولة الإجراء نفسه"
+    }
+  },
+  "pluginWorkspace.invalid": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.invalid",
+    "placeholders": [],
+    "values": {
+      "en": "Check the record fields or the selected action.",
+      "fr": "Vérifiez les champs du dossier ou l’action choisie.",
+      "ar": "تحقّق من حقول السجل أو الإجراء المحدد."
+    }
+  },
+  "pluginWorkspace.limit": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.limit",
+    "placeholders": [],
+    "values": {
+      "en": "This workspace has reached a storage or action limit.",
+      "fr": "Cet espace a atteint une limite de stockage ou d’actions.",
+      "ar": "بلغت مساحة الإدارة حد التخزين أو الإجراءات."
+    }
+  },
+  "pluginWorkspace.failed": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.failed",
+    "placeholders": [],
+    "values": {
+      "en": "The action could not be completed.",
+      "fr": "L’action n’a pas pu être effectuée.",
+      "ar": "تعذّر إكمال الإجراء."
+    }
+  },
+  "pluginWorkspace.saved": {
+    "section": "pluginWorkspace",
+    "description": "Interface text: pluginWorkspace.saved",
+    "placeholders": [],
+    "values": {
+      "en": "Record saved.",
+      "fr": "Dossier enregistré.",
+      "ar": "حُفظ السجل."
+    }
+  },
   "pluginPackage.instructions": {
     "section": "pluginPackage",
     "description": "Interface text: pluginPackage.instructions",

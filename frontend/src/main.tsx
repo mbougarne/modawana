@@ -71,6 +71,7 @@ function LocaleRoot({
     | 'transfer'
     | 'plugins'
     | 'plugin-package'
+    | 'plugin-workspace'
     | 'forms'
     | 'social'
     | 'analytics'
@@ -138,6 +139,10 @@ const router = createBrowserRouter(
       <Route
         path="/:locale/admin/plugins/local/:slug"
         element={<LocaleRoot owner="plugin-package" />}
+      />
+      <Route
+        path="/:locale/admin/plugins/local/:slug/workspace"
+        element={<LocaleRoot owner="plugin-workspace" />}
       />
       <Route
         path="/:locale/admin/plugins/catalog/:slug/:release/:digest"
