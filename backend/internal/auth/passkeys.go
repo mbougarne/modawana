@@ -81,7 +81,8 @@ func (s *Service) beginPasskey(ctx context.Context, flowRaw, ownerRaw, mode stri
 			f.Kind = "managed"
 			f.Owner = session.Owner
 			f.Version = session.Version
-			if _, e = s.DB.ExecContext(ctx, "UPDATE auth_flows SET kind='managed',owner_id=?,auth_version=?,session_hash=? WHERE token_hash=? AND consumed_at IS NULL", f.Owner, f.Version, digest(ownerRaw), f.Hash); e != nil {
+			f.SessionHash = digest(ownerRaw)
+			if _, e = s.DB.ExecContext(ctx, "UPDATE auth_flows SET kind='managed',owner_id=?,auth_version=?,session_hash=? WHERE token_hash=? AND consumed_at IS NULL", f.Owner, f.Version, f.SessionHash, f.Hash); e != nil {
 				return nil, e
 			}
 		}
@@ -101,6 +102,7 @@ func (s *Service) beginPasskey(ctx context.Context, flowRaw, ownerRaw, mode stri
 		if f.Kind != "anonymous" {
 			return nil, ErrAuth
 		}
+		f.SessionHash = ""
 		loginOptions := []webauthn.LoginOption{webauthn.WithUserVerification(protocol.VerificationRequired), webauthn.WithLoginOrigin(s.Config.BaseURL)}
 		if s.Config.Environment == "development" {
 			user, err := loadUser(ctx, s.DB, "")
@@ -118,19 +120,61 @@ func (s *Service) beginPasskey(ctx context.Context, flowRaw, ownerRaw, mode stri
 	if e != nil {
 		return nil, ErrAuth
 	}
-	encoded, e := json.Marshal(data)
+	if e := s.savePasskeyChallenge(ctx, f, mode, data); e != nil {
+		return nil, e
+	}
+	return opts, nil
+}
+
+func (s *Service) beginPasskeyTest(ctx context.Context, flowRaw, ownerRaw, id string) (*protocol.CredentialAssertion, error) {
+	f, e := s.flow(ctx, flowRaw)
+	if e != nil || f.Kind != "anonymous" {
+		return nil, ErrAuth
+	}
+	session, e := s.readOwnerSession(ctx, s.DB, ownerRaw)
 	if e != nil {
 		return nil, e
 	}
-	result, e := s.DB.ExecContext(ctx, "UPDATE auth_flows SET challenge=?,ceremony=? WHERE token_hash=? AND consumed_at IS NULL AND expires_at>?", string(encoded), mode, f.Hash, s.now())
+	var raw string
+	var key webauthn.Credential
+	if s.DB.QueryRowContext(ctx, "SELECT credential FROM passkeys WHERE id=? AND owner_id=? AND revoked_at IS NULL AND recovery_pending=0", id, session.Owner).Scan(&raw) != nil ||
+		json.Unmarshal([]byte(raw), &key) != nil || !same(b64CredentialID(key.ID), id) {
+		return nil, ErrAuth
+	}
+	wa, e := s.webauthn()
 	if e != nil {
 		return nil, e
+	}
+	u := ownerUser{ID: session.Owner, Credentials: []webauthn.Credential{key}}
+	opts, data, e := wa.BeginLogin(u, webauthn.WithUserVerification(protocol.VerificationRequired), webauthn.WithLoginOrigin(s.Config.BaseURL))
+	if e != nil {
+		return nil, ErrAuth
+	}
+	f.SessionHash = digest(ownerRaw)
+	if e = s.savePasskeyChallenge(ctx, f, "test", data); e != nil {
+		return nil, e
+	}
+	return opts, nil
+}
+
+func b64CredentialID(id []byte) string {
+	return base64.RawURLEncoding.EncodeToString(id)
+}
+
+func (s *Service) savePasskeyChallenge(ctx context.Context, f Flow, mode string, data *webauthn.SessionData) error {
+	encoded, e := json.Marshal(data)
+	if e != nil {
+		return e
+	}
+	result, e := s.DB.ExecContext(ctx, "UPDATE auth_flows SET challenge=?,ceremony=?,session_hash=nullif(?, '') WHERE token_hash=? AND kind=? AND consumed_at IS NULL AND expires_at>?", string(encoded), mode, f.SessionHash, f.Hash, f.Kind, s.now())
+	if e != nil {
+		return e
 	}
 	n, _ := result.RowsAffected()
 	if n != 1 {
-		return nil, ErrAuth
+		return ErrAuth
 	}
-	return opts, nil
+	return nil
 }
 func (s *Service) claim(ctx context.Context, raw, mode string) (Flow, webauthn.SessionData, error) {
 	f, e := s.flow(ctx, raw)
@@ -164,8 +208,7 @@ func (s *Service) finishRegister(r *http.Request, label string) error {
 			return ErrAuth
 		}
 		managed = session
-		var binding string
-		if s.DB.QueryRowContext(ctx, "SELECT session_hash FROM auth_flows WHERE token_hash=?", f.Hash).Scan(&binding) != nil || binding != digest(cookie(r, ownerCookie)) {
+		if !same(f.SessionHash, digest(cookie(r, ownerCookie))) {
 			return ErrAuth
 		}
 	}
@@ -209,7 +252,7 @@ func (s *Service) finishRegister(r *http.Request, label string) error {
 	if f.Kind == "recovery" {
 		recovering = 1
 	}
-	if _, e = tx.ExecContext(ctx, "INSERT INTO passkeys(id,owner_id,credential,label,created_at,recovery_pending) VALUES(?,?,?,?,?,?)", base64.RawURLEncoding.EncodeToString(credential.ID), u.ID, string(encoded), strings.TrimSpace(label), s.now(), recovering); e != nil {
+	if _, e = tx.ExecContext(ctx, "INSERT INTO passkeys(id,owner_id,credential,label,created_at,recovery_pending) VALUES(?,?,?,?,?,?)", b64CredentialID(credential.ID), u.ID, string(encoded), strings.TrimSpace(label), s.now(), recovering); e != nil {
 		return ErrAuth
 	}
 	if e = consumeFlow(ctx, tx, f.Hash); e != nil {
@@ -228,8 +271,12 @@ func (s *Service) rejectPasskey(reason string) error {
 }
 
 func (s *Service) finishLogin(r *http.Request) (string, error) {
+	return s.finishPasskeyLogin(r, "login")
+}
+
+func (s *Service) finishPasskeyLogin(r *http.Request, mode string) (string, error) {
 	ctx := r.Context()
-	f, data, e := s.claim(ctx, cookie(r, flowCookie), "login")
+	f, data, e := s.claim(ctx, cookie(r, flowCookie), mode)
 	if e != nil || f.Kind != "anonymous" {
 		return "", s.rejectPasskey("missing or expired login challenge")
 	}
@@ -238,7 +285,16 @@ func (s *Service) finishLogin(r *http.Request) (string, error) {
 		return "", e
 	}
 	defer tx.Rollback()
-	u, e := loadUser(ctx, tx, "")
+	var owner string
+	if mode == "test" {
+		raw := cookie(r, ownerCookie)
+		session, e := s.readOwnerSession(ctx, tx, raw)
+		if e != nil || !same(f.SessionHash, digest(raw)) || !same(string(data.UserID), session.Owner) || len(data.AllowedCredentialIDs) != 1 {
+			return "", ErrAuth
+		}
+		owner = session.Owner
+	}
+	u, e := loadUser(ctx, tx, owner)
 	if e != nil {
 		return "", ErrAuth
 	}
@@ -272,13 +328,16 @@ func (s *Service) finishLogin(r *http.Request) (string, error) {
 	if credential.Authenticator.CloneWarning {
 		return "", s.rejectPasskey("credential counter did not advance")
 	}
-	key := base64.RawURLEncoding.EncodeToString(credential.ID)
+	key := b64CredentialID(credential.ID)
 	encoded, e := json.Marshal(credential)
 	if e != nil {
 		return "", e
 	}
 	var recovering int
 	if e = tx.QueryRowContext(ctx, "SELECT recovery_pending FROM passkeys WHERE id=? AND revoked_at IS NULL", key).Scan(&recovering); e != nil {
+		return "", ErrAuth
+	}
+	if mode == "test" && recovering != 0 {
 		return "", ErrAuth
 	}
 	if e = consumeFlow(ctx, tx, f.Hash); e != nil {
@@ -331,8 +390,23 @@ func (s *Service) ceremony(w http.ResponseWriter, r *http.Request) bool {
 	if strings.Contains(p, "/register/") {
 		mode = "register"
 	}
+	if p == "/api/v1/auth/passkeys/test/options" || p == "/api/v1/auth/passkeys/test/verify" {
+		mode = "test"
+	}
 	if p == "/api/v1/auth/passkeys/"+mode+"/options" {
-		opts, e := s.beginPasskey(r.Context(), cookie(r, flowCookie), cookie(r, ownerCookie), mode)
+		var opts any
+		var e error
+		if mode == "test" {
+			var in struct {
+				ID string `json:"passkey_id"`
+			}
+			if !decode(w, r, &in) {
+				return true
+			}
+			opts, e = s.beginPasskeyTest(r.Context(), cookie(r, flowCookie), cookie(r, ownerCookie), in.ID)
+		} else {
+			opts, e = s.beginPasskey(r.Context(), cookie(r, flowCookie), cookie(r, ownerCookie), mode)
+		}
 		if e != nil {
 			fail(w, e)
 			return true
@@ -361,7 +435,7 @@ func (s *Service) ceremony(w http.ResponseWriter, r *http.Request) bool {
 		}
 	} else {
 		var raw string
-		raw, e = s.finishLogin(r)
+		raw, e = s.finishPasskeyLogin(r, mode)
 		if e == nil {
 			setCookie(w, ownerCookie, raw, 43200)
 			setCookie(w, flowCookie, "", -1)

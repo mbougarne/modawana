@@ -3300,6 +3300,31 @@ export const DEFAULT_LABELS = {
     'Gardez une sauvegarde indépendante et des codes de récupération hors ligne. Les copies synchronisées d’une même clé ne sont pas des sauvegardes indépendantes. Testez la nouvelle clé avant de supprimer l’ancienne.',
     'احتفظ بوسيلة احتياط مستقلة ورموز استرداد خارج الأجهزة. النسخ المتزامنة للمفتاح نفسه ليست احتياطاً مستقلاً. جرّب المفتاح الجديد قبل حذف القديم.',
   ),
+  'auth.recoveryReadiness': l(
+    'Prepare for lost access',
+    'Préparer la récupération',
+    'الاستعداد لفقدان الوصول',
+  ),
+  'auth.backupCheckNeeded': l(
+    'Add and test a separately stored passkey',
+    'Ajouter et tester une clé stockée séparément',
+    'أضف واختبر مفتاح مرور محفوظًا بشكل مستقل',
+  ),
+  'auth.backupCheckReady': l(
+    'Multiple passkeys tested. Check that they are stored independently.',
+    'Plusieurs clés testées. Vérifiez qu’elles sont stockées indépendamment.',
+    'تم اختبار عدة مفاتيح. تحقّق من حفظها بشكل مستقل.',
+  ),
+  'auth.codesCheckStore': l(
+    'Keep your remaining recovery codes offline',
+    'Conserver les codes de récupération restants hors ligne',
+    'احفظ رموز الاسترداد المتبقية دون اتصال بالإنترنت',
+  ),
+  'auth.codesCheckNeeded': l(
+    'Generate recovery codes and store them offline',
+    'Générer des codes de récupération et les conserver hors ligne',
+    'أنشئ رموز استرداد واحفظها دون اتصال بالإنترنت',
+  ),
   'auth.passwordOption': l(
     'Use password + authenticator',
     'Mot de passe + authentificateur',
@@ -3393,6 +3418,18 @@ export const DEFAULT_LABELS = {
     'Clé inscrite. Connectez-vous avec elle pour la tester.',
     'سُجل مفتاح المرور. ادخل به الآن لتجربته.',
   ),
+  'auth.testRegistered': l(
+    'Passkey added. Test it from the list before relying on it.',
+    'Clé ajoutée. Testez-la dans la liste avant de vous y fier.',
+    'أُضيف مفتاح المرور. اختبره من القائمة قبل الاعتماد عليه.',
+  ),
+  'auth.testPasskey': l('Test passkey', 'Tester la clé', 'اختبار مفتاح المرور'),
+  'auth.testPasskeyName': l('Test {name}', 'Tester {name}', 'اختبار {name}'),
+  'auth.passkeyVerified': l(
+    'This passkey signed in successfully.',
+    'La connexion avec cette clé a réussi.',
+    'تم تسجيل الدخول بهذا المفتاح بنجاح.',
+  ),
   'auth.keyLabel': l('Passkey name', 'Nom de la clé d’accès', 'اسم مفتاح المرور'),
   'auth.addKey': l('Add passkey', 'Ajouter une clé d’accès', 'إضافة مفتاح مرور'),
   'auth.keys': l('Your passkeys', 'Vos clés d’accès', 'مفاتيح المرور'),
@@ -3450,6 +3487,16 @@ export const DEFAULT_LABELS = {
     'Offline recovery codes',
     'Codes de récupération hors ligne',
     'رموز الاسترداد خارج الأجهزة',
+  ),
+  'auth.codesWithPassword': l(
+    'If you lose your authenticator, a recovery code can replace its code after you enter your password.',
+    'Si vous perdez votre authentificateur, un code de récupération peut remplacer son code après la saisie de votre mot de passe.',
+    'إذا فقدت تطبيق المصادقة، يمكنك استخدام رمز استرداد بدلًا من رمزه بعد إدخال كلمة المرور.',
+  ),
+  'auth.codesEnrollment': l(
+    'If you lose your passkeys, a recovery code lets you enroll a replacement. Sign in with the replacement to regain access.',
+    'Si vous perdez vos clés d’accès, un code de récupération permet d’en inscrire une nouvelle. Connectez-vous avec cette clé pour retrouver l’accès.',
+    'إذا فقدت مفاتيح المرور، يتيح لك رمز الاسترداد تسجيل مفتاح بديل. سجّل الدخول بالمفتاح البديل لاستعادة الوصول.',
   ),
   'auth.generate': l('Generate 10 new codes', 'Générer 10 nouveaux codes', 'توليد 10 رموز جديدة'),
   'auth.codesHelp': l(

@@ -15,6 +15,8 @@
 | `POST /auth/grant` | `{grant,email}` ← `{state:"enrollment",csrf}` وتدوير ملف الارتباط المقيد | تدفق مجهول مع رمز CSRF؛ تصريح محلي صالح لمرة واحدة |
 | `POST /auth/passkeys/login/options` | `{}` ← `{publicKey:…}` | تدفق مجهول مع رمز CSRF |
 | `POST /auth/passkeys/login/verify` | كائن إثبات المتصفح (assertion JSON) ← `{state:"owner",csrf}` | تحدٍ مطابق صالح لمرة واحدة؛ يضبط ملف ارتباط مالك مدوَّراً |
+| `POST /auth/passkeys/test/options` | `{passkey_id}` ← `{publicKey:…}` مقيّد بمفتاح المرور المحدد | جلسة مالك نشطة وتدفق مجهول ورمز CSRF الخاص بالتدفق |
+| `POST /auth/passkeys/test/verify` | إثبات المتصفح ← `{state:"owner",csrf}` | جلسة المالك النشطة نفسها وتحدّي الاختبار المطابق وأحادي الاستخدام؛ يسجّل دخول المفتاح المحدد ويُدوّر ملف ارتباط المالك |
 | `POST /auth/passkeys/register/options` | `{}` ← `{publicKey:…}` | تدفق التهيئة/الاسترداد، أو مصادقة مالك حديثة مع تدفق مجهول |
 | `POST /auth/passkeys/register/verify` | كائن تسجيل المتصفح (attestation JSON)؛ ترويسة `X-Passkey-Label` هي `encodeURIComponent(name)` ← `{state:"sign_in_to_test"}` | التدفق المقيد نفسه، مع اشتراط مصادقة مالك حديثة عند الإضافة المدارة؛ لا تمنح عملية التسجيل جلسة مالك كاملة |
 | `POST /session` | `{email,password}` ← `{state:"password",csrf}` | تدفق مجهول مع رمز CSRF؛ دون منح ملف ارتباط كامل |

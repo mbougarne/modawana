@@ -179,7 +179,7 @@ export function AuthPage() {
     const next = await call<State>('/auth/start', 'POST', {}, undefined, { 'X-Blog-Request': '1' });
     return next.csrf!;
   }
-  async function passkey(register = false) {
+  async function passkey(register = false, keyID?: string) {
     if (
       !window.PublicKeyCredential ||
       !navigator.credentials ||
@@ -194,13 +194,13 @@ export function AuthPage() {
       register && (state.state === 'bootstrap' || state.state === 'recovery')
         ? state.csrf!
         : await start();
-    const base = '/auth/passkeys/' + (register ? 'register' : 'login');
+    const base = '/auth/passkeys/' + (register ? 'register' : keyID ? 'test' : 'login');
     controller.current = new AbortController();
     setCeremonyPending(true);
     const options = await call<{ publicKey: CreationJSON & RequestJSON }>(
       base + '/options',
       'POST',
-      {},
+      keyID ? { passkey_id: keyID } : {},
       token,
     );
     const credential = (await (register
@@ -224,16 +224,25 @@ export function AuthPage() {
       register ? { 'X-Passkey-Label': encodeURIComponent(label) } : {},
     );
     if (register) {
-      setEnrolledHere(true);
-      setNotice('auth.testNew');
       setLabel('');
-      setMode('passkey');
-      setState({ state: 'anonymous' });
-      setCodes([]);
-      setSeed('');
+      if (owner) {
+        await refresh();
+        setNotice('auth.testRegistered');
+      } else {
+        setEnrolledHere(true);
+        setNotice('auth.testNew');
+        setMode('passkey');
+        setState({ state: 'anonymous' });
+        setCodes([]);
+        setSeed('');
+      }
     } else {
       await refresh();
-      await finishLogin();
+      if (keyID) {
+        setNotice('auth.passkeyVerified');
+      } else {
+        await finishLogin();
+      }
     }
   }
   async function submit(event: FormEvent) {
@@ -374,10 +383,35 @@ export function AuthPage() {
       ) : owner ? (
         <>
           <div className="owner-security-grid">
-            <div className={styles.panel}>
+            <section className={styles.panel}>
+              <h2>
+                <Label name="auth.recoveryReadiness" />
+              </h2>
               <p className={styles.help}>
                 <Label name="auth.backupHelp" />
               </p>
+              {factors && (
+                <ul className={styles.checklist}>
+                  <li>
+                    <a href="#owner-passkeys">
+                      {t(
+                        keys.filter((key) => key.tested_at).length >= 2
+                          ? 'auth.backupCheckReady'
+                          : 'auth.backupCheckNeeded',
+                      )}
+                    </a>
+                  </li>
+                  <li>
+                    <a href="#offline-recovery-codes">
+                      {t(
+                        factors.recovery_codes_remaining > 0
+                          ? 'auth.codesCheckStore'
+                          : 'auth.codesCheckNeeded',
+                      )}
+                    </a>
+                  </li>
+                </ul>
+              )}
               <div className={styles.actions}>
                 <Button disabled={busy} onClick={() => run(() => passkey())}>
                   <Label name="auth.reauth" />
@@ -394,8 +428,13 @@ export function AuthPage() {
                   <Label name="auth.passwordOption" />
                 </Button>
               </div>
-            </div>
-            <section className={styles.panel} data-config-path="security.passkeys">
+            </section>
+            <section
+              id="owner-passkeys"
+              className={styles.panel}
+              data-config-path="security.passkeys"
+              tabIndex={-1}
+            >
               <h2>
                 <Label name="auth.keys" />
               </h2>
@@ -429,6 +468,13 @@ export function AuthPage() {
                         )}
                       </p>
                       <div className={styles.actions}>
+                        <Button
+                          disabled={busy}
+                          aria-label={t('auth.testPasskeyName', { name: key.label })}
+                          onClick={() => run(() => passkey(false, key.id))}
+                        >
+                          <Label name="auth.testPasskey" />
+                        </Button>
                         <Button type="submit" disabled={busy}>
                           <Label name="auth.rename" />
                         </Button>
@@ -559,12 +605,17 @@ export function AuthPage() {
                 </Button>
               )}
             </section>
-            <section className={styles.panel}>
+            <section id="offline-recovery-codes" className={styles.panel} tabIndex={-1}>
               <h2>
                 <Label name="auth.codes" />
               </h2>
               <p className={styles.help}>
                 <Label name="auth.codesHelp" />
+              </p>
+              <p className={styles.help}>
+                <Label
+                  name={factors?.totp_enabled ? 'auth.codesWithPassword' : 'auth.codesEnrollment'}
+                />
               </p>
               <p>{t('auth.remaining', { n: factors?.recovery_codes_remaining || 0 })}</p>
               <Button

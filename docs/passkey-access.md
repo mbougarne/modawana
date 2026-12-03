@@ -64,6 +64,37 @@ Record the OS/browser/provider combination actually tested. Simulated WebAuthn
 checks supplement these tests; they do not prove real phone or hardware behavior.
 Owner recovery is separate from anonymous readers' browser-scoped lesson progress.
 
+### Physical-device recovery drill
+
+Use an isolated HTTPS test installation on the intended origin and authenticator
+setup. Keep a working daily credential and local operator access through the drill.
+Use test credentials and generate codes for this installation.
+
+1. From a computer or browser profile without the daily passkey, use the browser's
+   phone option. Approve on the phone and confirm the Security page opens.
+2. Under **Security → Your passkeys**, register a physical security key separately
+   from the daily passkey. If it is the only replacement, verify the app blocks
+   revoking the daily key while the replacement is untested. Select **Test passkey**
+   for the physical key, complete its
+   user-verification prompt, and verify that the selected row is tested. Sign out
+   and sign back in using the physical key without the daily credential available.
+   Verify that revoking the old credential now ends its access on the test site.
+3. With the daily and backup methods unavailable in a fresh browser, redeem one
+   offline code. Verify the same code is rejected from another fresh browser.
+   In passkey-only mode, verify owner APIs stay closed until a replacement has
+   been enrolled and used to sign in. If password + TOTP is enabled, verify the
+   password is required before a recovery code can replace the second factor.
+
+Record one row per combination in the installation's release evidence. Include
+the exact release and date and keep credentials, grants, and codes out of the
+record. Mark unavailable or unexercised combinations **Unverified**.
+
+| Scenario | Computer OS and browser versions | Phone OS and provider, or key model and connection | Result before a physical run |
+| --- | --- | --- | --- |
+| Phone-assisted sign-in | Record the actual versions | Record the actual phone OS and passkey provider | Unverified |
+| Physical key enrollment and sign-in | Record the actual versions | Record the key model and connection | Unverified |
+| Offline code and tested replacement | Record the actual versions | Record the replacement method and recovery mode | Unverified |
+
 ## Primary sources
 
 Checked 2026-10-23. Platform support comes from these sources; the application

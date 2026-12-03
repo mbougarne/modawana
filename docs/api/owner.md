@@ -14,6 +14,8 @@ No physical path, private key, cookie token or encrypted seed is returned.
 | POST /auth/grant | `{grant,email}` → `{state:"enrollment",csrf}` and rotated restricted cookie | Anonymous flow + CSRF; local one-use grant |
 | POST /auth/passkeys/login/options | `{}` → `{publicKey:…}` | Anonymous flow + CSRF |
 | POST /auth/passkeys/login/verify | Browser assertion JSON → `{state:"owner",csrf}` | Matching one-use challenge; sets rotated owner cookie |
+| POST /auth/passkeys/test/options | `{passkey_id}` → `{publicKey:…}` limited to that passkey | Active owner session plus anonymous flow and flow CSRF |
+| POST /auth/passkeys/test/verify | Browser assertion JSON → `{state:"owner",csrf}` | Same active owner session and matching one-use test challenge; records the selected passkey's successful sign-in and rotates the owner cookie |
 | POST /auth/passkeys/register/options | `{}` → `{publicKey:…}` | Bootstrap/recovery flow, or fresh owner plus anonymous flow |
 | POST /auth/passkeys/register/verify | Browser attestation JSON; `X-Passkey-Label` is encodeURIComponent(name) → `{state:"sign_in_to_test"}` | Same bound flow, fresh owner again for managed addition; no owner session from registration |
 | POST /session | `{email,password}` → `{state:"password",csrf}` | Anonymous flow + CSRF; no full cookie |

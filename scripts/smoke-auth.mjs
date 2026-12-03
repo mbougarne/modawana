@@ -456,17 +456,37 @@ try {
         automaticPresenceSimulation: true,
       },
     });
-    await page
-      .getByLabel(t('auth.keyLabel'), { exact: true })
-      .last()
-      .fill(locale === 'ar' ? 'مفتاح احتياطي' : 'Backup');
+    const backupName = locale === 'ar' ? 'مفتاح احتياطي' : 'Backup';
+    await page.getByLabel(t('auth.keyLabel'), { exact: true }).last().fill(backupName);
     await page.getByTestId('add-passkey').click();
-    await login();
+    await page.getByRole('link', { name: t('auth.backupCheckNeeded'), exact: true }).waitFor();
+    const testBackup = page.getByRole('button', {
+      name: t('auth.testPasskeyName', { name: backupName }),
+      exact: true,
+    });
+    await testBackup.waitFor();
+    const beforeTest = (await (await context.request.get(origin + '/api/v1/session')).json())
+      .session;
+    const pending = (
+      await (await context.request.get(origin + '/api/v1/security/passkeys')).json()
+    ).find((key) => key.label === backupName);
+    assert.equal(pending.tested_at, null);
+    await testBackup.click();
+    await page.getByText(t('auth.passkeyVerified'), { exact: true }).waitFor();
+    await page.getByRole('link', { name: t('auth.backupCheckReady'), exact: true }).waitFor();
+    const tested = (
+      await (await context.request.get(origin + '/api/v1/security/passkeys')).json()
+    ).find((key) => key.id === pending.id);
+    assert.ok(tested.tested_at);
+    const afterTest = (await (await context.request.get(origin + '/api/v1/session')).json())
+      .session;
+    assert.notEqual(afterTest.id, beforeTest.id);
     await button('auth.generate').click();
     await page.getByTestId('recovery-codes').waitFor();
     const codes = await page.getByTestId('recovery-codes').locator('li').allTextContents();
     assert.equal(codes.length, 10);
     await button('auth.hideCodes').click();
+    await page.getByRole('link', { name: t('auth.codesCheckStore'), exact: true }).waitFor();
     await page
       .getByTestId('security-events')
       .getByText(t('securityEvent.recovery_codes_regenerated'), { exact: false })
@@ -480,6 +500,23 @@ try {
     await button('auth.recoveryOption').click();
     await page.getByLabel(t('auth.recoveryCode'), { exact: true }).fill(codes[0]);
     await button('auth.continue').click();
+    await page.getByLabel(t('auth.keyLabel'), { exact: true }).waitFor();
+    const replay = await browser.newContext({ ignoreHTTPSErrors: true });
+    try {
+      const started = await replay.request.post(origin + '/api/v1/auth/start', {
+        data: {},
+        headers: { Origin: origin, 'X-Blog-Request': '1' },
+      });
+      assert.equal(started.status(), 200);
+      const { csrf } = await started.json();
+      const reused = await replay.request.post(origin + '/api/v1/session/recovery', {
+        data: { code: codes[0] },
+        headers: { Origin: origin, 'X-CSRF-Token': csrf },
+      });
+      assert.equal(reused.status(), 401);
+    } finally {
+      await replay.close();
+    }
     await replacement();
     await page.getByLabel(t('auth.keyLabel'), { exact: true }).fill('Recovered');
     await button('auth.enroll').click();
