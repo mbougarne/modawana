@@ -201,6 +201,8 @@ export async function smokeOAuth({ context, page, origin, root, locale, t }) {
     });
     assert.equal(revoke.status(), 200);
     assert.equal((await denied(second)).status(), 401);
+    await page.goto(ownerSecurity);
+    await connection.getByText(t('oauth.none'), { exact: true }).waitFor();
   } finally {
     await page.unroute(callback + '**');
   }

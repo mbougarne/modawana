@@ -232,6 +232,11 @@ export async function smokePublisher({ context, origin, root, locale, t, cert, d
     await tokenRow.getByRole('button', { name: t('publisher.revoke'), exact: true }).click();
     await tokenRow.waitFor({ state: 'detached' });
     await cli(['get', '--key', key, '--locale', locale], 1);
+    const draftOnlyRow = page.getByRole('listitem').filter({
+      has: page.getByRole('heading', { name: 'Draft-only runner', exact: true }),
+    });
+    await draftOnlyRow.getByRole('button', { name: t('publisher.revoke'), exact: true }).click();
+    await draftOnlyRow.waitFor({ state: 'detached' });
     console.log(
       `${locale}: scoped token UI, Go CLI media/draft replay, explicit publication, revoked-token denial and durable blocked Notion delivery passed.`,
     );
