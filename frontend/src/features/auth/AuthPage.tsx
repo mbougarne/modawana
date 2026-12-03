@@ -5,8 +5,9 @@ import { ownerReturnTarget } from './navigation';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
 import { siteBrand } from '../../pages/admin/settings/siteBrand';
 import { ValidationIssues } from '../configuration/ValidationIssues';
-import { OAuthConnections } from './OAuthConnections';
+import { OAuthConnections, type OAuthConnection } from './OAuthConnections';
 import { PublisherTokens } from './PublisherTokens';
+import type { PublisherToken } from './PublishingAccess';
 import { StaffManagement } from './StaffManagement';
 import { RecoveryChecklist } from './RecoveryChecklist';
 import { OwnerWorkspace, OwnerPageHeading } from '../owner/OwnerWorkspace';
@@ -67,12 +68,22 @@ export function AuthPage() {
   const owner = state.state === 'owner';
   const adminRoot = useLocation().pathname.replace(/\/$/, '') === `/${locale}/admin`;
   const landing = useResource<DashboardState>(owner && adminRoot ? dashboardURL : undefined);
+  const publishingTokens = useResource<PublisherToken[]>(
+    owner ? `/api/v1/security/publisher-tokens?locale=${locale}` : undefined,
+  );
+  const oauthConnections = useResource<OAuthConnection[]>(
+    owner ? `/api/v1/security/oauth?locale=${locale}` : undefined,
+  );
   const home = ownerStartScreen(landing.data);
   useEffect(() => {
     if (adminRoot && landing.data && home !== 'security') {
       navigate(`/${locale}/admin/${home}`, { replace: true });
     }
   }, [adminRoot, home, landing.data, locale, navigate]);
+  function refreshPublishingAccess() {
+    publishingTokens.retry();
+    oauthConnections.retry();
+  }
   function error(e: unknown) {
     setIssues(e instanceof AuthError ? e.fields : []);
     if (e instanceof AuthError) {
@@ -681,9 +692,17 @@ export function AuthPage() {
                 <Label name="auth.revokeAll" />
               </Button>
             </section>
-            <PublisherTokens csrf={state.csrf!} />
+            <PublisherTokens
+              csrf={state.csrf!}
+              resource={publishingTokens}
+              onChange={refreshPublishingAccess}
+            />
             <StaffManagement onSession={setState} />
-            <OAuthConnections csrf={state.csrf!} />
+            <OAuthConnections
+              csrf={state.csrf!}
+              resource={oauthConnections}
+              onChange={refreshPublishingAccess}
+            />
             <section className={styles.panel}>
               <h2>
                 <Label name="auth.events" />

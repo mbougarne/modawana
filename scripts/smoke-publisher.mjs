@@ -20,24 +20,36 @@ export async function smokePublisher({ context, origin, root, locale, t, cert, d
   assert.ok(created.ok(), await created.text());
   try {
     await page.goto(origin + `/${locale}/admin/security`);
-    await page.getByRole('button', { name: t('auth.reauth'), exact: true }).click();
     await page.getByRole('heading', { name: t('publisher.title'), exact: true }).waitFor();
-    await page.getByLabel(t('publisher.label'), { exact: true }).fill('Scoped test runner');
-    await page.getByLabel(t('publisher.collections'), { exact: true }).fill(collection);
-    for (const scope of ['media', 'quiz', 'publish']) {
-      await page.getByLabel(t('publisher.' + scope), { exact: true }).check();
-    }
-    await page.getByRole('button', { name: t('publisher.create'), exact: true }).click();
-    const secretField = page.getByLabel(t('publisher.secret'), { exact: true });
-    await secretField.waitFor();
-    const token = await secretField.inputValue();
-    assert.match(token, /^[A-Za-z0-9_-]{43}$/);
-    await page.getByRole('button', { name: t('publisher.dismiss'), exact: true }).click();
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.screenshot({
-      path: resolve(root, `frontend/test-results/publisher-${locale}.png`),
-      fullPage: true,
+    const tokenName = page.getByLabel(t('publisher.label'), { exact: true });
+    const picker = page.getByRole('combobox', { name: t('publisher.collections'), exact: true });
+    const choices = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === '/api/v1/owner/references' &&
+        url.searchParams.get('q') === 'Publishing test'
+      );
     });
+    await picker.fill('Publishing test');
+    const named = await choices;
+    assert.equal(named.status(), 200);
+    assert.ok(
+      (await named.json()).items.some(
+        (item) => item.key === collection && item.title === 'Publishing test',
+      ),
+    );
+    await page.getByRole('option').filter({ hasText: collection }).click();
+    const secretField = page.getByLabel(t('publisher.secret'), { exact: true });
+    async function createToken(label) {
+      await tokenName.fill(label);
+      await page.getByRole('button', { name: t('publisher.create'), exact: true }).click();
+      await secretField.waitFor();
+      const token = await secretField.inputValue();
+      assert.match(token, /^[A-Za-z0-9_-]{43}$/);
+      await page.getByRole('button', { name: t('publisher.dismiss'), exact: true }).click();
+      return token;
+    }
+    let token = await createToken('Draft-only runner');
     const env = {
       ...process.env,
       BLOG_URL: origin,
@@ -63,6 +75,69 @@ export async function smokePublisher({ context, origin, root, locale, t, cert, d
       );
       return expected ? { stdout, stderr } : JSON.parse(stdout);
     }
+    const privateKey = 'cli-draft-only-' + locale;
+    const privateFile = resolve(data, 'cli-draft-only.json');
+    await writeFile(
+      privateFile,
+      JSON.stringify({
+        expected_version: 0,
+        kind: 'lesson',
+        source_locale: locale,
+        collection_key: collection,
+        position: 3,
+        slug: privateKey,
+        title: 'CLI draft-only lesson',
+        markdown: 'A private lesson draft.',
+      }),
+      { mode: 0o600 },
+    );
+    const privateArgs = [
+      'draft',
+      '--key',
+      privateKey,
+      '--locale',
+      locale,
+      '--input',
+      privateFile,
+      '--idempotency',
+      'private-one',
+    ];
+    const privateDraft = await cli(privateArgs);
+    assert.deepEqual(await cli(privateArgs), privateDraft);
+    const deniedPublish = await cli(
+      [
+        'publish',
+        '--key',
+        privateKey,
+        '--locale',
+        locale,
+        '--revision',
+        privateDraft.revision_id,
+        '--expected-version',
+        String(privateDraft.version),
+        '--idempotency',
+        'private-publish',
+      ],
+      1,
+    );
+    assert.match(deniedPublish.stderr, /403|forbidden/i);
+    assert.equal(
+      (
+        await context.request.get(origin + `/api/v1/public/content/${locale}/${privateKey}`)
+      ).status(),
+      404,
+    );
+
+    for (const scope of ['media', 'quiz', 'publish']) {
+      await page.getByLabel(t('publisher.' + scope), { exact: true }).check();
+    }
+    token = await createToken('Scoped test runner');
+    env.BLOG_PUBLISHER_TOKEN = token;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({
+      path: resolve(root, `frontend/test-results/publisher-${locale}.png`),
+      fullPage: true,
+    });
     const file = resolve(root, 'backend/internal/media/testdata/clip.mp4');
     const mediaArgs = [
       'upload',
@@ -146,6 +221,32 @@ export async function smokePublisher({ context, origin, root, locale, t, cert, d
       await readFile(resolve(stateDir, 'delivery-' + locale + '-' + locale + '.json')),
     );
     assert.equal(again.blog.id, first.blog.id);
+    const delivery = JSON.parse(await readFile(deliveryFile, 'utf8'));
+    await writeFile(
+      resolve(stateDir, 'generation-' + delivery.key + '.json'),
+      JSON.stringify({ config_hash: '', attempts: 1, manifest: delivery }),
+      { mode: 0o600 },
+    );
+    const resumeArgs = [
+      'resume',
+      '--state-dir',
+      stateDir,
+      '--key',
+      delivery.key,
+      '--locale',
+      locale,
+    ];
+    const wrong = await cli([...resumeArgs, '--revision', 'another-source'], 1);
+    assert.match(wrong.stderr, /saved lesson does not match/);
+    const resumed = await cli([...resumeArgs, '--revision', delivery.source_revision], 1);
+    assert.equal(JSON.parse(resumed.stdout).blog.id, first.blog.id);
+    // Simulate a lost Notion response in the isolated test runner's checkpoint.
+    again.notion = { state: 'uncertain', error: 'private fixture detail' };
+    await writeFile(
+      resolve(stateDir, delivery.key + '-' + locale + '.json'),
+      JSON.stringify(again),
+      { mode: 0o600 },
+    );
     const denied = await context.request.post(
       origin + '/api/v1/publisher/content/' + key + '/' + locale + '/quiz-review',
       { headers: { Authorization: 'Bearer ' + token }, data: {} },
@@ -157,8 +258,50 @@ export async function smokePublisher({ context, origin, root, locale, t, cert, d
     await tokenRow.getByRole('button', { name: t('publisher.revoke'), exact: true }).click();
     await tokenRow.waitFor({ state: 'detached' });
     await cli(['get', '--key', key, '--locale', locale], 1);
+    const draftOnlyRow = page.getByRole('listitem').filter({
+      has: page.getByRole('heading', { name: 'Draft-only runner', exact: true }),
+    });
+    await draftOnlyRow.getByRole('button', { name: t('publisher.revoke'), exact: true }).click();
+    await draftOnlyRow.waitFor({ state: 'detached' });
+    const endpoint = origin + '/api/v1/lesson-deliveries';
+    const anonymous = await context.browser().newContext({ ignoreHTTPSErrors: true });
+    try {
+      assert.equal((await anonymous.request.get(endpoint)).status(), 401);
+    } finally {
+      await anonymous.close();
+    }
+    assert.equal((await context.request.get(endpoint + '?cursor=..')).status(), 422);
+    const receipts = await context.request.get(endpoint);
+    assert.ok(receipts.ok(), await receipts.text());
+    assert.match(receipts.headers()['cache-control'], /no-store/);
+    assert.ok(!(await receipts.text()).includes(again.notion.error));
+    const [receipt] = (await receipts.json()).items;
+    assert.equal(receipt.blog.id, first.blog.id);
+    assert.equal(receipt.notion.status, 'uncertain');
+    assert.equal(receipt.recovery, 'reconcile');
+    assert.equal(receipt.source_revision, delivery.source_revision);
+    await page.goto(origin + `/${locale}/admin/plugins`);
+    await page.getByRole('link', { name: t('lessonDelivery.title'), exact: true }).click();
+    await page.getByRole('heading', { name: t('lessonDelivery.title'), exact: true }).waitFor();
+    await page.getByText(t('lessonDelivery.outcome.draft_saved'), { exact: true }).waitFor();
+    await page.getByText(t('lessonDelivery.status.uncertain'), { exact: true }).waitFor();
+    await page.getByText(t('lessonDelivery.review.owner'), { exact: true }).waitFor();
+    await page.getByText(delivery.source_revision, { exact: true }).waitFor();
+    await page
+      .getByText(
+        `publisher resume --state-dir "$BLOG_LESSON_STATE_DIR" --key ${delivery.key} --locale ${locale} --revision ${delivery.source_revision}`,
+        { exact: true },
+      )
+      .waitFor();
+    assert.equal(await page.getByText(again.notion.error, { exact: true }).count(), 0);
+    await page.reload();
+    await page.getByText(t('lessonDelivery.status.uncertain'), { exact: true }).waitFor();
+    await page.screenshot({
+      path: resolve(root, `frontend/test-results/lesson-deliveries-${locale}.png`),
+      fullPage: true,
+    });
     console.log(
-      `${locale}: scoped token UI, Go CLI media/draft replay, explicit publication, revoked-token denial and durable blocked Notion delivery passed.`,
+      `${locale}: scoped tokens, CLI publication and replay, and owner-only lesson receipts passed.`,
     );
   } finally {
     await page.close();

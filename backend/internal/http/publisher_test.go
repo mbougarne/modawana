@@ -68,7 +68,8 @@ func testPublisherIsolation(t *testing.T, mcp string) {
 	}
 	database.Exec("INSERT INTO api_token_collections VALUES(?,?)", token, c.ID)
 
-	if mcp == "oauth" {
+	isOAuth := mcp == "oauth"
+	if isOAuth {
 		mcp = "2025-11-25"
 		raw = base64.RawURLEncoding.EncodeToString(bytes.Repeat([]byte{1}, 32))
 		h = sha256.Sum256([]byte(raw))
@@ -101,6 +102,32 @@ func testPublisherIsolation(t *testing.T, mcp string) {
 			t.Fatal(e)
 		}
 		list := `{"jsonrpc":"2.0","id":1,"method":"tools/list"}`
+		access := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_publishing_access","arguments":{"locale":"fr"}}}`
+		credentialKind := "publisher_token"
+		if isOAuth {
+			credentialKind = "oauth_grant"
+		}
+		var toolResponse struct {
+			Result struct {
+				Content []struct{ Text string }
+			}
+		}
+		w := probe(access, nil)
+		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &toolResponse) != nil || len(toolResponse.Result.Content) != 1 {
+			t.Fatal("publishing access tool did not return a result", w.Code)
+		}
+		var summary struct {
+			Status int
+			Data   auth.PublishingCredentialAccess
+		}
+		if json.Unmarshal([]byte(toolResponse.Result.Content[0].Text), &summary) != nil || summary.Status != 200 ||
+			summary.Data.Credential != credentialKind || len(summary.Data.Destinations) != 1 ||
+			summary.Data.Destinations[0] != (auth.PublishingCollection{Key: "allowed", Title: "Allowed", Locale: "en"}) || summary.Data.AllowArticles {
+			t.Fatal("publishing access tool did not show the scoped collection", summary)
+		}
+		if w := probe(strings.Replace(access, `"fr"`, `"invalid"`, 1), nil); w.Code != 400 {
+			t.Fatal("publishing access tool accepted an invalid locale", w.Code)
+		}
 		call := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"echo_tool","arguments":{"value":"sample"}}}`
 		if w := probe(list, nil); w.Code != 200 || strings.Contains(w.Body.String(), "echo_tool") {
 			t.Fatal("unscoped discovery", w.Code, w.Body.String())

@@ -54,16 +54,34 @@ type usageReservation struct {
 }
 
 func readPrivateJSON(path string, out any) error {
-	info, e := os.Lstat(path)
+	root, e := os.OpenRoot(filepath.Dir(path))
+	if e != nil {
+		return e
+	}
+	defer root.Close()
+	return readRunnerJSON(root, filepath.Base(path), out)
+}
+
+func readRunnerJSON(root *os.Root, name string, out any) error {
+	info, e := root.Lstat(name)
 	if e != nil {
 		return e
 	}
 	if !info.Mode().IsRegular() || info.Mode()&0077 != 0 || info.Size() > 2<<20 {
 		return errors.New("runner file must be private, regular and at most 2 MiB")
 	}
-	b, e := os.ReadFile(path)
+	f, e := root.Open(name)
 	if e != nil {
 		return errors.New("cannot read runner file")
+	}
+	defer f.Close()
+	opened, e := f.Stat()
+	if e != nil || !os.SameFile(info, opened) {
+		return errors.New("runner file changed while opening")
+	}
+	b, e := io.ReadAll(io.LimitReader(f, (2<<20)+1))
+	if e != nil || len(b) > 2<<20 {
+		return errors.New("cannot read bounded runner file")
 	}
 	d := json.NewDecoder(bytes.NewReader(b))
 	d.DisallowUnknownFields()

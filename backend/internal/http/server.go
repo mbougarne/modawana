@@ -259,6 +259,7 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, nonce string) {
 	}
 	if private && pageLocale(parts[0]) &&
 		((len(parts) == 5 && parts[2] == "plugins" && parts[3] == "local") ||
+			(len(parts) == 4 && parts[2] == "plugins" && parts[3] == "lesson-deliveries") ||
 			(len(parts) == 6 && parts[2] == "plugins" && parts[3] == "local" && parts[5] == "workspace") ||
 			(len(parts) == 7 && parts[2] == "plugins" && parts[3] == "catalog")) {
 		locale, status = parts[0], 200

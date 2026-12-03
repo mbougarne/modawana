@@ -4,11 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"github.com/mbougarne/modawana/backend/internal/db"
 	"net/http"
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/mbougarne/modawana/backend/internal/db"
 )
 
 const pluginToolsScope = "plugin_tools"
@@ -21,17 +22,16 @@ type TokenInput struct {
 	Days          int      `json:"days"`
 }
 type PublisherToken struct {
-	ID            string   `json:"id"`
-	OAuthHash     string   `json:"-"`
-	PluginTools   bool     `json:"-"`
-	Owner         string   `json:"-"`
-	Label         string   `json:"label"`
-	Expires       string   `json:"expires_at"`
-	LastUsed      *string  `json:"last_used_at"`
-	Scopes        []string `json:"scopes"`
-	Collections   []string `json:"collections"`
-	AllowArticles bool     `json:"allow_articles"`
-	Secret        string   `json:"secret,omitempty"`
+	PublishingAccess
+	ID          string  `json:"id"`
+	OAuthHash   string  `json:"-"`
+	PluginTools bool    `json:"-"`
+	Owner       string  `json:"-"`
+	Label       string  `json:"label"`
+	Expires     string  `json:"expires_at"`
+	LastUsed    *string `json:"last_used_at"`
+	Secret      string  `json:"secret,omitempty"`
+	Connections int     `json:"active_connections"`
 }
 
 func (s *Service) CreatePublisherToken(ctx context.Context, session Session, in TokenInput) (PublisherToken, error) {
@@ -99,7 +99,7 @@ func (s *Service) CreatePublisherToken(ctx context.Context, session Session, in 
 		}
 		seenCollections[key] = true
 		var id string
-		if e = tx.QueryRowContext(ctx, "SELECT id FROM collections WHERE key=?", key).Scan(&id); e != nil {
+		if e = tx.QueryRowContext(ctx, "SELECT id FROM collections WHERE key=? AND removed=0", key).Scan(&id); e != nil {
 			if errors.Is(e, sql.ErrNoRows) {
 				return out, tokenField("security.token_collections", "token_collection")
 			}
@@ -109,6 +109,11 @@ func (s *Service) CreatePublisherToken(ctx context.Context, session Session, in 
 			return out, ErrForbidden
 		}
 	}
+	access, e := readPublishingAccess(ctx, tx, out.ID, "en", out.AllowArticles)
+	if e != nil {
+		return out, e
+	}
+	out.Destinations = access.Destinations
 	if e = s.audit(ctx, tx, "publisher_token_created", ""); e != nil {
 		return out, e
 	}
@@ -155,7 +160,7 @@ func (s *Service) PublisherCheck(ctx context.Context, tx *sql.Tx, t PublisherTok
 				return ErrForbidden
 			}
 		} else {
-			e = tx.QueryRowContext(ctx, `SELECT count(*) FROM api_token_collections a JOIN collections c ON c.id=a.collection_id WHERE a.token_id=? AND c.key=?`, t.ID, collection).Scan(&n)
+			e = tx.QueryRowContext(ctx, `SELECT count(*) FROM api_token_collections a JOIN collections c ON c.id=a.collection_id WHERE a.token_id=? AND c.key=? AND c.removed=0`, t.ID, collection).Scan(&n)
 			if e != nil {
 				return e
 			}
@@ -210,57 +215,12 @@ func (s *Service) publisherSecurity(w http.ResponseWriter, r *http.Request, sess
 		return true
 	}
 	if r.Method == "GET" {
-		rows, e := s.DB.QueryContext(r.Context(), "SELECT id,label,expires_at,last_used_at,allow_articles FROM api_tokens WHERE owner_id=? AND revoked_at IS NULL AND expires_at>? ORDER BY created_at DESC LIMIT 50", session.Owner, s.now())
+		out, e := s.listPublishingTokens(r.Context(), session.Owner, r.URL.Query().Get("locale"))
 		if e != nil {
 			fail(w, e)
-			return true
+		} else {
+			jsonOut(w, 200, out)
 		}
-		out := []PublisherToken{}
-		for rows.Next() {
-			var t PublisherToken
-			if e = rows.Scan(&t.ID, &t.Label, &t.Expires, &t.LastUsed, &t.AllowArticles); e != nil {
-				rows.Close()
-				fail(w, e)
-				return true
-			}
-			t.Scopes = []string{}
-			t.Collections = []string{}
-			out = append(out, t)
-		}
-		e = rows.Err()
-		rows.Close()
-		if e != nil {
-			fail(w, e)
-			return true
-		}
-		for i := range out {
-			for _, part := range []struct {
-				query string
-				dest  *[]string
-			}{{"SELECT scope FROM api_token_scopes WHERE token_id=? ORDER BY scope", &out[i].Scopes}, {"SELECT c.key FROM api_token_collections t JOIN collections c ON c.id=t.collection_id WHERE t.token_id=? ORDER BY c.key", &out[i].Collections}} {
-				rr, e := s.DB.QueryContext(r.Context(), part.query, out[i].ID)
-				if e != nil {
-					fail(w, e)
-					return true
-				}
-				for rr.Next() {
-					var v string
-					if e = rr.Scan(&v); e != nil {
-						break
-					}
-					*part.dest = append(*part.dest, v)
-				}
-				if e == nil {
-					e = rr.Err()
-				}
-				rr.Close()
-				if e != nil {
-					fail(w, e)
-					return true
-				}
-			}
-		}
-		jsonOut(w, 200, out)
 		return true
 	}
 	if r.Method == "DELETE" || r.Method == "PATCH" {
@@ -306,7 +266,10 @@ func (s *Service) publisherSecurity(w http.ResponseWriter, r *http.Request, sess
 			return true
 		}
 		if r.Method == "DELETE" {
-			e = s.audit(r.Context(), tx, "publisher_token_revoked", w.Header().Get("X-Request-ID"))
+			_, e = tx.ExecContext(r.Context(), "UPDATE oauth_grants SET revoked=1 WHERE token_id=?", in.ID)
+			if e == nil {
+				e = s.audit(r.Context(), tx, "publisher_token_revoked", w.Header().Get("X-Request-ID"))
+			}
 		}
 		if e == nil {
 			e = tx.Commit()

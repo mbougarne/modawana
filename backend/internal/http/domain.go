@@ -53,6 +53,7 @@ type Domain struct {
 	Maintenance func() bool
 
 	PluginCatalogRoot string
+	LessonStateDir    string
 
 	builtinOnce sync.Once
 }
@@ -141,6 +142,10 @@ func domainError(w http.ResponseWriter, e error) {
 	}
 }
 func (d *Domain) Handle(w http.ResponseWriter, r *http.Request) bool {
+	if r.URL.Path == "/api/v1/lesson-deliveries" {
+		d.lessonDeliveries(w, r)
+		return true
+	}
 	if d.PayPal != nil && d.paypalRoutes(w, r) {
 		return true
 	}

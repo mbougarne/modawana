@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/textproto"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -170,7 +171,7 @@ func (d *Domain) mcpRoutes(w http.ResponseWriter, r *http.Request) bool {
 		}
 		result = map[string]any{"protocolVersion": version, "capabilities": capabilities, "serverInfo": info}
 	case "server/discover":
-		result = map[string]any{"supportedVersions": supported, "capabilities": capabilities, "instructions": "Save drafts first. Reuse exact idempotency keys on retry. Never automatically increase expected versions. Publication requires an authorized exact saved revision. Quiz and translation reviews remain owner-only."}
+		result = map[string]any{"supportedVersions": supported, "capabilities": capabilities, "instructions": "Call get_publishing_access to see permitted destinations and scopes. Save drafts first. Reuse exact idempotency keys on retry. Never automatically increase expected versions. Publication requires an authorized exact saved revision. Quiz and translation reviews remain owner-only."}
 	case "ping":
 		result = map[string]any{}
 	case "tools/list":
@@ -259,9 +260,8 @@ func (d *Domain) mcpCall(r *http.Request, name string, raw json.RawMessage, plug
 	return result, nil
 }
 
-// publisherTools is the built-in extension providing the four publisher MCP
-// tools. Each call re-dispatches to the publisher HTTP boundary, including
-// its transactional scope checks and idempotency ledger.
+// publisherTools describes access and dispatches publishing actions to the
+// existing HTTP boundary, including its transactional scope and replay checks.
 type publisherTools struct{ domain *Domain }
 
 func (publisherTools) Slug() string { return "publisher-mcp" }
@@ -290,12 +290,34 @@ func (p publisherTools) Register(r *extension.Registrar) error {
 		{Name: "save_draft", Description: "Create/update a draft through existing scoped services, including optional immutable quiz. Stop on conflict; never bump versions automatically.", Properties: save, Required: []string{"key", "locale", "idempotency_key", "draft"}, Idempotent: true, Call: call("save_draft")},
 		{Name: "publish_revision", Description: "Publish an explicitly authorized saved revision with publish scope. Translation/assessment review remains required. No plan/gate changes.", Properties: pub, Required: []string{"key", "locale", "idempotency_key", "publication"}, Idempotent: true, Call: call("publish_revision")},
 		{Name: "upload_media", Description: "Upload a base64 content attachment, maximum 8 MiB decoded. No remote URL fetching. Requires media scope; draft media stays private.", Properties: upload, Required: []string{"filename", "mime_type", "data_base64", "idempotency_key"}, Idempotent: true, Call: call("upload_media")},
+		{Name: "get_publishing_access", Description: "Read this credential's collection titles and keys, scopes, standalone article access, and effective expiry.", Properties: map[string]any{"locale": map[string]any{"type": "string", "enum": config.SupportedLocales()}}, ReadOnly: true, Idempotent: true, Call: p.domain.publisherAccessTool},
 	} {
 		if err := r.MCPTool(tool); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+func (d *Domain) publisherAccessTool(ctx context.Context, raw json.RawMessage) ([]byte, error) {
+	r, ok := ctx.Value(mcpRequestKey{}).(*http.Request)
+	var in struct {
+		Locale string `json:"locale"`
+	}
+	if !ok || !strictJSON(raw, &in) || (in.Locale != "" && !slices.Contains(config.SupportedLocales(), in.Locale)) {
+		return nil, io.ErrUnexpectedEOF
+	}
+	token, err := d.Auth.PublisherRequest(r)
+	if err != nil {
+		return publishingToolResult(http.StatusUnauthorized, map[string]string{"code": "unauthenticated"})
+	}
+	access, err := d.Auth.CurrentPublishingAccess(ctx, token, in.Locale)
+	if err != nil {
+		w := &mcpCapture{header: make(http.Header)}
+		domainError(w, err)
+		return publishingToolResult(w.status, json.RawMessage(w.Bytes()))
+	}
+	return publishingToolResult(http.StatusOK, access)
 }
 
 func (d *Domain) publisherToolCall(ctx context.Context, name string, raw json.RawMessage) ([]byte, error) {
@@ -366,8 +388,15 @@ func (d *Domain) publisherToolCall(ctx context.Context, name string, raw json.Ra
 	if json.Unmarshal(w.Bytes(), &payload) != nil {
 		payload = map[string]any{"error": map[string]string{"code": "request_failed"}}
 	}
-	encoded, _ := json.Marshal(map[string]any{"status": w.status, "data": payload})
-	return json.Marshal(map[string]any{"content": []any{map[string]string{"type": "text", "text": string(encoded)}}, "isError": w.status >= 400})
+	return publishingToolResult(w.status, payload)
+}
+
+func publishingToolResult(status int, payload any) ([]byte, error) {
+	encoded, err := json.Marshal(map[string]any{"status": status, "data": payload})
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(map[string]any{"content": []any{map[string]string{"type": "text", "text": string(encoded)}}, "isError": status >= 400})
 }
 
 func mcpDraftSchema() map[string]any {

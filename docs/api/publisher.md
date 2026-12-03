@@ -2,15 +2,19 @@
 
 [العربية](publisher.ar.md) · [API index](README.md) · [Delivery runner](../integrations/lesson-delivery.md)
 
-Owner Security creates named tokens with independent `draft`, `media`, `quiz` and
-`publish` capabilities. Select collection keys; articles outside collections need
-an explicit additional allowance. Creation requires a full owner authentication
-within five minutes, rechecked in the transaction. The UI defaults to draft-only,
-90-day expiry; the API accepts 1–365 days. At most 50 unexpired, unrevoked tokens
-are active. Only a SHA-256 hash is stored. Save the displayed secret in the runner's
-secret store; subsequent reads never return it. Rename or revoke from Security.
+In **Security → Publishing tokens**, find collections by title and select the
+destinations the tool needs. Standalone articles require a separate allowance.
+Choose the independent `draft`, `media`, `quiz` and `publish` permissions and a
+lifetime of 1–365 days. The defaults are draft-only and 90 days. The server
+rechecks recent owner authentication in the creation transaction. Up to 50
+unexpired, unrevoked tokens can be active. Save the displayed bearer secret in
+the runner's secret store. The server stores its SHA-256 hash and shows the
+secret once. The list shows the effective collections, permissions, expiry and
+connected OAuth apps. Revoking a token also revokes its dependent grants.
 
-`/api/v1/security/publisher-tokens`: GET lists metadata, POST accepts
+`/api/v1/security/publisher-tokens`: GET lists metadata, with an optional `locale`
+for collection titles. `collection_destinations` includes title, key and actual
+language where available. `active_connections` counts current OAuth grants. POST accepts
 `{label,scopes,collections,allow_articles,days}` and returns metadata plus `secret`
 once, PATCH accepts `{id,label}`, DELETE accepts `{id}`. These routes use the
 owner cookie and the normal Origin/CSRF boundary. Publisher credentials cannot

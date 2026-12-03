@@ -3,23 +3,18 @@ import { Button, Field, useI18n } from '@ui';
 import { call, requestErrorKey, type State } from './api';
 import { useResource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
+import { PublishingAccessDetails, type PublisherToken } from './PublishingAccess';
 import styles from './auth.module.css';
-
-interface Token {
-  id: string;
-  label: string;
-  scopes: string[];
-  collections: string[];
-  allow_articles: boolean;
-}
 
 export function OAuthPage() {
   const { t, locale } = useI18n();
   const id = new URLSearchParams(window.location.search).get('id') || '';
-  const request = useResource<{ redirect_uri: string }>(
+  const request = useResource<{ redirect_uri: string; maximum_expires_at: string }>(
     '/api/v1/security/oauth?id=' + encodeURIComponent(id),
   );
-  const tokens = useResource<Token[]>('/api/v1/security/publisher-tokens');
+  const tokens = useResource<PublisherToken[]>(
+    `/api/v1/security/publisher-tokens?locale=${locale}`,
+  );
   const [selected, setSelected] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -51,7 +46,7 @@ export function OAuthPage() {
     }
   }
   return (
-    <main className={styles.main}>
+    <main className={`${styles.main} ${styles.consent}`}>
       <h1>{t('oauth.title')}</h1>
       <p>{t('oauth.help')}</p>
       <a href={`/${locale}/admin/security`}>{t('publisher.title')}</a>
@@ -60,10 +55,15 @@ export function OAuthPage() {
       {error && <p role="alert">{t(error)}</p>}
       {request.data && tokens.data && (
         <section className={styles.panel}>
-          <p>
-            {t('oauth.destination')} <bdi>{request.data.redirect_uri}</bdi>
-          </p>
-          <Field label={t('oauth.permission')}>
+          <dl className={styles.accessDetails}>
+            <div>
+              <dt>{t('oauth.destination')}</dt>
+              <dd>
+                <bdi>{request.data.redirect_uri}</bdi>
+              </dd>
+            </div>
+          </dl>
+          <Field label={t('oauth.parentToken')}>
             <select
               value={selected}
               disabled={busy}
@@ -78,16 +78,14 @@ export function OAuthPage() {
             </select>
           </Field>
           {token && (
-            <>
-              <p>{token.scopes.map((scope) => t('publisher.' + scope)).join(' · ')}</p>
-              <p>
-                {t('publisher.articles')}: {t(token.allow_articles ? 'oauth.yes' : 'oauth.no')}
-              </p>
-              <p>
-                {t('publisher.collections')}:{' '}
-                <bdi>{token.collections.join(', ') || t('oauth.none')}</bdi>
-              </p>
-            </>
+            <PublishingAccessDetails
+              access={token}
+              expires={
+                token.expires_at < request.data.maximum_expires_at
+                  ? token.expires_at
+                  : request.data.maximum_expires_at
+              }
+            />
           )}
           <p>{t('oauth.revoke')}</p>
           <div className={styles.actions}>

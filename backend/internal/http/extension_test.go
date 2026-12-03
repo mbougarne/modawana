@@ -105,7 +105,7 @@ func TestMCPToolListAndDispatchAreRegistryDriven(t *testing.T) {
 	for _, definition := range d.mcpTools(false) {
 		names = append(names, definition.(map[string]any)["name"].(string))
 	}
-	if strings.Join(names, ",") != "get_draft,save_draft,publish_revision,upload_media" {
+	if strings.Join(names, ",") != "get_draft,save_draft,publish_revision,upload_media,get_publishing_access" {
 		t.Fatal("built-in tool list changed", names)
 	}
 	first := d.mcpTools(false)[0].(map[string]any)
@@ -118,7 +118,7 @@ func TestMCPToolListAndDispatchAreRegistryDriven(t *testing.T) {
 	if err := host.Install(echoTool{}); err != nil {
 		t.Fatal(err)
 	}
-	if got := len(d.mcpTools(false)); got != 5 {
+	if got := len(d.mcpTools(false)); got != 6 {
 		t.Fatal("registered tool not advertised", got)
 	}
 	r := httptest.NewRequest("POST", mcpPath, nil)
@@ -161,7 +161,7 @@ func TestEagerBuiltinInstallKeepsLazyPathsIdempotent(t *testing.T) {
 	if s.extensions() != host || d.extensions() != host {
 		t.Fatal("lazy paths replaced the shared host")
 	}
-	if got := len(d.mcpTools(false)); got != 4 {
+	if got := len(d.mcpTools(false)); got != 5 {
 		t.Fatal("built-in tools duplicated or missing", got)
 	}
 	if got := len(host.DispatchHook(context.Background(), extension.HookRenderedMeta, []byte(`{}`))); got != 1 {

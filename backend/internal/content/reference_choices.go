@@ -25,7 +25,18 @@ func (s *Service) ReferenceChoices(ctx context.Context, locale, kind, search, co
 	search = strings.TrimSpace(search)
 	query := `SELECT c.key,coalesce(l.title,''),c.kind,c.version FROM collections c LEFT JOIN collection_locales l ON l.collection_id=c.id AND l.locale=? WHERE c.kind=? AND instr(lower(c.key||' '||coalesce(l.title,'')),lower(?))>0 ORDER BY c.key LIMIT 6`
 	args := []any{locale, kind, search}
-	if kind == "lesson" || kind == "doc" {
+	if kind == "publishing_collection" {
+		if collection != "" {
+			return out, ErrInvalid
+		}
+		query = `WITH choices AS (
+			SELECT c.key,c.kind,c.version,coalesce(l.title,en.title,
+				(SELECT title FROM collection_locales WHERE collection_id=c.id ORDER BY locale LIMIT 1),c.key) AS title
+			FROM collections c LEFT JOIN collection_locales l ON l.collection_id=c.id AND l.locale=?
+			LEFT JOIN collection_locales en ON en.collection_id=c.id AND en.locale='en' WHERE c.removed=0
+		) SELECT key,title,kind,version FROM choices WHERE instr(lower(key||' '||title),lower(?))>0 ORDER BY key LIMIT 6`
+		args = []any{locale, search}
+	} else if kind == "lesson" || kind == "doc" {
 		query = `SELECT i.key,r.title,i.kind,v.version FROM content_items i JOIN content_versions v ON v.item_id=i.id JOIN revisions r ON r.id=v.draft_revision_id WHERE v.locale=? AND i.kind=? AND instr(lower(i.key||' '||r.title),lower(?))>0 AND (?='' OR EXISTS(SELECT 1 FROM collection_items m JOIN collections c ON c.id=m.collection_id WHERE m.item_id=i.id AND c.key=?)) ORDER BY i.key LIMIT 6`
 		args = append(args, collection, collection)
 	} else if kind == "page" || kind == "resource_content" {
@@ -69,14 +80,18 @@ func (s *Service) ReferenceChoices(ctx context.Context, locale, kind, search, co
 	} else if kind != "learning" && kind != "docs" {
 		return out, ErrInvalid
 	}
-	if len(exclude) > 0 && (kind == "learning_item" || kind == "docs_item" || kind == "site_candidate") {
+	if len(exclude) > 0 && (kind == "learning_item" || kind == "docs_item" || kind == "site_candidate" || kind == "publishing_collection") {
 		for _, key := range exclude {
 			if !keyPattern.MatchString(key) {
 				return out, ErrInvalid
 			}
 			args = append(args, key)
 		}
-		query = strings.Replace(query, "ORDER BY i.key", "AND i.key NOT IN ("+strings.TrimSuffix(strings.Repeat("?,", len(exclude)), ",")+") ORDER BY i.key", 1)
+		column := "i.key"
+		if kind == "publishing_collection" {
+			column = "key"
+		}
+		query = strings.Replace(query, "ORDER BY "+column, "AND "+column+" NOT IN ("+strings.TrimSuffix(strings.Repeat("?,", len(exclude)), ",")+") ORDER BY "+column, 1)
 	}
 	rows, err := s.DB.QueryContext(ctx, query, args...)
 	if err != nil {

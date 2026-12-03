@@ -133,7 +133,11 @@ export function Plugins({ csrf }: { csrf: string }) {
   });
   return (
     <>
-      <OwnerPageHeading title={t('owner.plugins')} description={t('workspace.pluginsHelp')} />
+      <OwnerPageHeading title={t('owner.plugins')} description={t('workspace.pluginsHelp')}>
+        <Link className="vb-btn vb-btn-secondary" to={`/${locale}/admin/plugins/lesson-deliveries`}>
+          {t('lessonDelivery.title')}
+        </Link>
+      </OwnerPageHeading>
       <ResourceState resource={resource} />
       {resource.data && (
         <PluginDirectory

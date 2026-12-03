@@ -144,6 +144,7 @@ try {
       BLOG_RP_ID: 'localhost',
       BLOG_WEBAUTHN_ORIGINS: origin,
       BLOG_DATA_ROOT: data,
+      BLOG_LESSON_STATE_DIR: resolve(data, 'delivery-state'),
       BLOG_FRONTEND_DIST: resolve(root, 'frontend/dist'),
       BLOG_LISTEN_ADDR: '127.0.0.1:18081',
       BLOG_AUTH_KEY_FILE: authKey,
@@ -167,6 +168,7 @@ try {
         const containerEnv = {
           ...env,
           BLOG_DATA_ROOT: '/var/lib/blog',
+          BLOG_LESSON_STATE_DIR: '/var/lib/blog/delivery-state',
           BLOG_FRONTEND_DIST: '/app/frontend',
           BLOG_LISTEN_ADDR: '0.0.0.0:18081',
           BLOG_AUTH_KEY_FILE: '/run/auth-key',
@@ -404,7 +406,7 @@ try {
       smokeOwner({ context, origin, root, locale, t }),
     );
     await stage(locale, 'learning', () => smokeLearning({ context, origin, root, locale, t }));
-    await stage(locale, 'oauth', () => smokeOAuth({ context, page, origin, locale, t }));
+    await stage(locale, 'oauth', () => smokeOAuth({ context, page, origin, root, locale, t }));
     await stage(locale, 'publisher', () =>
       smokePublisher({ context, origin, root, locale, t, cert, data }),
     );

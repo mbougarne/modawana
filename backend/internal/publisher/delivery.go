@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"time"
 
 	"github.com/mbougarne/modawana/backend/internal/content"
 	"github.com/mbougarne/modawana/backend/internal/locale"
@@ -24,11 +25,13 @@ type Delivery struct {
 	Draft          content.DraftInput `json:"draft"`
 }
 type Destination struct {
-	State   string `json:"state"`
-	ID      string `json:"id,omitempty"`
-	Version int64  `json:"version,omitempty"`
-	URL     string `json:"url,omitempty"`
-	Error   string `json:"error,omitempty"`
+	State          string `json:"state"`
+	ID             string `json:"id,omitempty"`
+	Version        int64  `json:"version,omitempty"`
+	URL            string `json:"url,omitempty"`
+	Error          string `json:"error,omitempty"`
+	ConfirmedAt    string `json:"confirmed_at,omitempty"`
+	ReviewRequired bool   `json:"review_required,omitempty"`
 }
 type DeliveryState struct {
 	Key            string      `json:"key"`
@@ -84,6 +87,10 @@ func saveDelivery(path string, state DeliveryState) error {
 	return dir.Sync()
 }
 func Deliver(ctx context.Context, client *Client, notion NotionDelivery, dir string, in Delivery) (DeliveryState, error) {
+	return deliver(ctx, client, notion, dir, in, false)
+}
+
+func deliver(ctx context.Context, client *Client, notion NotionDelivery, dir string, in Delivery, requireCheckpoint bool) (DeliveryState, error) {
 	var state DeliveryState
 	if !deliveryKey.MatchString(in.Key) || !sourceKey.MatchString(in.SourceRevision) || !pageID.MatchString(in.NotionParent) || !locale.Valid(in.Locale) || in.Draft.ExpectedVersion == nil {
 		return state, errors.New("invalid delivery manifest")
@@ -112,15 +119,15 @@ func Deliver(ctx context.Context, client *Client, notion NotionDelivery, dir str
 	defer os.Remove(lock)
 	path := filepath.Join(dir, in.Key+"-"+in.Locale+".json")
 	hash := fingerprint(in)
-	if info, e := os.Lstat(path); e == nil && (!info.Mode().IsRegular() || info.Mode()&0077 != 0) {
-		return state, errors.New("unsafe delivery state file")
-	}
-	b, e := os.ReadFile(path)
+	e = readPrivateJSON(path, &state)
 	if e == nil {
-		if json.Unmarshal(b, &state) != nil || state.RequestHash != hash || state.BlogOrigin != client.Base {
+		if !checkpointMatches(state, in, hash, client.Base) {
 			return state, errors.New("delivery manifest or destination changed; reconcile explicitly instead of overwriting a successful copy")
 		}
 	} else if os.IsNotExist(e) {
+		if requireCheckpoint {
+			return state, errors.New("delivery checkpoint missing; inspect both destinations before restoring runner state")
+		}
 		state = DeliveryState{Key: in.Key, SourceRevision: in.SourceRevision, RequestHash: hash, BlogOrigin: client.Base, NotionParent: in.NotionParent, Blog: Destination{State: "pending"}, Notion: Destination{State: "pending"}}
 	} else {
 		return state, e
@@ -136,14 +143,14 @@ func Deliver(ctx context.Context, client *Client, notion NotionDelivery, dir str
 		if state.Blog.ID == "" {
 			raw, err := client.Do(ctx, "PUT", endpoint, in.Draft, prefix+":draft")
 			if err != nil {
-				state.Blog.Error = err.Error()
-				state.Blog.State = "failed"
+				state.Blog.recordBlogFailure(err)
 			} else {
 				var result content.Result
-				if json.Unmarshal(raw, &result) != nil || result.RevisionID == "" {
-					return state, errors.New("invalid draft result")
+				if json.Unmarshal(raw, &result) != nil || !blogRevisionID.MatchString(result.RevisionID) || result.Version < 1 {
+					state.Blog.recordBlogFailure(errors.New("invalid draft result"))
+				} else {
+					state.Blog = Destination{State: "draft", ID: result.RevisionID, Version: result.Version, ConfirmedAt: confirmedNow()}
 				}
-				state.Blog = Destination{State: "draft", ID: result.RevisionID, Version: result.Version}
 			}
 			if e = saveDelivery(path, state); e != nil {
 				return state, e
@@ -153,16 +160,14 @@ func Deliver(ctx context.Context, client *Client, notion NotionDelivery, dir str
 			if in.AutoPublish {
 				raw, err := client.Do(ctx, "POST", endpoint+"/publish", content.Action{ExpectedVersion: &state.Blog.Version, RevisionID: state.Blog.ID}, prefix+":publish")
 				if err != nil {
-					state.Blog.State = "failed"
-					state.Blog.Error = err.Error()
+					state.Blog.recordBlogFailure(err)
 				} else {
 					var result content.Result
-					if json.Unmarshal(raw, &result) != nil || result.RevisionID != state.Blog.ID {
-						return state, errors.New("invalid publication result")
+					if json.Unmarshal(raw, &result) != nil || result.RevisionID != state.Blog.ID || result.Version < 1 {
+						state.Blog.recordBlogFailure(errors.New("invalid publication result"))
+					} else {
+						state.Blog = Destination{State: "done", ID: result.RevisionID, Version: result.Version, ConfirmedAt: confirmedNow()}
 					}
-					state.Blog.Version = result.Version
-					state.Blog.State = "done"
-					state.Blog.Error = ""
 				}
 			} else {
 				state.Blog.State = "done"
@@ -185,12 +190,15 @@ func Deliver(ctx context.Context, client *Client, notion NotionDelivery, dir str
 		result, err := notion.Deliver(ctx, in, uncertain)
 		state.Notion = result
 		if err != nil {
-			state.Notion.Error = err.Error()
-			if state.Notion.State == "" {
-				state.Notion.State = "uncertain"
+			failure := "failed"
+			if uncertain || result.State != "failed" {
+				failure = "uncertain"
 			}
+			state.Notion = Destination{State: failure, Error: err.Error()}
 		} else if result.State != "done" || !pageID.MatchString(result.ID) {
-			return state, errors.New("invalid Notion result")
+			state.Notion = Destination{State: "uncertain", Error: "invalid Notion result"}
+		} else {
+			state.Notion.ConfirmedAt = confirmedNow()
 		}
 		if e = saveDelivery(path, state); e != nil {
 			return state, e
@@ -201,3 +209,49 @@ func Deliver(ctx context.Context, client *Client, notion NotionDelivery, dir str
 	}
 	return state, nil
 }
+
+func (d *Destination) recordBlogFailure(err error) {
+	wasUncertain := d.State == "uncertain"
+	d.Error = err.Error()
+	d.State = "uncertain"
+	var api *APIError
+	if errors.As(err, &api) && api.Status < 500 {
+		if !wasUncertain {
+			d.State = "failed"
+		}
+		d.ReviewRequired = api.ReviewRequired
+	}
+}
+
+func checkpointMatches(state DeliveryState, in Delivery, hash, origin string) bool {
+	return state.Key == in.Key && state.SourceRevision == in.SourceRevision && state.NotionParent == in.NotionParent &&
+		state.RequestHash == hash && state.BlogOrigin == origin && validBlogCheckpoint(state.Blog) && validNotionCheckpoint(state.Notion)
+}
+
+func validBlogCheckpoint(d Destination) bool {
+	saved := blogRevisionID.MatchString(d.ID) && d.Version > 0
+	empty := d.ID == "" && d.Version == 0
+	switch d.State {
+	case "pending":
+		return empty
+	case "draft", "done":
+		return saved
+	case "failed", "uncertain":
+		return empty || saved
+	default:
+		return false
+	}
+}
+
+func validNotionCheckpoint(d Destination) bool {
+	switch d.State {
+	case "pending", "attempting", "uncertain", "failed":
+		return d.ID == ""
+	case "done":
+		return pageID.MatchString(d.ID)
+	default:
+		return false
+	}
+}
+
+func confirmedNow() string { return time.Now().UTC().Format(time.RFC3339Nano) }

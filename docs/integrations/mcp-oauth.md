@@ -27,8 +27,9 @@ that MCP is unauthenticated: the owner still signs in and authorizes the grant.
 
 ### Connection
 
-1. Create a publisher token in **Security**, with only the scopes and collections
-   the integration needs. Use draft-only permissions for the initial check.
+1. In **Security → Publishing tokens**, choose collections by title and create a
+   token with the permissions the integration needs. Use draft-only access for
+   the initial check.
 2. In a compatible client, enter the MCP URL and choose OAuth/dynamic public-client
    registration where supported. The current callback allowlist accepts only
    `https://chatgpt.com/connector_platform_oauth_redirect` and
@@ -36,6 +37,7 @@ that MCP is unauthenticated: the owner still signs in and authorizes the grant.
    Other clients can use scoped bearer authentication if supported. Arbitrary
    callback domains, loopback OAuth callbacks, CIMD and client secrets are not supported.
 3. Sign in to the blog and select the parent publisher token in the consent screen.
+   Review the effective collections, permissions and expiry before approving.
    A fresh full owner session and same-origin CSRF are required. Restricted recovery
    sessions cannot approve. The original publisher secret is never sent to the client.
 4. Verify tool discovery, save/read an unpublished draft, check denied scopes and
@@ -46,6 +48,7 @@ that MCP is unauthenticated: the owner still signs in and authorizes the grant.
 
 | Tool | Authority |
 | --- | --- |
+| `get_publishing_access` | Read the current credential’s collection titles and keys, standalone article allowance, scopes and effective expiration. Optional `locale` selects the title language. |
 | `get_draft` | Read a scoped draft; quiz-bearing drafts also require quiz scope |
 | `save_draft` | Save an immutable revision with expected version and idempotency key |
 | `upload_media` | Upload bounded base64 content with media scope |
@@ -62,13 +65,16 @@ rejected; Origin must be absent or match the blog. Require JSON Content-Type and
 Accept with `application/json` and `text/event-stream`. Responses are JSON, not a
 persistent SSE connection. Protocol handling lives in `backend/internal/http/mcp.go`.
 
-OAuth codes expire after 60 seconds and are single-use. Access tokens last 15 minutes;
-refresh tokens rotate and expire absolutely after 30 days. Reusing a consumed code
+OAuth codes expire after 60 seconds and are single-use. Access tokens last up to
+15 minutes. The refresh window ends at the earliest of 30 days, parent token expiry,
+and OAuth client expiry. Refresh tokens rotate on use. Reusing a consumed code
 or refresh token revokes the grant. Serialize refresh requests; after an ambiguous
 refresh outcome, reauthorize rather than replaying a consumed token. OAuth access
 tokens work only at MCP; direct publisher REST uses a publisher bearer token.
 
-Disconnect individual grants under **Security → Connected publishing apps**.
+**Security → Connected publishing apps** shows the parent token, return address,
+effective destinations, permissions and expiry for each grant. Disconnect a grant
+there to revoke its OAuth access independently.
 Revoking the parent token disconnects dependent grants; owner security-version
 changes invalidate them too. Restore deletes OAuth clients, requests and grants.
 Logs must omit OAuth queries, authorization/cookie headers and token response bodies.
@@ -88,18 +94,19 @@ See [release readiness](../release-readiness.md) for verification boundaries.
 
 ### خطوات الاتصال
 
-1. أنشئ رمز ناشر جديداً من قسم **الأمان** في لوحة التحكم، مع قصر صلاحياته على أضيق نطاق والمجموعات الضرورية للتكامل فقط. يُفضل البدء بصلاحيات المسودة فقط للفحص الأولي.
+1. من **الأمان ← رموز النشر**، اختر المجموعات بالعنوان وأنشئ رمزاً بصلاحيات التكامل اللازمة. ابدأ بصلاحية المسودات فقط للفحص الأولي.
 2. في العميل المتوافق، أدخل رابط واجهة MCP واختر التسجيل الديناميكي للعميل العام عبر OAuth حيثما كان ذلك مدعوماً. تسمح القائمة البيضاء الحالية لروابط العودة فقط بالعناوين:
    `https://chatgpt.com/connector_platform_oauth_redirect` و
    `https://chatgpt.com/connector/oauth/<callback_id>` بمعرفات محددة النطاق.
    ويمكن للعملاء الآخرين استخدام المصادقة عبر الرمز الحامل (bearer) إن كانوا يدعمونها. ولا يدعم النظام عناوين العودة العشوائية، أو روابط OAuth المحلية (loopback)، أو معيار CIMD، أو أسرار العملاء المشتركة.
-3. سجّل الدخول إلى المدونة واختر رمز الناشر الأب في شاشة الموافقة على المنح. يتطلب ذلك وجود جلسة مالك كاملة وحديثة مع فحص الحماية من تزوير الطلبات (CSRF) لنفس النطاق. ولا تملك جلسات الاسترداد المقيدة صلاحية الموافقة. ولا يُرسل السر الأصلي لرمز الناشر إلى العميل مطلقاً.
+3. سجّل الدخول إلى المدونة واختر رمز النشر الأصلي في شاشة الموافقة. راجع المجموعات والصلاحيات الفعلية وتاريخ الانتهاء قبل الموافقة. يتطلب ذلك جلسة مالك كاملة وحديثة وفحص CSRF من النطاق نفسه. ولا تملك جلسات الاسترداد المقيدة صلاحية الموافقة. يحصل العميل على بيانات اعتماد OAuth مستقلة.
 4. تحقق من نجاح اكتشاف الأدوات، وتجربة حفظ مسودة غير منشورة وقراءتها، والتحقق من رفض الصلاحيات غير الممنوحة وتعارض الإصدارات القديمة، واختبر تجديد الرمز وفصل الاتصال. وتختلف متطلبات أهلية الحسابات والعملاء؛ فاختبارات الخادم وحدها لا تُثبت إمكانية الوصول من عميل مستضاف بعينه.
 
 ### الأدوات المتاحة والحدود المفروضة
 
 | الأداة | الصلاحية المطلوبة |
 | --- | --- |
+| `get_publishing_access` | تعرض عناوين المجموعات ومفاتيحها والسماح بالمقالات المستقلة والصلاحيات وتاريخ الانتهاء الفعلي لبيانات الاعتماد الحالية. يحدد `locale` الاختياري لغة العناوين. |
 | `get_draft` | قراءة مسودة ضمن النطاق المسموح؛ وتتطلب المسودات المحتوية على اختبارات صلاحية `quiz` أيضاً |
 | `save_draft` | حفظ مراجعة ثابتة غير قابلة للتعديل مع التحقق من الإصدار المتوقع ومفتاح منع تكرار الأثر |
 | `upload_media` | رفع محتوى وسائط مرمّز بنظام base64 بحدود حجم مقيدة بصلاحية `media` |
@@ -109,6 +116,6 @@ See [release readiness](../release-readiness.md) for verification boundaries.
 
 تعتمد طبقة نقل JSON عديمة الحالة (stateless) على حدود صارمة: 12 ميغابايت كحد أقصى لحجم الطلب، و8 ميغابايت للمرفقات المفكوكة، و4 طلبات متزامنة كحد أقصى، ومهلة تنفيذ تبلغ 60 ثانية لسياق المعالجة. بينما تدعم واجهة الناشر متعددة الأجزاء (multipart) وسائط بحجم أكبر يصل إلى 50 ميغابايت. تُرفض معاملات الاستعلام (query parameters) في الرابط؛ ويجب أن تكون ترويسة Origin غائبة أو مطابقة لنطاق المدونة تماماً. وتشترط الواجهة ترويسة Content-Type بتنسيق JSON وترويسة Accept تتضمن `application/json` و`text/event-stream`. وتكون الاستجابات بتنسيق JSON عادي وليست اتصال أحداث تدفقي دائم (SSE). وتوجد معالجة البروتوكول في الملف `backend/internal/http/mcp.go`.
 
-تنتهي صلاحية رموز تفويض OAuth بعد 60 ثانية وهي صالحة للاستخدام مرة واحدة فقط. وتدوم صلاحية رموز الوصول لمدة 15 دقيقة؛ بينما تخضع رموز التحديث (refresh tokens) للتدوير الدوري وتنتهي صلاحيتها نهائياً بعد 30 يوماً. وتؤدي محاولة إعادة استخدام رمز تفويض مستهلك أو رمز تحديث قديم إلى إلغاء المنحة بالكامل. احرص على تسلسل طلبات التحديث وتفادي إرسالها بشكل متزامن؛ وعند وقوع نتيجة غير مؤكدة لطلب التحديث، أعد التفويض من جديد بدلاً من إعادة إرسال الرمز المستهلك. تعمل رموز وصول OAuth حصرياً مع واجهة MCP؛ بينما تتطلب واجهة REST المباشرة للناشر استخدام رمز الناشر الحامل (bearer).
+تنتهي صلاحية رموز تفويض OAuth بعد 60 ثانية وهي صالحة للاستخدام مرة واحدة فقط. تدوم صلاحية رموز الوصول حتى 15 دقيقة. تنتهي مهلة التحديث عند أقرب موعد من انقضاء 30 يوماً أو انتهاء رمز النشر الأصلي أو انتهاء عميل OAuth. يُستبدل رمز التحديث عند استخدامه. تؤدي إعادة استخدام رمز تفويض مستهلك أو رمز تحديث قديم إلى إلغاء المنحة بالكامل. احرص على تسلسل طلبات التحديث، وأعد التفويض عند وقوع نتيجة غير مؤكدة. تعمل رموز وصول OAuth حصرياً مع واجهة MCP. تتطلب واجهة REST المباشرة للناشر استخدام رمز الناشر الحامل.
 
-يمكنك فصل المنح الفردية من قسم **الأمان ← تطبيقات النشر المتصلة**. ويؤدي إلغاء الرمز الأب إلى فصل كافة المنح التابعة له تلقائياً؛ كما يؤدي تغيير الإصدار الأمني للمالك إلى إبطالها أيضاً. وتؤدي عمليات استعادة البيانات إلى مسح كافة عملاء OAuth وطلباته ومنحه. ويجب أن تخلو ملفات السجلات من استعلامات OAuth، وترويسات التفويض والارتباط، ومتون استجابات الرموز. راجع دليل [جاهزية الإصدار](../release-readiness.ar.md) لمعرفة حدود التحقق.
+يعرض قسم **الأمان ← تطبيقات النشر المتصلة** رمز النشر الأصلي وعنوان العودة والوجهات والصلاحيات الفعلية وتاريخ الانتهاء لكل منحة. يؤدي فصل منحة إلى إلغاء وصولها عبر OAuth بصورة مستقلة. يؤدي إلغاء الرمز الأصلي أو تغيير الإصدار الأمني للمالك إلى إبطال المنح التابعة. تمسح عمليات الاستعادة عملاء OAuth وطلباته ومنحه. يجب أن تخلو السجلات من استعلامات OAuth وترويسات التفويض والارتباط ومتون استجابات الرموز. راجع دليل [جاهزية الإصدار](../release-readiness.ar.md) لمعرفة حدود التحقق.

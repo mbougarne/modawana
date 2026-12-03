@@ -33,6 +33,7 @@ export function ReferencePicker({
     | 'page'
     | 'resource_content'
     | 'published_page'
+    | 'publishing_collection'
     | 'site_candidate';
   locale: string;
   collectionKey?: string;

@@ -35,6 +35,25 @@
 .main h1 {
   overflow-wrap: anywhere;
 }
+.consent {
+  box-sizing: border-box;
+  padding-inline: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.consent .panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+.consent select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--target);
+  padding: var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--surface);
+  font: inherit;
+}
 .panel {
   background: var(--surface);
   border: 1px solid var(--hairline);
@@ -84,6 +103,21 @@
   padding-block: var(--space-3);
   border-block-end: 1px solid var(--hairline);
   min-inline-size: 0;
+}
+.accessDetails {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.accessDetails dt {
+  font-weight: 600;
+}
+.accessDetails dd {
+  margin: 0;
+}
+.accessDetails ul {
+  padding-inline-start: var(--space-4);
 }
 .secret {
   font-family: var(--font-mono);
