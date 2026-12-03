@@ -221,6 +221,32 @@ export async function smokePublisher({ context, origin, root, locale, t, cert, d
       await readFile(resolve(stateDir, 'delivery-' + locale + '-' + locale + '.json')),
     );
     assert.equal(again.blog.id, first.blog.id);
+    const delivery = JSON.parse(await readFile(deliveryFile, 'utf8'));
+    await writeFile(
+      resolve(stateDir, 'generation-' + delivery.key + '.json'),
+      JSON.stringify({ config_hash: '', attempts: 1, manifest: delivery }),
+      { mode: 0o600 },
+    );
+    const resumeArgs = [
+      'resume',
+      '--state-dir',
+      stateDir,
+      '--key',
+      delivery.key,
+      '--locale',
+      locale,
+    ];
+    const wrong = await cli([...resumeArgs, '--revision', 'another-source'], 1);
+    assert.match(wrong.stderr, /saved lesson does not match/);
+    const resumed = await cli([...resumeArgs, '--revision', delivery.source_revision], 1);
+    assert.equal(JSON.parse(resumed.stdout).blog.id, first.blog.id);
+    // Simulate a lost Notion response in the isolated test runner's checkpoint.
+    again.notion = { state: 'uncertain', error: 'private fixture detail' };
+    await writeFile(
+      resolve(stateDir, delivery.key + '-' + locale + '.json'),
+      JSON.stringify(again),
+      { mode: 0o600 },
+    );
     const denied = await context.request.post(
       origin + '/api/v1/publisher/content/' + key + '/' + locale + '/quiz-review',
       { headers: { Authorization: 'Bearer ' + token }, data: {} },
@@ -237,8 +263,45 @@ export async function smokePublisher({ context, origin, root, locale, t, cert, d
     });
     await draftOnlyRow.getByRole('button', { name: t('publisher.revoke'), exact: true }).click();
     await draftOnlyRow.waitFor({ state: 'detached' });
+    const endpoint = origin + '/api/v1/lesson-deliveries';
+    const anonymous = await context.browser().newContext({ ignoreHTTPSErrors: true });
+    try {
+      assert.equal((await anonymous.request.get(endpoint)).status(), 401);
+    } finally {
+      await anonymous.close();
+    }
+    assert.equal((await context.request.get(endpoint + '?cursor=..')).status(), 422);
+    const receipts = await context.request.get(endpoint);
+    assert.ok(receipts.ok(), await receipts.text());
+    assert.match(receipts.headers()['cache-control'], /no-store/);
+    assert.ok(!(await receipts.text()).includes(again.notion.error));
+    const [receipt] = (await receipts.json()).items;
+    assert.equal(receipt.blog.id, first.blog.id);
+    assert.equal(receipt.notion.status, 'uncertain');
+    assert.equal(receipt.recovery, 'reconcile');
+    assert.equal(receipt.source_revision, delivery.source_revision);
+    await page.goto(origin + `/${locale}/admin/plugins`);
+    await page.getByRole('link', { name: t('lessonDelivery.title'), exact: true }).click();
+    await page.getByRole('heading', { name: t('lessonDelivery.title'), exact: true }).waitFor();
+    await page.getByText(t('lessonDelivery.outcome.draft_saved'), { exact: true }).waitFor();
+    await page.getByText(t('lessonDelivery.status.uncertain'), { exact: true }).waitFor();
+    await page.getByText(t('lessonDelivery.review.owner'), { exact: true }).waitFor();
+    await page.getByText(delivery.source_revision, { exact: true }).waitFor();
+    await page
+      .getByText(
+        `publisher resume --state-dir "$BLOG_LESSON_STATE_DIR" --key ${delivery.key} --locale ${locale} --revision ${delivery.source_revision}`,
+        { exact: true },
+      )
+      .waitFor();
+    assert.equal(await page.getByText(again.notion.error, { exact: true }).count(), 0);
+    await page.reload();
+    await page.getByText(t('lessonDelivery.status.uncertain'), { exact: true }).waitFor();
+    await page.screenshot({
+      path: resolve(root, `frontend/test-results/lesson-deliveries-${locale}.png`),
+      fullPage: true,
+    });
     console.log(
-      `${locale}: scoped token UI, Go CLI media/draft replay, explicit publication, revoked-token denial and durable blocked Notion delivery passed.`,
+      `${locale}: scoped tokens, CLI publication and replay, and owner-only lesson receipts passed.`,
     );
   } finally {
     await page.close();

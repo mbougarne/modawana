@@ -26,8 +26,9 @@ type Client struct {
 	HTTP  *http.Client
 }
 type APIError struct {
-	Status int    `json:"status"`
-	Code   string `json:"code"`
+	Status         int    `json:"status"`
+	Code           string `json:"code"`
+	ReviewRequired bool   `json:"-"`
 }
 
 func (e *APIError) Error() string { return fmt.Sprintf("publisher API %d: %s", e.Status, e.Code) }
@@ -94,7 +95,10 @@ func (c *Client) send(ctx context.Context, method, path string, body io.Reader, 
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
 		var payload struct {
 			Error struct {
-				Code string `json:"code"`
+				Code   string `json:"code"`
+				Fields []struct {
+					Code string `json:"code"`
+				} `json:"fields"`
 			} `json:"error"`
 		}
 		json.Unmarshal(b, &payload)
@@ -102,7 +106,13 @@ func (c *Client) send(ctx context.Context, method, path string, body io.Reader, 
 		if len(code) > 80 || code == "" {
 			code = "request_failed"
 		}
-		return nil, &APIError{Status: response.StatusCode, Code: code}
+		api := &APIError{Status: response.StatusCode, Code: code}
+		for _, field := range payload.Error.Fields {
+			if field.Code == "assessment_review" || field.Code == "translation_review" {
+				api.ReviewRequired = true
+			}
+		}
+		return nil, api
 	}
 	if !json.Valid(b) {
 		return nil, errors.New("invalid publisher JSON response")

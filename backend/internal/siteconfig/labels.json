@@ -8360,6 +8360,336 @@
       "ar": "تسليم الأحداث"
     }
   },
+  "lessonDelivery.title": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.title",
+    "placeholders": [],
+    "values": {
+      "en": "Scheduled lesson deliveries",
+      "fr": "Livraisons de leçons planifiées",
+      "ar": "تسليم الدروس المجدولة"
+    }
+  },
+  "lessonDelivery.help": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.help",
+    "placeholders": [],
+    "values": {
+      "en": "Check the saved source revision and the outcome at each destination.",
+      "fr": "Consultez la révision source enregistrée et le résultat pour chaque destination.",
+      "ar": "تحقق من مراجعة المصدر المحفوظة ونتيجة التسليم في كل وجهة."
+    }
+  },
+  "lessonDelivery.empty": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.empty",
+    "placeholders": [],
+    "values": {
+      "en": "No saved lesson deliveries on this page.",
+      "fr": "Aucune livraison de leçon enregistrée sur cette page.",
+      "ar": "لا توجد عمليات تسليم دروس محفوظة في هذه الصفحة."
+    }
+  },
+  "lessonDelivery.unconfigured": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.unconfigured",
+    "placeholders": [],
+    "values": {
+      "en": "Connect the scheduler’s private state directory to view receipts.",
+      "fr": "Connectez le répertoire d’état privé du planificateur pour consulter les reçus.",
+      "ar": "اربط مجلد الحالة الخاص بأداة الجدولة لعرض إيصالات التسليم."
+    }
+  },
+  "lessonDelivery.sourceRevision": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.sourceRevision",
+    "placeholders": [],
+    "values": {
+      "en": "Source revision",
+      "fr": "Révision source",
+      "ar": "مراجعة المصدر"
+    }
+  },
+  "lessonDelivery.previousPage": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.previousPage",
+    "placeholders": [],
+    "values": {
+      "en": "Previous page",
+      "fr": "Page précédente",
+      "ar": "الصفحة السابقة"
+    }
+  },
+  "lessonDelivery.nextPage": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.nextPage",
+    "placeholders": [],
+    "values": {
+      "en": "Next page",
+      "fr": "Page suivante",
+      "ar": "الصفحة التالية"
+    }
+  },
+  "lessonDelivery.review": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.review",
+    "placeholders": [],
+    "values": {
+      "en": "Publication review",
+      "fr": "Révision avant publication",
+      "ar": "المراجعة قبل النشر"
+    }
+  },
+  "lessonDelivery.review.owner": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.review.owner",
+    "placeholders": [],
+    "values": {
+      "en": "Owner review required",
+      "fr": "Révision par le propriétaire requise",
+      "ar": "مراجعة المالك مطلوبة"
+    }
+  },
+  "lessonDelivery.review.policy": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.review.policy",
+    "placeholders": [],
+    "values": {
+      "en": "Automatic publication subject to site policy",
+      "fr": "Publication automatique soumise aux règles du site",
+      "ar": "النشر التلقائي خاضع لسياسة الموقع"
+    }
+  },
+  "lessonDelivery.revision": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.revision",
+    "placeholders": [],
+    "values": {
+      "en": "Blog revision ID",
+      "fr": "ID de la révision du blog",
+      "ar": "معرّف مراجعة المدونة"
+    }
+  },
+  "lessonDelivery.pageId": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.pageId",
+    "placeholders": [],
+    "values": {
+      "en": "Notion page ID",
+      "fr": "ID de la page Notion",
+      "ar": "معرّف صفحة Notion"
+    }
+  },
+  "lessonDelivery.editor": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.editor",
+    "placeholders": [],
+    "values": {
+      "en": "Open in editor",
+      "fr": "Ouvrir dans l’éditeur",
+      "ar": "فتح في المحرر"
+    }
+  },
+  "lessonDelivery.openNotion": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.openNotion",
+    "placeholders": [],
+    "values": {
+      "en": "Open Notion page",
+      "fr": "Ouvrir la page Notion",
+      "ar": "فتح صفحة Notion"
+    }
+  },
+  "lessonDelivery.lastConfirmed": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.lastConfirmed",
+    "placeholders": [],
+    "values": {
+      "en": "Last confirmed outcome",
+      "fr": "Dernier résultat confirmé",
+      "ar": "آخر نتيجة مؤكدة"
+    }
+  },
+  "lessonDelivery.confirmedAt": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.confirmedAt",
+    "placeholders": [],
+    "values": {
+      "en": "Confirmed at",
+      "fr": "Confirmé le",
+      "ar": "وقت التأكيد"
+    }
+  },
+  "lessonDelivery.version": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.version",
+    "placeholders": [],
+    "values": {
+      "en": "Content version",
+      "fr": "Version du contenu",
+      "ar": "إصدار المحتوى"
+    }
+  },
+  "lessonDelivery.outcome.draft_saved": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.outcome.draft_saved",
+    "placeholders": [],
+    "values": {
+      "en": "Draft saved",
+      "fr": "Brouillon enregistré",
+      "ar": "حُفظت المسودة"
+    }
+  },
+  "lessonDelivery.outcome.published": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.outcome.published",
+    "placeholders": [],
+    "values": {
+      "en": "Published",
+      "fr": "Publié",
+      "ar": "نُشر"
+    }
+  },
+  "lessonDelivery.outcome.page_confirmed": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.outcome.page_confirmed",
+    "placeholders": [],
+    "values": {
+      "en": "Page confirmed",
+      "fr": "Page confirmée",
+      "ar": "تأكد وجود الصفحة"
+    }
+  },
+  "lessonDelivery.status.pending": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.status.pending",
+    "placeholders": [],
+    "values": {
+      "en": "Awaiting delivery",
+      "fr": "En attente de livraison",
+      "ar": "بانتظار التسليم"
+    }
+  },
+  "lessonDelivery.status.draft": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.status.draft",
+    "placeholders": [],
+    "values": {
+      "en": "Draft saved",
+      "fr": "Brouillon enregistré",
+      "ar": "حُفظت المسودة"
+    }
+  },
+  "lessonDelivery.status.failed": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.status.failed",
+    "placeholders": [],
+    "values": {
+      "en": "Delivery failed",
+      "fr": "Échec de la livraison",
+      "ar": "فشل التسليم"
+    }
+  },
+  "lessonDelivery.status.uncertain": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.status.uncertain",
+    "placeholders": [],
+    "values": {
+      "en": "Delivery uncertain",
+      "fr": "Livraison incertaine",
+      "ar": "التسليم غير مؤكد"
+    }
+  },
+  "lessonDelivery.status.attempting": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.status.attempting",
+    "placeholders": [],
+    "values": {
+      "en": "Attempt started",
+      "fr": "Tentative commencée",
+      "ar": "بدأت المحاولة"
+    }
+  },
+  "lessonDelivery.status.unavailable": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.status.unavailable",
+    "placeholders": [],
+    "values": {
+      "en": "Checkpoint unavailable",
+      "fr": "Point de reprise indisponible",
+      "ar": "نقطة الاستئناف غير متاحة"
+    }
+  },
+  "lessonDelivery.recovery": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.recovery",
+    "placeholders": [],
+    "values": {
+      "en": "Recovery",
+      "fr": "Reprise",
+      "ar": "الاستئناف"
+    }
+  },
+  "lessonDelivery.recovery.wait": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.recovery.wait",
+    "placeholders": [],
+    "values": {
+      "en": "The runner has yet to record its first attempt.",
+      "fr": "Le planificateur doit encore enregistrer sa première tentative.",
+      "ar": "لم تسجّل أداة الجدولة محاولتها الأولى بعد."
+    }
+  },
+  "lessonDelivery.recovery.resume": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.recovery.resume",
+    "placeholders": [],
+    "values": {
+      "en": "Resolve the blocker on the runner or in the editor, then resume this source revision on the runner. Confirmed steps are retained.",
+      "fr": "Résolvez le blocage sur le planificateur ou dans l’éditeur, puis relancez cette révision source sur le planificateur. Les étapes confirmées sont conservées.",
+      "ar": "عالج سبب التوقف في أداة الجدولة أو في المحرر، ثم استأنف تسليم مراجعة المصدر هذه من أداة الجدولة. تُحفظ الخطوات المؤكدة."
+    }
+  },
+  "lessonDelivery.recovery.reconcile": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.recovery.reconcile",
+    "placeholders": [],
+    "values": {
+      "en": "Resume on the runner to look for the existing Notion page and verify its source revision. If a match is missing or ambiguous, inspect the parent page and retry after resolving it.",
+      "fr": "Relancez sur le planificateur pour rechercher la page Notion existante et vérifier sa révision source. Si la correspondance est introuvable ou ambiguë, examinez la page parente avant de réessayer.",
+      "ar": "استأنف من أداة الجدولة للبحث عن صفحة Notion الموجودة والتحقق من مراجعة مصدرها. إذا تعذّر تحديد الصفحة المطابقة، افحص الصفحة الأم وعالج المشكلة قبل إعادة المحاولة."
+    }
+  },
+  "lessonDelivery.recovery.locked": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.recovery.locked",
+    "placeholders": [],
+    "values": {
+      "en": "The runner holds a delivery lock. If it stopped, verify both destinations and confirm the runner has exited before clearing the lock.",
+      "fr": "Le planificateur détient un verrou de livraison. En cas d’arrêt, vérifiez les deux destinations et confirmez que le processus est terminé avant de supprimer le verrou.",
+      "ar": "تحتفظ أداة الجدولة بقفل التسليم. إذا توقفت، فتحقق من الوجهتين ومن انتهاء العملية قبل إزالة القفل."
+    }
+  },
+  "lessonDelivery.recovery.inspect_checkpoint": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.recovery.inspect_checkpoint",
+    "placeholders": [],
+    "values": {
+      "en": "Inspect the saved manifest and checkpoint on the runner. Verify the outcomes at both destinations before restoring state.",
+      "fr": "Examinez le manifeste et le point de reprise sur le planificateur. Vérifiez les résultats des deux destinations avant de restaurer l’état.",
+      "ar": "افحص بيان التسليم ونقطة الاستئناف المحفوظين في أداة الجدولة. تحقق من النتائج في كلتا الوجهتين قبل استعادة الحالة."
+    }
+  },
+  "lessonDelivery.recovery.complete": {
+    "section": "lessonDelivery",
+    "description": "Interface text: lessonDelivery.recovery.complete",
+    "placeholders": [],
+    "values": {
+      "en": "Both destinations are confirmed.",
+      "fr": "Les deux destinations sont confirmées.",
+      "ar": "تم تأكيد التسليم في الوجهتين."
+    }
+  },
   "plugins.deliveries.empty": {
     "section": "plugins",
     "description": "Interface text: plugins.deliveries.empty",
