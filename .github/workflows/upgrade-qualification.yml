@@ -1,0 +1,93 @@
+name: Self-hosted upgrade qualification
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/upgrade-qualification.yml'
+      - 'scripts/release/smoke-upgrade.mjs'
+      - 'scripts/release/upgrade-runtime.mjs'
+      - 'scripts/release/verify-package.mjs'
+      - 'deploy/Dockerfile'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PREVIOUS_COMMIT: 758f12acf0d1323ebda335a565066ea304094756
+      PREVIOUS_RUN: '45888121361'
+      PREVIOUS_VERSION: v0.1.0-rc.1
+      PREVIOUS_SHA256: 408397a937423aa1ddc5e221913dc97e13586de5156e5e2045c7a3ded232609c
+      CGO_ENABLED: '0'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Fetch and verify the previous candidate archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir="$RUNNER_TEMP/previous-release"
+          gh run download "$PREVIOUS_RUN" --repo "$GITHUB_REPOSITORY" --name "modawana-$PREVIOUS_VERSION-linux-x64" --dir "$dir"
+          cd "$dir"
+          sha256sum -c "$PREVIOUS_VERSION.tar.gz.sha256"
+          printf '%s  %s\n' "$PREVIOUS_SHA256" "$PREVIOUS_VERSION.tar.gz" | sha256sum -c
+          tar -xOzf "$PREVIOUS_VERSION.tar.gz" "$PREVIOUS_VERSION/release.json" |
+            jq -e --arg commit "$PREVIOUS_COMMIT" --arg version "$PREVIOUS_VERSION" '
+              .source_commit == $commit and .version == $version and .source_dirty == false'
+      - name: Package the candidate and install test browser
+        run: |
+          test -z "$(git status --porcelain)"
+          npm install --global npm@10.9.2
+          node scripts/project.mjs install
+          node scripts/project.mjs build
+          go -C backend mod download
+          go -C backend mod verify
+          node scripts/release/notices.mjs
+          test -z "$(git status --porcelain)"
+          node scripts/release/package.mjs "candidate-$GITHUB_SHA"
+          ./frontend/node_modules/.bin/tsc -p frontend/tsconfig.test.json
+          ./frontend/node_modules/.bin/playwright install --with-deps chromium
+      - name: Rehearse the native upgrade and rollback
+        run: |
+          set -o pipefail
+          echo "### Native Linux x86-64" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/release/smoke-upgrade.mjs \
+            "$RUNNER_TEMP/previous-release/$PREVIOUS_VERSION.tar.gz" \
+            "build/releases/candidate-$GITHUB_SHA.tar.gz" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Extract the verified previous container source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/previous-source"
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$PREVIOUS_COMMIT" | tar -xz --strip-components=1 -C "$RUNNER_TEMP/previous-source"
+      - name: Build both release images
+        run: |
+          docker buildx build --load --file "$RUNNER_TEMP/previous-source/deploy/Dockerfile" \
+            --label "org.opencontainers.image.revision=$PREVIOUS_COMMIT" --tag modawana-upgrade:previous "$RUNNER_TEMP/previous-source"
+          docker buildx build --load --file deploy/Dockerfile \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag modawana-upgrade:candidate .
+      - name: Rehearse the container upgrade and rollback
+        run: |
+          set -o pipefail
+          previous=$(docker image inspect --format '{{.Id}}' modawana-upgrade:previous)
+          candidate=$(docker image inspect --format '{{.Id}}' modawana-upgrade:candidate)
+          echo "### Containers on Linux x86-64" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Previous image %s\n\nCandidate image %s\n\n' "$previous" "$candidate" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/release/smoke-upgrade.mjs \
+            "$RUNNER_TEMP/previous-release/$PREVIOUS_VERSION.tar.gz" \
+            "build/releases/candidate-$GITHUB_SHA.tar.gz" "$previous" "$candidate" | tee -a "$GITHUB_STEP_SUMMARY"

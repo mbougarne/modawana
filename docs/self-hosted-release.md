@@ -12,7 +12,7 @@ Use the same OS, architecture and build environment for independent comparisons.
 node scripts/project.mjs install
 node scripts/project.mjs check
 node scripts/project.mjs build
-go -C backend mod download all
+go -C backend mod download
 node scripts/release/notices.mjs
 node scripts/release/package.mjs vX.Y.Z
 node scripts/release/check-reproducible.mjs vX.Y.Z
@@ -47,6 +47,31 @@ start the candidate from its own directory with the same data root. Confirm
 incompatible migrations use the old binary and its pre-upgrade backup, restored
 into a fresh directory following [recovery](operations/recovery.md).
 See [release readiness](release-readiness.md) for the public release review.
+
+### Qualify an upgrade and rollback
+
+Run **Self-hosted upgrade qualification** on the candidate revision. Its
+baseline is the Linux x86-64 `v0.1.0-rc.1` archive from
+[the verified release-candidate run](https://github.com/mbougarne/modawana/actions/runs/45888121361)
+at commit `758f12acf0d1323ebda335a565066ea304094756`. The workflow verifies the
+archive checksum and clean source identity, builds the candidate from a clean
+checkout, and builds both container images from their corresponding source
+revisions. Keep the previous version, source commit, and trusted archive
+together when updating the supported baseline.
+
+The rehearsal installs the candidate on an empty site and signs in, then
+creates a published article, a private revision, media and an enabled extension
+on the previous release. It takes a snapshot with the previous release and
+stops its writer before starting the candidate on the same data. It checks the
+public URL, revision IDs, media bytes, the extension's public route and owner
+sign-in. It then simulates rejecting the candidate after a write, restores the
+old snapshot to a separate data directory with the old release, and reopens
+after fresh enrollment. The old snapshot excludes the candidate-only write.
+
+Record the successful run with the exact archive versions, source commits and
+container image IDs in its summary. The workflow uses an isolated Linux
+x86-64 site and a simulated passkey. Qualify the actual installation's target,
+proxy, storage and recovery method separately before deploying.
 
 | Component | Compatibility |
 | --- | --- |

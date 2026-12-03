@@ -4,7 +4,16 @@ import { createHash } from 'node:crypto';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 
-async function verifyPackage(input, work) {
+const requiredFiles = [
+  'examples/catalog-spec.json',
+  'examples/plugins/example/plugin.wasm',
+  'examples/plugins/booking-requests/manifest.json',
+  'examples/plugins/booking-requests/plugin.wasm',
+  'examples/themes/pack-example/theme.json',
+  'docs/self-hosted-release.md',
+];
+
+async function verifyPackage(input, work, required = requiredFiles) {
   let source = input;
   if ((await stat(input)).isFile()) {
     const digest = createHash('sha256')
@@ -22,14 +31,7 @@ async function verifyPackage(input, work) {
     assert.equal(bytes.length, file.bytes, file.path);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256, file.path);
   }
-  for (const file of [
-    'examples/catalog-spec.json',
-    'examples/plugins/example/plugin.wasm',
-    'examples/plugins/booking-requests/manifest.json',
-    'examples/plugins/booking-requests/plugin.wasm',
-    'examples/themes/pack-example/theme.json',
-    'docs/self-hosted-release.md',
-  ]) {
+  for (const file of required) {
     assert.ok(
       manifest.files.some((entry) => entry.path === file),
       file,
