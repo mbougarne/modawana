@@ -40,6 +40,7 @@ type LocalRelease = Pick<
   description?: string;
   permissions?: string[];
   host_api_version: number;
+  workspace?: boolean;
 };
 type Detail =
   { catalog: CatalogRelease; install_request?: InstallRequest } | { local: LocalRelease };
@@ -55,6 +56,7 @@ const knownCapabilities = new Set([
   'mcp_tools',
   'contributions',
   'events',
+  'workspace',
 ]);
 
 function ExamplePreview({ src, alt, language }: { src: string; alt: string; language?: Locale }) {
@@ -178,6 +180,11 @@ export function PluginPackage({ csrf }: { csrf: string }) {
           )}
         </Tag>
       </div>
+      {local?.workspace && (
+        <Link className="vb-link" to="workspace">
+          {t('pluginWorkspace.open')}
+        </Link>
+      )}
       <div className="plugin-package-layout">
         <section
           className="owner-panel plugin-package-section"

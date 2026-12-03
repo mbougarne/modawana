@@ -146,8 +146,9 @@ func (d *Domain) localPluginPackage(w http.ResponseWriter, r *http.Request, slug
 		Description string    `json:"description,omitempty"`
 		Permissions *[]string `json:"permissions,omitempty"`
 		Running     bool      `json:"running"`
+		Workspace   bool      `json:"workspace,omitempty"`
 		HostAPI     int       `json:"host_api_version"`
 	}{status.Slug, status.Name, status.Version, status.APIVersion, status.State, manifest.Description,
-		permissions, status.Running, plugin.HostAPIVersion}
+		permissions, status.Running, status.Running && manifest.Workspace != nil, plugin.HostAPIVersion}
 	writeJSON(w, http.StatusOK, map[string]any{"local": local})
 }

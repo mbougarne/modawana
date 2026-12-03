@@ -20,6 +20,14 @@ func (s *Service) OwnerRequest(r *http.Request) (string, error) {
 	return session.Owner, nil
 }
 
+// OwnerSessionCheck revalidates an authorized OwnerRequest in its write transaction.
+func (s *Service) OwnerSessionCheck(r *http.Request) func(*sql.Tx) error {
+	return func(tx *sql.Tx) error {
+		_, err := s.readOwnerSession(r.Context(), tx, cookie(r, ownerCookie))
+		return err
+	}
+}
+
 // FreshOwnerCheck captures the authenticated session, then rechecks it inside
 // the domain mutation's transaction so concurrent revocation cannot race reset.
 func (s *Service) FreshOwnerCheck(r *http.Request) (func(*sql.Tx) error, error) {

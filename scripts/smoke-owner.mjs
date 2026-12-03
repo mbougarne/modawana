@@ -763,6 +763,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     await page.locator('.config-media .vb-file-drop button').first().waitFor();
     const metrics = () =>
       page.locator('.owner-workspace[data-admin-theme="slate"]').evaluate((shell) => {
+        const workspace = shell.getBoundingClientRect();
         const rail = shell.querySelector('.workspace-navigation').getBoundingClientRect();
         const header = shell.querySelector('.workspace-header').getBoundingClientRect();
         const content = shell.querySelector('.workspace-content').getBoundingClientRect();
@@ -776,6 +777,8 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
           headerWidth: header.width,
           content: { x: content.x, width: content.width },
           save: save && { left: save.left, right: save.right },
+          railStartOffset:
+            shell.dir === 'rtl' ? workspace.right - rail.right : rail.left - workspace.left,
           direction: shell.dir,
         };
       });
@@ -788,11 +791,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
         assert.equal(settings.rail.top, 0);
         assert.equal(settings.rail.width, 320);
         assert.equal(settings.rail.bottom, settings.viewportHeight);
-        const edge =
-          settings.direction === 'rtl'
-            ? settings.viewportWidth - settings.rail.x - settings.rail.width
-            : settings.rail.x;
-        assert.ok(Math.abs(edge) <= 1, 'Slate rail follows inline start');
+        assert.ok(Math.abs(settings.railStartOffset) <= 1, 'Slate rail follows inline start');
         assert.ok(
           settings.direction === 'rtl'
             ? settings.save.right <= settings.rail.x

@@ -231,14 +231,22 @@ type Session struct {
 	Version       int64  `json:"-"`
 }
 
-func (s *Service) Session(ctx context.Context, raw string, fresh bool) (Session, error) {
+func (s *Service) readOwnerSession(ctx context.Context, q querier, raw string) (Session, error) {
 	var out Session
 	if !validSecret(raw) {
 		return out, ErrAuth
 	}
-	e := s.DB.QueryRowContext(ctx, `SELECT s.id,s.owner_id,s.auth_method,s.authenticated_at,s.created_at,s.expires_at,coalesce(s.credential_id,''),s.auth_version FROM sessions s JOIN owner o ON o.id=s.owner_id AND o.auth_version=s.auth_version WHERE s.token_hash=? AND s.kind='owner' AND s.auth_method IN ('passkey','password_totp') AND s.revoked_at IS NULL AND s.expires_at>? AND coalesce(s.last_seen_at,s.created_at)>?`, digest(raw), s.now(), db.UTC(s.Now().Add(-2*time.Hour))).Scan(&out.ID, &out.Owner, &out.Method, &out.Authenticated, &out.Created, &out.Expires, &out.Credential, &out.Version)
+	e := q.QueryRowContext(ctx, `SELECT s.id,s.owner_id,s.auth_method,s.authenticated_at,s.created_at,s.expires_at,coalesce(s.credential_id,''),s.auth_version FROM sessions s JOIN owner o ON o.id=s.owner_id AND o.auth_version=s.auth_version WHERE s.token_hash=? AND s.kind='owner' AND s.auth_method IN ('passkey','password_totp') AND s.revoked_at IS NULL AND s.expires_at>? AND coalesce(s.last_seen_at,s.created_at)>?`, digest(raw), s.now(), db.UTC(s.Now().Add(-2*time.Hour))).Scan(&out.ID, &out.Owner, &out.Method, &out.Authenticated, &out.Created, &out.Expires, &out.Credential, &out.Version)
 	if e != nil {
 		return Session{}, ErrAuth
+	}
+	return out, nil
+}
+
+func (s *Service) Session(ctx context.Context, raw string, fresh bool) (Session, error) {
+	out, e := s.readOwnerSession(ctx, s.DB, raw)
+	if e != nil {
+		return out, e
 	}
 	if fresh && out.Authenticated < db.UTC(s.Now().Add(-30*time.Minute)) {
 		return Session{}, ErrForbidden

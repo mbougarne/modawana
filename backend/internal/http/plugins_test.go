@@ -5,6 +5,7 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -105,7 +106,7 @@ func TestPluginRoutesOwnerBoundaryAndLifecycle(t *testing.T) {
 	defer runtime.Close(context.Background())
 	plugins := &plugin.Service{DB: d, Dir: filepath.Join(root, "plugins"), Host: host, Runtime: runtime}
 	handler := New(Options{Config: cfg, Auth: a, Domain: &Domain{Auth: a, Extensions: host, Plugins: plugins, PluginCatalogRoot: root, Deliveries: &outbox.Worker{DB: d}, Dashboard: &dashboard.Service{DB: d}}})
-	request := func(method, path, body string, cookie, withCSRF bool) *httptest.ResponseRecorder {
+	request := func(method, path, body string, cookie, withCSRF bool, retry ...string) *httptest.ResponseRecorder {
 		t.Helper()
 		r := httptest.NewRequest(method, "https://example.test"+path, bytes.NewBufferString(body))
 		if body != "" {
@@ -117,6 +118,9 @@ func TestPluginRoutesOwnerBoundaryAndLifecycle(t *testing.T) {
 		if withCSRF {
 			r.Header.Set("X-CSRF-Token", hex.EncodeToString(csrf[:]))
 			r.Header.Set("Origin", cfg.BaseURL)
+		}
+		if len(retry) == 1 {
+			r.Header.Set("Idempotency-Key", retry[0])
 		}
 		w := httptest.NewRecorder()
 		handler.ServeHTTP(w, r)
@@ -433,4 +437,120 @@ func TestPluginRoutesOwnerBoundaryAndLifecycle(t *testing.T) {
 	if w.Code != 200 || !strings.Contains(w.Body.String(), `"state":"available"`) {
 		t.Fatal("list after removal", w.Code, w.Body.String())
 	}
+	t.Run("record workspace", func(t *testing.T) {
+		const slug = "records-example"
+		const path = pluginWorkspacesAPI + slug
+		pack := filepath.Join(root, "plugins", slug)
+		if err := os.MkdirAll(pack, 0700); err != nil {
+			t.Fatal(err)
+		}
+		declaration := `{"schema_version":1,"host_api_version":7,"slug":"records-example","name":"Record example","version":"1","module":"plugin.wasm","capabilities":["workspace"],"workspace":{
+			"version":1,"key":"requests","label":{"en":"Requests","ar":"الطلبات"},"title_field":"name","initial_state":"pending",
+			"fields":[{"key":"name","type":"text","required":true,"label":{"en":"Name"}},{"key":"email","type":"email","label":{"en":"Email"}}],
+			"states":[{"key":"pending","label":{"en":"Pending"}},{"key":"confirmed","label":{"en":"Confirmed"}}],
+			"actions":[{"key":"confirm","from":["pending"],"to":"confirmed","label":{"en":"Confirm"}},{"key":"reopen","from":["confirmed"],"to":"pending","label":{"en":"Reopen"}}]}}`
+		for _, invalid := range []string{
+			strings.Replace(declaration, `"host_api_version":7`, `"host_api_version":6`, 1),
+			strings.Replace(declaration, `["workspace"]`, `[]`, 1),
+			strings.Replace(declaration, `"to":"confirmed"`, `"to":"unknown"`, 1),
+		} {
+			if _, err := plugin.ParseManifest([]byte(invalid), slug); err == nil {
+				t.Fatal("invalid workspace manifest was accepted")
+			}
+		}
+		if err := os.WriteFile(filepath.Join(pack, "manifest.json"), []byte(declaration), 0600); err != nil {
+			t.Fatal(err)
+		}
+		// Workspace actions are host-rendered. The fixture module has no imports or exports.
+		if err := os.WriteFile(filepath.Join(pack, "plugin.wasm"), []byte("\x00asm\x01\x00\x00\x00"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		ctx := context.Background()
+		check := func(*sql.Tx) error { return nil }
+		install, err := plugins.Approve(ctx, slug, 0, check)
+		if err != nil {
+			t.Fatal(err)
+		}
+		perform := func(method, route, body string, cookie, csrf bool, code int, retry ...string) []byte {
+			t.Helper()
+			response := request(method, route, body, cookie, csrf, retry...)
+			if response.Code != code {
+				t.Fatalf("%s %s: got %d, want %d: %s", method, route, response.Code, code, response.Body.String())
+			}
+			return response.Body.Bytes()
+		}
+		perform("GET", path, "", false, false, 401)
+		perform("GET", path, "", true, false, 404)
+		install, err = plugins.SetEnabled(ctx, slug, true, install.RowVersion, check)
+		if err != nil {
+			t.Fatal(err)
+		}
+		packageBody := perform("GET", pluginPackagesAPI+"local/"+slug, "", true, false, 200)
+		if !bytes.Contains(packageBody, []byte(`"workspace":true`)) {
+			t.Fatal("enabled package has no workspace link", string(packageBody))
+		}
+		create := plugin.WorkspaceInput{InstallID: install.ID, InstallVersion: install.RowVersion,
+			Action: "create", Fields: map[string]string{"name": "Private owner entry", "email": "person@example.test"}}
+		encode := func(in plugin.WorkspaceInput) string {
+			t.Helper()
+			raw, err := json.Marshal(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return string(raw)
+		}
+		perform("POST", path, encode(create), true, false, 403, "create")
+		invalid := create
+		invalid.Fields = map[string]string{"name": "Entry", "email": "bad email", "other": "value"}
+		perform("POST", path, encode(invalid), true, true, 422, "create")
+		created := perform("POST", path, encode(create), true, true, 200, "create")
+		if replay := perform("POST", path, encode(create), true, true, 200, "create"); !bytes.Equal(replay, created) {
+			t.Fatal("create retry changed its response")
+		}
+		var item plugin.WorkspaceRecord
+		if err := json.Unmarshal(created, &item); err != nil || item.Version != 1 || item.State != "pending" {
+			t.Fatalf("unexpected record %+v: %v", item, err)
+		}
+		detail := path + "/" + item.ID
+		perform("GET", detail, "", false, false, 401)
+		perform("GET", pluginWorkspacesAPI+"example/"+item.ID, "", true, false, 404)
+		pending := perform("GET", path+"?state=pending", "", true, false, 200)
+		if bytes.Count(pending, []byte(item.ID)) != 1 || bytes.Contains(pending, []byte("person@example.test")) {
+			t.Fatal("unexpected pending list", string(pending))
+		}
+		transition := plugin.WorkspaceInput{InstallID: install.ID, InstallVersion: install.RowVersion,
+			Action: "confirm", RecordID: item.ID, ExpectedVersion: item.Version}
+		confirmed := perform("POST", path, encode(transition), true, true, 200, "confirm")
+		perform("POST", path, encode(transition), true, true, 409, "stale")
+		pending = perform("GET", path+"?state=pending", "", true, false, 200)
+		if bytes.Contains(pending, []byte(item.ID)) {
+			t.Fatal("confirmed record stayed in pending list")
+		}
+		reopen := transition
+		reopen.Action, reopen.ExpectedVersion = "reopen", 2
+		perform("POST", path, encode(reopen), true, true, 409, "confirm")
+		perform("POST", path, encode(reopen), true, true, 200, "reopen")
+		if replay := perform("POST", path, encode(transition), true, true, 200, "confirm"); !bytes.Equal(replay, confirmed) {
+			t.Fatal("transition replay returned a later state")
+		}
+		install, err = plugins.SetEnabled(ctx, slug, false, install.RowVersion, check)
+		if err != nil {
+			t.Fatal(err)
+		}
+		perform("GET", detail, "", true, false, 404)
+		perform("POST", path, encode(transition), true, true, 404, "confirm")
+		install, err = plugins.SetEnabled(ctx, slug, true, install.RowVersion, check)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if body := perform("GET", detail, "", true, false, 200); !bytes.Contains(body, []byte(`"version":3`)) {
+			t.Fatal("disabled record was lost or replayed", string(body))
+		}
+		perform("POST", path, encode(create), true, true, 409, "new-create")
+		if _, err := d.Exec("UPDATE sessions SET revoked_at=? WHERE id=?", db.UTC(time.Now()), sid); err != nil {
+			t.Fatal(err)
+		}
+		perform("GET", detail, "", true, false, 401)
+		perform("POST", path, encode(transition), true, true, 401, "confirm")
+	})
 }

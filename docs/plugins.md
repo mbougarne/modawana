@@ -417,3 +417,39 @@ conflicting states at the same version are flagged for inspection. The owner
 can list redacted receipt status via `GET /api/v1/webhook-receipts` and
 paginate using `?before={before}`. SQLite stores the normalized event and
 body digest. Logs and receipt responses omit raw bodies and keys.
+
+### Dashboard record workspaces (host API 7)
+
+A reviewed plugin can declare the `workspace` capability and one
+`workspace` object with `version: 1`. An owner opens it from **Plugins**
+by opening the installed package and selecting **Open workspace**. Filter
+by status, open a record, or enter a new one through the host form.
+
+The object declares a stable `key`, localized `label`, `title_field`,
+`initial_state`, and three arrays:
+
+- `fields` declares up to eight `key`, `label`, `type` and optional
+  `required` entries. The title field is required text. Fields accept
+  `text` and `email`.
+- `states` declares two to eight `key` and `label` entries, including the
+  initial state.
+- `actions` declares up to twelve `key`, `label`, `from` and `to`
+  entries. `from` is an array of accepted current states and `to` is the
+  resulting state. The host reserves the `create` action.
+
+Labels require English and may provide Arabic and French. Go validates
+field values, the installed workspace version, the saved record version,
+and each transition. The host stores records in the approved installation's
+workspace namespace. Keep workspace and field keys stable across updates
+to preserve continuity. Disabling closes the workspace and keeps the
+records. Removing the installation deletes them. Backups include the records.
+The workspace is available to the signed-in site owner.
+
+The owner API is `GET /api/v1/plugin-workspaces/{slug}` with optional
+`state` and `after` filters, `GET /api/v1/plugin-workspaces/{slug}/{id}`,
+and `POST /api/v1/plugin-workspaces/{slug}`. Writes send `install_id`,
+`install_version` and `action`. Create sends `fields`. A transition sends
+`record_id` and `expected_version`. The same owner can retry the identical
+write with the same `Idempotency-Key` for seven days while the workspace
+is available. A changed request with that key conflicts. Any later operation
+uses the current saved versions.

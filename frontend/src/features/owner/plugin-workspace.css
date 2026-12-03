@@ -1,0 +1,49 @@
+.plugin-workspace,
+.plugin-workspace-layout,
+.plugin-workspace-fields {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--space-4);
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+
+.plugin-workspace-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.plugin-workspace-layout .owner-panel {
+  margin-block: 0;
+}
+
+.plugin-workspace-detail {
+  min-inline-size: 0;
+}
+
+.plugin-workspace .owner-list li {
+  flex-wrap: wrap;
+}
+
+.plugin-workspace [aria-current='true'] {
+  font-weight: 700;
+}
+
+.plugin-workspace-fields {
+  margin: 0;
+}
+
+.plugin-workspace-fields dd {
+  margin: 0;
+}
+
+.plugin-workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (min-width: 961px) {
+  .plugin-workspace-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
