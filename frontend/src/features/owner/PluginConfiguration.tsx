@@ -21,6 +21,7 @@ export type PluginManifest = {
   migrations?: { name: string; checksum: string }[];
   contributions?: Contribution[];
   mcp_tools?: { name: string }[];
+  workspace?: { version: number };
 };
 
 type Configuration = {

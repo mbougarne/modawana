@@ -22,11 +22,12 @@ try {
   const specFile = resolve(catalog, 'catalog-spec.json');
   await cp(resolve(examples, 'catalog-spec.json'), specFile);
   await cp(resolve(examples, 'themes'), resolve(catalog, 'themes'), { recursive: true });
-  execFileSync(
-    'zip',
-    ['-X', resolve(catalog, 'plugin-example.zip'), 'manifest.json', 'plugin.wasm'],
-    { cwd: resolve(examples, 'plugins/example') },
-  );
+  const spec = JSON.parse(await readFile(specFile, 'utf8'));
+  for (const item of spec.entries.filter((entry) => entry.kind === 'plugin')) {
+    execFileSync('zip', ['-X', resolve(catalog, item.bundle), 'manifest.json', 'plugin.wasm'], {
+      cwd: resolve(examples, 'plugins', item.id),
+    });
+  }
 
   const { privateKey, publicKey } = generateKeyPairSync('ed25519', {
     privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
@@ -60,7 +61,6 @@ try {
       BLOG_TRUSTED_PROXIES: '',
     },
   };
-  const spec = JSON.parse(await readFile(specFile, 'utf8'));
   const entryArgs = (item) => [
     '--catalog',
     index,

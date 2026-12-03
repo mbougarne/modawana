@@ -25,6 +25,8 @@ async function verifyPackage(input, work) {
   for (const file of [
     'examples/catalog-spec.json',
     'examples/plugins/example/plugin.wasm',
+    'examples/plugins/booking-requests/manifest.json',
+    'examples/plugins/booking-requests/plugin.wasm',
     'examples/themes/pack-example/theme.json',
     'docs/self-hosted-release.md',
   ]) {

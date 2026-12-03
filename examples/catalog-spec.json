@@ -8,6 +8,32 @@
       "bundle": "plugin-example.zip"
     },
     {
+      "kind": "plugin",
+      "id": "booking-requests",
+      "version": "1.0.0",
+      "api_version": 7,
+      "bundle": "plugin-booking-requests.zip",
+      "discovery": {
+        "title": { "en": "Booking requests", "ar": "طلبات الحجز", "fr": "Demandes de réservation" },
+        "purpose": {
+          "en": "Track reservation inquiries and confirm or decline requests entered by the site owner.",
+          "ar": "تابع استفسارات الحجز وأكّد أو ارفض الطلبات التي يسجّلها مالك الموقع.",
+          "fr": "Suivez les demandes de réservation saisies par le propriétaire du site, puis confirmez-les ou refusez-les."
+        },
+        "categories": { "en": ["Operations"], "ar": ["العمليات"], "fr": ["Opérations"] }
+      },
+      "details": {
+        "publisher": "Modawana",
+        "license": "MIT",
+        "permissions": ["workspace"],
+        "instructions": {
+          "en": "Request installation, then enable the installed package. Open its workspace, enter a request, and filter Pending to confirm or decline it.",
+          "ar": "اطلب التثبيت، ثم فعّل الحزمة المثبتة. افتح مساحة الإدارة وأدخل الطلب، ثم صفِّ حسب «قيد الانتظار» لتأكيده أو رفضه.",
+          "fr": "Demandez l’installation, puis activez l’extension. Ouvrez son espace de gestion, saisissez une demande et filtrez sur En attente pour la confirmer ou la refuser."
+        }
+      }
+    },
+    {
       "kind": "theme",
       "id": "pack-example",
       "version": "1.0.0",

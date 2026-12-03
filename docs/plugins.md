@@ -4,7 +4,7 @@
 
 The server can load owner-approved WebAssembly (WASI) plugins, per
 [ADR 0001](decisions/0001-wasm-plugin-host.md). This page documents the
-manifest, owner approval flow, and host APIs 1–3. Plugins can use Go compiled
+manifest, owner approval flow, and versioned host APIs. Plugins can use Go compiled
 with `GOOS=wasip1 GOARCH=wasm` or the AssemblyScript example below.
 
 ## Directory layout
@@ -43,10 +43,10 @@ refused, as are more than 256 files or 64 MiB in total.
 }
 ```
 
-- `host_api_version` names the host API the plugin requires. This binary
-  serves versions 1–3 and refuses newer requirements.
-- All three APIs accept `hooks`, `routes`, and `storage`. APIs 2 and 3 add the
-  capabilities documented below. A plugin declares each capability it uses.
+- `host_api_version` names the host API the plugin requires. This host supports
+  API 7 workspaces and refuses requirements newer than its supported API.
+- The base API accepts `hooks`, `routes`, and `storage`. A plugin declares
+  each capability it uses and the host API that provides it.
 - `hooks` subscribes to named hook points with a contract version
   (at most 16).
 - `routes` declares handlers the host mounts under `/plugins/{slug}{path}`
@@ -453,3 +453,24 @@ and `POST /api/v1/plugin-workspaces/{slug}`. Writes send `install_id`,
 write with the same `Idempotency-Key` for seven days while the workspace
 is available. A changed request with that key conflicts. Any later operation
 uses the current saved versions.
+
+### Booking requests reference plugin
+
+**Booking requests** is an optional API 7 workspace. Find it in a verified
+catalog by searching for **reservation inquiries**. Request installation from
+its package page. The operator reviews and installs the exact bundle using
+the [signed catalog workflow](self-hosted-release.md#fulfill-an-owners-installation-request).
+
+Enable the installed plugin under **Plugins**, then select **Open workspace**.
+Use **New record** to enter a requester name and the requested date and time.
+Contact email and notes are optional. Include the time zone when known.
+Filter by **Pending**, open the request, and choose **Confirm request** or
+**Decline request**. The result appears under **Confirmed** or **Declined**.
+These actions update the private record. Disabling and re-enabling the plugin
+preserves that record and its status.
+
+The release archive provides `examples/plugins/booking-requests/` with the
+manifest and an empty WebAssembly module. From a source checkout, build the same
+two files with `node scripts/build-booking-plugin.mjs`. To use a locally staged
+copy, the operator places that directory in `plugins/` under the data root and
+the owner approves its checksum in **Plugins**. The workspace starts empty.

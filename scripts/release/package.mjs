@@ -4,6 +4,7 @@ import { resolve, relative, basename } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { writeTarGzip } from './tar.mjs';
+import { buildBookingPlugin } from '../build-booking-plugin.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const version = process.argv[2];
@@ -68,6 +69,7 @@ execFileSync(process.execPath, [
   resolve(root, 'scripts/build-example-plugin.mjs'),
   resolve(target, 'examples/plugins/example/plugin.wasm'),
 ]);
+await buildBookingPlugin(resolve(target, 'examples/plugins/booking-requests'));
 const manifest = {
   version,
   platform: process.platform,
