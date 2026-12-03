@@ -55,6 +55,18 @@ Modawana generates IDs when you create items and keeps the saved IDs across edit
 Published articles link to available languages, include a copyable citation, and
 provide an **Edit this content** link for a signed-in owner.
 
+Publishing, content type, details, and draft tools sit beside the editor on
+wide screens. Find SEO, social sharing, and extension panels below the writing
+area. **Compose a social post** opens the composer for the current published
+item and language.
+
+Use **Lead forms** below an article or page to insert an enabled form version.
+The editor appends a form block to a block page or a `{{lead-form key version}}`
+paragraph to Markdown. In Markdown, move the paragraph where the form should
+appear and leave a blank line on both sides. Check it in the saved theme preview.
+Private previews disable submissions. A published article or page accepts
+submissions for the form version and placement in its current revision.
+
 ## Standalone pages
 
 Open **Pages → New page** and enter a title and Markdown. In **Details**, choose

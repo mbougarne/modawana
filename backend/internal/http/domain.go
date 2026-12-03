@@ -61,6 +61,9 @@ type Domain struct {
 // jobs registered before it runs.
 func (d *Domain) Builtins() []extension.Extension {
 	modules := []extension.Extension{socialCards{}, publisherTools{domain: d}}
+	if d.Forms != nil {
+		modules = append(modules, d.Forms)
+	}
 	if d.Social != nil {
 		modules = append(modules, d.Social)
 	}

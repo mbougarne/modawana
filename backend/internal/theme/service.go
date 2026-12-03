@@ -31,6 +31,7 @@ type Status struct {
 	State             string `json:"state"`
 	CandidateName     string `json:"candidate_name,omitempty"`
 	CandidateChecksum string `json:"candidate_checksum,omitempty"`
+	HomeSlideshow     bool   `json:"home_slideshow,omitempty"`
 }
 
 type Query interface {
@@ -185,6 +186,7 @@ func (s *Service) status(a Approval) Status {
 		item.State = "invalid"
 	case pack.Checksum == a.Checksum:
 		item.State = "installed"
+		item.HomeSlideshow = len(pack.HomeSlides) > 0
 	default:
 		item.State = "available"
 		if a.Revision != "" {

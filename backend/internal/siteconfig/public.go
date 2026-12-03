@@ -24,6 +24,7 @@ type Public struct {
 	Site           Site                 `json:"site"`
 	Profile        Profile              `json:"profile"`
 	ProfileEnabled bool                 `json:"profile_enabled"`
+	ThemeSlideshow bool                 `json:"theme_has_slideshow,omitempty"`
 	Effective      map[string]Effective `json:"effective"`
 	Labels         Labels               `json:"labels"`
 	AboutURL       string               `json:"about_url"`
@@ -111,6 +112,7 @@ func (s *Service) public(ctx context.Context, locale string, appearance *theme.A
 	}
 	out.Site.PublicTheme = out.Theme.ID
 	out.ProfileEnabled = out.Site.ProfileEnabled(out.Theme)
+	out.ThemeSlideshow = len(out.Theme.HomeSlides) > 0
 	_ = json.Unmarshal(l.Snapshot, &out.Labels)
 	out.Palette, e = Derive(out.Site.Primary, out.Site.Secondary)
 	if e != nil {
@@ -137,6 +139,9 @@ func (s *Service) public(ctx context.Context, locale string, appearance *theme.A
 			if section != "about" || out.ProfileEnabled {
 				sections.enable(section)
 			}
+		}
+		if !out.Site.LearningShown(out.Theme) {
+			sections.Learning = false
 		}
 		out.Sections = &sections
 	}

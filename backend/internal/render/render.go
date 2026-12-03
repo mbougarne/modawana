@@ -15,6 +15,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/mbougarne/modawana/backend/internal/forms"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/text"
 )
@@ -66,6 +67,7 @@ type Options struct {
 	Labels          Labels
 	ArticleOutline  bool
 	SectionHeadings bool
+	LeadForm        func(string, forms.Reference) (template.HTML, error)
 }
 
 type Heading struct {
@@ -102,6 +104,7 @@ func Document(markdown, takeaway string, opts Options) (Result, error) {
 	b.WriteString(`<div class="vb-reader" dir="` + dir + `">`)
 	if takeaway != "" {
 		opts.ArticleOutline = false
+		opts.LeadForm = nil
 		aside, err := renderBody(takeaway, opts)
 		if err != nil {
 			return Result{}, err

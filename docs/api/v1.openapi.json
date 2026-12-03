@@ -7643,6 +7643,12 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "key",
+            "required": false,
+            "schema": { "type": "string" }
           }
         ],
         "responses": {
@@ -13618,6 +13624,10 @@
               "invalid"
             ]
           },
+          "home_slideshow": {
+            "type": "boolean",
+            "description": "The approved pack offers a homepage slideshow. / توفر الحزمة المعتمدة عرض شرائح للصفحة الرئيسية."
+          },
           "candidate_name": {
             "type": "string"
           },
@@ -13653,6 +13663,26 @@
               "type": "boolean"
             },
             "description": "Profile preferences by theme ID. / تفضيلات الملف الشخصي حسب معرّف السمة."
+          },
+          "theme_slideshow": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^(classic|folio|studio|pack-[a-z][a-z0-9-]{0,30}|variant-[a-f0-9]{32})$"
+            },
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "description": "Homepage slideshow preferences by theme ID. / تفضيلات عرض شرائح الصفحة الرئيسية حسب معرّف السمة."
+          },
+          "theme_learning": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^(classic|folio|studio|pack-[a-z][a-z0-9-]{0,30}|variant-[a-f0-9]{32})$"
+            },
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "description": "Learning navigation preferences by theme ID. / تفضيلات التنقل في التعلّم حسب معرّف السمة."
           },
           "logo_mode": {
             "enum": [
@@ -14728,6 +14758,10 @@
           "profile_enabled": {
             "type": "boolean",
             "description": "Whether the active theme uses Profile. / ما إذا كانت السمة النشطة تستخدم الملف الشخصي."
+          },
+          "theme_has_slideshow": {
+            "type": "boolean",
+            "description": "The effective theme contributes a slideshow setting. / تضيف السمة الفعالة إعداد عرض شرائح."
           },
           "labels": {
             "$ref": "#/components/schemas/LabelOverrides"

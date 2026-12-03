@@ -133,7 +133,7 @@ func (s *Server) themeHome(ctx context.Context, settings siteconfig.Public, loca
 		view.WritingTitle, view.WritingURL = label("page.writing"), "/"+locale+"/writing"
 		view.Posts = themePosts(result.Items, terms, locale, label)
 	}
-	if p.ShowLearning && settings.Sections.Allows("learning") {
+	if p.ShowLearning && settings.Site.LearningShown(settings.Theme) && settings.Sections.Allows("learning") {
 		collections, ok := s.options.Domain.(collectionsResolver)
 		if !ok || p.LearningLimit < 1 {
 			return nil, "", errThemeUnavailable

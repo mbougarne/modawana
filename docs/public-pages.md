@@ -212,6 +212,11 @@ for that theme. When Profile is off, its public About route, profile-only media
 and dashboard menu entry are unavailable. Saved Profile revisions are retained.
 Use **Edit saved profile** from Themes to edit them even while Profile is off.
 
+In **Themes → Public appearance**, **Show Learning in this theme** controls
+the built-in homepage section and Learning menu destinations. Defaults preserve
+existing sites. Explicit content placements and direct published course
+links remain available and retain their normal access rules.
+
 ## Compare themes
 
 Open **Themes → Compare themes** and include at least two built-in themes or
@@ -333,4 +338,14 @@ and serves approved images at their checksum-qualified URLs.
 The private theme preview defaults to the current home for its language.
 Add a URL-encoded `path` query parameter for a published page or article in
 that language to inspect its layout with the proposed pack. The preview and
-versioned Apply workflow work with both pack API versions.
+versioned Apply workflow support all pack API versions.
+
+### Theme pack API 3
+
+A pack can declare `home_slideshow` as an ordered list of two to four distinct
+filenames from its `assets` object, alongside the API 2 layouts and tokens.
+After approval, the active pack contributes a **Theme slideshow** dashboard
+link. Open it to enable the slideshow for that theme. The regular site preview
+and apply flow saves the preference. The host renders the approved images on
+the homepage and provides manual navigation. The declaration is covered by the
+same approval checksum as the other pack fields.

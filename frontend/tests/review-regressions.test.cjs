@@ -32,6 +32,9 @@ const { formatDate } = require('../.test-output/ui/src/i18n/locales');
 const { TagInput } = require('../.test-output/ui/src/components/owner');
 const { DEFAULT_LABELS } = require('../.test-output/ui/src/i18n/labels');
 const { MediaLibrary } = require('../.test-output/frontend/src/features/owner/MediaLibrary');
+const {
+  ExtensionCatalog,
+} = require('../.test-output/frontend/src/features/owner/ExtensionCatalog');
 const { EditorPage } = require('../.test-output/frontend/src/pages/admin/editor/EditorPage');
 const response = (json, status = 200) => ({ ok: status < 400, status, json: async () => json });
 
@@ -203,6 +206,9 @@ test('first save retains its success notice through the new-to-existing editor r
     revision: { ...body, revision_id: 'saved-revision', media: [], media_presentations: [] },
   });
   global.fetch = async (url, options) => {
+    if (url === '/api/v1/owner/forms') {
+      return response([{ key: 'contact', title: 'Contact', version: 2, enabled: true }]);
+    }
     if (/^\/api\/v1\/content\/key-[0-9a-f-]{36}\/en$/.test(url)) {
       if (options.method === 'PUT') {
         key = url.split('/').at(-2);
@@ -229,7 +235,26 @@ test('first save retains its success notice through the new-to-existing editor r
     ],
     { initialEntries: ['/en/admin/new'] },
   );
-  const m = await mount(React.createElement(RouterProvider, { router }));
+  const m = await mount(
+    React.createElement(
+      ExtensionCatalog.Provider,
+      {
+        value: {
+          items: [
+            {
+              extension: 'lead-forms',
+              kind: 'editor_panel',
+              key: 'placement',
+              version: 1,
+              target: 'lead_forms',
+            },
+          ],
+          refresh() {},
+        },
+      },
+      React.createElement(RouterProvider, { router }),
+    ),
+  );
   try {
     async function fill(node, value) {
       await act(async () => {
@@ -242,11 +267,25 @@ test('first save retains its success notice through the new-to-existing editor r
       m.el.querySelector('[aria-label="' + DEFAULT_LABELS['owner.title'].en + '"]'),
       'Created title',
     );
+    assert.ok(m.el.querySelector('.editor-sidebar .editor-metadata'));
+    assert.ok(m.el.querySelector('.editor-sidebar .editor-utilities'));
+    const chooser = [...m.el.querySelectorAll('.editor-below select')].find((field) =>
+      field.querySelector('option[value="contact"]'),
+    );
+    await act(async () => {
+      chooser.value = 'contact';
+      chooser.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    });
+    const insert = [...m.el.querySelectorAll('.editor-below button')].find(
+      (button) => button.textContent === DEFAULT_LABELS['editor.insertLeadForm'].en,
+    );
+    await act(async () => insert.click());
     const save = [...m.el.querySelectorAll('button')].find(
       (button) => button.textContent === DEFAULT_LABELS['owner.save'].en,
     );
     await act(async () => save.click());
     assert.equal(body.title, 'Created title');
+    assert.equal(body.markdown.trim(), '{{lead-form contact 2}}');
     assert.match(key, /^key-[0-9a-f-]{36}$/);
     assert.equal(router.state.location.pathname, '/en/admin/editor/' + key + '/en');
     assert.ok(

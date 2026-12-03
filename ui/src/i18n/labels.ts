@@ -4316,6 +4316,61 @@ export const DEFAULT_LABELS = {
     'Enregistrez l’article pour le prévisualiser dans le thème actif.',
     'احفظ المقال لمعاينته بالقالب النشط.',
   ),
+  'editor.leadForms': l('Lead forms', 'Formulaires de contact', 'نماذج العملاء المحتملين'),
+  'editor.insertLeadForm': l(
+    'Insert lead form',
+    'Insérer le formulaire',
+    'أدرج نموذج العملاء المحتملين',
+  ),
+  'editor.tooManyForms': l(
+    'An article or Markdown page can contain up to 16 lead forms.',
+    'Un article ou une page Markdown peut contenir jusqu’à 16 formulaires.',
+    'يمكن أن يحتوي المقال أو صفحة Markdown على ما يصل إلى 16 نموذجاً.',
+  ),
+  'editor.blockLimit': l(
+    'This page has reached its block limit.',
+    'Cette page a atteint sa limite de blocs.',
+    'بلغت هذه الصفحة الحد الأقصى للكتل.',
+  ),
+  'editor.socialSharing': l('Social sharing', 'Partage social', 'المشاركة الاجتماعية'),
+  'editor.openSocialComposer': l(
+    'Compose a social post',
+    'Rédiger une publication sociale',
+    'اكتب منشوراً اجتماعياً',
+  ),
+  'editor.socialAfterPublish': l(
+    'Publish this content to share it on social channels.',
+    'Publiez ce contenu pour le partager sur les réseaux sociaux.',
+    'انشر هذا المحتوى لتتمكن من مشاركته عبر القنوات الاجتماعية.',
+  ),
+  'social.chooseAnother': l(
+    'Show all published content',
+    'Afficher tout le contenu publié',
+    'اعرض جميع المحتويات المنشورة',
+  ),
+  'plugins.kind.editor_panel': l('Editor panel', 'Panneau de l’éditeur', 'لوحة المحرر'),
+  'themeFeature.learning': l(
+    'Show Learning in this theme',
+    'Afficher l’apprentissage dans ce thème',
+    'اعرض التعلّم في هذا القالب',
+  ),
+  'themeFeature.learningHelp': l(
+    'Controls the built-in home and menu links. Published course links stay available.',
+    'Contrôle l’accueil et les liens des menus intégrés. Les liens des cours publiés restent disponibles.',
+    'يتحكم في الصفحة الرئيسية وروابط القوائم المدمجة. تبقى روابط الدورات المنشورة متاحة.',
+  ),
+  'themeFeature.slideshow': l('Theme slideshow', 'Diaporama du thème', 'عرض شرائح القالب'),
+  'themeFeature.enableSlideshow': l(
+    'Show the homepage slideshow',
+    'Afficher le diaporama sur l’accueil',
+    'اعرض شرائح الصفحة الرئيسية',
+  ),
+  'themeFeature.slideshowHelp': l(
+    'Uses the images declared by this approved theme.',
+    'Utilise les images déclarées par ce thème approuvé.',
+    'يستخدم الصور التي يعلنها هذا القالب المعتمد.',
+  ),
+  'themeFeature.slide': l('Slide {n}', 'Diapositive {n}', 'الشريحة {n}'),
   'themeProfile.enable': l(
     'Enable Profile for this theme',
     'Activer le profil pour ce thème',

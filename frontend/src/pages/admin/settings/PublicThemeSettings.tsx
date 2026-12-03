@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { Button, Label, useI18n } from '@ui';
 import type { PublicThemeID, SiteSettings } from '../../../api/configuration';
 import { authenticatedTransfer } from '../../../features/auth/reauthenticate';
@@ -19,7 +19,10 @@ type ThemePack = {
   state: 'available' | 'installed' | 'changed' | 'missing' | 'invalid';
   candidate_name?: string;
   candidate_checksum?: string;
+  home_slideshow?: boolean;
 };
+
+type ThemeOptions = Pick<SiteSettings, 'theme_profile' | 'theme_learning' | 'theme_slideshow'>;
 
 export function PublicThemeSettings({
   value,
@@ -29,8 +32,8 @@ export function PublicThemeSettings({
   sitePreview = false,
   onPacksChange,
   catalogVersion = 0,
-  profile,
-  onProfileChange,
+  options,
+  onOptionsChange,
 }: {
   value?: PublicThemeID;
   saved?: PublicThemeID;
@@ -39,8 +42,8 @@ export function PublicThemeSettings({
   sitePreview?: boolean;
   onPacksChange?: () => void;
   catalogVersion?: number;
-  profile?: SiteSettings['theme_profile'];
-  onProfileChange: (value: SiteSettings['theme_profile']) => void;
+  options: ThemeOptions;
+  onOptionsChange: (patch: ThemeOptions) => void;
 }) {
   const { t, locale } = useI18n();
   const { refresh } = usePublicConfiguration();
@@ -55,6 +58,16 @@ export function PublicThemeSettings({
   const availableVariants = variants.data?.items.filter((variant) => variant.available) ?? [];
   const baseTheme =
     availableVariants.find((variant) => variant.id === selected)?.base_id ?? selected;
+  const { hash } = useLocation();
+  const slideshow = available.some((pack) => pack.id === baseTheme && pack.home_slideshow);
+  useEffect(() => {
+    if (slideshow && hash === '#theme-slideshow') {
+      document.getElementById('theme-slideshow')?.focus();
+    }
+  }, [slideshow, hash]);
+  function changeOption(field: keyof ThemeOptions, enabled: boolean) {
+    onOptionsChange({ [field]: { ...options[field], [selected]: enabled } });
+  }
   const defaultProfile = baseTheme === 'classic';
   const unavailable =
     (selected.startsWith('pack-') && !available.some((pack) => pack.id === selected)) ||
@@ -161,10 +174,8 @@ export function PublicThemeSettings({
           <label>
             <input
               type="checkbox"
-              checked={profile?.[selected] ?? defaultProfile}
-              onChange={(event) =>
-                onProfileChange({ ...profile, [selected]: event.target.checked })
-              }
+              checked={options.theme_profile?.[selected] ?? defaultProfile}
+              onChange={(event) => changeOption('theme_profile', event.target.checked)}
             />{' '}
             {t('themeProfile.enable')}
           </label>
@@ -174,6 +185,33 @@ export function PublicThemeSettings({
               {t('themeProfile.edit')}
             </Link>
           )}
+        </div>
+      )}
+      {!unavailable && (
+        <div className="config-field">
+          <label>
+            <input
+              type="checkbox"
+              checked={options.theme_learning?.[selected] ?? true}
+              onChange={(event) => changeOption('theme_learning', event.target.checked)}
+            />{' '}
+            {t('themeFeature.learning')}
+          </label>
+          <p className="vb-help">{t('themeFeature.learningHelp')}</p>
+        </div>
+      )}
+      {!unavailable && slideshow && (
+        <div className="config-field" id="theme-slideshow" tabIndex={-1}>
+          <h3>{t('themeFeature.slideshow')}</h3>
+          <label>
+            <input
+              type="checkbox"
+              checked={options.theme_slideshow?.[selected] ?? false}
+              onChange={(event) => changeOption('theme_slideshow', event.target.checked)}
+            />{' '}
+            {t('themeFeature.enableSlideshow')}
+          </label>
+          <p className="vb-help">{t('themeFeature.slideshowHelp')}</p>
         </div>
       )}
       {usingFallback && <p role="status">{t('themePacks.fallback')}</p>}

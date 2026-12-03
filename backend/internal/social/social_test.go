@@ -170,7 +170,7 @@ func reply(code int, body string) *http.Response {
 func schedule(t *testing.T, s *Service, connection, revision, at string) (Schedule, Preview) {
 	t.Helper()
 	ctx := context.Background()
-	if candidates, err := s.Content.SocialCandidates(ctx, "en", ""); err != nil || len(candidates.Items) != 1 || candidates.Items[0].Revision != revision {
+	if candidates, err := s.Content.SocialCandidates(ctx, "en", "", "article"); err != nil || len(candidates.Items) != 1 || candidates.Items[0].Revision != revision {
 		t.Fatal(candidates, err)
 	}
 	draft := Draft{Connection: connection, Key: "article", Locale: "en", Revision: revision, Text: " A new article "}

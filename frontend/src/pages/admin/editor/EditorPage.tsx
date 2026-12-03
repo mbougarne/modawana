@@ -1,5 +1,7 @@
 import { EditorialPanel, type Suggestion } from './EditorialPanel';
 import { SEOFields } from './SEOFields';
+import { EditorExtensions } from './EditorExtensions';
+import type { LeadForm } from '../../../api/forms';
 import { isLocale, localeCodes } from '../../../../../ui/src/i18n/locales';
 import { useOwnerLeaveGuard } from '../../../features/owner/useOwnerLeaveGuard';
 import { TaxonomyCreate } from '../../../features/owner/TaxonomyCreate';
@@ -11,12 +13,12 @@ import { generateStableKey } from '@ui/components/StableKeyField';
 import { EditorTabs } from '../../../../../ui/src/editor/EditorTabs';
 import { EditorTags } from '../../../../../ui/src/editor/EditorTags';
 import { PageBlockEditor } from './PageBlockEditor';
-import { createBlock, landingBlocks, textFitsMarkdownBlock } from './pageBlocks';
+import { countBlocks, createBlock, landingBlocks, textFitsMarkdownBlock } from './pageBlocks';
 import { QuizBuilder } from './QuizBuilder';
 import { validQuiz } from '../../../api/learning';
 import type { QuizPath } from '../../../api/learning';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, Field, I18nProvider, MarkdownToolbar, useI18n, type MarkdownAction } from '@ui';
 import { resolveLabel } from '../../../../../ui/src/i18n/resolve';
 import { markdownEdit, editorStatistics } from '@ui/editor/markdown';
@@ -134,6 +136,29 @@ export function EditorPage({ csrf }: { csrf: string }) {
   const allTerms = [...(terms.data?.items || []), ...createdTerms];
   const dirty = JSON.stringify(working) !== initial;
   const replaceSavedRoute = useOwnerLeaveGuard(dirty);
+  function insertLeadForm(form: LeadForm) {
+    if (blockMode && working.page_blocks) {
+      const blocks = working.page_blocks.blocks;
+      if (countBlocks(blocks) >= 100) {
+        setNotice('editor.blockLimit');
+        return;
+      }
+      change('page_blocks', {
+        ...working.page_blocks,
+        blocks: [
+          ...blocks,
+          createBlock('form', { form_key: form.key, form_version: form.version }),
+        ],
+      });
+    } else {
+      change(
+        'markdown',
+        working.markdown.trimEnd() + '\n\n{{lead-form ' + form.key + ' ' + form.version + '}}\n',
+      );
+    }
+    setTab('write');
+  }
+
   function finishPermalink() {
     if (!working.slug.trim()) {
       slugManual.current = false;
@@ -147,11 +172,16 @@ export function EditorPage({ csrf }: { csrf: string }) {
         setNotice('validation.content_slug');
         return;
       }
-      const blockIssue = e.fields.find((field) => field.path === 'page_blocks');
-      if (blockIssue?.code === 'form_stale') {
-        setNotice('validation.form_stale');
+      const formIssue = e.fields.find(
+        (field) => field.code === 'form_stale' || field.code === 'too_many_forms',
+      );
+      if (formIssue) {
+        setNotice(
+          formIssue.code === 'form_stale' ? 'validation.form_stale' : 'editor.tooManyForms',
+        );
         return;
       }
+      const blockIssue = e.fields.find((field) => field.path === 'page_blocks');
       if (
         blockIssue?.code === 'page_block_unavailable' ||
         blockIssue?.code === 'page_block_media'
@@ -804,17 +834,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                   )}
                 </div>
                 <div className="vb-paper editor-paper">
-                  {params.key && ready && (
-                    <EditorialPanel
-                      key={params.key + ':' + lang + ':' + working.source_locale}
-                      itemKey={params.key}
-                      locale={lang}
-                      sourceLocale={working.source_locale}
-                      csrf={csrf}
-                      canApply={canApplyEditorial}
-                      apply={applyEditorial}
-                    />
-                  )}
                   <EditorTabs
                     current={tab}
                     onChange={setTab}
@@ -1338,9 +1357,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                         </section>
                       </>
                     )}
-                    {working.kind !== 'lesson' && (
-                      <SEOFields draft={working} onChange={(seo) => change('seo', seo)} />
-                    )}
                     {(working.kind === 'doc' || working.kind === 'lesson') && (
                       <>
                         <ReferencePicker
@@ -1400,24 +1416,59 @@ export function EditorPage({ csrf }: { csrf: string }) {
                 </div>
                 <section className="owner-panel editor-utilities">
                   <h2>{t('editor.draftTools')}</h2>
-                  <Button onClick={download}>{t('owner.exportDraft')}</Button>
-                  <Button
-                    disabled={busy}
-                    onClick={() => {
-                      if (!dirty || window.confirm(t('owner.confirmDiscard'))) {
-                        void load();
-                      }
-                    }}
-                  >
-                    {t('config.reload')}
-                  </Button>
-                  {base && (
-                    <Button disabled={busy} onClick={() => void run(() => loadHistory())}>
-                      {t('owner.history')}
+                  <div className="editor-utilities-actions">
+                    <Button onClick={download}>{t('owner.exportDraft')}</Button>
+                    <Button
+                      disabled={busy}
+                      onClick={() => {
+                        if (!dirty || window.confirm(t('owner.confirmDiscard'))) {
+                          void load();
+                        }
+                      }}
+                    >
+                      {t('config.reload')}
                     </Button>
-                  )}
+                    {base && (
+                      <Button disabled={busy} onClick={() => void run(() => loadHistory())}>
+                        {t('owner.history')}
+                      </Button>
+                    )}
+                  </div>
                 </section>
               </aside>
+              <div className="editor-below">
+                {working.kind !== 'lesson' && (
+                  <section className="owner-panel editor-module">
+                    <SEOFields draft={working} onChange={(seo) => change('seo', seo)} />
+                  </section>
+                )}
+                <section className="owner-panel editor-module">
+                  <h2>{t('editor.socialSharing')}</h2>
+                  {base?.published_revision_id ? (
+                    <Link
+                      to={`/${locale}/admin/social?${new URLSearchParams({ key: base.key, locale: lang })}`}
+                    >
+                      {t('editor.openSocialComposer')}
+                    </Link>
+                  ) : (
+                    <p>{t('editor.socialAfterPublish')}</p>
+                  )}
+                </section>
+                <EditorExtensions
+                  onForm={working.kind === 'article' || standalone ? insertLeadForm : undefined}
+                />
+                {params.key && ready && (
+                  <EditorialPanel
+                    key={params.key + ':' + lang + ':' + working.source_locale}
+                    itemKey={params.key}
+                    locale={lang}
+                    sourceLocale={working.source_locale}
+                    csrf={csrf}
+                    canApply={canApplyEditorial}
+                    apply={applyEditorial}
+                  />
+                )}
+              </div>
             </div>
           </fieldset>
           {!!history.length && (

@@ -8,7 +8,40 @@ import (
 	"testing"
 
 	"github.com/mbougarne/modawana/backend/internal/db"
+	"github.com/mbougarne/modawana/backend/internal/extension"
 )
+
+func TestEditorPanelRequiresCompatibleHostAndTarget(t *testing.T) {
+	m := Manifest{
+		SchemaVersion: 1, HostAPIVersion: 6, Slug: "editor-note", Name: "Editor note", Version: "1",
+		Module: "plugin.wasm", Capabilities: []string{"contributions"},
+		Contributions: []extension.Contribution{{
+			Kind: extension.EditorPanel, Key: "note", Version: 1,
+			Target: "note", Label: extension.LocalizedText{"en": "Review"},
+			Text: extension.LocalizedText{"en": "Check links before publishing."},
+		}},
+	}
+	parse := func() error {
+		raw, err := json.Marshal(m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = ParseManifest(raw, m.Slug)
+		return err
+	}
+	if err := parse(); err != nil {
+		t.Fatal(err)
+	}
+	m.HostAPIVersion = 5
+	if err := parse(); err == nil {
+		t.Fatal("an editor panel claimed compatibility with API 5")
+	}
+	m.HostAPIVersion = 6
+	m.Contributions[0].Target = "/some-route"
+	if err := parse(); err == nil {
+		t.Fatal("an editor panel accepted an arbitrary route")
+	}
+}
 
 func TestContributionApprovalAndDisable(t *testing.T) {
 	const slug = "editorial-notes"

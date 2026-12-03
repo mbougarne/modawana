@@ -17,6 +17,7 @@ import (
 	"github.com/mbougarne/modawana/backend/internal/content"
 	"github.com/mbougarne/modawana/backend/internal/db"
 	"github.com/mbougarne/modawana/backend/internal/extension"
+	"github.com/mbougarne/modawana/backend/internal/forms"
 	locales "github.com/mbougarne/modawana/backend/internal/locale"
 	"github.com/mbougarne/modawana/backend/internal/render"
 	"github.com/mbougarne/modawana/backend/internal/siteconfig"
@@ -60,6 +61,7 @@ func (s *Server) renderThemed(ctx context.Context, r *http.Request, page content
 	settings.Theme = appearance
 	head.ThemeCSS = template.CSS(appearance.CSS)
 	navigation := themeNavigation{locale: locale, frontKey: settings.Site.FrontPages[locale], section: current, path: page.URL, pages: settings.MenuPages, sections: settings.Sections, label: label, profile: settings.Site.ProfileEnabled(appearance),
+		hideLearning:   !settings.Site.LearningShown(appearance),
 		localizedLabel: func(key string) (string, string) { return localizedPageLabel(settings, key, locale) }}
 	view := theme.Page{
 		ThemeID: appearance.ID, Layout: appearance.Layout, BannerURL: appearance.BannerURL, Locale: locale, Direction: head.Direction, SkipLabel: label("foundation.skip"),
@@ -71,6 +73,16 @@ func (s *Server) renderThemed(ctx context.Context, r *http.Request, page content
 		Footer: s.themeFooter(settings, navigation),
 	}
 	view.Footer.Analytics = head.Analytics
+	if viewKind == "home" && settings.Site.ThemeSlideshow[appearance.ID] {
+		view.SlideshowLabel = label("themeFeature.slideshow")
+		for i, image := range appearance.HomeSlides {
+			n := strconv.Itoa(i + 1)
+			view.Slides = append(view.Slides, theme.Slide{
+				ID: "theme-slide-" + n, URL: image,
+				Label: interpolate(label("themeFeature.slide"), map[string]string{"n": n}),
+			})
+		}
+	}
 	if page.Kind != "error" && s.storeEnabled(ctx) {
 		link := theme.Link{Label: label("page.store"), URL: "/" + locale + "/store", Current: page.Kind == "store" || page.Kind == "product" || page.Kind == "checkout"}
 		view.Nav = append(view.Nav, link)
@@ -199,11 +211,11 @@ func (s *Server) addThemeIsland(head *headData, name string) bool {
 }
 
 func (s *Server) themeMarkdown(c *content.PublicContent, locale string, head *headData, label func(string) string) (template.HTML, error) {
-	result, err := s.themeMarkdownDocument(c, locale, head, label, false)
+	result, err := s.themeMarkdownDocument(c, locale, head, label, false, nil)
 	return result.HTML, err
 }
 
-func (s *Server) themeMarkdownDocument(c *content.PublicContent, locale string, head *headData, label func(string) string, outline bool) (render.Result, error) {
+func (s *Server) themeMarkdownDocument(c *content.PublicContent, locale string, head *headData, label func(string) string, outline bool, leadForm func(string, forms.Reference) (template.HTML, error)) (render.Result, error) {
 	media := make([]render.Media, 0, len(c.Media))
 	for _, m := range c.Media {
 		media = append(media, render.Media{ID: m.ID, Kind: m.Kind, Width: m.Width, Height: m.Height})
@@ -213,6 +225,7 @@ func (s *Server) themeMarkdownDocument(c *content.PublicContent, locale string, 
 		presentations = append(presentations, render.Presentation{MediaID: p.MediaID, PosterID: p.PosterID, TrackID: p.TrackID, Caption: p.Caption, Transcript: p.Transcript})
 	}
 	result, err := render.Document(c.Markdown, "", render.Options{
+		LeadForm:        leadForm,
 		ArticleOutline:  outline,
 		SectionHeadings: c.Kind == "page",
 		Locale:          locale,
@@ -255,15 +268,19 @@ func (s *Server) themeReader(ctx context.Context, c *content.PublicContent, sett
 	classic := c.Kind == "article" && settings.Theme.BaseID() == theme.Classic
 	if c.Kind == "page" && c.BodyFormat == content.BlockBodyFormat {
 		body, err = s.themePageBlocks(ctx, c, head, label)
-	} else if classic {
+	} else {
+		var leadForm func(string, forms.Reference) (template.HTML, error)
+		if c.Kind == "article" || c.Kind == "page" {
+			leadForm = func(id string, ref forms.Reference) (template.HTML, error) {
+				return s.themeLeadForm(ctx, c, head, label, id, ref)
+			}
+		}
 		var result render.Result
-		result, err = s.themeMarkdownDocument(c, locale, head, label, true)
+		result, err = s.themeMarkdownDocument(c, locale, head, label, classic, leadForm)
 		body = result.HTML
 		for _, heading := range result.Headings {
 			sections = append(sections, theme.ArticleSection{ID: heading.ID, Title: heading.Text, Subsection: heading.Level == 3})
 		}
-	} else {
-		body, err = s.themeMarkdown(c, locale, head, label)
 	}
 	if err != nil {
 		return nil, err
@@ -370,6 +387,7 @@ type themeNavigation struct {
 	pages                 map[string]siteconfig.MenuPage
 	sections              *siteconfig.Sections
 	profile               bool
+	hideLearning          bool
 	label                 func(string) string
 	localizedLabel        func(string) (string, string)
 }
@@ -415,7 +433,8 @@ func (n themeNavigation) links(items []siteconfig.MenuItem) []theme.Link {
 				out = append(out, theme.Link{Label: text, URL: destination, Language: language, Current: item.ResourceLanguage != "" && !n.footer && n.path == destination})
 			}
 		case "home", "writing", "learning", "docs", "about":
-			if !n.sections.Allows(item.Target) || (item.Target == "about" && !n.profile) {
+			if !n.sections.Allows(item.Target) || (item.Target == "about" && !n.profile) ||
+				(item.Target == "learning" && n.hideLearning) {
 				out = append(out, n.links(item.Children)...)
 				continue
 			}

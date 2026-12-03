@@ -10,7 +10,37 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
   const label = (k) => page.getByLabel(t(k), { exact: true });
   const slug = 'editor-' + locale;
   try {
+    const { csrf } = await (await context.request.get(origin + '/api/v1/session')).json();
+    const formKey = 'editor-contact-' + locale;
+    const response = await context.request.put(origin + '/api/v1/owner/forms', {
+      headers: { Origin: origin, 'X-CSRF-Token': csrf },
+      data: {
+        key: formKey,
+        enabled: true,
+        title: 'Editor contact ' + locale,
+        retention_days: 30,
+        fields: [{ key: 'email', kind: 'email', label: 'Email address', required: true }],
+      },
+    });
+    assert.equal(response.status(), 200, await response.text());
+    const { version } = await response.json();
     await page.goto(origin + '/' + locale + '/admin/new');
+    await page
+      .locator('.editor-below')
+      .getByRole('heading', { name: t('editor.leadForms') })
+      .waitFor();
+    assert.equal(await page.locator('.editor-sidebar .editor-metadata').count(), 1);
+    await page
+      .locator('.editor-sidebar')
+      .getByRole('heading', { name: t('editor.draftTools'), exact: true })
+      .waitFor();
+    assert.equal(
+      await page
+        .locator('.editor-below')
+        .getByRole('heading', { name: t('editor.socialSharing') })
+        .count(),
+      1,
+    );
     await page.getByRole('tab', { name: t('owner.details'), exact: true }).click();
     await label('owner.title').fill('Owner editor ' + locale);
     assert.match(await page.locator('.editor-slug').innerText(), /owner-editor-/);
@@ -28,6 +58,10 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     await page.getByRole('tab', { name: t('owner.write'), exact: true }).click();
     await button('toolbar.bold').click();
     assert.equal(await label('owner.markdown').inputValue(), '**First** paragraph');
+    await page.locator('.editor-below').getByLabel(t('forms.definition')).selectOption(formKey);
+    await button('editor.insertLeadForm').click();
+    const publishedMarkdown = `**First** paragraph\n\n{{lead-form ${formKey} ${version}}}\n`;
+    assert.equal(await label('owner.markdown').inputValue(), publishedMarkdown);
     await page.getByRole('tab', { name: t('owner.details'), exact: true }).click();
     await button('editor.editPermalink').click();
     await label('owner.slug').fill(slug);
@@ -44,10 +78,16 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       .getByRole('status')
       .filter({ hasText: t('owner.publishDone') })
       .waitFor();
+    const article = await context.request.get(origin + `/${locale}/articles/${slug}`);
+    assert.equal(article.status(), 200);
+    assert.match(await article.text(), /<form class="lead-form"/);
+    assert.equal(
+      await page.getByRole('link', { name: t('editor.openSocialComposer') }).getAttribute('href'),
+      `/${locale}/admin/social?key=${key}&locale=${locale}`,
+    );
     assert.equal(await button('editor.editPermalink').count(), 0);
     await page.getByRole('tab', { name: t('owner.write'), exact: true }).click();
     await label('owner.markdown').fill('Unsaved paragraph');
-    const { csrf } = await (await context.request.get(origin + '/api/v1/session')).json();
     const draft = await (
       await context.request.get(origin + `/api/v1/content/${key}/${locale}`)
     ).json();
@@ -72,7 +112,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     const live = await (
       await context.request.get(origin + `/api/v1/public/content/${locale}/${slug}`)
     ).json();
-    assert.equal(live.markdown, '**First** paragraph');
+    assert.equal(live.markdown, publishedMarkdown);
     const download = page.waitForEvent('download');
     await button('owner.exportDraft').click();
     assert.equal((await download).suggestedFilename(), key + '-' + locale + '.json');
@@ -219,7 +259,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       path: resolve(root, `frontend/test-results/owner-${locale}.png`),
       fullPage: true,
     });
-    // Metadata moves to the sidebar without replacing the mounted working draft.
+    // Metadata switches from a mobile tab to the sidebar without replacing the draft.
     const editorText = await label('owner.markdown').inputValue();
     await page.getByRole('tab', { name: t('owner.details'), exact: true }).click();
     await label('owner.kind').waitFor();
@@ -227,12 +267,21 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     await label('owner.markdown').waitFor();
     assert.equal(await label('owner.markdown').inputValue(), editorText);
     assert.equal(await page.getByRole('tab', { name: t('owner.details'), exact: true }).count(), 0);
+    await page.locator('.editor-sidebar').getByLabel(t('owner.kind'), { exact: true }).waitFor();
+    await page.evaluate(() => window.scrollTo(0, 0));
     const layout = await page.locator('.editor-layout').evaluate((el) => {
-      const paper = el.querySelector('.vb-paper').getBoundingClientRect();
+      const paper = el.querySelector('.editor-paper').getBoundingClientRect();
       const sidebar = el.querySelector('.editor-sidebar').getBoundingClientRect();
-      return { separate: paper.right <= sidebar.left || sidebar.right <= paper.left };
+      const modules = el.querySelector('.editor-below').getBoundingClientRect();
+      return {
+        separate: paper.right <= sidebar.left || sidebar.right <= paper.left,
+        belowWriting:
+          modules.top >= paper.bottom &&
+          Math.abs(modules.left - paper.left) <= 1 &&
+          Math.abs(modules.right - paper.right) <= 1,
+      };
     });
-    assert.equal(layout.separate, true);
+    assert.deepEqual(layout, { separate: true, belowWriting: true });
     await page.screenshot({
       path: resolve(root, `frontend/test-results/editor-${locale}-desktop.png`),
       fullPage: true,
@@ -763,6 +812,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     await page.locator('.config-media .vb-file-drop button').first().waitFor();
     const metrics = () =>
       page.locator('.owner-workspace[data-admin-theme="slate"]').evaluate((shell) => {
+        const workspace = shell.getBoundingClientRect();
         const rail = shell.querySelector('.workspace-navigation').getBoundingClientRect();
         const header = shell.querySelector('.workspace-header').getBoundingClientRect();
         const content = shell.querySelector('.workspace-content').getBoundingClientRect();
@@ -776,6 +826,8 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
           headerWidth: header.width,
           content: { x: content.x, width: content.width },
           save: save && { left: save.left, right: save.right },
+          railStartOffset:
+            shell.dir === 'rtl' ? workspace.right - rail.right : rail.left - workspace.left,
           direction: shell.dir,
         };
       });
@@ -788,11 +840,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
         assert.equal(settings.rail.top, 0);
         assert.equal(settings.rail.width, 320);
         assert.equal(settings.rail.bottom, settings.viewportHeight);
-        const edge =
-          settings.direction === 'rtl'
-            ? settings.viewportWidth - settings.rail.x - settings.rail.width
-            : settings.rail.x;
-        assert.ok(Math.abs(edge) <= 1, 'Slate rail follows inline start');
+        assert.ok(Math.abs(settings.railStartOffset) <= 1, 'Slate rail follows inline start');
         assert.ok(
           settings.direction === 'rtl'
             ? settings.save.right <= settings.rail.x

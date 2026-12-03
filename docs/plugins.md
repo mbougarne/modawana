@@ -348,6 +348,16 @@ and enable it. Add an **Editorial note** block on any standalone page, enter tex
 then save and preview it. The example also supplies an owner navigation link, a
 settings section, and a widget.
 
+### Editor panels (API 6)
+
+An enabled plugin can declare an `editor_panel` contribution with localized
+`label` and plain `text`. The host displays it below the content editor.
+Use target `note` for guidance or `settings` to add a link to the plugin's
+declared configuration. The panel operates within the owner's editor and
+uses host-owned controls.
+The built-in Lead forms module uses the same editor contribution registry
+to provide its form picker on articles and pages.
+
 ### Durable publication events (API 5)
 
 To receive new publications, an approved and enabled plugin declares

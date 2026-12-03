@@ -12,6 +12,7 @@ import (
 	"github.com/mbougarne/modawana/backend/internal/learning"
 	"github.com/mbougarne/modawana/backend/internal/media"
 	"github.com/mbougarne/modawana/backend/internal/outbox"
+	"github.com/mbougarne/modawana/backend/internal/render"
 )
 
 // ChangePublication binds review/publication to an exact revision and version.
@@ -82,7 +83,7 @@ func (s *Service) changePublicationIn(ctx context.Context, tx *sql.Tx, owner, ke
 		if err != nil {
 			return Result{}, typeIssue("page_blocks", "page_block_unavailable")
 		}
-		if err := validateFormPublication(ctx, tx, refs); err != nil {
+		if err := validateFormPublication(ctx, tx, refs.forms, "page_blocks"); err != nil {
 			return Result{}, err
 		}
 		for _, b := range refs.extensionBlocks {
@@ -97,6 +98,15 @@ func (s *Service) changePublicationIn(ctx context.Context, tx *sql.Tx, owner, ke
 		}
 		if len(refs.media) != 0 {
 			return Result{}, typeIssue("page_blocks", "page_block_media")
+		}
+	}
+	if op == "publish" && rev.BodyFormat != BlockBodyFormat && (v.Kind == "article" || v.Kind == "page") {
+		formRefs := render.LeadForms([]byte(rev.Markdown))
+		if len(formRefs) > render.MaxLeadForms {
+			return Result{}, typeIssue("markdown", "too_many_forms")
+		}
+		if err := validateFormPublication(ctx, tx, formRefs, "markdown"); err != nil {
+			return Result{}, err
 		}
 	}
 	if op != "unpublish" {

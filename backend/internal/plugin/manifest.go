@@ -22,7 +22,7 @@ import (
 
 // HostAPIVersion is the newest host API this binary serves. Manifests
 // requiring a newer version are refused at install time.
-const HostAPIVersion = 5
+const HostAPIVersion = 6
 
 // manifestSchemaVersion is the manifest document schema this binary parses.
 const manifestSchemaVersion = 1
@@ -255,8 +255,14 @@ func (m Manifest) validateContributions() error {
 		return fmt.Errorf("%w: %s", ErrManifest, err)
 	}
 	for _, contribution := range m.Contributions {
+		if contribution.Kind == extension.EditorPanel && m.HostAPIVersion < 6 {
+			return fmt.Errorf("%w: editor panels require host API 6", ErrManifest)
+		}
+		if contribution.Kind == extension.EditorPanel && contribution.Target == extension.LeadFormsEditor {
+			return fmt.Errorf("%w: native lead-form editor target", ErrManifest)
+		}
 		if (contribution.Kind == extension.Settings ||
-			(contribution.Kind == extension.AdminNavigation && contribution.Target == "settings")) &&
+			((contribution.Kind == extension.AdminNavigation || contribution.Kind == extension.EditorPanel) && contribution.Target == "settings")) &&
 			len(m.Settings) == 0 {
 			return fmt.Errorf("%w: settings contributions require declared settings", ErrManifest)
 		}

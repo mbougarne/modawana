@@ -198,7 +198,7 @@ func compatible(entry Entry) bool {
 		}
 		return entry.APIVersion <= plugin.HostAPIVersion
 	case "theme":
-		return entry.APIVersion == 1 || entry.APIVersion == 2
+		return entry.APIVersion >= 1 && entry.APIVersion <= 3
 	}
 	return false
 }

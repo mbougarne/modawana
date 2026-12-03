@@ -59,6 +59,20 @@ func parsePackV2(id, checksum string, m manifest, raw []byte) (Pack, error) {
 			return Pack{}, ErrPack
 		}
 	}
+	var slides []string
+	if m.Slideshow != nil {
+		if len(m.Slideshow) < 2 || len(m.Slideshow) > 4 {
+			return Pack{}, ErrPack
+		}
+		seen := map[string]bool{}
+		for _, name := range m.Slideshow {
+			if _, exists := m.Assets[name]; !exists || seen[name] {
+				return Pack{}, ErrPack
+			}
+			seen[name] = true
+			slides = append(slides, packAssetURL(id, checksum, name))
+		}
+	}
 	views := make(map[string]viewLayout, len(m.Layouts))
 	for kind, layout := range m.Layouts {
 		if !slices.Contains(viewKinds, kind) || !validViewSlots(layout.Slots, layout.Banner != "") {
@@ -86,7 +100,7 @@ func parsePackV2(id, checksum string, m manifest, raw []byte) (Pack, error) {
 		return Pack{}, err
 	}
 	return Pack{
-		Appearance: Appearance{ID: id, CSS: css, views: views},
+		Appearance: Appearance{ID: id, CSS: css, views: views, HomeSlides: slides},
 		Name:       m.Name, Checksum: checksum, Raw: raw, assets: m.Assets,
 	}, nil
 }

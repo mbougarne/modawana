@@ -50,6 +50,7 @@ type nodeRenderer struct {
 	opts          Options
 	manifest      map[string]Media
 	presentations map[string]Presentation
+	leadForms     int
 }
 
 func (r *nodeRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
@@ -174,6 +175,23 @@ func (r *nodeRenderer) standaloneVideo(node ast.Node) (*ast.Link, Media, bool) {
 }
 
 func (r *nodeRenderer) renderParagraph(w util.BufWriter, source []byte, node ast.Node, entering bool) (ast.WalkStatus, error) {
+	if r.opts.LeadForm != nil {
+		if id, ref, ok := leadPlacement(node, source); ok {
+			if entering {
+				r.leadForms++
+				if r.leadForms > MaxLeadForms {
+					return ast.WalkSkipChildren, nil
+				}
+				markup, err := r.opts.LeadForm(id, ref)
+				if err != nil {
+					return ast.WalkStop, err
+				}
+				_, _ = w.WriteString(string(markup))
+				return ast.WalkSkipChildren, nil
+			}
+			return ast.WalkContinue, nil
+		}
+	}
 	link, m, ok := r.standaloneVideo(node)
 	if !ok {
 		if entering {

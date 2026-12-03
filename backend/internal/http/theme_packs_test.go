@@ -56,6 +56,14 @@ func TestThemePackApprovalPreviewSelectionAndFallback(t *testing.T) {
 				"assets": map[string][]byte{"hero.png": pngBytes.Bytes()},
 			}
 		}
+		if name == "Slideshow" {
+			manifest = map[string]any{
+				"api_version": 3, "name": name,
+				"layouts":        map[string]any{"home": map[string]any{"slots": []string{"header", "content", "footer"}}},
+				"assets":         map[string][]byte{"hero.png": pngBytes.Bytes(), "next.png": pngBytes.Bytes()},
+				"home_slideshow": []string{"hero.png", "next.png"},
+			}
+		}
 		raw, err := json.Marshal(manifest)
 		if err != nil {
 			t.Fatal(err)
@@ -177,6 +185,27 @@ func TestThemePackApprovalPreviewSelectionAndFallback(t *testing.T) {
 	}
 	if w := get(t, h, http.MethodGet, hero); w.Code != 200 || !bytes.Equal(w.Body.Bytes(), pngBytes.Bytes()) {
 		t.Fatal("approved API 2 asset is unavailable", w.Code)
+	}
+	writePack("Slideshow")
+	slider := list("changed")
+	reapproved, err = packs.Approve(ctx, id, slider.CandidateChecksum, reapproved.Revision, check)
+	if err != nil || !list("installed").HomeSlideshow {
+		t.Fatal("approved theme did not contribute a slideshow setting", err)
+	}
+	if body := get(t, h, http.MethodGet, "/en").Body.String(); strings.Contains(body, `id="theme-slide-1"`) {
+		t.Fatal("slideshow displayed before the owner enabled it")
+	}
+	input, err = settings.Get(ctx, "site")
+	if err != nil {
+		t.Fatal(err)
+	}
+	snapshot.ThemeSlideshow = map[string]bool{id: true}
+	if err := publish(); err != nil {
+		t.Fatal(err)
+	}
+	if body := get(t, h, http.MethodGet, "/en").Body.String(); !strings.Contains(body, `id="theme-slide-1"`) ||
+		!strings.Contains(body, "/theme-assets/"+id+"/"+reapproved.Checksum+"/next.png") {
+		t.Fatal("the published home did not render the pack's pinned slides")
 	}
 	previewPath += "&path=/ar/admin/settings"
 	if w := previewRequest(); w.Code != 422 {

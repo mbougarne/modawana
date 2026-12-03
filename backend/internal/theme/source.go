@@ -76,7 +76,7 @@ func (s *Service) InspectSource(ctx context.Context, q Query, id, view string) (
 		out.APIVersion, out.Digest = pack.APIVersion, pack.Checksum
 		out.BaseDigest = pack.Checksum
 		out.Files = append(out.Files, SourceFile{Path: "theme.json", Content: string(pack.Raw)})
-		if pack.APIVersion == 2 {
+		if pack.APIVersion >= 2 {
 			var m manifest
 			if err := bundle.Decode(pack.Raw, &m); err != nil {
 				return Source{}, err

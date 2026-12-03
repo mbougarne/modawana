@@ -28,6 +28,8 @@ type Site struct {
 	Redirects           []Redirect        `json:"redirects,omitempty"`
 	PublicTheme         string            `json:"public_theme"`
 	ThemeProfile        map[string]bool   `json:"theme_profile,omitempty"`
+	ThemeLearning       map[string]bool   `json:"theme_learning,omitempty"`
+	ThemeSlideshow      map[string]bool   `json:"theme_slideshow,omitempty"`
 	LogoMode            string            `json:"logo_mode"`
 	Wordmark            string            `json:"wordmark"`
 	Monogram            string            `json:"monogram"`
@@ -48,6 +50,11 @@ func (s Site) ProfileEnabled(appearance theme.Appearance) bool {
 		return enabled
 	}
 	return appearance.BaseID() == theme.Classic
+}
+
+func (s Site) LearningShown(appearance theme.Appearance) bool {
+	shown, set := s.ThemeLearning[appearance.ID]
+	return !set || shown
 }
 
 type MenuItem struct {

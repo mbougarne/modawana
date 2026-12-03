@@ -24,6 +24,8 @@ const (
 	Widget           = "widget"
 	PublicProjection = "public_projection"
 	ProviderAdapter  = "provider_adapter"
+	EditorPanel      = "editor_panel"
+	LeadFormsEditor  = "lead_forms"
 )
 
 // BlockNamespace matches the first segment of a stored page block type.
@@ -92,8 +94,13 @@ func (c Contribution) validate(slug string) error {
 		valid = c.Target == "footer" && validLocalized(c.Text, 500)
 	case ProviderAdapter:
 		valid = slices.Contains([]string{"payments", "analytics", "social", "notifications", "editorial_ai"}, c.Target)
+	case EditorPanel:
+		valid = (c.Target == "note" || c.Target == "settings") && validLocalized(c.Text, 500)
+		if c.Target == LeadFormsEditor {
+			valid = slug == "lead-forms" && c.Text == nil
+		}
 	}
-	if !valid || (c.Kind != Widget && c.Kind != PublicProjection && c.Text != nil) {
+	if !valid || (c.Kind != Widget && c.Kind != PublicProjection && c.Kind != EditorPanel && c.Text != nil) {
 		return ErrInvalid
 	}
 	return nil
