@@ -338,7 +338,7 @@ and serves approved images at their checksum-qualified URLs.
 The private theme preview defaults to the current home for its language.
 Add a URL-encoded `path` query parameter for a published page or article in
 that language to inspect its layout with the proposed pack. The preview and
-versioned Apply workflow work with both pack API versions.
+versioned Apply workflow support all pack API versions.
 
 ### Theme pack API 3
 

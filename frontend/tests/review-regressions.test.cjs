@@ -267,7 +267,8 @@ test('first save retains its success notice through the new-to-existing editor r
       m.el.querySelector('[aria-label="' + DEFAULT_LABELS['owner.title'].en + '"]'),
       'Created title',
     );
-    assert.equal(m.el.querySelector('.editor-sidebar .editor-metadata'), null);
+    assert.ok(m.el.querySelector('.editor-sidebar .editor-metadata'));
+    assert.ok(m.el.querySelector('.editor-sidebar .editor-utilities'));
     const chooser = [...m.el.querySelectorAll('.editor-below select')].find((field) =>
       field.querySelector('option[value="contact"]'),
     );

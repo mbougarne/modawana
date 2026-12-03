@@ -55,9 +55,10 @@ Modawana generates IDs when you create items and keeps the saved IDs across edit
 Published articles link to available languages, include a copyable citation, and
 provide an **Edit this content** link for a signed-in owner.
 
-Publishing stays beside the editor on wide screens. Find content details,
-SEO, social sharing, and extension panels below the writing area. **Compose
-a social post** opens the composer for the current published item and language.
+Publishing, content type, details, and draft tools sit beside the editor on
+wide screens. Find SEO, social sharing, and extension panels below the writing
+area. **Compose a social post** opens the composer for the current published
+item and language.
 
 Use **Lead forms** below an article or page to insert an enabled form version.
 The editor appends a form block to a block page or a `{{lead-form key version}}`

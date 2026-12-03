@@ -11,7 +11,7 @@ export function SEOFields({
   const { t } = useI18n();
   const seo = draft.seo ?? {};
   return (
-    <fieldset>
+    <fieldset className="editor-seo">
       <legend>{t('seo.heading')}</legend>
       <Field label={t('seo.title')}>
         <input
@@ -86,7 +86,7 @@ export function SEOFields({
         />
         {t('seo.noIndex')}
       </label>
-      <div>
+      <div className="editor-seo-preview">
         <h3>{t('seo.preview')}</h3>
         <p dir="auto">
           <strong>{seo.title || draft.title}</strong>
