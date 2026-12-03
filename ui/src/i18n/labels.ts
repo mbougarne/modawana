@@ -10,6 +10,72 @@ export type L = Partial<Record<Locale, LabelText>> & Record<'en' | 'fr' | 'ar', 
 const l = (en: LabelText, fr: LabelText, ar: LabelText): L => ({ en, fr, ar });
 
 export const DEFAULT_LABELS = {
+  'maintenance.title': l('Site maintenance', 'Maintenance du site', 'صيانة الموقع'),
+  'maintenance.message': l(
+    'The site is temporarily unavailable. Please try again shortly.',
+    'Le site est momentanément indisponible. Réessayez dans quelques instants.',
+    'الموقع غير متاح مؤقتًا. يُرجى المحاولة مجددًا بعد قليل.',
+  ),
+  'maintenance.checklist': l(
+    'Reopen after recovery',
+    'Réouverture après restauration',
+    'إعادة الفتح بعد الاستعادة',
+  ),
+  'maintenance.paused': l(
+    'The public site is paused.',
+    'Le site public est en pause.',
+    'الموقع العام معلّق.',
+  ),
+  'maintenance.resumed': l(
+    'The public site has reopened.',
+    'Le site public est rouvert.',
+    'أُعيد فتح الموقع العام.',
+  ),
+  'maintenance.owner': l(
+    'Verify the replacement passkey and test an independent backup.',
+    'Vérifiez la nouvelle clé d’accès et testez une clé de secours indépendante.',
+    'تحقّق من مفتاح المرور البديل واختبر وسيلة احتياطية مستقلة.',
+  ),
+  'maintenance.resumeCommand': l(
+    'After testing the replacement, run this command on the host to reopen the public site.',
+    'Après avoir testé la nouvelle clé, exécutez cette commande sur le serveur pour rouvrir le site public.',
+    'بعد اختبار المفتاح البديل، نفّذ هذا الأمر على المضيف لإعادة فتح الموقع العام.',
+  ),
+  'maintenance.publisher': l(
+    'Issue a new publisher grant and configure the scheduled runner with it.',
+    'Émettez une nouvelle autorisation de publication et configurez la tâche planifiée pour l’utiliser.',
+    'أصدِر تصريح نشر جديدًا واضبط مشغّل النشر المجدول لاستخدامه.',
+  ),
+  'maintenance.social': l(
+    'Reconnect social accounts and review old deliveries before scheduling new posts.',
+    'Reconnectez les comptes sociaux et examinez les anciens envois avant de planifier de nouvelles publications.',
+    'أعد ربط الحسابات الاجتماعية وراجع عمليات الإرسال السابقة قبل جدولة منشورات جديدة.',
+  ),
+  'maintenance.plugins': l(
+    'Re-enter extension secrets and enable reviewed extensions with external schedules.',
+    'Ressaisissez les secrets des extensions et activez celles dont les tâches externes ont été vérifiées.',
+    'أعد إدخال أسرار الإضافات وفعّل الإضافات ذات المهام الخارجية بعد مراجعتها.',
+  ),
+  'maintenance.paymentReview': l(
+    'Reconnect PayPal and reconcile payments before activating checkout.',
+    'Reconnectez PayPal et rapprochez les paiements avant d’activer la commande.',
+    'أعد ربط PayPal وطابق المدفوعات قبل تفعيل إتمام الطلبات.',
+  ),
+  'maintenance.checkoutEnable': l(
+    'Payment review is complete. Activate checkout separately in Store settings.',
+    'Le rapprochement est terminé. Activez la commande dans les paramètres de la boutique.',
+    'اكتملت مراجعة المدفوعات. فعّل إتمام الطلبات بشكل مستقل في إعدادات المتجر.',
+  ),
+  'maintenance.checkoutActive': l(
+    'Checkout is enabled in Store settings.',
+    'La commande est activée dans les paramètres de la boutique.',
+    'إتمام الطلبات مفعّل في إعدادات المتجر.',
+  ),
+  'social.reason.restore_review_required': l(
+    'Review this post after reconnecting the account before scheduling it again.',
+    'Vérifiez cette publication après avoir reconnecté le compte avant de la reprogrammer.',
+    'راجع هذا المنشور بعد إعادة ربط الحساب وقبل جدولته مجددًا.',
+  ),
   'themeVariant.title': l('Site-owned variants', 'Variantes du site', 'متغيرات الموقع'),
   'themeVariant.help': l(
     'Inspect a theme to start a variant, or import a variant file.',
@@ -1581,6 +1647,112 @@ export const DEFAULT_LABELS = {
     'أرشيفات تصدير المدونة',
   ),
   'owner.transfer': l('Import and export', 'Import et export', 'الاستيراد والتصدير'),
+  'backupReceipt.title': l(
+    'Backup and recovery',
+    'Sauvegarde et restauration',
+    'النسخ الاحتياطي والاستعادة',
+  ),
+  'backupReceipt.attested': l(
+    'The operator records completed transfers and successful isolated restore drills here.',
+    'L’opérateur consigne ici les transferts terminés et les exercices de restauration isolée réussis.',
+    'يسجّل المشغّل هنا عمليات النقل المكتملة وتمارين الاستعادة المعزولة الناجحة.',
+  ),
+  'backupReceipt.latest': l(
+    'Latest encrypted off-host backup',
+    'Dernière sauvegarde chiffrée hors serveur',
+    'أحدث نسخة مشفّرة خارج المضيف',
+  ),
+  'backupReceipt.empty': l(
+    'No verified encrypted off-host backup is recorded.',
+    'Aucune sauvegarde chiffrée hors serveur vérifiée n’est enregistrée.',
+    'لم تُسجّل نسخة مشفّرة متحقّق منها خارج المضيف.',
+  ),
+  'backupReceipt.untested': l(
+    'This backup has no successful isolated restore on record.',
+    'Aucune restauration isolée réussie n’est enregistrée pour cette sauvegarde.',
+    'لا يوجد سجل لاستعادة معزولة ناجحة من هذه النسخة.',
+  ),
+  'backupReceipt.stale': l(
+    'This backup is older than the 24-hour site recovery target.',
+    'Cette sauvegarde dépasse l’objectif de reprise du site de 24 heures.',
+    'يتجاوز عمر هذه النسخة هدف استعادة الموقع البالغ 24 ساعة.',
+  ),
+  'backupReceipt.lastRestore': l(
+    'Last successful isolated restore',
+    'Dernière restauration isolée réussie',
+    'آخر استعادة معزولة ناجحة',
+  ),
+  'backupReceipt.copyVerified': l(
+    'Off-host backup verified',
+    'Sauvegarde hors serveur vérifiée',
+    'وقت التحقّق من النسخة خارج المضيف',
+  ),
+  'backupReceipt.snapshot': l('Snapshot started', 'Début de la capture', 'بدء أخذ اللقطة'),
+  'backupReceipt.release': l(
+    'Matching release commit',
+    'Commit de la version correspondante',
+    'معرّف الإصدار المطابق',
+  ),
+  'backupReceipt.age': l(
+    'Backup age and potential data-loss window',
+    'Âge de la sauvegarde et fenêtre de perte potentielle',
+    'عمر النسخة وفترة فقدان البيانات المحتملة',
+  ),
+  'backupReceipt.restoreVerified': l(
+    'Isolated restore verified',
+    'Restauration isolée vérifiée',
+    'وقت التحقّق من الاستعادة المعزولة',
+  ),
+  'backupReceipt.elapsed': l(
+    'Restore drill duration',
+    'Durée de l’exercice de restauration',
+    'مدة تمرين الاستعادة',
+  ),
+  'backupReceipt.drillLoss': l(
+    'Potential data loss at drill start',
+    'Perte potentielle au début de l’exercice',
+    'فترة فقدان البيانات المحتملة عند بدء التمرين',
+  ),
+  'backupReceipt.reconnect': l(
+    'Required after restore',
+    'Actions requises après la restauration',
+    'إجراءات مطلوبة بعد الاستعادة',
+  ),
+  'backupReceipt.service.owner': l(
+    'Re-enroll owner access and regenerate recovery codes.',
+    'Réinscrire l’accès propriétaire et régénérer les codes de récupération.',
+    'أعد تسجيل دخول المالك وأنشئ رموز استرداد جديدة.',
+  ),
+  'backupReceipt.service.staff': l(
+    'Reinvite staff.',
+    'Réinviter le personnel.',
+    'أعد دعوة الموظفين.',
+  ),
+  'backupReceipt.service.publisher': l(
+    'Reissue publisher tokens and reconnect publishing clients.',
+    'Réémettre les jetons de publication et reconnecter les clients.',
+    'أصدِر رموز النشر من جديد وأعد ربط عملاء النشر.',
+  ),
+  'backupReceipt.service.social': l(
+    'Reconnect social publishing accounts.',
+    'Reconnecter les comptes de publication sur les réseaux sociaux.',
+    'أعد ربط حسابات النشر الاجتماعي.',
+  ),
+  'backupReceipt.service.editorial': l(
+    'Reconnect the editorial provider.',
+    'Reconnecter le fournisseur éditorial.',
+    'أعد ربط مزوّد خدمات التحرير.',
+  ),
+  'backupReceipt.service.plugin-secrets': l(
+    'Re-enter extension secrets.',
+    'Ressaisir les secrets des extensions.',
+    'أعد إدخال أسرار الإضافات.',
+  ),
+  'backupReceipt.service.paypal': l(
+    'Reconnect PayPal and reconcile payment activity.',
+    'Reconnecter PayPal et rapprocher les paiements.',
+    'أعد ربط PayPal وطابق نشاط المدفوعات.',
+  ),
   'transfer.help': l(
     'Export retained content revisions, quizzes, configuration and referenced media. Credentials and reader progress are excluded. This is not a disaster-recovery backup.',
     'Exportez les révisions conservées, quiz, configuration et médias référencés. Les identifiants et la progression sont exclus. Ceci ne remplace pas une sauvegarde complète.',
@@ -3409,6 +3581,31 @@ export const DEFAULT_LABELS = {
     'Gardez une sauvegarde indépendante et des codes de récupération hors ligne. Les copies synchronisées d’une même clé ne sont pas des sauvegardes indépendantes. Testez la nouvelle clé avant de supprimer l’ancienne.',
     'احتفظ بوسيلة احتياط مستقلة ورموز استرداد خارج الأجهزة. النسخ المتزامنة للمفتاح نفسه ليست احتياطاً مستقلاً. جرّب المفتاح الجديد قبل حذف القديم.',
   ),
+  'auth.recoveryReadiness': l(
+    'Prepare for lost access',
+    'Préparer la récupération',
+    'الاستعداد لفقدان الوصول',
+  ),
+  'auth.backupCheckNeeded': l(
+    'Add and test a separately stored passkey',
+    'Ajouter et tester une clé stockée séparément',
+    'أضف واختبر مفتاح مرور محفوظًا بشكل مستقل',
+  ),
+  'auth.backupCheckReady': l(
+    'Multiple passkeys tested. Check that they are stored independently.',
+    'Plusieurs clés testées. Vérifiez qu’elles sont stockées indépendamment.',
+    'تم اختبار عدة مفاتيح. تحقّق من حفظها بشكل مستقل.',
+  ),
+  'auth.codesCheckStore': l(
+    'Keep your remaining recovery codes offline',
+    'Conserver les codes de récupération restants hors ligne',
+    'احفظ رموز الاسترداد المتبقية دون اتصال بالإنترنت',
+  ),
+  'auth.codesCheckNeeded': l(
+    'Generate recovery codes and store them offline',
+    'Générer des codes de récupération et les conserver hors ligne',
+    'أنشئ رموز استرداد واحفظها دون اتصال بالإنترنت',
+  ),
   'auth.passwordOption': l(
     'Use password + authenticator',
     'Mot de passe + authentificateur',
@@ -3502,6 +3699,18 @@ export const DEFAULT_LABELS = {
     'Clé inscrite. Connectez-vous avec elle pour la tester.',
     'سُجل مفتاح المرور. ادخل به الآن لتجربته.',
   ),
+  'auth.testRegistered': l(
+    'Passkey added. Test it from the list before relying on it.',
+    'Clé ajoutée. Testez-la dans la liste avant de vous y fier.',
+    'أُضيف مفتاح المرور. اختبره من القائمة قبل الاعتماد عليه.',
+  ),
+  'auth.testPasskey': l('Test passkey', 'Tester la clé', 'اختبار مفتاح المرور'),
+  'auth.testPasskeyName': l('Test {name}', 'Tester {name}', 'اختبار {name}'),
+  'auth.passkeyVerified': l(
+    'This passkey signed in successfully.',
+    'La connexion avec cette clé a réussi.',
+    'تم تسجيل الدخول بهذا المفتاح بنجاح.',
+  ),
   'auth.keyLabel': l('Passkey name', 'Nom de la clé d’accès', 'اسم مفتاح المرور'),
   'auth.addKey': l('Add passkey', 'Ajouter une clé d’accès', 'إضافة مفتاح مرور'),
   'auth.keys': l('Your passkeys', 'Vos clés d’accès', 'مفاتيح المرور'),
@@ -3559,6 +3768,16 @@ export const DEFAULT_LABELS = {
     'Offline recovery codes',
     'Codes de récupération hors ligne',
     'رموز الاسترداد خارج الأجهزة',
+  ),
+  'auth.codesWithPassword': l(
+    'If you lose your authenticator, a recovery code can replace its code after you enter your password.',
+    'Si vous perdez votre authentificateur, un code de récupération peut remplacer son code après la saisie de votre mot de passe.',
+    'إذا فقدت تطبيق المصادقة، يمكنك استخدام رمز استرداد بدلًا من رمزه بعد إدخال كلمة المرور.',
+  ),
+  'auth.codesEnrollment': l(
+    'If you lose your passkeys, a recovery code lets you enroll a replacement. Sign in with the replacement to regain access.',
+    'Si vous perdez vos clés d’accès, un code de récupération permet d’en inscrire une nouvelle. Connectez-vous avec cette clé pour retrouver l’accès.',
+    'إذا فقدت مفاتيح المرور، يتيح لك رمز الاسترداد تسجيل مفتاح بديل. سجّل الدخول بالمفتاح البديل لاستعادة الوصول.',
   ),
   'auth.generate': l('Generate 10 new codes', 'Générer 10 nouveaux codes', 'توليد 10 رموز جديدة'),
   'auth.codesHelp': l(

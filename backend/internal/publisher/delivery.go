@@ -179,6 +179,9 @@ func deliver(ctx context.Context, client *Client, notion NotionDelivery, dir str
 		}
 	}
 	if state.Notion.State != "done" {
+		if e = client.requireGrant(ctx); e != nil {
+			return state, e
+		}
 		uncertain := state.Notion.State == "attempting" || state.Notion.State == "uncertain"
 		state.Notion.State = "attempting"
 		if e = saveDelivery(path, state); e != nil {

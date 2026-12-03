@@ -34,22 +34,23 @@ import (
 var uploadHTTPGate = make(chan struct{}, 1)
 
 type Domain struct {
-	Store      *store.Service
-	PayPal     *paypal.Service
-	Editorial  *editorial.Service
-	Analytics  *analytics.Service
-	Social     *social.Service
-	Forms      *forms.Service
-	Learning   *learning.IdentityService
-	SiteConfig *siteconfig.Service
-	Content    *content.Service
-	Auth       *auth.Service
-	Media      *media.Service
-	Extensions *extension.Host
-	Plugins    *plugin.Service
-	Deliveries *outbox.Worker
-	Webhooks   *webhook.Inbox
-	Dashboard  *dashboard.Service
+	Store       *store.Service
+	PayPal      *paypal.Service
+	Editorial   *editorial.Service
+	Analytics   *analytics.Service
+	Social      *social.Service
+	Forms       *forms.Service
+	Learning    *learning.IdentityService
+	SiteConfig  *siteconfig.Service
+	Content     *content.Service
+	Auth        *auth.Service
+	Media       *media.Service
+	Extensions  *extension.Host
+	Plugins     *plugin.Service
+	Deliveries  *outbox.Worker
+	Webhooks    *webhook.Inbox
+	Dashboard   *dashboard.Service
+	Maintenance func() bool
 
 	PluginCatalogRoot string
 	LessonStateDir    string
@@ -175,7 +176,7 @@ func (d *Domain) Handle(w http.ResponseWriter, r *http.Request) bool {
 	if d.Content != nil && d.mcpRoutes(w, r) {
 		return true
 	}
-	if d.Content != nil && (d.publisherRoutes(w, r) || d.portabilityRoutes(w, r)) {
+	if d.Content != nil && (d.recoveryChecklistRoute(w, r) || d.backupReceiptRoute(w, r) || d.publisherRoutes(w, r) || d.portabilityRoutes(w, r)) {
 		return true
 	}
 	if d.Learning != nil && (d.learningRoutes(w, r) || d.Content != nil && d.attemptRoutes(w, r)) {

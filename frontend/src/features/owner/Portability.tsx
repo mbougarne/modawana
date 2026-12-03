@@ -4,6 +4,7 @@ import { Button, useI18n } from '@ui';
 import { OwnerPageHeading } from './OwnerWorkspace';
 import { FileDropInput } from '../../../../ui/src/components/FileDropInput';
 import { NotionImport } from './NotionImport';
+import { BackupReceipt } from './BackupReceipt';
 
 export function Portability({ csrf }: { csrf: string }) {
   const { t, locale } = useI18n();
@@ -60,6 +61,7 @@ export function Portability({ csrf }: { csrf: string }) {
   return (
     <>
       <OwnerPageHeading title={t('owner.transfer')} description={t('workspace.transferHelp')} />
+      <BackupReceipt />
       <NotionImport csrf={csrf} />
       <section className="owner-panel owner-form">
         <h2>{t('notion.blogArchive')}</h2>

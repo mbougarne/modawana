@@ -70,6 +70,20 @@ func (c *Client) Do(ctx context.Context, method, path string, in any, key string
 	}
 	return c.send(ctx, method, path, body, "application/json", key)
 }
+
+func (c *Client) requireGrant(ctx context.Context) error {
+	raw, err := c.Do(ctx, http.MethodGet, "/api/v1/publisher/session", nil, "")
+	if err != nil {
+		return err
+	}
+	var result struct {
+		Authorized bool `json:"authorized"`
+	}
+	if json.Unmarshal(raw, &result) != nil || !result.Authorized {
+		return errors.New("publisher authorization was not confirmed")
+	}
+	return nil
+}
 func (c *Client) send(ctx context.Context, method, path string, body io.Reader, contentType, key string) (json.RawMessage, error) {
 	if !strings.HasPrefix(path, "/api/v1/publisher/") || strings.ContainsAny(path, "?#\r\n") {
 		return nil, errors.New("invalid publisher path")

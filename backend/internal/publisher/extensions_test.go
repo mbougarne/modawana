@@ -52,6 +52,10 @@ func TestPublisherExtensionsRequireOptIn(t *testing.T) {
 func TestNotionExtensionRetriesOnlyTheUnfinishedDestination(t *testing.T) {
 	writes := 0
 	transport := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/publisher/session" {
+			_, _ = w.Write([]byte(`{"authorized":true}`))
+			return
+		}
 		writes++
 		_ = json.NewEncoder(w).Encode(content.Result{RevisionID: strings.Repeat("a", 32), Version: 1})
 	}))

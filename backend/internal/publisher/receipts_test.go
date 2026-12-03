@@ -30,9 +30,18 @@ func TestScheduledLessonReceiptAndRecovery(t *testing.T) {
 	if err := saveRunnerJSON(filepath.Join(dir, generationFile(in.Key)), generationRecord{Manifest: &in}); err != nil {
 		t.Fatal(err)
 	}
-	blogWrites, notionCreates := 0, 0
+	blogWrites, notionCreates, notionRequests := 0, 0, 0
+	revoked := false
 	revision, pageID := strings.Repeat("a", 32), strings.Repeat("b", 32)
 	blog := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && r.URL.Path == "/api/v1/publisher/session" {
+			if revoked {
+				w.WriteHeader(http.StatusUnauthorized)
+				return
+			}
+			_, _ = w.Write([]byte(`{"authorized":true}`))
+			return
+		}
 		blogWrites++
 		if r.Method != "PUT" || r.Header.Get("Idempotency-Key") == "" {
 			t.Error("expected an idempotent draft write")
@@ -47,6 +56,7 @@ func TestScheduledLessonReceiptAndRecovery(t *testing.T) {
 	existingPage := false
 	marker := "Delivery key: curriculum-001/en; source revision: source-1; payload: " + fingerprint(in.Draft)
 	notionServer := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		notionRequests++
 		if r.Method == "POST" {
 			notionCreates++
 			w.WriteHeader(http.StatusGatewayTimeout)
@@ -103,6 +113,12 @@ func TestScheduledLessonReceiptAndRecovery(t *testing.T) {
 		t.Fatal("an absent page must leave delivery uncertain without repeating either write", err, notionCreates, blogWrites)
 	}
 	existingPage = true
+	revoked = true
+	before := notionRequests
+	if err := resume(in.SourceRevision); err == nil || notionRequests != before || receipt() != first {
+		t.Fatal("revoked grant resumed an uncertain delivery or changed its receipt", err)
+	}
+	revoked = false
 	if err := resume(in.SourceRevision); err != nil || notionCreates != 1 || blogWrites != 1 {
 		t.Fatal("matching Notion page should reconcile without another write", err, notionCreates, blogWrites)
 	}

@@ -17,6 +17,24 @@ func (d *Domain) publisherRoutes(w http.ResponseWriter, r *http.Request) bool {
 		domainError(w, e)
 		return true
 	}
+	if r.URL.Path == "/api/v1/publisher/session" {
+		if r.Method != http.MethodGet {
+			writeError(w, MethodNotAllowed)
+			return true
+		}
+		var draft bool
+		e = d.Auth.DB.QueryRowContext(r.Context(), `SELECT EXISTS(
+			SELECT 1 FROM api_token_scopes WHERE token_id=? AND scope='draft')`, token.ID).Scan(&draft)
+		switch {
+		case e != nil:
+			domainError(w, e)
+		case !draft:
+			writeError(w, Forbidden)
+		default:
+			writeJSON(w, http.StatusOK, map[string]bool{"authorized": true})
+		}
+		return true
+	}
 	if r.URL.Path == "/api/v1/publisher/media" && r.Method == "POST" {
 		if r.Header.Get("Idempotency-Key") == "" {
 			writeError(w, InvalidFields)

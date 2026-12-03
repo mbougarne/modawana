@@ -149,8 +149,7 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, nonce string) {
 	}
 
 	if s.options.Maintenance != nil && s.options.Maintenance() && !maintenanceAllowed(r) {
-		w.Header().Set("Retry-After", "60")
-		writeError(w, Unavailable)
+		writeMaintenance(w, r, nonce)
 		return
 	}
 	if s.options.Auth != nil && s.options.Auth.Handle(w, r) {

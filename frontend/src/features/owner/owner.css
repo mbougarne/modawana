@@ -1109,6 +1109,10 @@
   overflow-x: auto;
 }
 
+.backup-receipt-release {
+  overflow-wrap: anywhere;
+}
+
 .analytics-table {
   inline-size: 100%;
   border-collapse: collapse;
