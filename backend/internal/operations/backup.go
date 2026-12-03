@@ -211,7 +211,7 @@ func prepareSnapshot(ctx context.Context, root string, started int64) error {
 	}
 	// Rebuild pages as well as deleting rows, so old deleted ciphertext is
 	// removed even when the extension credentials are already empty.
-	for _, statement := range []string{"PRAGMA secure_delete=ON", "DELETE FROM plugin_secrets", "DELETE FROM backup_receipts", "UPDATE editorial_settings SET enabled=0,credential=NULL", "VACUUM"} {
+	for _, statement := range []string{captureRecovery, "PRAGMA secure_delete=ON", "DELETE FROM plugin_secrets", "DELETE FROM backup_receipts", "UPDATE editorial_settings SET enabled=0,credential=NULL", "VACUUM"} {
 		if _, err := database.ExecContext(ctx, statement); err != nil {
 			return err
 		}
@@ -358,7 +358,37 @@ func Restore(ctx context.Context, archive, target string) error {
 		d.Close()
 		return e
 	}
-	for _, q := range []string{"UPDATE store_checkout_settings SET enabled=0,payment_review_required=1,version=version+1", "UPDATE editorial_settings SET enabled=0,credential=NULL", "DELETE FROM social_oauth_flows", "DELETE FROM social_connections", "DELETE FROM plugin_secrets", "DELETE FROM oauth_clients", "DELETE FROM auth_flows", "DELETE FROM staff_flows", "DELETE FROM staff_sessions", "UPDATE staff_members SET revoked_at=coalesce(revoked_at,strftime('%Y-%m-%dT%H:%M:%fZ','now'))", "UPDATE staff_invites SET revoked_at=coalesce(revoked_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE consumed_at IS NULL", "DELETE FROM auth_grants", "DELETE FROM sessions", "DELETE FROM recovery_codes", "DELETE FROM passkeys", "DELETE FROM api_tokens", "DELETE FROM auth_throttles", "DELETE FROM idempotency_records", "DELETE FROM plugin_workspace_replays", "DELETE FROM learning_identities", "UPDATE owner SET password_hash=NULL,totp_cipher=NULL,totp_step=-1,auth_version=auth_version+1"} {
+	for _, q := range []string{
+		captureRecovery,
+		"UPDATE store_checkout_settings SET enabled=0,payment_review_required=1,version=version+1",
+		"UPDATE editorial_settings SET enabled=0,credential=NULL",
+		"DELETE FROM social_oauth_flows",
+		"DELETE FROM social_connections",
+		`UPDATE outbox_deliveries SET state='failed',last_error='subscriber_unavailable',lease_until=0,lease_token=''
+			WHERE plugin_id='' AND plugin_slug='social' AND state IN ('pending','running')
+			AND id IN (SELECT id FROM social_posts WHERE outcome='')`,
+		`UPDATE social_posts SET outcome=CASE WHEN first_dispatch_at=0 THEN 'blocked' ELSE 'uncertain' END,
+			reason=CASE WHEN first_dispatch_at=0 THEN 'restore_review_required' ELSE 'delivery_unconfirmed' END
+			WHERE outcome=''`,
+		"UPDATE plugin_installs SET enabled=0,version=version+1 WHERE enabled=1 AND " + externalPluginJobs,
+		"DELETE FROM plugin_secrets",
+		"DELETE FROM oauth_clients",
+		"DELETE FROM auth_flows",
+		"DELETE FROM staff_flows",
+		"DELETE FROM staff_sessions",
+		"UPDATE staff_members SET revoked_at=coalesce(revoked_at,strftime('%Y-%m-%dT%H:%M:%fZ','now'))",
+		"UPDATE staff_invites SET revoked_at=coalesce(revoked_at,strftime('%Y-%m-%dT%H:%M:%fZ','now')) WHERE consumed_at IS NULL",
+		"DELETE FROM auth_grants",
+		"DELETE FROM sessions",
+		"DELETE FROM recovery_codes",
+		"DELETE FROM passkeys",
+		"DELETE FROM api_tokens",
+		"DELETE FROM auth_throttles",
+		"DELETE FROM idempotency_records",
+		"DELETE FROM plugin_workspace_replays",
+		"DELETE FROM learning_identities",
+		"UPDATE owner SET password_hash=NULL,totp_cipher=NULL,totp_step=-1,auth_version=auth_version+1",
+	} {
 		if _, e = tx.ExecContext(ctx, q); e != nil {
 			tx.Rollback()
 			d.Close()

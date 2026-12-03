@@ -83,6 +83,7 @@ const failureReasons = new Set([
   'provider_retry',
   'provider_unavailable',
   'replay_window_expired',
+  'restore_review_required',
   'unexpected_receipt',
 ]);
 

@@ -27,6 +27,10 @@ func (f *fakeNotion) Deliver(context.Context, Delivery, bool) (Destination, erro
 func TestDeliveryIndependentOutcomesAndDuplicateRetry(t *testing.T) {
 	writes := 0
 	server := newTestServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/publisher/session" {
+			_, _ = w.Write([]byte(`{"authorized":true}`))
+			return
+		}
 		writes++
 		if r.Method != "PUT" || r.Header.Get("Authorization") != "Bearer test-token" {
 			t.Error("bad request")

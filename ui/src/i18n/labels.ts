@@ -10,6 +10,72 @@ export type L = Partial<Record<Locale, LabelText>> & Record<'en' | 'fr' | 'ar', 
 const l = (en: LabelText, fr: LabelText, ar: LabelText): L => ({ en, fr, ar });
 
 export const DEFAULT_LABELS = {
+  'maintenance.title': l('Site maintenance', 'Maintenance du site', 'صيانة الموقع'),
+  'maintenance.message': l(
+    'The site is temporarily unavailable. Please try again shortly.',
+    'Le site est momentanément indisponible. Réessayez dans quelques instants.',
+    'الموقع غير متاح مؤقتًا. يُرجى المحاولة مجددًا بعد قليل.',
+  ),
+  'maintenance.checklist': l(
+    'Reopen after recovery',
+    'Réouverture après restauration',
+    'إعادة الفتح بعد الاستعادة',
+  ),
+  'maintenance.paused': l(
+    'The public site is paused.',
+    'Le site public est en pause.',
+    'الموقع العام معلّق.',
+  ),
+  'maintenance.resumed': l(
+    'The public site has reopened.',
+    'Le site public est rouvert.',
+    'أُعيد فتح الموقع العام.',
+  ),
+  'maintenance.owner': l(
+    'Verify the replacement passkey and test an independent backup.',
+    'Vérifiez la nouvelle clé d’accès et testez une clé de secours indépendante.',
+    'تحقّق من مفتاح المرور البديل واختبر وسيلة احتياطية مستقلة.',
+  ),
+  'maintenance.resumeCommand': l(
+    'After testing the replacement, run this command on the host to reopen the public site.',
+    'Après avoir testé la nouvelle clé, exécutez cette commande sur le serveur pour rouvrir le site public.',
+    'بعد اختبار المفتاح البديل، نفّذ هذا الأمر على المضيف لإعادة فتح الموقع العام.',
+  ),
+  'maintenance.publisher': l(
+    'Issue a new publisher grant and configure the scheduled runner with it.',
+    'Émettez une nouvelle autorisation de publication et configurez la tâche planifiée pour l’utiliser.',
+    'أصدِر تصريح نشر جديدًا واضبط مشغّل النشر المجدول لاستخدامه.',
+  ),
+  'maintenance.social': l(
+    'Reconnect social accounts and review old deliveries before scheduling new posts.',
+    'Reconnectez les comptes sociaux et examinez les anciens envois avant de planifier de nouvelles publications.',
+    'أعد ربط الحسابات الاجتماعية وراجع عمليات الإرسال السابقة قبل جدولة منشورات جديدة.',
+  ),
+  'maintenance.plugins': l(
+    'Re-enter extension secrets and enable reviewed extensions with external schedules.',
+    'Ressaisissez les secrets des extensions et activez celles dont les tâches externes ont été vérifiées.',
+    'أعد إدخال أسرار الإضافات وفعّل الإضافات ذات المهام الخارجية بعد مراجعتها.',
+  ),
+  'maintenance.paymentReview': l(
+    'Reconnect PayPal and reconcile payments before activating checkout.',
+    'Reconnectez PayPal et rapprochez les paiements avant d’activer la commande.',
+    'أعد ربط PayPal وطابق المدفوعات قبل تفعيل إتمام الطلبات.',
+  ),
+  'maintenance.checkoutEnable': l(
+    'Payment review is complete. Activate checkout separately in Store settings.',
+    'Le rapprochement est terminé. Activez la commande dans les paramètres de la boutique.',
+    'اكتملت مراجعة المدفوعات. فعّل إتمام الطلبات بشكل مستقل في إعدادات المتجر.',
+  ),
+  'maintenance.checkoutActive': l(
+    'Checkout is enabled in Store settings.',
+    'La commande est activée dans les paramètres de la boutique.',
+    'إتمام الطلبات مفعّل في إعدادات المتجر.',
+  ),
+  'social.reason.restore_review_required': l(
+    'Review this post after reconnecting the account before scheduling it again.',
+    'Vérifiez cette publication après avoir reconnecté le compte avant de la reprogrammer.',
+    'راجع هذا المنشور بعد إعادة ربط الحساب وقبل جدولته مجددًا.',
+  ),
   'themeVariant.title': l('Site-owned variants', 'Variantes du site', 'متغيرات الموقع'),
   'themeVariant.help': l(
     'Inspect a theme to start a variant, or import a variant file.',

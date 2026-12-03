@@ -8,6 +8,7 @@ import { ValidationIssues } from '../configuration/ValidationIssues';
 import { OAuthConnections } from './OAuthConnections';
 import { PublisherTokens } from './PublisherTokens';
 import { StaffManagement } from './StaffManagement';
+import { RecoveryChecklist } from './RecoveryChecklist';
 import { OwnerWorkspace, OwnerPageHeading } from '../owner/OwnerWorkspace';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Label, Button, Field, TextInput, useI18n, type LabelKey, DEFAULT_LABELS } from '@ui';
@@ -382,6 +383,7 @@ export function AuthPage() {
         </p>
       ) : owner ? (
         <>
+          <RecoveryChecklist />
           <div className="owner-security-grid">
             <section className={styles.panel}>
               <h2>
