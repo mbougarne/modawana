@@ -48,6 +48,15 @@ func (d *Domain) contentRoutes(w http.ResponseWriter, r *http.Request) bool {
 		domainError(w, e)
 		return true
 	}
+	if p == "/api/v1/content/recent" && r.Method == http.MethodGet {
+		items, err := d.Content.RecentDrafts(r.Context())
+		if err != nil {
+			domainError(w, err)
+		} else {
+			writeJSON(w, http.StatusOK, map[string]any{"items": items})
+		}
+		return true
+	}
 	if p == "/api/v1/content" && r.Method == "GET" {
 		q := r.URL.Query()
 		if q.Has("locale") {

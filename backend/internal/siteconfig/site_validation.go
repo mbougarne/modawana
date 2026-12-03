@@ -22,6 +22,12 @@ func siteIssues(s Site) []FieldIssue {
 	if _, ok := theme.Lookup(s.PublicTheme); !ok && !theme.IsPack(s.PublicTheme) && !theme.IsVariant(s.PublicTheme) {
 		add("public_theme", "public_theme")
 	}
+	for id := range s.ThemeProfile {
+		if _, ok := theme.Lookup(id); !ok && !theme.IsPack(id) && !theme.IsVariant(id) {
+			add("theme_profile", "public_theme")
+			break
+		}
+	}
 	seenSections := map[string]bool{}
 	for _, section := range s.EmptySections {
 		if !slices.Contains(publicSectionNames, section) || seenSections[section] {

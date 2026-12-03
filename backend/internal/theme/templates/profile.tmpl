@@ -13,6 +13,7 @@
 {{define "profile-bio"}}{{range .}}{{if .Bold}}<b>{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}{{end}}
 {{define "public-home"}}
 {{with .Banner}}<img id="public-profile-banner" class="public-banner" src="{{.URL}}" alt="{{.Alt}}">{{end}}
+{{if eq .Style "classic-profile"}}
 <section class="vb-hero public-hero">
 <div>
 <h1 lang="{{.Heading.Lang}}" dir="{{.Heading.Dir}}">{{range $index, $line := .Headline}}{{if $index}}<br>{{end}}{{range $line}}{{if .Bold}}<em>{{.Text}}</em>{{else}}{{.Text}}{{end}}{{end}}{{end}}</h1>
@@ -21,6 +22,16 @@
 </div>
 {{with .Portrait}}{{template "profile-portrait" .}}{{end}}
 </section>
+{{else}}
+<header class="themed-home-intro" data-home-layout="{{.Style}}">
+<div>
+<h1 class="vb-title" lang="{{.Heading.Lang}}" dir="{{.Heading.Dir}}">{{range $index, $line := .Headline}}{{if $index}}<br>{{end}}{{range $line}}{{if .Bold}}<em>{{.Text}}</em>{{else}}{{.Text}}{{end}}{{end}}{{end}}</h1>
+{{if .Bio.Value}}<p class="vb-lead" lang="{{.Bio.Lang}}" dir="{{.Bio.Dir}}">{{template "profile-bio" .BioSegments}}</p>{{end}}
+{{template "profile-actions" .Actions}}
+</div>
+{{with .Portrait}}{{if .URL}}<img class="themed-home-portrait" src="{{.URL}}" alt="{{.Alt}}">{{end}}{{end}}
+</header>
+{{end}}
 {{if .Now}}
 <section class="vb-now">
 <div><h2 class="vb-h2"><span class="vb-live" aria-hidden="true"></span>{{.NowTitle}}</h2>{{if .UpdatedMonth}}<time class="vb-meta" datetime="{{.UpdatedMonth}}">{{.UpdatedText}}</time>{{end}}</div>
@@ -28,7 +39,7 @@
 </section>
 {{end}}
 {{if .WritingTitle}}
-<section class="public-section">
+<section class="public-section" data-home-posts>
 <div class="vb-sechead public-section-heading"><h2 class="vb-h2">{{.WritingTitle}}</h2><a class="vb-link" href="{{.WritingURL}}">{{.MoreLabel}} {{.Arrow}}</a></div>
 {{if .Posts}}{{template "public-posts" .Posts}}{{else}}<p class="public-empty">{{.Empty}}</p>{{end}}
 </section>

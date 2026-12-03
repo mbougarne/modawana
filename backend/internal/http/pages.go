@@ -110,6 +110,10 @@ func (s *Server) publicPage(w http.ResponseWriter, r *http.Request, resolver pag
 			writeError(w, Unavailable)
 			return
 		}
+		if page.Kind == "about" && !settings.ProfileEnabled {
+			writeError(w, NotFound)
+			return
+		}
 	}
 	metadata := pageMetadata(page, settings, page.Locale, http.StatusOK)
 	metadata.Social = s.renderedMeta(ctx, page, settings, s.options.Config.BaseURL, metadata.Title)

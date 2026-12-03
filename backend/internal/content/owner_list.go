@@ -18,6 +18,37 @@ type OwnerEntry struct {
 	Version             int64  `json:"version"`
 }
 
+type RecentDraft struct {
+	Key       string `json:"key"`
+	Kind      string `json:"kind"`
+	Locale    string `json:"locale"`
+	Title     string `json:"title"`
+	UpdatedAt string `json:"updated_at"`
+}
+
+func (s *Service) RecentDrafts(ctx context.Context) ([]RecentDraft, error) {
+	rows, err := s.DB.QueryContext(ctx, `
+		SELECT i.key, i.kind, v.locale, r.title, r.created_at
+		FROM content_versions v
+		JOIN content_items i ON i.id = v.item_id
+		JOIN revisions r ON r.id = v.draft_revision_id
+		ORDER BY r.created_at DESC, v.id DESC
+		LIMIT 8`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []RecentDraft{}
+	for rows.Next() {
+		var draft RecentDraft
+		if err := rows.Scan(&draft.Key, &draft.Kind, &draft.Locale, &draft.Title, &draft.UpdatedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, draft)
+	}
+	return items, rows.Err()
+}
+
 func (s *Service) OwnerList(ctx context.Context, locale, kind, status, search, cursor string) ([]OwnerEntry, string, error) {
 	out := []OwnerEntry{}
 	if !localeOK(locale) || (kind != "" && !validKind(kind)) || (status != "" && status != "draft" && status != "published" && status != "changed") || !strOK(search, 200, true) || (cursor != "" && !keyPattern.MatchString(cursor)) {

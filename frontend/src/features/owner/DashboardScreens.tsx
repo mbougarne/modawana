@@ -7,6 +7,8 @@ import { OwnerPageHeading } from './OwnerWorkspace';
 import { OwnerAppearanceSettings, useOwnerAppearanceContext } from './OwnerAppearance';
 import { FirstSiteSetup } from './FirstSiteSetup';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
+import { useResource } from '../../pages/public/api';
+import { ResourceState } from '../../pages/public/ResourceState';
 import {
   appliedLayout,
   dashboardGroups,
@@ -19,6 +21,43 @@ import {
 } from './DashboardLayout';
 
 const builtinWidgets = ['content', 'site'];
+
+type RecentDraft = {
+  key: string;
+  kind: string;
+  locale: string;
+  title: string;
+  updated_at: string;
+};
+
+function RecentDrafts({ locale }: { locale: string }) {
+  const { t, date } = useI18n();
+  const resource = useResource<{ items: RecentDraft[] }>('/api/v1/content/recent');
+  return (
+    <div className="dashboard-recent">
+      <h3>{t('owner.recentDrafts')}</h3>
+      <ResourceState resource={resource} />
+      {resource.data &&
+        (resource.data.items.length ? (
+          <ul className="owner-list">
+            {resource.data.items.map((item) => (
+              <li key={item.key + ':' + item.locale}>
+                <Link to={`/${locale}/admin/editor/${encodeURIComponent(item.key)}/${item.locale}`}>
+                  <bdi lang={item.locale}>{item.title}</bdi>
+                </Link>
+                <span className="vb-meta">
+                  {t('owner.' + item.kind)} · {t('language.' + item.locale)} ·{' '}
+                  {date(item.updated_at)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>{t('owner.noRecentDrafts')}</p>
+        ))}
+    </div>
+  );
+}
 
 export function OwnerDashboard({ csrf }: { csrf: string }) {
   const { t, locale } = useI18n();
@@ -49,10 +88,14 @@ export function OwnerDashboard({ csrf }: { csrf: string }) {
         <section className="owner-panel" key={target.id}>
           <h2 dir="auto">{item.rename?.[locale] || item.rename?.en || target.label}</h2>
           {target.id === 'content' && (
-            <div className="owner-fields">
-              <Link to={`/${locale}/admin/new?kind=page`}>{t('owner.newPage')}</Link>
-              <Link to={`/${locale}/admin/posts`}>{t('owner.posts')}</Link>
-            </div>
+            <>
+              <div className="owner-fields">
+                <Link to={`/${locale}/admin/new`}>{t('owner.new')}</Link>
+                <Link to={`/${locale}/admin/new?kind=page`}>{t('owner.newPage')}</Link>
+                <Link to={`/${locale}/admin/posts`}>{t('owner.posts')}</Link>
+              </div>
+              <RecentDrafts locale={locale} />
+            </>
           )}
           {target.id === 'site' && (
             <div className="owner-fields">

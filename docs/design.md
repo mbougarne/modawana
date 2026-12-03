@@ -64,16 +64,17 @@ Locked lessons receive only public teasers. Quiz components never grade locally 
 receive answer keys in reader payloads. See [UI contracts](ui-contracts.md),
 [Markdown](markdown-reader.md), and [learning API](api/learning.md).
 
-## Planned improvements from the personal blog
+## Editor and reader
 
-- **Classic article reader.** Keep the existing theme’s identity and navigation.
-  Give long articles a readable prose column, wider figures and code, a sticky
-  section outline and a collapsed outline on mobile. Bring over the article
-  header, chart data disclosure, equation numbering, language tabs, references,
-  reading controls, related articles and citation export.
-- **Owner workspace.** Use Overview as the landing page with recently saved
-  content. Offer an authenticated toolbar on the public site with dashboard and
-  current-item edit links. Give article drafts a private preview in the active
-  theme, using the same access restrictions as draft content and media.
-- **MCP integration keys.** Generate stable keys in creation workflows. Make the
-  existing category, tag and collection keys copyable from their management pages.
+The editor uses a separate title and summary card, a permalink control and a
+cover image tab. The dashboard lists recently saved drafts by language. Stable
+integration keys are generated during creation and can be copied from saved
+content and organization records. [Writing and managing content](owner-tools.md)
+
+The Classic reader uses a wider layout for code, figures and tables and shows a
+section outline. Published articles show links to available languages and a
+citation. An owner can preview a saved article in the active theme and return
+to its language editor from the preview. [Public pages](public-pages.md)
+
+Folio and Studio have their own home layouts. Each theme can enable the
+built-in Profile module independently. [Profile by theme](public-pages.md#profile-by-theme)

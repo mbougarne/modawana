@@ -31,11 +31,12 @@ type Link struct {
 // translation, or at that language's home page when the translation is not
 // published (the label then says so explicitly).
 type Language struct {
-	Code    string
-	Label   string
-	URL     string
-	Dir     string
-	Current bool
+	Code      string
+	Label     string
+	URL       string
+	Dir       string
+	Current   bool
+	Published bool
 }
 
 // Brand mirrors the owner's logo configuration: wordmark (the last "." takes
@@ -62,6 +63,10 @@ type Article struct {
 	Classic         bool
 	Sections        []ArticleSection
 	OutlineLabel    string
+	Languages       []Language
+	LanguageLabel   string
+	BackToTop       string
+	Citation        *Citation
 	Kind, Position  string
 	PageTemplate    string
 	Locked          *LockedLesson
@@ -87,6 +92,10 @@ type Article struct {
 	MoreLabel       string
 	MoreURL         string
 	Arrow           string
+}
+
+type Citation struct {
+	Text, Label, Copy, Copied, CopyFailed string
 }
 
 type ArticleSection struct {
@@ -135,6 +144,7 @@ type Page struct {
 	Languages     []Language
 	MenuLabel     string
 	ThemeLabel    string
+	Edit          *Link
 	Article       *Article
 	Home          *Home
 	About         *About

@@ -278,6 +278,14 @@ func (s *Service) Historical(ctx context.Context, key, locale, id string) (Revis
 // PreviewPage projects a saved standalone revision. Its caller must authorize
 // the owner before invoking it.
 func (s *Service) PreviewPage(ctx context.Context, key, locale, id string) (PageRoute, error) {
+	return s.previewRevision(ctx, key, locale, id, "page")
+}
+
+func (s *Service) PreviewArticle(ctx context.Context, key, locale, id string) (PageRoute, error) {
+	return s.previewRevision(ctx, key, locale, id, "article")
+}
+
+func (s *Service) previewRevision(ctx context.Context, key, locale, id, kind string) (PageRoute, error) {
 	if !keyPattern.MatchString(key) || !localeOK(locale) || !media.ID.MatchString(id) {
 		return PageRoute{}, sql.ErrNoRows
 	}
@@ -290,7 +298,7 @@ func (s *Service) PreviewPage(ctx context.Context, key, locale, id string) (Page
 	if err != nil {
 		return PageRoute{}, err
 	}
-	if v.Kind != "page" {
+	if v.Kind != kind {
 		return PageRoute{}, sql.ErrNoRows
 	}
 	r, err := s.revision(ctx, tx, id, v.ID)

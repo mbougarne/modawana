@@ -222,6 +222,9 @@ func (s *Server) sitePreview(w http.ResponseWriter, r *http.Request, nonce strin
 	case errors.Is(err, sql.ErrNoRows):
 		status = http.StatusNotFound
 		page = content.PageRoute{Kind: "error", Locale: locale, Title: pageLabel(settings, "foundation.notFound", locale)}
+	case err == nil && page.Kind == "about" && !settings.ProfileEnabled:
+		status = http.StatusNotFound
+		page = content.PageRoute{Kind: "error", Locale: locale, Title: pageLabel(settings, "foundation.notFound", locale)}
 	case err != nil:
 		domainError(w, err)
 		return

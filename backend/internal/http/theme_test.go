@@ -144,6 +144,9 @@ func TestThemedArticleReplacesShell(t *testing.T) {
 		`About 3 min read`,
 		`rel="canonical" href="https://canonical.example/en/articles/plain"`,
 		`hreflang="ar"`,
+		`class="public-article-languages"`,
+		`data-citation-text`,
+		`href="#content">Back to top</a>`,
 		`<meta property="og:title" content="Server rendered">`,
 		`aria-current="page">Writing</a>`,
 	} {
@@ -495,10 +498,51 @@ func TestPublicThemeSelection(t *testing.T) {
 		t.Fatal("older site settings must normalize to Classic")
 	}
 	classic := doc.RevisionID
+	profile, err := cfg.Get(ctx, "profile")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var profileSnapshot siteconfig.Profile
+	if err := json.Unmarshal(profile.Snapshot, &profileSnapshot); err != nil {
+		t.Fatal(err)
+	}
+	profileSnapshot.Bio = siteconfig.Localized{"en": "Classic profile introduction"}
+	profileJSON, err := json.Marshal(profileSnapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := cfg.Apply(ctx, owner, "profile", siteconfig.Input{ExpectedVersion: &profile.Version, Snapshot: profileJSON}); err != nil {
+		t.Fatal(err)
+	}
 	for _, choice := range []string{"folio", "studio"} {
 		snapshot["public_theme"] = choice
 		apply()
-		request("/fr", choice, false)
+		home := request("/fr", choice, false).Body.String()
+		if !strings.Contains(home, `data-home-layout="`+choice+`"`) ||
+			strings.Contains(home, "Classic profile introduction") || strings.Contains(home, `class="vb-hero public-hero"`) {
+			t.Fatal("theme rendered Classic's profile layout", choice)
+		}
+		if w := request("/fr/about", "", false); w.Code != 404 {
+			t.Fatal("disabled About route responded", choice, w.Code)
+		}
+		if w := request("/api/v1/public/page?path=/fr/about", "", false); w.Code != 404 {
+			t.Fatal("disabled About API responded", choice, w.Code)
+		}
+	}
+	snapshot["theme_profile"] = map[string]bool{"folio": true}
+	snapshot["public_theme"] = "folio"
+	apply()
+	home := request("/en", "folio", false).Body.String()
+	if !strings.Contains(home, "Classic profile introduction") || strings.Contains(home, `class="vb-hero public-hero"`) {
+		t.Fatal("Folio did not render the enabled profile in its layout")
+	}
+	if w := request("/en/about", "folio", false); !strings.Contains(w.Body.String(), "Classic profile introduction") {
+		t.Fatal("the enabled Profile did not restore About")
+	}
+	snapshot["public_theme"] = "studio"
+	apply()
+	if w := request("/en/about", "", false); w.Code != 404 {
+		t.Fatal("Folio's preference was applied to Studio")
 	}
 	snapshot["public_theme"] = "unknown"
 	if _, err := cfg.Apply(ctx, owner, "site", input()); !errors.Is(err, siteconfig.ErrInvalid) {
@@ -512,7 +556,9 @@ func TestPublicThemeSelection(t *testing.T) {
 	if _, err = cfg.Apply(ctx, owner, "site", siteconfig.Input{ExpectedVersion: &doc.Version, Snapshot: restored.Snapshot}); err != nil {
 		t.Fatal(err)
 	}
-	request("/en", "classic", false)
+	if home := request("/en", "classic", false).Body.String(); !strings.Contains(home, "Classic profile introduction") {
+		t.Fatal("switching themes discarded the saved profile")
+	}
 }
 
 func TestThemedProfileUsesAppliedSettingsAndPublishedRevisions(t *testing.T) {

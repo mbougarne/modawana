@@ -10,9 +10,10 @@ import (
 // A missing implementation fails closed for lesson bodies, including their media.
 type GateCheck func(context.Context, *sql.Tx, string, Principal) (bool, error)
 type Live struct {
-	DB         *sql.DB
-	Gates      GateCheck
-	StoreImage func(context.Context, *sql.Tx, string) (bool, error)
+	DB             *sql.DB
+	Gates          GateCheck
+	StoreImage     func(context.Context, *sql.Tx, string) (bool, error)
+	ProfileEnabled func(context.Context, *sql.Tx) (bool, error)
 }
 
 func (s *Live) Resolve(ctx context.Context, r Request) (Decision, error) {
@@ -28,13 +29,28 @@ func (s *Live) ResolveIn(ctx context.Context, tx *sql.Tx, r Request) (Decision, 
 		return Decision{Visibility: Full, RevisionID: r.ResourceID}, nil
 	}
 	if r.Surface == Media {
-		var n int
-		e := tx.QueryRowContext(ctx, `SELECT count(*) FROM config_revision_media m JOIN config_documents d ON d.applied_revision_id=m.revision_id WHERE m.media_id=? AND m.public=1`, r.ResourceID).Scan(&n)
+		var siteMedia, profileMedia bool
+		e := tx.QueryRowContext(ctx, `SELECT
+			EXISTS(SELECT 1 FROM config_revision_media m JOIN config_documents d ON d.applied_revision_id=m.revision_id WHERE m.media_id=? AND m.public=1 AND d.kind<>'profile'),
+			EXISTS(SELECT 1 FROM config_revision_media m JOIN config_documents d ON d.applied_revision_id=m.revision_id WHERE m.media_id=? AND m.public=1 AND d.kind='profile')`,
+			r.ResourceID, r.ResourceID).Scan(&siteMedia, &profileMedia)
 		if e != nil {
 			return Decision{}, e
 		}
-		if n > 0 {
+		if siteMedia {
 			return Decision{Visibility: Full, RevisionID: r.ResourceID}, nil
+		}
+		if profileMedia {
+			enabled := true
+			if s.ProfileEnabled != nil {
+				enabled, e = s.ProfileEnabled(ctx, tx)
+				if e != nil {
+					return Decision{}, e
+				}
+			}
+			if enabled {
+				return Decision{Visibility: Full, RevisionID: r.ResourceID}, nil
+			}
 		}
 		rows, e := tx.QueryContext(ctx, `SELECT DISTINCT v.id FROM revision_media m JOIN content_versions v ON v.published_revision_id=m.revision_id WHERE m.media_id=?`, r.ResourceID)
 		if e != nil {

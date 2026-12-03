@@ -15,19 +15,32 @@ if (appearance) {
   });
 }
 
-const copyEmail = document.querySelector<HTMLButtonElement>('[data-copy-email]');
-const copyStatus = document.querySelector<HTMLElement>('[data-copy-status]');
-if (copyEmail && copyStatus && navigator.clipboard) {
-  copyEmail.hidden = false;
-  copyEmail.addEventListener('click', async () => {
+function enableCopy(button: HTMLButtonElement | null, status: HTMLElement | null, value: string) {
+  if (!button || !status || !navigator.clipboard) {
+    return;
+  }
+  button.hidden = false;
+  button.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(copyEmail.dataset.copyEmail ?? '');
-      copyStatus.textContent = copyEmail.dataset.copied ?? '';
+      await navigator.clipboard.writeText(value);
+      status.textContent = button.dataset.copied ?? '';
     } catch {
-      copyStatus.textContent = copyEmail.dataset.copyFailed ?? '';
+      status.textContent = button.dataset.copyFailed ?? '';
     }
   });
 }
+
+const copyEmail = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+enableCopy(
+  copyEmail,
+  document.querySelector('[data-copy-status]'),
+  copyEmail?.dataset.copyEmail ?? '',
+);
+enableCopy(
+  document.querySelector('[data-copy-citation]'),
+  document.querySelector('[data-citation-status]'),
+  document.querySelector('[data-citation-text]')?.textContent ?? '',
+);
 
 const menus = document.querySelectorAll<HTMLDetailsElement>('.public-tools .public-details');
 for (const menu of menus) {

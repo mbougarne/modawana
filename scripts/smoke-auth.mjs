@@ -37,7 +37,7 @@ async function stage(locale, name, run) {
   const start = performance.now();
   console.log(`${locale}: starting ${name}`);
   try {
-    await run();
+    return await run();
   } catch (error) {
     throw new Error(`${locale}/${name}: ${error.message}`, { cause: error });
   } finally {
@@ -396,7 +396,9 @@ try {
       smokeConfiguration({ context, origin, root, locale, t }),
     );
     await stage(locale, 'public', () => smokePublic({ context, origin, root, locale, t }));
-    await stage(locale, 'owner', () => smokeOwner({ context, origin, root, locale, t }));
+    const editorKey = await stage(locale, 'owner', () =>
+      smokeOwner({ context, origin, root, locale, t }),
+    );
     await stage(locale, 'learning', () => smokeLearning({ context, origin, root, locale, t }));
     await stage(locale, 'oauth', () => smokeOAuth({ context, page, origin, locale, t }));
     await stage(locale, 'publisher', () =>
@@ -404,10 +406,12 @@ try {
     );
     await stage(locale, 'transfer', () => smokeTransfer({ context, origin, root, locale, t }));
     if (!process.env.BLOG_TEST_IMAGE) {
-      await stage(locale, 'acceptance', () => smokeAcceptance({ context, origin, root, locale }));
+      await stage(locale, 'acceptance', () =>
+        smokeAcceptance({ context, origin, root, locale, editorKey }),
+      );
     }
     if (process.env.BLOG_TEST_IMAGE) {
-      const url = origin + '/api/v1/content/editor-' + locale + '/' + locale;
+      const url = origin + '/api/v1/content/' + editorKey + '/' + locale;
       const before = await (await context.request.get(url)).json();
       const mediaBefore = await (await context.request.get(origin + '/api/v1/media')).json();
       await stop();
@@ -542,9 +546,7 @@ try {
     assert.equal(operation.status, 0, operation.stderr);
     assert.equal((await context.request.get(origin + '/readyz')).status(), 200);
     assert.equal(
-      (
-        await context.request.get(origin + '/api/v1/content/editor-' + locale + '/' + locale)
-      ).status(),
+      (await context.request.get(origin + '/api/v1/content/' + editorKey + '/' + locale)).status(),
       200,
     );
     console.log(

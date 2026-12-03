@@ -18,19 +18,41 @@ type Effective struct {
 	Stale    bool   `json:"stale"`
 }
 type Public struct {
-	Sections  *Sections            `json:"-"`
-	Theme     theme.Appearance     `json:"-"`
-	Palette   Palette              `json:"palette"`
-	Site      Site                 `json:"site"`
-	Profile   Profile              `json:"profile"`
-	Effective map[string]Effective `json:"effective"`
-	Labels    Labels               `json:"labels"`
-	AboutURL  string               `json:"about_url"`
-	Versions  map[string]int64     `json:"versions"`
-	MenuPages map[string]MenuPage  `json:"-"`
+	Sections       *Sections            `json:"-"`
+	Theme          theme.Appearance     `json:"-"`
+	Palette        Palette              `json:"palette"`
+	Site           Site                 `json:"site"`
+	Profile        Profile              `json:"profile"`
+	ProfileEnabled bool                 `json:"profile_enabled"`
+	Effective      map[string]Effective `json:"effective"`
+	Labels         Labels               `json:"labels"`
+	AboutURL       string               `json:"about_url"`
+	Versions       map[string]int64     `json:"versions"`
+	MenuPages      map[string]MenuPage  `json:"-"`
 }
 
 func (s *Service) Public(ctx context.Context, locale string) (Public, error) {
+	return s.public(ctx, locale, nil)
+}
+
+func (s *Service) PublicForTheme(ctx context.Context, locale string, appearance theme.Appearance) (Public, error) {
+	return s.public(ctx, locale, &appearance)
+}
+
+func (s *Service) ProfileEnabledIn(ctx context.Context, tx *sql.Tx) (bool, error) {
+	doc, err := get(ctx, tx, "site")
+	if err != nil {
+		return false, err
+	}
+	var site Site
+	if err := json.Unmarshal(doc.Snapshot, &site); err != nil {
+		return false, err
+	}
+	appearance, _, err := s.Themes.Appearance(ctx, tx, site.PublicTheme)
+	return site.ProfileEnabled(appearance), err
+}
+
+func (s *Service) public(ctx context.Context, locale string, appearance *theme.Appearance) (Public, error) {
 	out := Public{Versions: map[string]int64{}, Effective: map[string]Effective{}}
 	if !locales.Valid(locale) {
 		return out, ErrInvalid
@@ -77,7 +99,9 @@ func (s *Service) Public(ctx context.Context, locale string) (Public, error) {
 	if e = s.projectMenuResources(ctx, tx, &out.Site, locale); e != nil {
 		return out, e
 	}
-	if preview {
+	if appearance != nil {
+		out.Theme = *appearance
+	} else if preview {
 		out.Theme = proposal.Theme
 	} else {
 		out.Theme, _, e = s.Themes.Appearance(ctx, tx, out.Site.PublicTheme)
@@ -86,19 +110,44 @@ func (s *Service) Public(ctx context.Context, locale string) (Public, error) {
 		}
 	}
 	out.Site.PublicTheme = out.Theme.ID
-	_ = json.Unmarshal(p.Snapshot, &out.Profile)
+	out.ProfileEnabled = out.Site.ProfileEnabled(out.Theme)
 	_ = json.Unmarshal(l.Snapshot, &out.Labels)
 	out.Palette, e = Derive(out.Site.Primary, out.Site.Secondary)
 	if e != nil {
 		return out, e
 	}
 	out.Versions = map[string]int64{"site": a.Version, "profile": p.Version, "labels": l.Version}
-	old, e := reviews(ctx, tx, p.RevisionID)
-	if e != nil {
-		return out, e
-	}
 	if out.Site.LogoMode != "image" {
 		out.Site.LogoID = ""
+	}
+	if out.ProfileEnabled {
+		if e := out.projectProfile(ctx, tx, p, locale); e != nil {
+			return out, e
+		}
+	} else {
+		_ = json.Unmarshal(defaults("profile"), &out.Profile)
+	}
+	if s.SectionContent != nil {
+		sections, err := s.SectionContent(ctx, tx, locale)
+		if err != nil {
+			return out, err
+		}
+		sections.About = out.AboutURL != "" || out.hasPublicAbout(locale)
+		for _, section := range out.Site.EmptySections {
+			if section != "about" || out.ProfileEnabled {
+				sections.enable(section)
+			}
+		}
+		out.Sections = &sections
+	}
+	return out, nil
+}
+
+func (out *Public) projectProfile(ctx context.Context, tx *sql.Tx, p Document, locale string) error {
+	_ = json.Unmarshal(p.Snapshot, &out.Profile)
+	old, e := reviews(ctx, tx, p.RevisionID)
+	if e != nil {
+		return e
 	}
 	if !out.Profile.BannerEnabled {
 		out.Profile.BannerID = ""
@@ -124,7 +173,7 @@ func (s *Service) Public(ctx context.Context, locale string) (Public, error) {
 			out.AboutURL = "/api/v1/public/content/" + locale + "/" + slug
 		}
 		if err != nil && !errors.Is(err, sql.ErrNoRows) {
-			return out, err
+			return err
 		}
 	}
 	out.Profile.AboutKey = ""
@@ -140,16 +189,5 @@ func (s *Service) Public(ctx context.Context, locale string) (Public, error) {
 		r := old[path+"/"+locale]
 		out.Effective[path] = Effective{text, actual, actual != locale, r.SourceHash != "" && r.SourceHash != digest(v["en"])}
 	}
-	if s.SectionContent != nil {
-		sections, err := s.SectionContent(ctx, tx, locale)
-		if err != nil {
-			return out, err
-		}
-		sections.About = out.AboutURL != "" || out.hasPublicAbout(locale)
-		for _, section := range out.Site.EmptySections {
-			sections.enable(section)
-		}
-		out.Sections = &sections
-	}
-	return out, nil
+	return nil
 }

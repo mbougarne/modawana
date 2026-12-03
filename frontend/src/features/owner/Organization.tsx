@@ -2,7 +2,8 @@ import { localeCodes } from '../../../../ui/src/i18n/locales';
 import { titleSlugChange } from '../content/slug';
 import { CollectionContents, type SelectedMember } from './CollectionContents';
 import { useRef, useState } from 'react';
-import { StableKeyField } from '@ui/components/StableKeyField';
+import { generateStableKey } from '@ui/components/StableKeyField';
+import { CopyStableKey } from './CopyStableKey';
 import { OwnerPageHeading } from './OwnerWorkspace';
 import { Button, Field, useI18n } from '@ui';
 import { call, AuthError, requestErrorKey } from '../auth/api';
@@ -16,7 +17,7 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
   const [cursor, setCursor] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
-  const [key, setKey] = useState('');
+  const [key, setKey] = useState(generateStableKey);
   const [doc, setDoc] = useState<CollectionDocument>();
   const [members, setMembers] = useState<SelectedMember[]>([]);
   const collectionSlugManual = useRef(false);
@@ -87,7 +88,7 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
     setNotice('');
     collectionSlugManual.current = false;
     termSlugManual.current = false;
-    setKey('');
+    setKey(generateStableKey());
     setDoc(undefined);
     setMembers([]);
     setForm({
@@ -201,11 +202,7 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
               {t(notice)}
             </p>
           )}
-          <StableKeyField
-            value={key}
-            disabled={!!doc || term.expected_version > 0}
-            onChange={setKey}
-          />
+          {(doc || term.expected_version > 0) && <CopyStableKey key={key} value={key} />}
           {page === 'taxonomy' ? (
             <>
               <Field label={t('owner.kind')}>
@@ -356,9 +353,7 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
                         { expected_version: doc.version },
                         csrf,
                       );
-                      setDoc(undefined);
-                      setKey('');
-                      setMembers([]);
+                      reset();
                       list.retry();
                       setNotice('collection.removed');
                     })

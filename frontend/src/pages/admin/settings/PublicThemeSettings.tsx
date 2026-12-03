@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button, Label, useI18n } from '@ui';
-import type { PublicThemeID } from '../../../api/configuration';
+import type { PublicThemeID, SiteSettings } from '../../../api/configuration';
 import { authenticatedTransfer } from '../../../features/auth/reauthenticate';
 import { usePublicConfiguration } from '../../../features/configuration/PublicConfiguration';
 import { Section } from '../../../features/configuration/controls';
@@ -28,6 +29,8 @@ export function PublicThemeSettings({
   sitePreview = false,
   onPacksChange,
   catalogVersion = 0,
+  profile,
+  onProfileChange,
 }: {
   value?: PublicThemeID;
   saved?: PublicThemeID;
@@ -36,6 +39,8 @@ export function PublicThemeSettings({
   sitePreview?: boolean;
   onPacksChange?: () => void;
   catalogVersion?: number;
+  profile?: SiteSettings['theme_profile'];
+  onProfileChange: (value: SiteSettings['theme_profile']) => void;
 }) {
   const { t, locale } = useI18n();
   const { refresh } = usePublicConfiguration();
@@ -48,6 +53,9 @@ export function PublicThemeSettings({
   const items = resource.data?.items ?? [];
   const available = items.filter((pack) => pack.state === 'installed');
   const availableVariants = variants.data?.items.filter((variant) => variant.available) ?? [];
+  const baseTheme =
+    availableVariants.find((variant) => variant.id === selected)?.base_id ?? selected;
+  const defaultProfile = baseTheme === 'classic';
   const unavailable =
     (selected.startsWith('pack-') && !available.some((pack) => pack.id === selected)) ||
     (selected.startsWith('variant-') &&
@@ -148,6 +156,26 @@ export function PublicThemeSettings({
           </a>
         )}
       </div>
+      {!unavailable && (
+        <div className="config-field">
+          <label>
+            <input
+              type="checkbox"
+              checked={profile?.[selected] ?? defaultProfile}
+              onChange={(event) =>
+                onProfileChange({ ...profile, [selected]: event.target.checked })
+              }
+            />{' '}
+            {t('themeProfile.enable')}
+          </label>
+          <p className="vb-help">{t('themeProfile.help')}</p>
+          {!sitePreview && (
+            <Link className="vb-link" to={`/${locale}/admin/profile`}>
+              {t('themeProfile.edit')}
+            </Link>
+          )}
+        </div>
+      )}
       {usingFallback && <p role="status">{t('themePacks.fallback')}</p>}
       {!sitePreview && (
         <>

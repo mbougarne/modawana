@@ -41,7 +41,7 @@ func (pagePreviewExtension) Register(r *extension.Registrar) error {
 	}, nil)
 }
 
-func TestSavedPagePreviewMatchesPublicRenderer(t *testing.T) {
+func TestSavedPageAndArticlePreviews(t *testing.T) {
 	ctx := t.Context()
 	c, owner := newThemeContent(t)
 	host := extension.NewHost(nil)
@@ -219,6 +219,34 @@ func TestSavedPagePreviewMatchesPublicRenderer(t *testing.T) {
 	if preview := pageBody(request(previewPath, true, 200)); !strings.Contains(preview, "&lt;Editorial note&gt;") {
 		t.Fatal("re-enabling the plugin did not restore the saved block")
 	}
+	articleInput := content.DraftInput{ExpectedVersion: &zero, Kind: "article", SourceLocale: "ar",
+		Slug: "exact-article", Title: "مراجعة محفوظة", Markdown: "## القسم\n\nExact saved article body."}
+	saved, err := c.Save(ctx, owner, "exact-article", "ar", "", articleInput)
+	if err != nil {
+		t.Fatal(err)
+	}
+	articleInput.ExpectedVersion = &saved.Version
+	articleInput.Markdown = "Newer body"
+	if _, err := c.Save(ctx, owner, "exact-article", "ar", "", articleInput); err != nil {
+		t.Fatal(err)
+	}
+	articlePreview := "/en/admin/article-preview/exact-article/ar/" + saved.RevisionID
+	request(articlePreview, false, 401)
+	response := request(articlePreview, true, 200)
+	body = response.Body.String()
+	if response.Header().Get("Cache-Control") != "no-store" ||
+		!strings.Contains(response.Header().Get("X-Robots-Tag"), "noindex") ||
+		!strings.Contains(body, `lang="ar" dir="rtl"`) ||
+		!strings.Contains(body, "Exact saved article body.") ||
+		!strings.Contains(body, `href="/ar/admin/editor/exact-article/ar"`) ||
+		strings.Contains(body, "Newer body") {
+		t.Fatal("article preview did not render the exact revision or return to its language editor")
+	}
+	recent := request("/api/v1/content/recent", true, 200)
+	if !strings.Contains(recent.Body.String(), `"key":"exact-article"`) || strings.Contains(recent.Body.String(), "Newer body") {
+		t.Fatal("recent drafts should include metadata without the body")
+	}
+	request("/api/v1/content/recent", false, 401)
 }
 
 func TestRendererKeepsUnsupportedBlockPropertiesOutOfHTML(t *testing.T) {

@@ -3,10 +3,11 @@ import { SEOFields } from './SEOFields';
 import { isLocale, localeCodes } from '../../../../../ui/src/i18n/locales';
 import { useOwnerLeaveGuard } from '../../../features/owner/useOwnerLeaveGuard';
 import { TaxonomyCreate } from '../../../features/owner/TaxonomyCreate';
-import { titleSlugChange } from '../../../features/content/slug';
+import { slugFromTitle, titleSlugChange } from '../../../features/content/slug';
 import { publishEditorDraft } from './publishDraft';
+import { CopyStableKey } from '../../../features/owner/CopyStableKey';
 import { ReferencePicker } from '../../../features/owner/ReferencePicker';
-import { generateStableKey, StableKeyField } from '@ui/components/StableKeyField';
+import { generateStableKey } from '@ui/components/StableKeyField';
 import { EditorTabs } from '../../../../../ui/src/editor/EditorTabs';
 import { EditorTags } from '../../../../../ui/src/editor/EditorTags';
 import { PageBlockEditor } from './PageBlockEditor';
@@ -88,7 +89,13 @@ export function EditorPage({ csrf }: { csrf: string }) {
   const canQuiz = working.kind === 'article' || working.kind === 'lesson';
   const [pendingFile, setPendingFile] = useState<File>();
   const [tab, setTab] = useState('write');
-  const [split, setSplit] = useState(false);
+  const [editingSlug, setEditingSlug] = useState(false);
+  const permalinkInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (editingSlug) {
+      permalinkInput.current?.focus();
+    }
+  }, [editingSlug]);
   const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 960px)').matches);
   useEffect(() => {
     const query = window.matchMedia('(max-width: 960px)');
@@ -127,6 +134,13 @@ export function EditorPage({ csrf }: { csrf: string }) {
   const allTerms = [...(terms.data?.items || []), ...createdTerms];
   const dirty = JSON.stringify(working) !== initial;
   const replaceSavedRoute = useOwnerLeaveGuard(dirty);
+  function finishPermalink() {
+    if (!working.slug.trim()) {
+      slugManual.current = false;
+      change('slug', slugFromTitle(working.title));
+    }
+    setEditingSlug(false);
+  }
   function report(e: unknown) {
     if (e instanceof AuthError) {
       if (e.fields.some((field) => field.path === 'slug' && field.code === 'content_slug')) {
@@ -654,7 +668,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
       'hr',
       'image',
       'video',
-      'split',
     ].map((k) => [k, t('toolbar.' + k)]),
   ) as Record<MarkdownAction | 'image' | 'video' | 'split', string>;
   const stateLabel = busy
@@ -717,320 +730,388 @@ export function EditorPage({ csrf }: { csrf: string }) {
             }}
           >
             <div className="vb-editor editor-layout" data-tab={tab}>
-              <div className="vb-paper editor-paper">
-                <textarea
-                  rows={2}
-                  className="vb-titlein editor-title"
-                  aria-label={t('owner.title')}
-                  placeholder={t('editor.titlePlaceholder')}
-                  lang={lang}
-                  dir="auto"
-                  value={working.title}
-                  maxLength={200}
-                  onChange={(e) => {
-                    const title = e.target.value;
-                    setWorking((w) => ({
-                      ...w,
-                      title,
-                      slug: titleSlugChange(
-                        w.title,
-                        w.slug,
+              <div className="editor-writing-column">
+                <div className="vb-paper editor-heading">
+                  <textarea
+                    rows={2}
+                    className="vb-titlein editor-title"
+                    aria-label={t('owner.title')}
+                    placeholder={t('editor.titlePlaceholder')}
+                    lang={lang}
+                    dir="auto"
+                    value={working.title}
+                    maxLength={200}
+                    onChange={(e) => {
+                      const title = e.target.value;
+                      setWorking((w) => ({
+                        ...w,
                         title,
-                        slugManual.current,
-                        !!base?.slug_locked,
-                      ),
-                    }));
-                  }}
-                />
-                <textarea
-                  className="vb-summaryin editor-summary"
-                  aria-label={t('owner.summary')}
-                  placeholder={t('editor.summaryPlaceholder')}
-                  lang={lang}
-                  dir="auto"
-                  rows={2}
-                  maxLength={500}
-                  value={working.summary || ''}
-                  onChange={(e) => change('summary', e.target.value)}
-                />
-                {params.key && ready && (
-                  <EditorialPanel
-                    key={params.key + ':' + lang + ':' + working.source_locale}
-                    itemKey={params.key}
-                    locale={lang}
-                    sourceLocale={working.source_locale}
-                    csrf={csrf}
-                    canApply={canApplyEditorial}
-                    apply={applyEditorial}
+                        slug: titleSlugChange(
+                          w.title,
+                          w.slug,
+                          title,
+                          slugManual.current,
+                          !!base?.slug_locked,
+                        ),
+                      }));
+                    }}
                   />
-                )}
-                <EditorTabs
-                  current={tab}
-                  onChange={setTab}
-                  tabs={[
-                    { key: 'write', label: t('owner.write') },
-                    { key: 'preview', label: t('owner.preview') },
-                    { key: 'media', label: t('owner.media'), count: media.length },
-                    ...(!canQuiz
-                      ? []
-                      : [
-                          {
-                            key: 'quiz',
-                            label: t('owner.quiz'),
-                            count: working.quiz?.questions.length || 0,
-                          },
-                        ]),
-                    ...(narrow ? [{ key: 'details', label: t('owner.details') }] : []),
-                  ]}
-                />
-                <div
-                  className="vb-paper-body editor-paper-body"
-                  hidden={narrow && tab === 'details'}
-                >
-                  <section
-                    id="panel-write"
-                    role="tabpanel"
-                    aria-labelledby="tab-write"
-                    hidden={tab !== 'write'}
-                  >
-                    {standalone && !blockMode && (
-                      <div className="block-editor-actions block-editor-start">
-                        <Button type="button" onClick={() => useBlocks(false)}>
-                          {t(working.markdown.trim() ? 'pageBlocks.convert' : 'pageBlocks.start')}
-                        </Button>
-                        {!base && !working.markdown.trim() && (
-                          <Button type="button" variant="quiet" onClick={() => useBlocks(true)}>
-                            {t('pageBlocks.landingPreset')}
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                    {blockMode && working.page_blocks ? (
-                      <PageBlockEditor
-                        value={working.page_blocks}
-                        csrf={csrf}
-                        locale={lang}
-                        onChange={(blocks) => change('page_blocks', blocks)}
+                  <textarea
+                    className="vb-summaryin editor-summary"
+                    aria-label={t('owner.summary')}
+                    placeholder={t('editor.summaryPlaceholder')}
+                    lang={lang}
+                    dir="auto"
+                    rows={2}
+                    maxLength={500}
+                    value={working.summary || ''}
+                    onChange={(e) => change('summary', e.target.value)}
+                  />
+                </div>
+                <div className="editor-permalink">
+                  {editingSlug && !base?.slug_locked ? (
+                    <Field label={t('owner.slug')}>
+                      <input
+                        ref={permalinkInput}
+                        dir="auto"
+                        value={working.slug}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter' || event.key === 'Escape') {
+                            event.preventDefault();
+                            finishPermalink();
+                          }
+                        }}
+                        onChange={(event) => {
+                          slugManual.current = true;
+                          change('slug', event.target.value);
+                        }}
                       />
-                    ) : (
-                      <div className="vb-panes editor-panes" data-split={split}>
-                        <div>
-                          <div>
-                            <MarkdownToolbar
-                              onEdit={format}
-                              target={target}
-                              labels={toolbar}
-                              label={t('editor.formatting')}
-                              onUpload={() => setTab('media')}
-                              split={split}
-                              onToggleSplit={() => setSplit((v) => !v)}
-                            />
-                          </div>
-                          <textarea
-                            ref={target}
-                            className="vb-md owner-markdown editor-markdown"
-                            aria-label={t('owner.markdown')}
-                            lang={lang}
-                            dir="auto"
-                            value={working.markdown}
-                            onSelect={(e) => {
-                              selection.current = {
-                                start: e.currentTarget.selectionStart,
-                                end: e.currentTarget.selectionEnd,
-                              };
-                            }}
-                            onChange={(e) => change('markdown', e.target.value)}
-                          />
+                    </Field>
+                  ) : (
+                    <span className="editor-slug">
+                      <span>{t('owner.slug')}</span>
+                      <bdi>{working.slug ? '/' + working.slug : '—'}</bdi>
+                    </span>
+                  )}
+                  {!base?.slug_locked && (
+                    <Button
+                      type="button"
+                      variant="quiet"
+                      onClick={() => (editingSlug ? finishPermalink() : setEditingSlug(true))}
+                    >
+                      {t(editingSlug ? 'editor.permalinkDone' : 'editor.editPermalink')}
+                    </Button>
+                  )}
+                </div>
+                <div className="vb-paper editor-paper">
+                  {params.key && ready && (
+                    <EditorialPanel
+                      key={params.key + ':' + lang + ':' + working.source_locale}
+                      itemKey={params.key}
+                      locale={lang}
+                      sourceLocale={working.source_locale}
+                      csrf={csrf}
+                      canApply={canApplyEditorial}
+                      apply={applyEditorial}
+                    />
+                  )}
+                  <EditorTabs
+                    current={tab}
+                    onChange={setTab}
+                    tabs={[
+                      { key: 'write', label: t('owner.write') },
+                      { key: 'preview', label: t('owner.preview') },
+                      { key: 'media', label: t('owner.media'), count: media.length },
+                      { key: 'cover', label: t('owner.coverImage') },
+                      ...(!canQuiz
+                        ? []
+                        : [
+                            {
+                              key: 'quiz',
+                              label: t('owner.quiz'),
+                              count: working.quiz?.questions.length || 0,
+                            },
+                          ]),
+                      ...(narrow ? [{ key: 'details', label: t('owner.details') }] : []),
+                    ]}
+                  />
+                  <div
+                    className="vb-paper-body editor-paper-body"
+                    hidden={narrow && tab === 'details'}
+                  >
+                    <section
+                      id="panel-write"
+                      role="tabpanel"
+                      aria-labelledby="tab-write"
+                      hidden={tab !== 'write'}
+                    >
+                      {standalone && !blockMode && (
+                        <div className="block-editor-actions block-editor-start">
+                          <Button type="button" onClick={() => useBlocks(false)}>
+                            {t(working.markdown.trim() ? 'pageBlocks.convert' : 'pageBlocks.start')}
+                          </Button>
+                          {!base && !working.markdown.trim() && (
+                            <Button type="button" variant="quiet" onClick={() => useBlocks(true)}>
+                              {t('pageBlocks.landingPreset')}
+                            </Button>
+                          )}
                         </div>
-                        {split && (
-                          <I18nProvider locale={lang} syncDocument={false}>
-                            <div className="vb-pane-preview editor-reading-pane">
-                              <MarkdownReader
-                                markdown={working.markdown}
-                                media={media}
-                                presentations={working.media_presentations}
-                                sectionHeadings={standalone}
+                      )}
+                      {blockMode && working.page_blocks ? (
+                        <PageBlockEditor
+                          value={working.page_blocks}
+                          csrf={csrf}
+                          locale={lang}
+                          onChange={(blocks) => change('page_blocks', blocks)}
+                        />
+                      ) : (
+                        <div className="vb-panes editor-panes">
+                          <div>
+                            <div>
+                              <MarkdownToolbar
+                                onEdit={format}
+                                target={target}
+                                labels={toolbar}
+                                label={t('editor.formatting')}
+                                onUpload={() => setTab('media')}
                               />
                             </div>
-                          </I18nProvider>
-                        )}
-                      </div>
-                    )}
-                  </section>
-                  <section
-                    id="panel-preview"
-                    role="tabpanel"
-                    aria-labelledby="tab-preview"
-                    hidden={tab !== 'preview'}
-                  >
-                    {standalone ? (
-                      <div className="block-preview-actions">
-                        {base && !dirty ? (
-                          <Button
-                            href={`/${locale}/admin/page-preview/${encodeURIComponent(base.key)}/${lang}/${base.revision.revision_id}`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {t('pageBlocks.openPreview')}
-                          </Button>
-                        ) : (
-                          <>
-                            <p className="vb-help">{t('pageBlocks.saveToPreview')}</p>
-                            <Button
-                              type="button"
-                              disabled={busy || !key || !working.title}
-                              onClick={() =>
-                                void run(async () => {
-                                  await save();
-                                })
-                              }
-                            >
-                              {t('owner.save')}
-                            </Button>
-                          </>
-                        )}
-                      </div>
-                    ) : (
-                      <I18nProvider locale={lang} syncDocument={false}>
-                        <div>
-                          <MarkdownReader
-                            markdown={working.markdown}
-                            media={media}
-                            presentations={working.media_presentations}
-                          />
+                            <textarea
+                              ref={target}
+                              className="vb-md owner-markdown editor-markdown"
+                              aria-label={t('owner.markdown')}
+                              lang={lang}
+                              dir="auto"
+                              value={working.markdown}
+                              onSelect={(e) => {
+                                selection.current = {
+                                  start: e.currentTarget.selectionStart,
+                                  end: e.currentTarget.selectionEnd,
+                                };
+                              }}
+                              onChange={(e) => change('markdown', e.target.value)}
+                            />
+                          </div>
                         </div>
-                      </I18nProvider>
-                    )}
-                  </section>
-                  <section
-                    id="panel-media"
-                    role="tabpanel"
-                    aria-labelledby="tab-media"
-                    hidden={tab !== 'media'}
-                  >
-                    <MediaLibrary
-                      csrf={csrf}
-                      onSelect={pick}
-                      pendingFile={pendingFile}
-                      onPendingFileHandled={() => setPendingFile(undefined)}
-                    />
-                    {selected && (
-                      <div className="owner-panel">
-                        <h3>{selected.filename}</h3>
-                        {!blockMode && (
-                          <>
-                            <Field label={t('owner.mediaText')}>
-                              <input
-                                value={alt}
-                                maxLength={300}
-                                onChange={(e) => setAlt(e.target.value)}
-                              />
-                            </Field>
-                            <Button disabled={!alt.trim()} onClick={insert}>
-                              {t('owner.insert')}
+                      )}
+                    </section>
+                    <section
+                      id="panel-preview"
+                      role="tabpanel"
+                      aria-labelledby="tab-preview"
+                      hidden={tab !== 'preview'}
+                    >
+                      {(standalone || working.kind === 'article') && (
+                        <div className="block-preview-actions">
+                          {base && !dirty ? (
+                            <Button
+                              href={`/${locale}/admin/${standalone ? 'page' : 'article'}-preview/${encodeURIComponent(base.key)}/${lang}/${base.revision.revision_id}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {t('pageBlocks.openPreview')}
                             </Button>
-                          </>
-                        )}
-                        {selected.kind === 'image' && (
-                          <Button onClick={() => change('cover_media_id', selected.id)}>
-                            {t('owner.cover')}
+                          ) : (
+                            <>
+                              <p className="vb-help">
+                                {t(
+                                  standalone
+                                    ? 'pageBlocks.saveToPreview'
+                                    : 'editor.saveThemePreview',
+                                )}
+                              </p>
+                              <Button
+                                type="button"
+                                disabled={busy || !working.title}
+                                onClick={() =>
+                                  void run(async () => {
+                                    await save();
+                                  })
+                                }
+                              >
+                                {t('owner.save')}
+                              </Button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                      {!standalone && (
+                        <I18nProvider locale={lang} syncDocument={false}>
+                          <div>
+                            <MarkdownReader
+                              markdown={working.markdown}
+                              media={media}
+                              presentations={working.media_presentations}
+                            />
+                          </div>
+                        </I18nProvider>
+                      )}
+                    </section>
+                    <section
+                      id="panel-media"
+                      role="tabpanel"
+                      aria-labelledby="tab-media"
+                      hidden={tab !== 'media'}
+                    >
+                      <MediaLibrary
+                        csrf={csrf}
+                        onSelect={pick}
+                        pendingFile={pendingFile}
+                        onPendingFileHandled={() => setPendingFile(undefined)}
+                      />
+                      {selected && (
+                        <div className="owner-panel">
+                          <h3>{selected.filename}</h3>
+                          {!blockMode && (
+                            <>
+                              <Field label={t('owner.mediaText')}>
+                                <input
+                                  value={alt}
+                                  maxLength={300}
+                                  onChange={(e) => setAlt(e.target.value)}
+                                />
+                              </Field>
+                              <Button disabled={!alt.trim()} onClick={insert}>
+                                {t('owner.insert')}
+                              </Button>
+                            </>
+                          )}
+                          {selected.kind === 'image' && (
+                            <Button
+                              onClick={() => {
+                                change('cover_media_id', selected.id);
+                                setTab('cover');
+                              }}
+                            >
+                              {t('owner.cover')}
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                      {media
+                        .filter(
+                          (m) =>
+                            m.kind === 'video' &&
+                            (blockMode
+                              ? JSON.stringify(working.page_blocks)?.includes(m.url)
+                              : working.markdown.includes(m.url)),
+                        )
+                        .map((m) => (
+                          <fieldset key={m.id}>
+                            <legend>{m.filename}</legend>
+                            {(['caption', 'transcript'] as const).map((k) => (
+                              <Field key={k} label={t('owner.' + k)}>
+                                <input
+                                  value={
+                                    working.media_presentations?.find((p) => p.media_id === m.id)?.[
+                                      k
+                                    ] || ''
+                                  }
+                                  onChange={(e) => presentation(m.id, k, e.target.value)}
+                                />
+                              </Field>
+                            ))}
+                            {(['poster_media_id', 'caption_track_media_id'] as const).map((k) => (
+                              <Field key={k} label={t('owner.' + k)}>
+                                <select
+                                  value={
+                                    working.media_presentations?.find((p) => p.media_id === m.id)?.[
+                                      k
+                                    ] || ''
+                                  }
+                                  onChange={(e) => presentation(m.id, k, e.target.value)}
+                                >
+                                  <option value="">{t('owner.none')}</option>
+                                  {media
+                                    .filter(
+                                      (v) =>
+                                        v.kind === (k === 'poster_media_id' ? 'image' : 'captions'),
+                                    )
+                                    .map((v) => (
+                                      <option value={v.id} key={v.id}>
+                                        {v.filename}
+                                      </option>
+                                    ))}
+                                </select>
+                              </Field>
+                            ))}
+                          </fieldset>
+                        ))}
+                    </section>
+                    <section
+                      id="panel-cover"
+                      role="tabpanel"
+                      aria-labelledby="tab-cover"
+                      hidden={tab !== 'cover'}
+                    >
+                      {working.cover_media_id ? (
+                        <img
+                          className="editor-cover-image"
+                          src={`/media/${encodeURIComponent(working.cover_media_id)}`}
+                          alt=""
+                        />
+                      ) : (
+                        <p>{t('editor.noCover')}</p>
+                      )}
+                      <div className="owner-fields">
+                        <Button type="button" onClick={() => setTab('media')}>
+                          {t('editor.chooseCover')}
+                        </Button>
+                        {working.cover_media_id && (
+                          <Button
+                            type="button"
+                            variant="quiet"
+                            onClick={() => change('cover_media_id', undefined)}
+                          >
+                            {t('editor.removeCover')}
                           </Button>
                         )}
                       </div>
-                    )}
-                    {media
-                      .filter(
-                        (m) =>
-                          m.kind === 'video' &&
-                          (blockMode
-                            ? JSON.stringify(working.page_blocks)?.includes(m.url)
-                            : working.markdown.includes(m.url)),
-                      )
-                      .map((m) => (
-                        <fieldset key={m.id}>
-                          <legend>{m.filename}</legend>
-                          {(['caption', 'transcript'] as const).map((k) => (
-                            <Field key={k} label={t('owner.' + k)}>
-                              <input
-                                value={
-                                  working.media_presentations?.find((p) => p.media_id === m.id)?.[
-                                    k
-                                  ] || ''
-                                }
-                                onChange={(e) => presentation(m.id, k, e.target.value)}
-                              />
-                            </Field>
-                          ))}
-                          {(['poster_media_id', 'caption_track_media_id'] as const).map((k) => (
-                            <Field key={k} label={t('owner.' + k)}>
-                              <select
-                                value={
-                                  working.media_presentations?.find((p) => p.media_id === m.id)?.[
-                                    k
-                                  ] || ''
-                                }
-                                onChange={(e) => presentation(m.id, k, e.target.value)}
-                              >
-                                <option value="">{t('owner.none')}</option>
-                                {media
-                                  .filter(
-                                    (v) =>
-                                      v.kind === (k === 'poster_media_id' ? 'image' : 'captions'),
-                                  )
-                                  .map((v) => (
-                                    <option value={v.id} key={v.id}>
-                                      {v.filename}
-                                    </option>
-                                  ))}
-                              </select>
-                            </Field>
-                          ))}
-                        </fieldset>
-                      ))}
-                  </section>
-                  <section
-                    id="panel-quiz"
-                    role="tabpanel"
-                    aria-labelledby="tab-quiz"
-                    hidden={tab !== 'quiz'}
-                  >
-                    {canQuiz && (
-                      <QuizBuilder
-                        value={working.quiz}
-                        onChange={(v) => change('quiz', v)}
-                        base={base}
-                        dirty={dirty}
-                        csrf={csrf}
-                        contentLocale={lang}
-                        translation={working.source_locale !== lang}
-                        onRefreshSource={() => void run(refreshSource)}
-                        onSave={() => save(false)}
-                        contentKind={working.kind}
-                        onBusyChange={setBusy}
-                        onPublishPlan={() => action('publish', true)}
-                      />
-                    )}
-                  </section>
-                </div>
-                <div className="vb-status editor-status">
-                  <span>
-                    {t('editor.words', { n: statistics.words })} ·{' '}
-                    {t('editor.minutes', { n: statistics.minutes })}
-                  </span>
-                  <span
-                    className="vb-state"
-                    data-s={
-                      !base
-                        ? 'new'
-                        : dirty
-                          ? 'dirty'
-                          : base.published_revision_id
-                            ? 'live'
-                            : 'saved'
-                    }
-                  >
-                    {t(!base ? 'editor.notSaved' : dirty ? 'config.unsaved' : 'owner.saved')}
-                  </span>
+                    </section>
+                    <section
+                      id="panel-quiz"
+                      role="tabpanel"
+                      aria-labelledby="tab-quiz"
+                      hidden={tab !== 'quiz'}
+                    >
+                      {canQuiz && (
+                        <QuizBuilder
+                          value={working.quiz}
+                          onChange={(v) => change('quiz', v)}
+                          base={base}
+                          dirty={dirty}
+                          csrf={csrf}
+                          contentLocale={lang}
+                          translation={working.source_locale !== lang}
+                          onRefreshSource={() => void run(refreshSource)}
+                          onSave={() => save(false)}
+                          contentKind={working.kind}
+                          onBusyChange={setBusy}
+                          onPublishPlan={() => action('publish', true)}
+                        />
+                      )}
+                    </section>
+                  </div>
+                  <div className="vb-status editor-status">
+                    <span>
+                      {t('editor.words', { n: statistics.words })} ·{' '}
+                      {t('editor.minutes', { n: statistics.minutes })}
+                    </span>
+                    <span
+                      className="vb-state"
+                      data-s={
+                        !base
+                          ? 'new'
+                          : dirty
+                            ? 'dirty'
+                            : base.published_revision_id
+                              ? 'live'
+                              : 'saved'
+                      }
+                    >
+                      {t(!base ? 'editor.notSaved' : dirty ? 'config.unsaved' : 'owner.saved')}
+                    </span>
+                  </div>
                 </div>
               </div>
               <aside className="editor-sidebar" aria-label={t('owner.details')}>
@@ -1140,7 +1221,7 @@ export function EditorPage({ csrf }: { csrf: string }) {
                       {t('owner.locale')}: {t('language.' + lang)}
                     </p>
                     <div className="owner-row">
-                      <StableKeyField value={key} disabled={!!params.key} onChange={setKey} />
+                      {base && <CopyStableKey key={base.key} value={base.key} />}
                       <Field label={t('owner.kind')}>
                         <select
                           value={working.kind}
@@ -1204,16 +1285,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                         </select>
                       </Field>
                     )}
-                    <Field label={t('owner.slug')}>
-                      <input
-                        value={working.slug}
-                        disabled={!!base?.slug_locked}
-                        onChange={(e) => {
-                          slugManual.current = true;
-                          change('slug', e.target.value);
-                        }}
-                      />
-                    </Field>
                     {!standalone && (
                       <>
                         <Field label={t('owner.category')}>
@@ -1270,12 +1341,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                     {working.kind !== 'lesson' && (
                       <SEOFields draft={working} onChange={(seo) => change('seo', seo)} />
                     )}
-                    <Field label={t('owner.coverID')}>
-                      <input
-                        value={working.cover_media_id || ''}
-                        onChange={(e) => change('cover_media_id', e.target.value)}
-                      />
-                    </Field>
                     {(working.kind === 'doc' || working.kind === 'lesson') && (
                       <>
                         <ReferencePicker

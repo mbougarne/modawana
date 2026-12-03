@@ -53,19 +53,23 @@ export function OwnerNavigation({
   showIcons = false,
   contributions = [],
   layout,
+  profileEnabled = true,
 }: {
   current?: string;
   showIcons?: boolean;
   contributions?: RegisteredContribution[];
   layout?: DashboardLayout | null;
+  profileEnabled?: boolean;
 } = {}) {
   const { locale, t } = useI18n();
-  const entries = pages.map(([id, icon]) => ({
-    id: id as string,
-    icon: icon as IconName,
-    label: t('owner.' + id),
-    path: `/${locale}/admin/${id}`,
-  }));
+  const entries = pages
+    .filter(([id]) => id !== 'profile' || profileEnabled || current === id)
+    .map(([id, icon]) => ({
+      id: id as string,
+      icon: icon as IconName,
+      label: t('owner.' + id),
+      path: `/${locale}/admin/${id}`,
+    }));
   for (const item of contributions) {
     if (item.kind === 'admin_navigation') {
       entries.push({
@@ -303,6 +307,7 @@ export function OwnerWorkspace({
               current={current}
               showIcons={slate}
               contributions={catalog.data?.items}
+              profileEnabled={configuration?.profile_enabled}
               layout={layout}
             />
           </div>

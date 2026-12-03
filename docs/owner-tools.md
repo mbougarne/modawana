@@ -23,11 +23,12 @@ A specific admin link retains its destination when it asks you to sign in.
 ## Write and publish
 
 1. Open **Content** and create an Article, Lesson or Doc. Give it a title and choose
-   the content language. New titles suggest slugs; you can edit them before publication.
-   Existing published slugs stay fixed, even after unpublishing.
-2. Use **Write**, **Preview**, **Media**, **Quiz** and **Details** to edit the same
-   working draft. Docs do not have quizzes. The split preview uses the public
-   Markdown renderer. Long content scrolls inside the editor.
+   the content language. New titles suggest slugs; use **Edit permalink** before
+   publication. Published slugs stay fixed, even after unpublishing.
+2. Use **Write**, **Preview**, **Media**, **Cover image**, **Quiz** and **Details**
+   to edit the same draft. Docs do not have quizzes. Save an article or page
+   and open its preview in the active theme from **Preview**. The preview
+   shows the saved revision privately and links to its exact language editor.
 3. Choose, paste or drop media, or select an existing library file. Add alternative
    text, insert its stable `/media/{id}` reference, and optionally choose a cover.
    Videos can use an uploaded image poster, VTT captions and a plain-text transcript.
@@ -47,6 +48,12 @@ structure while retaining text for matching IDs; review the whole translation ag
 The content list filters language, type, publication status and text with pagination.
 Bulk publication shows a confirmation and uses exact selected versions. A stale,
 inaccessible or unreviewed selection is rejected by the server.
+
+The dashboard lists recently saved drafts across languages. Open **Integration key**
+on a saved article, collection, category or tag to copy its stable ID for MCP.
+Modawana generates IDs when you create items and keeps the saved IDs across edits.
+Published articles link to available languages, include a copyable citation, and
+provide an **Edit this content** link for a signed-in owner.
 
 ## Standalone pages
 

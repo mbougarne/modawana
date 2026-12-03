@@ -8,13 +8,12 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
   page.on('pageerror', (e) => errors.push(e.message));
   const button = (k) => page.getByRole('button', { name: t(k), exact: true });
   const label = (k) => page.getByLabel(t(k), { exact: true });
-  const key = 'editor-' + locale;
+  const slug = 'editor-' + locale;
   try {
     await page.goto(origin + '/' + locale + '/admin/new');
     await page.getByRole('tab', { name: t('owner.details'), exact: true }).click();
-    await label('owner.key').fill(key);
     await label('owner.title').fill('Owner editor ' + locale);
-    assert.equal(await label('owner.slug').inputValue(), 'owner-editor-' + locale);
+    assert.match(await page.locator('.editor-slug').innerText(), /owner-editor-/);
     // Switching kinds must not retain invisible collection-only fields.
     await label('owner.kind').selectOption('lesson');
     await label('owner.collectionKey').fill('discarded-collection');
@@ -30,18 +29,22 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     await button('toolbar.bold').click();
     assert.equal(await label('owner.markdown').inputValue(), '**First** paragraph');
     await page.getByRole('tab', { name: t('owner.details'), exact: true }).click();
-    await label('owner.slug').fill(key);
+    await button('editor.editPermalink').click();
+    await label('owner.slug').fill(slug);
+    await button('editor.permalinkDone').click();
     await button('owner.save').click();
     await page
       .getByRole('status')
       .filter({ hasText: t('owner.saved') })
       .waitFor();
+    await page.waitForURL(/\/admin\/editor\/key-[0-9a-f-]{36}\//);
+    const key = new URL(page.url()).pathname.split('/').at(-2);
     await button('owner.publish').click();
     await page
       .getByRole('status')
       .filter({ hasText: t('owner.publishDone') })
       .waitFor();
-    assert.equal(await label('owner.slug').isDisabled(), true);
+    assert.equal(await button('editor.editPermalink').count(), 0);
     await page.getByRole('tab', { name: t('owner.write'), exact: true }).click();
     await label('owner.markdown').fill('Unsaved paragraph');
     const { csrf } = await (await context.request.get(origin + '/api/v1/session')).json();
@@ -54,7 +57,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
         expected_version: draft.version,
         kind: 'article',
         source_locale: locale,
-        slug: key,
+        slug,
         title: 'Concurrent edit',
         markdown: 'Concurrent body',
       },
@@ -67,7 +70,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       .waitFor();
     assert.equal(await label('owner.markdown').inputValue(), 'Unsaved paragraph');
     const live = await (
-      await context.request.get(origin + `/api/v1/public/content/${locale}/${key}`)
+      await context.request.get(origin + `/api/v1/public/content/${locale}/${slug}`)
     ).json();
     assert.equal(live.markdown, '**First** paragraph');
     const download = page.waitForEvent('download');
@@ -219,7 +222,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     // Metadata moves to the sidebar without replacing the mounted working draft.
     const editorText = await label('owner.markdown').inputValue();
     await page.getByRole('tab', { name: t('owner.details'), exact: true }).click();
-    await label('owner.slug').waitFor();
+    await label('owner.kind').waitFor();
     await page.setViewportSize({ width: 1280, height: 900 });
     await label('owner.markdown').waitFor();
     assert.equal(await label('owner.markdown').inputValue(), editorText);
@@ -288,7 +291,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     const learning = await (await context.request.get(origin + '/api/v1/learning/progress')).json();
     assert.equal(learning.active, false);
     const source = await (
-      await context.request.get(origin + `/api/v1/public/content/${locale}/${key}`)
+      await context.request.get(origin + `/api/v1/public/content/${locale}/${slug}`)
     ).text();
     assert.equal(source.includes('Private question'), false);
     assert.equal(source.includes('correct'), false);
@@ -363,7 +366,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
         expected_version: current.version,
         kind: 'article',
         source_locale: 'en',
-        slug: key,
+        slug,
         title: current.revision.title,
         markdown: current.revision.markdown,
         quiz: { ...current.revision.quiz, assessment_id: undefined, pass_mark: 2 },
@@ -403,7 +406,6 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
 
     // Create localized taxonomy and collection metadata through owner forms.
     await page.goto(origin + `/${locale}/admin/taxonomy`);
-    await label('owner.key').fill('owner-term-' + locale);
     await label('owner.label').fill('Owner term');
     assert.equal(await label('owner.slug').inputValue(), 'owner-term');
     await label('owner.slug').fill('owner-term-' + locale);
@@ -413,7 +415,6 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       .filter({ hasText: t('owner.termSaved') })
       .waitFor();
     await page.goto(origin + `/${locale}/admin/collections`);
-    await label('owner.key').fill('owner-course-' + locale);
     await label('owner.title').fill('Owner course');
     assert.equal(await label('owner.slug').inputValue(), 'owner-course');
     await label('owner.slug').fill('owner-course-' + locale);
@@ -616,7 +617,6 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       assert.equal(published.ok(), true, await published.text());
     }
     await page.goto(origin + '/' + locale + '/admin/collections');
-    await label('owner.key').fill(simplePath);
     await label('owner.title').fill('Simple path');
     await label('owner.slug').fill(simplePath);
     for (const suffix of ['one', 'two']) {
@@ -648,8 +648,9 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       'x'.repeat(4000);
     await page.goto(origin + '/' + locale + '/admin/new');
     await page.getByRole('tab', { name: t('owner.details'), exact: true }).click();
-    await label('owner.key').fill(longKey);
+    await button('editor.editPermalink').click();
     await label('owner.slug').fill(longKey);
+    await button('editor.permalinkDone').click();
     await label('owner.title').fill('Averylongtitle'.repeat(15).slice(0, 200));
     await page.getByRole('tab', { name: t('owner.write'), exact: true }).click();
     await label('owner.markdown').fill(longMarkdown);
@@ -695,7 +696,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       await context.request.get(origin + '/api/v1/public/content/' + locale + '/' + longKey)
     ).json();
     assert.equal(updatedLong.markdown, longMarkdown + '\n\nLatest edit');
-    await page.goto(origin + '/' + locale + '/admin/posts?q=' + longKey);
+    await page.goto(origin + '/' + locale + '/admin/posts?q=Averylongtitle');
     await page.locator('.owner-post-title a').waitFor();
     const titleBounds = await page
       .locator('.owner-post-title')
@@ -801,10 +802,9 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       }
       await section('posts');
       await page.waitForURL(origin + postsPath);
-      assert.equal(
-        await page.locator(`.owner-navigation a[href="${postsPath}"]`).getAttribute('aria-current'),
-        'page',
-      );
+      await page.locator(`.owner-navigation a[href="${postsPath}"][aria-current="page"]`).waitFor({
+        state: 'attached',
+      });
       const posts = await metrics();
       assert.equal(posts.document, settings.document, 'admin navigation reloaded the document');
       assert.deepEqual(posts.content, settings.content, 'admin navigation shifted the workspace');
@@ -817,6 +817,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     await themePicker.selectOption('classic');
     assert.deepEqual(errors, []);
     console.log('Owner editor/navigation passed: ' + locale);
+    return key;
   } catch (error) {
     await page
       .screenshot({

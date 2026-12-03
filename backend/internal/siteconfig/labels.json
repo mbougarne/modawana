@@ -15929,6 +15929,196 @@
       "ar": "معرّف وسيط الغلاف"
     }
   },
+  "public.backToTop": {
+    "section": "public",
+    "description": "Interface text: public.backToTop",
+    "placeholders": [],
+    "values": {
+      "en": "Back to top",
+      "fr": "Retour en haut",
+      "ar": "العودة إلى الأعلى"
+    }
+  },
+  "public.citation": {
+    "section": "public",
+    "description": "Interface text: public.citation",
+    "placeholders": [],
+    "values": {
+      "en": "Cite this article",
+      "fr": "Citer cet article",
+      "ar": "الاستشهاد بهذا المقال"
+    }
+  },
+  "public.citationCopyFailed": {
+    "section": "public",
+    "description": "Interface text: public.citationCopyFailed",
+    "placeholders": [],
+    "values": {
+      "en": "Could not copy. Select the citation to copy it manually.",
+      "fr": "Copie impossible. Sélectionnez la citation pour la copier manuellement.",
+      "ar": "تعذّر النسخ. حدّد الاستشهاد لنسخه يدوياً."
+    }
+  },
+  "owner.integrationKey": {
+    "section": "owner",
+    "description": "Interface text: owner.integrationKey",
+    "placeholders": [],
+    "values": {
+      "en": "Integration key",
+      "fr": "Clé d’intégration",
+      "ar": "مفتاح التكامل"
+    }
+  },
+  "owner.copyKey": {
+    "section": "owner",
+    "description": "Interface text: owner.copyKey",
+    "placeholders": [],
+    "values": {
+      "en": "Copy key",
+      "fr": "Copier la clé",
+      "ar": "انسخ المفتاح"
+    }
+  },
+  "owner.copyKeyFailed": {
+    "section": "owner",
+    "description": "Interface text: owner.copyKeyFailed",
+    "placeholders": [],
+    "values": {
+      "en": "Could not copy. Select the key to copy it manually.",
+      "fr": "Copie impossible. Sélectionnez la clé pour la copier manuellement.",
+      "ar": "تعذّر النسخ. حدّد المفتاح لنسخه يدوياً."
+    }
+  },
+  "owner.recentDrafts": {
+    "section": "owner",
+    "description": "Interface text: owner.recentDrafts",
+    "placeholders": [],
+    "values": {
+      "en": "Recently saved",
+      "fr": "Enregistrements récents",
+      "ar": "المحفوظات الأخيرة"
+    }
+  },
+  "owner.noRecentDrafts": {
+    "section": "owner",
+    "description": "Interface text: owner.noRecentDrafts",
+    "placeholders": [],
+    "values": {
+      "en": "Saved drafts will appear here.",
+      "fr": "Les brouillons enregistrés apparaîtront ici.",
+      "ar": "ستظهر المسودّات المحفوظة هنا."
+    }
+  },
+  "owner.coverImage": {
+    "section": "owner",
+    "description": "Interface text: owner.coverImage",
+    "placeholders": [],
+    "values": {
+      "en": "Cover image",
+      "fr": "Image de couverture",
+      "ar": "صورة الغلاف"
+    }
+  },
+  "editor.noCover": {
+    "section": "editor",
+    "description": "Interface text: editor.noCover",
+    "placeholders": [],
+    "values": {
+      "en": "This draft has no cover image.",
+      "fr": "Ce brouillon n’a pas d’image de couverture.",
+      "ar": "لا توجد صورة غلاف لهذه المسودة."
+    }
+  },
+  "editor.chooseCover": {
+    "section": "editor",
+    "description": "Interface text: editor.chooseCover",
+    "placeholders": [],
+    "values": {
+      "en": "Choose an image from Media",
+      "fr": "Choisir une image dans Médias",
+      "ar": "اختر صورة من الوسائط"
+    }
+  },
+  "editor.removeCover": {
+    "section": "editor",
+    "description": "Interface text: editor.removeCover",
+    "placeholders": [],
+    "values": {
+      "en": "Remove cover",
+      "fr": "Retirer la couverture",
+      "ar": "أزل الغلاف"
+    }
+  },
+  "editor.editPermalink": {
+    "section": "editor",
+    "description": "Interface text: editor.editPermalink",
+    "placeholders": [],
+    "values": {
+      "en": "Edit permalink",
+      "fr": "Modifier le permalien",
+      "ar": "عدّل الرابط الدائم"
+    }
+  },
+  "editor.permalinkDone": {
+    "section": "editor",
+    "description": "Interface text: editor.permalinkDone",
+    "placeholders": [],
+    "values": {
+      "en": "Done",
+      "fr": "Terminé",
+      "ar": "تم"
+    }
+  },
+  "editor.editSource": {
+    "section": "editor",
+    "description": "Interface text: editor.editSource",
+    "placeholders": [],
+    "values": {
+      "en": "Edit this content",
+      "fr": "Modifier ce contenu",
+      "ar": "عدّل هذا المحتوى"
+    }
+  },
+  "editor.saveThemePreview": {
+    "section": "editor",
+    "description": "Interface text: editor.saveThemePreview",
+    "placeholders": [],
+    "values": {
+      "en": "Save the article to preview it in the active theme.",
+      "fr": "Enregistrez l’article pour le prévisualiser dans le thème actif.",
+      "ar": "احفظ المقال لمعاينته بالقالب النشط."
+    }
+  },
+  "themeProfile.enable": {
+    "section": "themeProfile",
+    "description": "Interface text: themeProfile.enable",
+    "placeholders": [],
+    "values": {
+      "en": "Enable Profile for this theme",
+      "fr": "Activer le profil pour ce thème",
+      "ar": "فعّل الملف الشخصي لهذا القالب"
+    }
+  },
+  "themeProfile.help": {
+    "section": "themeProfile",
+    "description": "Interface text: themeProfile.help",
+    "placeholders": [],
+    "values": {
+      "en": "Show the profile, About page, and Profile dashboard entry when this theme is active.",
+      "fr": "Afficher le profil, la page À propos et l’entrée Profil du tableau de bord quand ce thème est actif.",
+      "ar": "اعرض الملف الشخصي وصفحة نبذة ومدخل الملف الشخصي في لوحة الإدارة عند تفعيل هذا القالب."
+    }
+  },
+  "themeProfile.edit": {
+    "section": "themeProfile",
+    "description": "Interface text: themeProfile.edit",
+    "placeholders": [],
+    "values": {
+      "en": "Edit saved profile",
+      "fr": "Modifier le profil enregistré",
+      "ar": "عدّل الملف الشخصي المحفوظ"
+    }
+  },
   "owner.collectionKey": {
     "section": "owner",
     "description": "Interface text: owner.collectionKey",

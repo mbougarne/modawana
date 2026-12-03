@@ -264,6 +264,10 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
                       onPacksChange={() => setCatalogVersion((version) => version + 1)}
                       value={(working as SiteSettings).public_theme}
                       saved={(base.snapshot as SiteSettings).public_theme}
+                      profile={(working as SiteSettings).theme_profile}
+                      onProfileChange={(theme_profile) =>
+                        edit({ ...(working as SiteSettings), theme_profile })
+                      }
                       onCSRF={setCSRF}
                       onChange={(public_theme) =>
                         edit({ ...(working as SiteSettings), public_theme })

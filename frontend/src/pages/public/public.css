@@ -658,3 +658,38 @@
     grid-auto-flow: row;
   }
 }
+
+.public-owner-actions {
+  display: flex;
+  justify-content: end;
+  margin-block: var(--space-2) var(--space-3);
+}
+
+.public-article-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.public-article-languages [aria-current='page'] {
+  border-color: var(--majorelle);
+  color: var(--majorelle);
+}
+
+.public-article-actions {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}
+
+.public-article-citation {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.public-article-citation summary {
+  cursor: pointer;
+  min-block-size: var(--target);
+  align-content: center;
+}
