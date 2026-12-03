@@ -175,7 +175,7 @@ test('late editor and translation-source responses cannot replace a newer route'
     try {
       await act(async () => navigate(translation ? '/en/admin/new' : '/en/admin/editor/new/en'));
       await act(async () => resolveOld(response(draft('Old title'))));
-      const values = [...m.el.querySelectorAll('input')].map((input) => input.value);
+      const values = [...m.el.querySelectorAll('input, textarea')].map((input) => input.value);
       assert.ok(!values.includes('Old title'));
       if (!translation) {
         assert.ok(values.includes('New title'));
@@ -193,8 +193,9 @@ test('first save retains its success notice through the new-to-existing editor r
   const previousFetch = global.fetch;
   let navigate;
   let body;
+  let key;
   const draft = () => ({
-    key: 'created',
+    key,
     kind: 'article',
     source_locale: 'en',
     locale: 'en',
@@ -202,8 +203,9 @@ test('first save retains its success notice through the new-to-existing editor r
     revision: { ...body, revision_id: 'saved-revision', media: [], media_presentations: [] },
   });
   global.fetch = async (url, options) => {
-    if (url === '/api/v1/content/created/en') {
+    if (/^\/api\/v1\/content\/key-[0-9a-f-]{36}\/en$/.test(url)) {
       if (options.method === 'PUT') {
+        key = url.split('/').at(-2);
         body = JSON.parse(options.body);
         return response({ revision_id: 'saved-revision', version: 1 }, 201);
       }
@@ -235,7 +237,7 @@ test('first save retains its success notice through the new-to-existing editor r
         node.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
       });
     }
-    await fill(m.el.querySelector('.stable-key-field input'), 'created');
+    assert.equal(m.el.querySelector('.owner-key'), null);
     await fill(
       m.el.querySelector('[aria-label="' + DEFAULT_LABELS['owner.title'].en + '"]'),
       'Created title',
@@ -245,13 +247,15 @@ test('first save retains its success notice through the new-to-existing editor r
     );
     await act(async () => save.click());
     assert.equal(body.title, 'Created title');
-    assert.equal(router.state.location.pathname, '/en/admin/editor/created/en');
+    assert.match(key, /^key-[0-9a-f-]{36}$/);
+    assert.equal(router.state.location.pathname, '/en/admin/editor/' + key + '/en');
     assert.ok(
       [...m.el.querySelectorAll('[role="status"]')].some((node) =>
         node.textContent.includes(DEFAULT_LABELS['owner.saved'].en),
       ),
     );
-    assert.equal(m.el.querySelector('.stable-key-field input').disabled, true);
+    assert.equal(m.el.querySelector('.owner-key').open, false);
+    assert.equal(m.el.querySelector('.owner-key code').textContent, key);
     await act(async () => navigate('/en/admin/new'));
     assert.ok(
       ![...m.el.querySelectorAll('[role="status"]')].some((node) =>

@@ -32,6 +32,7 @@ export interface MenuItem {
 
 export interface SiteSettings {
   public_theme?: PublicThemeID;
+  theme_profile?: Partial<Record<PublicThemeID, boolean>>;
   empty_sections?: ('writing' | 'learning' | 'docs' | 'about')[];
   logo_mode: 'wordmark' | 'monogram' | 'image';
   wordmark: string;
@@ -138,6 +139,7 @@ export interface Palette {
 export interface PublicConfiguration {
   site: SiteSettings;
   profile: ProfileSettings;
+  profile_enabled?: boolean;
   labels: LabelOverrides;
   palette: Palette;
   versions: Record<string, number>;

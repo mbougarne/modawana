@@ -67,14 +67,24 @@ func themeActions(p siteconfig.Profile, locale string) []theme.Action {
 
 func (s *Server) themeHome(ctx context.Context, settings siteconfig.Public, locale string, label func(string) string) (*theme.Home, template.CSS, error) {
 	p := settings.Profile
+	profile := settings.Site.ProfileEnabled(settings.Theme)
+	style := settings.Theme.BaseID()
+	if profile && style == theme.Classic {
+		style = "classic-profile"
+	}
 	view := &theme.Home{
+		Style:   style,
 		Heading: profileText(p.Headline, locale), Bio: profileText(p.Bio, locale),
 		Actions: themeActions(p, locale), NowTitle: label("home.now"),
 		MoreLabel: label("home.everything"), Arrow: themeArrow(locale), Empty: label("public.empty"),
 	}
 	view.BioSegments = bioSegments(view.Bio.Value)
 	if view.Heading.Value == "" {
-		view.Heading = profileText(siteconfig.Localized{locale: label("page.home")}, locale)
+		heading := label("page.home")
+		if !profile && settings.Site.Wordmark != "" {
+			heading = settings.Site.Wordmark
+		}
+		view.Heading = profileText(siteconfig.Localized{locale: heading}, locale)
 	}
 	for _, line := range strings.Split(view.Heading.Value, "\n") {
 		view.Headline = append(view.Headline, markedSegments(line, headlineEmphasis, 1))
@@ -99,12 +109,20 @@ func (s *Server) themeHome(ctx context.Context, settings siteconfig.Public, loca
 			view.UpdatedText = interpolate(label("public.updated"), map[string]string{"date": formatPublicMonth(date, locale)})
 		}
 	}
+	if !profile {
+		p.ShowWriting, p.ShowLearning = true, true
+		p.WritingLimit, p.LearningLimit = 5, 5
+	}
 	if p.ShowWriting && settings.Sections.Allows("writing") {
 		discovery, ok := s.options.Domain.(discoveryResolver)
 		if !ok || p.WritingLimit < 1 {
 			return nil, "", errThemeUnavailable
 		}
-		result, err := discovery.PublicDiscovery(ctx, content.Filter{Locale: locale, Limit: p.WritingLimit, ExcludePages: true})
+		filter := content.Filter{Locale: locale, Limit: p.WritingLimit, ExcludePages: true}
+		if !profile {
+			filter.Kind = "article"
+		}
+		result, err := discovery.PublicDiscovery(ctx, filter)
 		if err != nil {
 			return nil, "", err
 		}

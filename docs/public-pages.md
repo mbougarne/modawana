@@ -103,8 +103,9 @@ work without JavaScript in either direction of text.
 The server renders the complete reading and navigation layout. Search uses a GET
 form, and archive filters and pagination use ordinary links. The `public-controls`
 island debounces live searches, cancels obsolete requests, and progressively
-enhances appearance, menus and About email copying. Articles retain native
-menus and follow the stored or system appearance preference. Articles with math
+enhances appearance, menus, About email copying, and article citation copying.
+Articles render the complete page without JavaScript and follow the stored or
+system appearance preference. Articles with math
 load the manifest-listed KaTeX island; About, lessons, and documents add it when
 needed. If the KaTeX bundle is unavailable, the underlying TeX stays readable.
 
@@ -200,6 +201,16 @@ owner session or a learning identity. Locked lessons, planned entries, and
 drafts are excluded. Feed summaries come from published revisions and are
 escaped as text. Both XML endpoints support GET and HEAD and use `no-store`
 so publication and access changes appear on subsequent requests.
+
+## Profile by theme
+
+Classic enables the built-in Profile module by default. Folio and Studio use
+their own home layouts and start with Profile off. In **Themes → Public
+appearance**, enable or disable Profile for the selected theme, then use the
+existing preview and apply workflow. The preference is saved with site settings
+for that theme. When Profile is off, its public About route, profile-only media
+and dashboard menu entry are unavailable. Saved Profile revisions are retained.
+Use **Edit saved profile** from Themes to edit them even while Profile is off.
 
 ## Compare themes
 

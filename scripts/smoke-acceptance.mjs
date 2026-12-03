@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 const require = createRequire(resolve(import.meta.dirname, '../frontend/package.json'));
 const { default: AxeBuilder } = require('@axe-core/playwright');
 
-export async function smokeAcceptance({ context, origin, root, locale }) {
+export async function smokeAcceptance({ context, origin, root, locale, editorKey }) {
   const anon = await context.browser().newContext({ ignoreHTTPSErrors: true });
   const roles = [
     ['home', '', false],
@@ -19,7 +19,7 @@ export async function smokeAcceptance({ context, origin, root, locale }) {
     ['docs', '/docs/public-guide/public-guide-one', false],
     ['about', '/about', false],
     ['search', '/search?q=phasefive', false],
-    ['editor', `/admin/editor/editor-${locale}/${locale}`, true],
+    ['editor', `/admin/editor/${editorKey}/${locale}`, true],
     ['settings', '/admin/settings', true],
     ['profile', '/admin/profile', true],
     ['labels', '/admin/labels', true],

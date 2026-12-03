@@ -27,6 +27,7 @@ type Site struct {
 	EmptySections       []string          `json:"empty_sections,omitempty"`
 	Redirects           []Redirect        `json:"redirects,omitempty"`
 	PublicTheme         string            `json:"public_theme"`
+	ThemeProfile        map[string]bool   `json:"theme_profile,omitempty"`
 	LogoMode            string            `json:"logo_mode"`
 	Wordmark            string            `json:"wordmark"`
 	Monogram            string            `json:"monogram"`
@@ -41,6 +42,14 @@ type Site struct {
 	PublicDefaultLocale string            `json:"public_default_locale,omitempty"`
 	PublicLocales       []string          `json:"public_locales,omitempty"`
 }
+
+func (s Site) ProfileEnabled(appearance theme.Appearance) bool {
+	if enabled, set := s.ThemeProfile[appearance.ID]; set {
+		return enabled
+	}
+	return appearance.BaseID() == theme.Classic
+}
+
 type MenuItem struct {
 	ID               string              `json:"id"`
 	Target           string              `json:"target"`

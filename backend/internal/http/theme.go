@@ -59,7 +59,7 @@ func (s *Server) renderThemed(ctx context.Context, r *http.Request, page content
 	appearance = appearance.ForView(viewKind)
 	settings.Theme = appearance
 	head.ThemeCSS = template.CSS(appearance.CSS)
-	navigation := themeNavigation{locale: locale, frontKey: settings.Site.FrontPages[locale], section: current, path: page.URL, pages: settings.MenuPages, sections: settings.Sections, label: label,
+	navigation := themeNavigation{locale: locale, frontKey: settings.Site.FrontPages[locale], section: current, path: page.URL, pages: settings.MenuPages, sections: settings.Sections, label: label, profile: settings.Site.ProfileEnabled(appearance),
 		localizedLabel: func(key string) (string, string) { return localizedPageLabel(settings, key, locale) }}
 	view := theme.Page{
 		ThemeID: appearance.ID, Layout: appearance.Layout, BannerURL: appearance.BannerURL, Locale: locale, Direction: head.Direction, SkipLabel: label("foundation.skip"),
@@ -78,15 +78,25 @@ func (s *Server) renderThemed(ctx context.Context, r *http.Request, page content
 	}
 	head.Boot = ""
 	head.Scripts = nil
-	if !head.SitePreview && page.Kind != "article" {
+	if !head.SitePreview && page.Content != nil && page.Content.Key != "" && !page.Content.Locked {
+		if guard, ok := s.options.Auth.(interface{ Authorized(*http.Request) bool }); ok && guard.Authorized(r) {
+			view.Edit = &theme.Link{
+				Label: label("editor.editSource"),
+				URL:   "/" + locale + "/admin/editor/" + url.PathEscape(page.Content.Key) + "/" + locale,
+			}
+		}
+	}
+	if !head.SitePreview && !head.PrivatePreview {
 		if s.addThemeIsland(&head, "public-controls") {
 			view.ThemeLabel = label("nav.theme")
 		}
-		if guard, ok := s.options.Auth.(interface{ Authorized(*http.Request) bool }); ok && guard.Authorized(r) {
-			view.Footer.Links = append(view.Footer.Links, theme.Link{Label: label("public.owner"), URL: "/" + locale + "/admin"})
+		if page.Kind != "article" {
+			if guard, ok := s.options.Auth.(interface{ Authorized(*http.Request) bool }); ok && guard.Authorized(r) {
+				view.Footer.Links = append(view.Footer.Links, theme.Link{Label: label("public.owner"), URL: "/" + locale + "/admin"})
+			}
 		}
 	}
-	if !head.SitePreview && needsReaderIsland(page) {
+	if !head.SitePreview && !head.PrivatePreview && needsReaderIsland(page) {
 		if s.addThemeIsland(&head, "reader-learning") && len(settings.Labels) > 0 {
 			raw, err := json.Marshal(settings.Labels)
 			if err != nil {
@@ -133,6 +143,30 @@ func (s *Server) renderThemed(ctx context.Context, r *http.Request, page content
 	if err != nil {
 		s.options.Logger.Error("theme view unavailable", "kind", page.Kind)
 		return nil, false
+	}
+	if article := view.Article; article != nil && page.Kind == "article" && article.Locked == nil {
+		article.BackToTop = label("public.backToTop")
+		article.LanguageLabel = label("foundation.language")
+		for _, language := range view.Languages {
+			if language.Published {
+				article.Languages = append(article.Languages, language)
+			}
+		}
+		if head.Canonical != "" {
+			parts := []string{}
+			if article.AuthorName != "" {
+				parts = append(parts, article.AuthorName)
+			}
+			parts = append(parts, "“"+article.Title+"”")
+			if article.DateText != "" {
+				parts = append(parts, article.DateText)
+			}
+			parts = append(parts, head.Canonical)
+			article.Citation = &theme.Citation{
+				Text: strings.Join(parts, ". "), Label: label("public.citation"), Copy: label("button.copy"),
+				Copied: label("button.copied"), CopyFailed: label("public.citationCopyFailed"),
+			}
+		}
 	}
 	var headHTML, out bytes.Buffer
 	if err := pageHead.Execute(&headHTML, head); err != nil {
@@ -304,10 +338,10 @@ func (s *Server) themeReader(ctx context.Context, c *content.PublicContent, sett
 		article.ReadingEstimate = interpolate(label("public.readTime"), map[string]string{"n": strconv.Itoa(c.ReadingMinutes)})
 	}
 	setReaderDetails(&article, c, label)
-	if c.Kind == "lesson" || hasQuizControls(c) {
+	if !head.PrivatePreview && (c.Kind == "lesson" || hasQuizControls(c)) {
 		article.Learning = &theme.LearningMount{Key: c.Key, Locale: locale, Kind: c.Kind}
 	}
-	if authorName != "" {
+	if authorName != "" && settings.Site.ProfileEnabled(settings.Theme) {
 		article.WrittenBy = interpolate(label("post.writtenBy"), map[string]string{"name": authorName})
 		article.Bio = bioSegments(settings.Effective["bio"].Text)
 		article.MoreLabel = label("post.moreWriting")
@@ -335,6 +369,7 @@ type themeNavigation struct {
 	locale, section, path string
 	pages                 map[string]siteconfig.MenuPage
 	sections              *siteconfig.Sections
+	profile               bool
 	label                 func(string) string
 	localizedLabel        func(string) (string, string)
 }
@@ -380,7 +415,7 @@ func (n themeNavigation) links(items []siteconfig.MenuItem) []theme.Link {
 				out = append(out, theme.Link{Label: text, URL: destination, Language: language, Current: item.ResourceLanguage != "" && !n.footer && n.path == destination})
 			}
 		case "home", "writing", "learning", "docs", "about":
-			if !n.sections.Allows(item.Target) {
+			if !n.sections.Allows(item.Target) || (item.Target == "about" && !n.profile) {
 				out = append(out, n.links(item.Children)...)
 				continue
 			}
@@ -425,6 +460,7 @@ func themeLanguages(page content.PageRoute, locale string, availableLocales []st
 			if a.Locale == l {
 				entry.Label = label("language." + l)
 				entry.URL = a.URL
+				entry.Published = true
 				found = true
 			}
 		}

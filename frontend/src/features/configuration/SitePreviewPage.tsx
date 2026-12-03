@@ -342,6 +342,10 @@ export function SitePreviewPage() {
               <PublicThemeSettings
                 sitePreview
                 value={shown.site.public_theme}
+                profile={shown.site.theme_profile}
+                onProfileChange={(theme_profile) =>
+                  setWorking({ ...shown, site: { ...shown.site, theme_profile } })
+                }
                 onCSRF={setCSRF}
                 onChange={(public_theme) =>
                   setWorking({ ...shown, site: { ...shown.site, public_theme } })

@@ -125,6 +125,7 @@ func TestFullSiteCandidateBoundariesAndAtomicApply(t *testing.T) {
 		t.Fatal(err)
 	}
 	site.PublicTheme, site.Wordmark, site.Primary = "studio", "Candidate Brand", "#344EA1"
+	site.ThemeProfile = map[string]bool{"studio": true}
 	site.HeaderMenu = &[]siteconfig.MenuItem{{ID: "news", Target: "resource",
 		Resource: &resource.Reference{Kind: "article", Key: article.Key, Fallback: "ar"}},
 		{ID: "campaign", Target: "page", PageKey: campaign.Key}}

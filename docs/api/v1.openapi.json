@@ -1844,6 +1844,47 @@
         ]
       }
     },
+    "/api/v1/content/recent": {
+      "get": {
+        "operationId": "ownerRecentDrafts",
+        "description": "Returns up to eight current drafts across languages, newest save first. / يعيد أحدث ثماني مسودات حالية بجميع اللغات حسب وقت الحفظ.",
+        "security": [
+          {
+            "ownerCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recent draft metadata / بيانات المسودات الأخيرة",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "maxItems": 8,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": { "type": "string" },
+                          "kind": { "enum": ["article", "lesson", "doc", "page"] },
+                          "locale": { "enum": ["en", "ar", "fr", "es"] },
+                          "title": { "type": "string" },
+                          "updated_at": { "type": "string", "format": "date-time" }
+                        },
+                        "required": ["key", "kind", "locale", "title", "updated_at"]
+                      }
+                    }
+                  },
+                  "required": ["items"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/content/{key}/{locale}": {
       "get": {
         "operationId": "readDraft",
@@ -13599,9 +13640,19 @@
         "properties": {
           "public_theme": {
             "type": "string",
-            "pattern": "^(classic|folio|studio|pack-[a-z][a-z0-9-]{0,30})$",
+            "pattern": "^(classic|folio|studio|pack-[a-z][a-z0-9-]{0,30}|variant-[a-f0-9]{32})$",
             "default": "classic",
-            "description": "Built-in public theme or approved theme pack. / سمة عامة مدمجة أو حزمة معتمدة."
+            "description": "Built-in public theme, approved pack, or saved variant. / سمة عامة مدمجة أو حزمة معتمدة أو متغيّر محفوظ."
+          },
+          "theme_profile": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^(classic|folio|studio|pack-[a-z][a-z0-9-]{0,30}|variant-[a-f0-9]{32})$"
+            },
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "description": "Profile preferences by theme ID. / تفضيلات الملف الشخصي حسب معرّف السمة."
           },
           "logo_mode": {
             "enum": [
@@ -14674,6 +14725,10 @@
           "profile": {
             "$ref": "#/components/schemas/ProfileSettings"
           },
+          "profile_enabled": {
+            "type": "boolean",
+            "description": "Whether the active theme uses Profile. / ما إذا كانت السمة النشطة تستخدم الملف الشخصي."
+          },
           "labels": {
             "$ref": "#/components/schemas/LabelOverrides"
           },
@@ -14743,6 +14798,7 @@
         "required": [
           "site",
           "profile",
+          "profile_enabled",
           "labels",
           "palette",
           "versions",

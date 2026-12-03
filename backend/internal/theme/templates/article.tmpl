@@ -10,6 +10,9 @@
 {{if .AuthorName}}<span class="public-article-author ds-ui"><span class="vb-avatar" aria-hidden="true" dir="ltr">{{if .PortraitURL}}<img src="{{.PortraitURL}}" alt="">{{else}}{{.Monogram}}{{end}}</span>{{.AuthorName}}</span>{{end}}
 {{if .DateISO}}<span class="vb-meta"><time datetime="{{.DateISO}}">{{.DateText}}</time>{{if .ReadingEstimate}} · {{.ReadingEstimate}}{{end}}</span>{{end}}
 </div>
+{{if gt (len .Languages) 1}}<nav class="public-article-languages" aria-label="{{.LanguageLabel}}">
+{{range .Languages}}<a class="vb-btn vb-btn-quiet vb-btn-sm" href="{{.URL}}" hreflang="{{.Code}}" lang="{{.Code}}" dir="{{.Dir}}"{{if .Current}} aria-current="page"{{end}}>{{.Label}}</a>{{end}}
+</nav>{{end}}
 </header>
 {{if .Locked}}{{template "locked-reader" .Locked}}{{else}}
 {{if .StaleNotice}}<p class="public-notice">{{.StaleNotice}}</p>{{end}}
@@ -45,6 +48,15 @@
 {{with .Learning}}<div data-reader-learning data-key="{{.Key}}" data-locale="{{.Locale}}" data-kind="{{.Kind}}"></div>{{end}}
 {{if .Tags}}<div class="vb-tags public-tags">{{range .Tags}}<a href="{{.URL}}"><bdi>{{.Label}}</bdi></a>{{end}}</div>{{end}}
 {{if .WrittenBy}}<aside class="vb-author"><span class="vb-avatar" aria-hidden="true" dir="ltr">{{if .PortraitURL}}<img src="{{.PortraitURL}}" alt="">{{else}}{{.Monogram}}{{end}}</span><div><b>{{.WrittenBy}}</b><p>{{range .Bio}}{{if .Bold}}<b>{{.Text}}</b>{{else}}{{.Text}}{{end}}{{end}}</p><a class="vb-link" href="{{.MoreURL}}">{{.MoreLabel}} {{.Arrow}}</a></div></aside>{{end}}
+{{if or .Citation .BackToTop}}<div class="public-article-actions">
+{{with .Citation}}<details class="public-article-citation">
+<summary>{{.Label}}</summary>
+<p dir="auto" data-citation-text>{{.Text}}</p>
+<button class="vb-btn vb-btn-quiet vb-btn-sm" type="button" data-copy-citation data-copied="{{.Copied}}" data-copy-failed="{{.CopyFailed}}" hidden>{{.Copy}}</button>
+<span role="status" data-citation-status></span>
+</details>{{end}}
+{{if .BackToTop}}<a class="vb-link" href="#content">{{.BackToTop}}</a>{{end}}
+</div>{{end}}
 {{end}}
 
 {{define "public-standalone"}}

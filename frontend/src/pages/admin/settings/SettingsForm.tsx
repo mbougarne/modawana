@@ -151,7 +151,7 @@ export function SettingsForm({
                     data-theme={theme}
                   >
                     <Logo brand={siteBrand(s)} href={'/' + locale} />
-                    {data?.profile && (
+                    {data?.profile && data.profile_enabled !== false && (
                       <ProfilePreview value={data.profile} locale={locale} monogram={s.monogram} />
                     )}
                     <button className="vb-btn vb-btn-primary" type="button">

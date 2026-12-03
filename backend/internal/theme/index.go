@@ -35,6 +35,7 @@ type Collection struct {
 }
 
 type Home struct {
+	Style                               string
 	Heading                             Text
 	Headline                            [][]BioSegment
 	Bio                                 Text

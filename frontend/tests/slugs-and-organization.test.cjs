@@ -85,20 +85,22 @@ test('Slugs preserve Arabic, fold French accents and never overwrite manually ed
 });
 test('Collection title generates an editable slug; New clears the previous success notice and saved keys stay fixed', async () => {
   let saved;
+  let savedKey;
   global.fetch = async (url, options = {}) => ({
     ok: true,
     json: async () => {
       if (options.method === 'PUT') {
         saved = JSON.parse(options.body);
+        savedKey = url.split('/').at(-2);
         return { version: 3, plan_id: 'plan' };
       }
       if (url.includes('?')) {
         return {
-          items: saved ? [{ key: 'opaque-key', kind: 'learning', title: saved.title }] : [],
+          items: saved ? [{ key: savedKey, kind: 'learning', title: saved.title }] : [],
         };
       }
       return {
-        key: 'opaque-key',
+        key: savedKey,
         kind: 'learning',
         version: 3,
         draft_plan_id: 'plan',
@@ -111,7 +113,8 @@ test('Collection title generates an editable slug; New clears the previous succe
     },
   });
   const m = await mount();
-  await fill(m.field('owner.key'), 'opaque-key');
+  assert.equal(m.field('owner.key'), null);
+  assert.equal(m.el.querySelector('.owner-key'), null);
   await fill(m.field('owner.title'), 'Café & Go');
   assert.equal(m.field('owner.slug').value, 'cafe-go');
   await fill(m.field('owner.slug'), 'manual-address');
@@ -120,7 +123,29 @@ test('Collection title generates an editable slug; New clears the previous succe
   await click(m.button('collection.save'));
   assert.equal(m.el.querySelector('[role="status"]').textContent, text('collection.saved'));
   assert.match(m.el.querySelector('.organization-list').textContent, /Readable collection title/);
-  assert.equal(m.field('owner.key').disabled, true);
+  assert.match(savedKey, /^key-[0-9a-f-]{36}$/);
+  assert.equal(m.el.querySelector('.owner-key').open, false);
+  assert.equal(m.el.querySelector('.owner-key code').textContent, savedKey);
+  const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  let copied;
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: {
+      writeText: async (value) => {
+        copied = value;
+      },
+    },
+  });
+  try {
+    await click(m.button('owner.copyKey'));
+    assert.equal(copied, savedKey);
+  } finally {
+    if (clipboard) {
+      Object.defineProperty(navigator, 'clipboard', clipboard);
+    } else {
+      delete navigator.clipboard;
+    }
+  }
   await click(m.button('owner.new'));
   assert.equal(m.el.querySelector('[role="status"]'), null);
   assert.equal(m.field('owner.title').value, '');
@@ -152,7 +177,6 @@ test('A collection slug error explains that exact problem without unrelated quiz
         }
       : { ok: true, json: async () => ({ items: [] }) };
   const m = await mount();
-  await fill(m.field('owner.key'), 'new-key');
   await fill(m.field('owner.title'), 'New collection');
   await fill(m.field('owner.slug'), 'bad slug');
   await click(m.button('collection.save'));

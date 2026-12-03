@@ -166,6 +166,23 @@ export async function smokePublic({ context, origin, root, locale, t }) {
       public_email: 'reader@example.test',
     };
     await api('PUT', 'profile', { expected_version: profile.version, snapshot });
+    const preview = await context.newPage();
+    try {
+      for (const theme of ['folio', 'studio']) {
+        await preview.goto(origin + `/${locale}/admin/settings/theme-preview?theme=${theme}`);
+        await preview.locator(`[data-home-layout="${theme}"]`).waitFor();
+        assert.equal(await preview.locator('.public-hero').count(), 0);
+        assert.ok(!(await preview.locator('main').textContent()).includes('second owner'));
+        await preview.setViewportSize({ width: 390, height: 844 });
+        assert.ok(await preview.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await preview.screenshot({
+          path: resolve(root, `frontend/test-results/theme-${theme}-${locale}.png`),
+          fullPage: true,
+        });
+      }
+    } finally {
+      await preview.close();
+    }
     const url = `/${locale}/articles/public-article`;
     const html = await anon.request.get(origin + url);
     assert.equal(html.status(), 200);
@@ -189,10 +206,15 @@ export async function smokePublic({ context, origin, root, locale, t }) {
     await page.locator('.vb-prose').waitFor();
     assert.equal(await page.evaluate(() => document.body.dataset.rendered), 'server');
     assert.equal(await page.locator('#root').count(), 0);
-    assert.equal(
-      await page.locator('script[src]').count(),
-      0,
-      'math-free server article must ship no rendering JavaScript',
+    let readerScripts = await page
+      .locator('script[src]')
+      .evaluateAll((nodes) => nodes.map((node) => node.src));
+    assert.equal(readerScripts.length, 1, 'math-free articles load only progressive controls');
+    assert.match(readerScripts[0], /\/assets\/public-controls\.[a-f0-9]+\.js$/);
+    await page.locator('.public-article-citation summary').click();
+    assert.match(
+      await page.locator('[data-citation-text]').textContent(),
+      /\/articles\/public-article/,
     );
     assert.ok(
       (await page.locator('.vb-art-head .vb-sticker').textContent()).includes('Public code'),
@@ -205,14 +227,18 @@ export async function smokePublic({ context, origin, root, locale, t }) {
         await shot('article-server', width, theme);
       }
     }
-    // Math articles load exactly one script: the manifest-listed KaTeX island.
+    // Math articles additionally load the manifest-listed KaTeX island.
     const math = await save('public-math', 'article', {
       markdown: 'Euler: $e^{i\\pi}+1=0$',
     });
     await publish('public-math', math);
     await page.goto(origin + `/${locale}/articles/public-math`);
     await page.locator('.vb-math math').waitFor();
-    assert.equal(await page.locator('script[src]').count(), 1);
+    readerScripts = await page
+      .locator('script[src]')
+      .evaluateAll((nodes) => nodes.map((node) => node.src));
+    assert.equal(readerScripts.length, 2);
+    assert.ok(readerScripts.some((src) => /\/assets\/katex\.[a-f0-9]+\.js$/.test(src)));
     await page.goto(origin + '/' + locale);
     await page.locator('.public-hero h1').waitFor();
     assert.equal(await page.evaluate(() => document.body.dataset.rendered), 'server');
@@ -240,8 +266,8 @@ export async function smokePublic({ context, origin, root, locale, t }) {
       [t('nav.search'), t('foundation.language'), t('nav.theme')],
     );
     await page.locator('.public-language').click();
+    await page.locator('.public-language[aria-expanded="true"]').waitFor();
     assert.equal(await page.locator('.public-nav.vb-nav a').count(), 4);
-    assert.equal(await page.locator('.public-language').getAttribute('aria-expanded'), 'true');
     assert.equal(
       await page
         .locator('#language-menu a')

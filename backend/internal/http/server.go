@@ -234,7 +234,7 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, nonce string) {
 	}
 	private := len(parts) >= 2 && parts[1] == "admin"
 	staffUI := len(parts) == 2 && pageLocale(parts[0]) && parts[1] == "staff"
-	pagePreview := private && len(parts) == 6 && parts[2] == "page-preview" && pageLocale(parts[0]) && pageLocale(parts[4])
+	pagePreview := private && len(parts) == 6 && (parts[2] == "page-preview" || parts[2] == "article-preview") && pageLocale(parts[0]) && pageLocale(parts[4])
 	if pagePreview {
 		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 		w.Header().Set("Referrer-Policy", "no-referrer")
@@ -376,7 +376,11 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, nonce string) {
 			return
 		}
 		var err error
-		page, err = domain.Content.PreviewPage(ctx, parts[3], locale, parts[5])
+		if parts[2] == "article-preview" {
+			page, err = domain.Content.PreviewArticle(ctx, parts[3], locale, parts[5])
+		} else {
+			page, err = domain.Content.PreviewPage(ctx, parts[3], locale, parts[5])
+		}
 		if err != nil {
 			domainError(w, err)
 			return
@@ -401,12 +405,22 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, nonce string) {
 	var favicon string
 	var settings siteconfig.Public
 	if s.options.SiteConfig != nil {
-		out, e := s.options.SiteConfig.Public(r.Context(), locale)
+		var out siteconfig.Public
+		var e error
+		if preview {
+			out, e = s.options.SiteConfig.PublicForTheme(r.Context(), locale, previewTheme)
+		} else {
+			out, e = s.options.SiteConfig.Public(r.Context(), locale)
+		}
 		if e != nil {
 			writeError(w, Unavailable)
 			return
 		}
 		settings = out
+		if page.Kind == "about" && !settings.ProfileEnabled {
+			status = http.StatusNotFound
+			page = content.PageRoute{Kind: "error", Locale: locale}
+		}
 		brandCSS = template.CSS(out.Palette.CSS())
 		if !public && !preview && !pagePreview {
 			encoded, e := json.Marshal(out)

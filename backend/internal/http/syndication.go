@@ -201,8 +201,20 @@ func (s *Server) serveSitemap(w http.ResponseWriter, r *http.Request, source syn
 			doc.URLs = append(doc.URLs, sitemapURL{Location: location, Modified: modified})
 		}
 	}
+	profileEnabled := true
+	if s.options.SiteConfig != nil {
+		settings, err := s.options.SiteConfig.Public(ctx, locales[0])
+		if err != nil {
+			writeError(w, Unavailable)
+			return
+		}
+		profileEnabled = settings.ProfileEnabled
+	}
 	for _, locale := range locales {
 		for _, suffix := range []string{"", "/about", "/writing", "/learn", "/docs"} {
+			if suffix == "/about" && !profileEnabled {
+				continue
+			}
 			add("/"+locale+suffix, "")
 		}
 	}
