@@ -3,6 +3,12 @@ on:
   pull_request:
     paths:
       - '.github/workflows/upgrade-qualification.yml'
+      - 'backend/cmd/blog/backup_receipt.go'
+      - 'backend/internal/http/backup_receipt.go'
+      - 'backend/internal/operations/**'
+      - 'frontend/src/features/owner/BackupReceipt.tsx'
+      - 'scripts/backup-daily.sh'
+      - 'scripts/release/smoke-restore.mjs'
       - 'scripts/release/smoke-upgrade.mjs'
       - 'scripts/release/rehearsal-fixture.mjs'
       - 'scripts/release/upgrade-runtime.mjs'
@@ -69,6 +75,14 @@ jobs:
           node scripts/release/smoke-upgrade.mjs \
             "$RUNNER_TEMP/previous-release/$PREVIOUS_VERSION.tar.gz" \
             "build/releases/candidate-$GITHUB_SHA.tar.gz" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Rehearse a same-release encrypted restore
+        run: |
+          set -o pipefail
+          sudo apt-get update
+          sudo apt-get install --yes age sqlite3
+          echo "### Encrypted restore with simulated remote storage" >> "$GITHUB_STEP_SUMMARY"
+          node scripts/release/smoke-restore.mjs "build/releases/candidate-$GITHUB_SHA.tar.gz" |
+            tee -a "$GITHUB_STEP_SUMMARY"
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - name: Extract the verified previous container source
         env:
