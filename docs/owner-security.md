@@ -50,6 +50,15 @@ credentials. Revocation requires another tested passkey or an enrolled TOTP
 alternative; an untested replacement cannot justify deleting the last working key.
 Revoking a key revokes current owner sessions, including the initiating session. A TOTP configuration with an unavailable or undecryptable seed does not count as a usable replacement for the last passkey.
 
+In **Security → Prepare for lost access**, open **Your passkeys** and add a key
+stored independently of your daily passkey. Select **Test passkey** on its row
+and use that authenticator in the browser prompt. A successful assertion with
+that exact passkey updates its tested status and rotates the current owner
+session. You can test a previously enrolled key again from a new computer.
+Generate recovery codes and confirm you can retrieve them from offline storage.
+The checklist can show that registered keys passed a sign-in and that unused
+codes exist. You confirm where the keys and codes are stored.
+
 ## Optional password + TOTP
 
 To enable this opt-in alternative, provision a separate 32-byte binary encryption

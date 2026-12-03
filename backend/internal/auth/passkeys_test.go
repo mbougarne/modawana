@@ -151,11 +151,56 @@ func TestPasskeyVerificationAndReplay(t *testing.T) {
 	if e = s.revokeKey(ctx, session, b64(id), ""); !errors.Is(e, ErrConflict) {
 		t.Fatal("untested backup allowed removal", e)
 	}
-	flow, _ = s.Start(ctx, "test-new")
-	s.beginPasskey(ctx, flow, "", "login")
-	raw2, e := s.finishLogin(request(loginBody(t, s, flow, owner, key2, id2, s.Config.BaseURL, "webauthn.get", 5, 1), flow, raw))
+	flow, _ = s.Start(ctx, "test-without-session")
+	if _, e := s.beginPasskeyTest(ctx, flow, "", b64(id2)); !errors.Is(e, ErrAuth) {
+		t.Fatal("signed-out request received a targeted challenge", e)
+	}
+	beginTest := func(name string) string {
+		t.Helper()
+		testFlow, e := s.Start(ctx, name)
+		if e != nil {
+			t.Fatal(e)
+		}
+		opts, e := s.beginPasskeyTest(ctx, testFlow, raw, b64(id2))
+		if e != nil {
+			t.Fatal(e)
+		}
+		allowed := opts.Response.GetAllowedCredentialIDs()
+		if len(allowed) != 1 || b64(allowed[0]) != b64(id2) || opts.Response.UserVerification != protocol.VerificationRequired {
+			t.Fatal("test challenge must allow only the selected backup and require UV")
+		}
+		return testFlow
+	}
+	flow = beginTest("wrong-key")
+	dailyAssertion := loginBody(t, s, flow, owner, key, id, s.Config.BaseURL, "webauthn.get", 5, 2)
+	if _, e := s.finishPasskeyLogin(request(dailyAssertion, flow, raw), "test"); !errors.Is(e, ErrAuth) {
+		t.Fatal("another registered passkey passed the backup check", e)
+	}
+	if e = s.revokeKey(ctx, session, b64(id), ""); !errors.Is(e, ErrConflict) {
+		t.Fatal("a failed test allowed removal of the daily key", e)
+	}
+	otherFlow, _ := s.Start(ctx, "second-session")
+	s.beginPasskey(ctx, otherFlow, "", "login")
+	otherRaw, e := s.finishLogin(request(loginBody(t, s, otherFlow, owner, key, id, s.Config.BaseURL, "webauthn.get", 5, 2), otherFlow, ""))
 	if e != nil {
 		t.Fatal(e)
+	}
+	flow = beginTest("wrong-session")
+	backupAssertion := loginBody(t, s, flow, "", key2, id2, s.Config.BaseURL, "webauthn.get", 5, 1)
+	if _, e := s.finishPasskeyLogin(request(backupAssertion, flow, otherRaw), "test"); !errors.Is(e, ErrAuth) {
+		t.Fatal("test accepted a different owner session", e)
+	}
+	flow = beginTest("test-new")
+	backupAssertion = loginBody(t, s, flow, "", key2, id2, s.Config.BaseURL, "webauthn.get", 5, 1)
+	if _, e := s.finishLogin(request(backupAssertion, flow, "")); !errors.Is(e, ErrAuth) {
+		t.Fatal("ordinary login accepted a session-bound test challenge", e)
+	}
+	raw2, e := s.finishPasskeyLogin(request(backupAssertion, flow, raw), "test")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if _, e := s.finishPasskeyLogin(request(backupAssertion, flow, raw2), "test"); !errors.Is(e, ErrAuth) {
+		t.Fatal("test replay", e)
 	}
 	if _, e = s.Session(ctx, raw, false); e == nil {
 		t.Fatal("old session not rotated")

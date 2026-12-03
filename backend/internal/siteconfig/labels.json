@@ -11925,6 +11925,56 @@
       "ar": "احتفظ بوسيلة احتياط مستقلة ورموز استرداد خارج الأجهزة. النسخ المتزامنة للمفتاح نفسه ليست احتياطاً مستقلاً. جرّب المفتاح الجديد قبل حذف القديم."
     }
   },
+  "auth.recoveryReadiness": {
+    "section": "auth",
+    "description": "Interface text: auth.recoveryReadiness",
+    "placeholders": [],
+    "values": {
+      "en": "Prepare for lost access",
+      "fr": "Préparer la récupération",
+      "ar": "الاستعداد لفقدان الوصول"
+    }
+  },
+  "auth.backupCheckNeeded": {
+    "section": "auth",
+    "description": "Interface text: auth.backupCheckNeeded",
+    "placeholders": [],
+    "values": {
+      "en": "Add and test a separately stored passkey",
+      "fr": "Ajouter et tester une clé stockée séparément",
+      "ar": "أضف واختبر مفتاح مرور محفوظًا بشكل مستقل"
+    }
+  },
+  "auth.backupCheckReady": {
+    "section": "auth",
+    "description": "Interface text: auth.backupCheckReady",
+    "placeholders": [],
+    "values": {
+      "en": "Multiple passkeys tested. Check that they are stored independently.",
+      "fr": "Plusieurs clés testées. Vérifiez qu’elles sont stockées indépendamment.",
+      "ar": "تم اختبار عدة مفاتيح. تحقّق من حفظها بشكل مستقل."
+    }
+  },
+  "auth.codesCheckStore": {
+    "section": "auth",
+    "description": "Interface text: auth.codesCheckStore",
+    "placeholders": [],
+    "values": {
+      "en": "Keep your remaining recovery codes offline",
+      "fr": "Conserver les codes de récupération restants hors ligne",
+      "ar": "احفظ رموز الاسترداد المتبقية دون اتصال بالإنترنت"
+    }
+  },
+  "auth.codesCheckNeeded": {
+    "section": "auth",
+    "description": "Interface text: auth.codesCheckNeeded",
+    "placeholders": [],
+    "values": {
+      "en": "Generate recovery codes and store them offline",
+      "fr": "Générer des codes de récupération et les conserver hors ligne",
+      "ar": "أنشئ رموز استرداد واحفظها دون اتصال بالإنترنت"
+    }
+  },
   "auth.passwordOption": {
     "section": "auth",
     "description": "Interface text: auth.passwordOption",
@@ -12215,6 +12265,48 @@
       "ar": "سُجل مفتاح المرور. ادخل به الآن لتجربته."
     }
   },
+  "auth.testRegistered": {
+    "section": "auth",
+    "description": "Interface text: auth.testRegistered",
+    "placeholders": [],
+    "values": {
+      "en": "Passkey added. Test it from the list before relying on it.",
+      "fr": "Clé ajoutée. Testez-la dans la liste avant de vous y fier.",
+      "ar": "أُضيف مفتاح المرور. اختبره من القائمة قبل الاعتماد عليه."
+    }
+  },
+  "auth.testPasskey": {
+    "section": "auth",
+    "description": "Interface text: auth.testPasskey",
+    "placeholders": [],
+    "values": {
+      "en": "Test passkey",
+      "fr": "Tester la clé",
+      "ar": "اختبار مفتاح المرور"
+    }
+  },
+  "auth.testPasskeyName": {
+    "section": "auth",
+    "description": "Interface text: auth.testPasskeyName",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Test {name}",
+      "fr": "Tester {name}",
+      "ar": "اختبار {name}"
+    }
+  },
+  "auth.passkeyVerified": {
+    "section": "auth",
+    "description": "Interface text: auth.passkeyVerified",
+    "placeholders": [],
+    "values": {
+      "en": "This passkey signed in successfully.",
+      "fr": "La connexion avec cette clé a réussi.",
+      "ar": "تم تسجيل الدخول بهذا المفتاح بنجاح."
+    }
+  },
   "auth.keyLabel": {
     "section": "auth",
     "description": "Interface text: auth.keyLabel",
@@ -12437,6 +12529,26 @@
       "en": "Offline recovery codes",
       "fr": "Codes de récupération hors ligne",
       "ar": "رموز الاسترداد خارج الأجهزة"
+    }
+  },
+  "auth.codesWithPassword": {
+    "section": "auth",
+    "description": "Interface text: auth.codesWithPassword",
+    "placeholders": [],
+    "values": {
+      "en": "If you lose your authenticator, a recovery code can replace its code after you enter your password.",
+      "fr": "Si vous perdez votre authentificateur, un code de récupération peut remplacer son code après la saisie de votre mot de passe.",
+      "ar": "إذا فقدت تطبيق المصادقة، يمكنك استخدام رمز استرداد بدلًا من رمزه بعد إدخال كلمة المرور."
+    }
+  },
+  "auth.codesEnrollment": {
+    "section": "auth",
+    "description": "Interface text: auth.codesEnrollment",
+    "placeholders": [],
+    "values": {
+      "en": "If you lose your passkeys, a recovery code lets you enroll a replacement. Sign in with the replacement to regain access.",
+      "fr": "Si vous perdez vos clés d’accès, un code de récupération permet d’en inscrire une nouvelle. Connectez-vous avec cette clé pour retrouver l’accès.",
+      "ar": "إذا فقدت مفاتيح المرور، يتيح لك رمز الاسترداد تسجيل مفتاح بديل. سجّل الدخول بالمفتاح البديل لاستعادة الوصول."
     }
   },
   "auth.generate": {

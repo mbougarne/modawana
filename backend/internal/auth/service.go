@@ -119,6 +119,7 @@ type Flow struct {
 	Hash, Kind, Owner   string
 	Version             int64
 	Challenge, Ceremony string
+	SessionHash         string
 }
 
 func (s *Service) flow(ctx context.Context, raw string) (Flow, error) {
@@ -126,7 +127,7 @@ func (s *Service) flow(ctx context.Context, raw string) (Flow, error) {
 	if !validSecret(raw) {
 		return f, ErrAuth
 	}
-	e := s.DB.QueryRowContext(ctx, `SELECT token_hash,kind,coalesce(owner_id,''),coalesce(auth_version,0),coalesce(challenge,''),coalesce(ceremony,'') FROM auth_flows WHERE token_hash=? AND consumed_at IS NULL AND expires_at>? AND (owner_id IS NULL OR auth_version=(SELECT auth_version FROM owner WHERE id=owner_id))`, digest(raw), s.now()).Scan(&f.Hash, &f.Kind, &f.Owner, &f.Version, &f.Challenge, &f.Ceremony)
+	e := s.DB.QueryRowContext(ctx, `SELECT token_hash,kind,coalesce(owner_id,''),coalesce(auth_version,0),coalesce(challenge,''),coalesce(ceremony,''),coalesce(session_hash,'') FROM auth_flows WHERE token_hash=? AND consumed_at IS NULL AND expires_at>? AND (owner_id IS NULL OR auth_version=(SELECT auth_version FROM owner WHERE id=owner_id))`, digest(raw), s.now()).Scan(&f.Hash, &f.Kind, &f.Owner, &f.Version, &f.Challenge, &f.Ceremony, &f.SessionHash)
 	if e != nil {
 		return Flow{}, ErrAuth
 	}

@@ -1473,6 +1473,139 @@
         ]
       }
     },
+    "/api/v1/auth/passkeys/test/options": {
+      "post": {
+        "operationId": "testPasskeyOptions",
+        "description": "See owner.md / راجع owner.ar.md",
+        "responses": {
+          "200": {
+            "description": "Success / نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebAuthnOptions"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Generic error / خطأ عام",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "passkey_id": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "passkey_id"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ownerCookie": [],
+            "flowCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/passkeys/test/verify": {
+      "post": {
+        "operationId": "testPasskeyVerify",
+        "description": "See owner.md / راجع owner.ar.md",
+        "responses": {
+          "200": {
+            "description": "Success / نجاح",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthState"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Generic error / خطأ عام",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebAuthnCredential"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ownerCookie": [],
+            "flowCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/media": {
       "get": {
         "operationId": "listMedia",
