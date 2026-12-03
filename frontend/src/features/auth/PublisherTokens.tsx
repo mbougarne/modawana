@@ -4,24 +4,23 @@ import { Button, Field, useI18n } from '@ui';
 import { call, AuthError, requestErrorKey, type FieldIssue } from './api';
 import { useResource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
+import { ReferencePicker } from '../owner/ReferencePicker';
+import {
+  PublishingAccessDetails,
+  type PublishingCollection,
+  type PublisherToken,
+} from './PublishingAccess';
 import styles from './auth.module.css';
 
-interface Token {
-  id: string;
-  label: string;
-  scopes: string[];
-  collections: string[];
-  allow_articles: boolean;
-  expires_at: string;
-  secret?: string;
-}
-
 export function PublisherTokens({ csrf }: { csrf: string }) {
-  const { t, date } = useI18n();
-  const resource = useResource<Token[]>('/api/v1/security/publisher-tokens');
+  const { t, locale } = useI18n();
+  const resource = useResource<PublisherToken[]>(
+    `/api/v1/security/publisher-tokens?locale=${locale}`,
+  );
   const [label, setLabel] = useState('');
-  const [collections, setCollections] = useState('');
+  const [collections, setCollections] = useState<PublishingCollection[]>([]);
   const [articles, setArticles] = useState(false);
+  const [days, setDays] = useState('90');
   const [scopes, setScopes] = useState(['draft']);
   const [secret, setSecret] = useState('');
   const [busy, setBusy] = useState(false);
@@ -46,7 +45,7 @@ export function PublisherTokens({ csrf }: { csrf: string }) {
       <h2>{t('publisher.title')}</h2>
       <p>{t('publisher.help')}</p>
       <ResourceState resource={resource} />
-      <fieldset disabled={busy}>
+      <fieldset className={styles.form} disabled={busy}>
         <Field label={t('publisher.label')}>
           <input
             data-config-path="security.token_label"
@@ -55,11 +54,53 @@ export function PublisherTokens({ csrf }: { csrf: string }) {
             onChange={(e) => setLabel(e.target.value)}
           />
         </Field>
-        <Field label={t('publisher.collections')}>
+        <ReferencePicker
+          label={t('publisher.collections')}
+          help={t('publisher.collectionHelp')}
+          path="security.token_collections"
+          kind="publishing_collection"
+          locale={locale}
+          value=""
+          selectionOnly
+          clearOnSelect
+          excludeKeys={collections.map((collection) => collection.key)}
+          disabled={busy || collections.length >= 50}
+          onChange={(_, choice) => {
+            if (choice) {
+              setCollections((old) => [...old, choice]);
+            }
+          }}
+        />
+        {collections.length > 0 && (
+          <ul className={styles.list}>
+            {collections.map((collection) => (
+              <li key={collection.key} className={styles.actions}>
+                <bdi>{collection.title || collection.key}</bdi>
+                <Button
+                  type="button"
+                  variant="quiet"
+                  aria-label={t('publisher.removeCollection', {
+                    name: collection.title || collection.key,
+                  })}
+                  onClick={() =>
+                    setCollections((old) => old.filter((item) => item.key !== collection.key))
+                  }
+                >
+                  {t('publisher.removeDestination')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Field label={t('publisher.lifetime')}>
           <input
-            data-config-path="security.token_collections"
-            value={collections}
-            onChange={(e) => setCollections(e.target.value)}
+            type="number"
+            min={1}
+            max={365}
+            step={1}
+            data-config-path="security.token_days"
+            value={days}
+            onChange={(event) => setDays(event.target.value)}
           />
         </Field>
         <label>
@@ -88,22 +129,22 @@ export function PublisherTokens({ csrf }: { csrf: string }) {
           disabled={
             !label.trim() ||
             !scopes.length ||
-            (!collections.trim() && !articles && scopes.some((scope) => scope !== 'plugin_tools'))
+            !Number.isInteger(Number(days)) ||
+            Number(days) < 1 ||
+            Number(days) > 365 ||
+            (!collections.length && !articles && scopes.some((scope) => scope !== 'plugin_tools'))
           }
           onClick={() =>
             void run(async () => {
-              const result = await call<Token>(
+              const result = await call<PublisherToken>(
                 '/security/publisher-tokens',
                 'POST',
                 {
                   label,
                   scopes,
-                  collections: collections
-                    .split(',')
-                    .map((s) => s.trim())
-                    .filter(Boolean),
+                  collections: collections.map((collection) => collection.key),
                   allow_articles: articles,
-                  days: 90,
+                  days: Number(days),
                 },
                 csrf,
               );
@@ -130,20 +171,15 @@ export function PublisherTokens({ csrf }: { csrf: string }) {
       )}
       <ul className={styles.list}>
         {resource.data?.map((token) => (
-          <li key={token.id}>
+          <li key={token.id} className={styles.item}>
             <div>
-              <strong>{token.label}</strong>
-              <p>
-                {token.scopes.map((s) => t('publisher.' + s)).join(' · ')}
-                {token.collections.length > 0 && (
-                  <>
-                    {' '}
-                    · <bdi>{token.collections.join(', ')}</bdi>
-                  </>
-                )}
-                {token.allow_articles ? ' · ' + t('publisher.articles') : ''}
-              </p>
-              <p>{t('publisher.expires', { date: date(token.expires_at) })}</p>
+              <h3>
+                <bdi>{token.label}</bdi>
+              </h3>
+              <PublishingAccessDetails access={token} expires={token.expires_at} />
+              {token.active_connections > 0 && (
+                <p>{t('publisher.connectedCount', { n: token.active_connections })}</p>
+              )}
             </div>
             <Button
               disabled={busy}

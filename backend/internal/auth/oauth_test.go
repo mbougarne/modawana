@@ -168,6 +168,59 @@ func TestOAuthRegistrationAndDiscovery(t *testing.T) {
 	}
 }
 
+func TestOAuthAccessSummaryUsesParentScopeAndEarliestExpiry(t *testing.T) {
+	s := fixture(t)
+	now := s.Now().UTC().Truncate(time.Millisecond)
+	s.Now = func() time.Time { return now }
+	owner, client, parent, form := oauthSetup(t, s)
+	for _, key := range []string{"allowed", "removed", "ungranted"} {
+		id, err := db.NewID()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.DB.Exec("INSERT INTO collections(id,key,kind,removed) VALUES(?,?,'learning',?)", id, key, key == "removed"); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.DB.Exec("INSERT INTO collection_locales(collection_id,locale,slug,title) VALUES(?,'fr',?,?)", id, key, "Cours "+key); err != nil {
+			t.Fatal(err)
+		}
+		if key != "ungranted" {
+			if _, err := s.DB.Exec("INSERT INTO api_token_collections VALUES(?,?)", parent.ID, id); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	if _, err := s.DB.Exec("UPDATE api_tokens SET expires_at=? WHERE id=?", db.UTC(now.Add(50*time.Second)), parent.ID); err != nil {
+		t.Fatal(err)
+	}
+	effective := db.UTC(now.Add(40 * time.Second))
+	if _, err := s.DB.Exec("UPDATE oauth_clients SET expires_at=? WHERE id=?", effective, client); err != nil {
+		t.Fatal(err)
+	}
+	issued := oauthJSON(t, oauthHTTP(s, "POST", "/oauth/token", form.Encode(), ""), 200)
+	if issued["expires_in"] != float64(40) {
+		t.Fatal("access token outlives its client", issued["expires_in"])
+	}
+	listed := oauthHTTP(s, "GET", "/api/v1/security/oauth?locale=fr", "", owner)
+	var connections []OAuthConnection
+	if listed.Code != 200 || json.Unmarshal(listed.Body.Bytes(), &connections) != nil || len(connections) != 1 {
+		t.Fatal("connection list unavailable", listed.Code)
+	}
+	item := connections[0]
+	if item.TokenID != parent.ID || item.Expires != effective || item.TokenExpires != db.UTC(now.Add(50*time.Second)) ||
+		len(item.Destinations) != 1 || item.Destinations[0] != (PublishingCollection{Key: "allowed", Title: "Cours allowed", Locale: "fr"}) ||
+		len(item.Scopes) != 1 || item.Scopes[0] != "draft" || strings.Contains(listed.Body.String(), parent.Secret) {
+		t.Fatal("effective grant summary is incorrect")
+	}
+	if revoked := oauthHTTP(s, "DELETE", "/api/v1/security/publisher-tokens", `{"id":"`+parent.ID+`"}`, owner); revoked.Code != 200 {
+		t.Fatal("parent revocation failed", revoked.Code)
+	}
+	var revoked bool
+	if err := s.DB.QueryRow("SELECT revoked FROM oauth_grants WHERE id=?", item.ID).Scan(&revoked); err != nil || !revoked {
+		t.Fatal("dependent grant was not revoked", err)
+	}
+}
+
 func TestOAuthConsentRequiresFreshSessionAndExplicitApproval(t *testing.T) {
 	s := fixture(t)
 	raw, _, parent, _ := oauthSetup(t, s)

@@ -404,7 +404,7 @@ try {
       smokeOwner({ context, origin, root, locale, t }),
     );
     await stage(locale, 'learning', () => smokeLearning({ context, origin, root, locale, t }));
-    await stage(locale, 'oauth', () => smokeOAuth({ context, page, origin, locale, t }));
+    await stage(locale, 'oauth', () => smokeOAuth({ context, page, origin, root, locale, t }));
     await stage(locale, 'publisher', () =>
       smokePublisher({ context, origin, root, locale, t, cert, data }),
     );

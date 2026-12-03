@@ -17173,9 +17173,9 @@
     "description": "Interface text: oauth.title",
     "placeholders": [],
     "values": {
-      "en": "Connect Personal Blog",
-      "fr": "Connecter Personal Blog",
-      "ar": "ربط المدونة الشخصية"
+      "en": "Connect a publishing app",
+      "fr": "Connecter une application de publication",
+      "ar": "ربط تطبيق للنشر"
     }
   },
   "oauth.help": {
@@ -17193,9 +17193,9 @@
     "description": "Interface text: oauth.destination",
     "placeholders": [],
     "values": {
-      "en": "Return address:",
-      "fr": "Adresse de retour :",
-      "ar": "عنوان العودة:"
+      "en": "Return address",
+      "fr": "Adresse de retour",
+      "ar": "عنوان العودة"
     }
   },
   "oauth.permission": {
@@ -17253,9 +17253,39 @@
     "description": "Interface text: oauth.revoke",
     "placeholders": [],
     "values": {
-      "en": "Access lasts up to 30 days, or until the selected token expires. Revoking that token disconnects all apps using it. Your token secret is never shared with ChatGPT.",
-      "fr": "Accès pendant 30 jours au maximum, ou jusqu’à expiration du jeton choisi. Révoquer ce jeton déconnecte les applications qui l’utilisent. Son secret n’est jamais partagé avec ChatGPT.",
-      "ar": "يستمر الوصول حتى 30 يوماً أو انتهاء الرمز المحدد. إلغاء الرمز يفصل جميع التطبيقات التي تستخدمه. لا يُشارك سر الرمز مع ChatGPT."
+      "en": "This connection receives its own OAuth credential. Revoking the selected token disconnects every app that uses it.",
+      "fr": "Cette connexion reçoit son propre accès OAuth. Révoquer le jeton sélectionné déconnecte toutes les applications qui l’utilisent.",
+      "ar": "يحصل هذا الاتصال على بيانات اعتماد OAuth خاصة به. إلغاء الرمز المحدد يفصل كل تطبيق يستخدمه."
+    }
+  },
+  "oauth.mcpConnection": {
+    "section": "oauth",
+    "description": "Interface text: oauth.mcpConnection",
+    "placeholders": [],
+    "values": {
+      "en": "MCP connection",
+      "fr": "Connexion MCP",
+      "ar": "اتصال MCP"
+    }
+  },
+  "oauth.parentToken": {
+    "section": "oauth",
+    "description": "Interface text: oauth.parentToken",
+    "placeholders": [],
+    "values": {
+      "en": "Parent publishing token",
+      "fr": "Jeton de publication parent",
+      "ar": "رمز النشر الأصلي"
+    }
+  },
+  "oauth.parentExpiry": {
+    "section": "oauth",
+    "description": "Interface text: oauth.parentExpiry",
+    "placeholders": [],
+    "values": {
+      "en": "Parent token expiry",
+      "fr": "Expiration du jeton parent",
+      "ar": "انتهاء رمز النشر الأصلي"
     }
   },
   "oauth.allow": {
@@ -17293,9 +17323,9 @@
     "description": "Interface text: publisher.help",
     "placeholders": [],
     "values": {
-      "en": "Create a token after authenticating within five minutes. Tokens expire after 90 days. Choose only the permissions and collection keys this runner needs.",
-      "fr": "Authentifiez-vous depuis moins de cinq minutes pour créer un jeton. Il expire après 90 jours. Limitez ses permissions et collections aux besoins du programme.",
-      "ar": "وثّق دخولك خلال آخر خمس دقائق لإنشاء رمز. تنتهي صلاحيته بعد 90 يوماً. اختر فقط الصلاحيات ومفاتيح المجموعات التي يحتاجها المشغّل."
+      "en": "Create a bearer token for a publishing tool after confirming your sign-in. Choose the collections, permissions, and lifetime it needs.",
+      "fr": "Confirmez votre connexion pour créer un jeton porteur pour un outil de publication. Choisissez les collections, les permissions et la durée d’accès nécessaires.",
+      "ar": "أكّد تسجيل دخولك لإنشاء رمز حامل لأداة النشر. حدّد المجموعات والصلاحيات ومدة الوصول اللازمة."
     }
   },
   "publisher.label": {
@@ -17313,9 +17343,113 @@
     "description": "Interface text: publisher.collections",
     "placeholders": [],
     "values": {
-      "en": "Allowed collection keys, separated by commas",
-      "fr": "Clés des collections autorisées, séparées par des virgules",
-      "ar": "مفاتيح المجموعات المسموحة، مفصولة بفواصل إنجليزية"
+      "en": "Find a collection",
+      "fr": "Rechercher une collection",
+      "ar": "ابحث عن مجموعة"
+    }
+  },
+  "publisher.collectionHelp": {
+    "section": "publisher",
+    "description": "Interface text: publisher.collectionHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Search by title, then select a collection to grant access.",
+      "fr": "Recherchez par titre, puis sélectionnez une collection à autoriser.",
+      "ar": "ابحث بالعنوان ثم اختر مجموعة لمنح الوصول إليها."
+    }
+  },
+  "publisher.removeCollection": {
+    "section": "publisher",
+    "description": "Interface text: publisher.removeCollection",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Remove {name} from access",
+      "fr": "Retirer l’accès à {name}",
+      "ar": "أزل الوصول إلى {name}"
+    }
+  },
+  "publisher.removeDestination": {
+    "section": "publisher",
+    "description": "Interface text: publisher.removeDestination",
+    "placeholders": [],
+    "values": {
+      "en": "Remove",
+      "fr": "Retirer",
+      "ar": "إزالة"
+    }
+  },
+  "publisher.lifetime": {
+    "section": "publisher",
+    "description": "Interface text: publisher.lifetime",
+    "placeholders": [],
+    "values": {
+      "en": "Lifetime in days",
+      "fr": "Durée en jours",
+      "ar": "مدة الصلاحية بالأيام"
+    }
+  },
+  "publisher.destinations": {
+    "section": "publisher",
+    "description": "Interface text: publisher.destinations",
+    "placeholders": [],
+    "values": {
+      "en": "Allowed destinations",
+      "fr": "Destinations autorisées",
+      "ar": "الوجهات المسموح بها"
+    }
+  },
+  "publisher.permissions": {
+    "section": "publisher",
+    "description": "Interface text: publisher.permissions",
+    "placeholders": [],
+    "values": {
+      "en": "Permissions",
+      "fr": "Permissions",
+      "ar": "الصلاحيات"
+    }
+  },
+  "publisher.expiry": {
+    "section": "publisher",
+    "description": "Interface text: publisher.expiry",
+    "placeholders": [],
+    "values": {
+      "en": "Access expires",
+      "fr": "Expiration de l’accès",
+      "ar": "انتهاء صلاحية الوصول"
+    }
+  },
+  "publisher.standaloneArticles": {
+    "section": "publisher",
+    "description": "Interface text: publisher.standaloneArticles",
+    "placeholders": [],
+    "values": {
+      "en": "Standalone articles",
+      "fr": "Articles indépendants",
+      "ar": "المقالات المستقلة"
+    }
+  },
+  "publisher.noDestinations": {
+    "section": "publisher",
+    "description": "Interface text: publisher.noDestinations",
+    "placeholders": [],
+    "values": {
+      "en": "No content destinations",
+      "fr": "Aucune destination de contenu",
+      "ar": "لا توجد وجهات للمحتوى"
+    }
+  },
+  "publisher.connectedCount": {
+    "section": "publisher",
+    "description": "Interface text: publisher.connectedCount",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "Connected apps: {n}",
+      "fr": "Applications connectées : {n}",
+      "ar": "التطبيقات المتصلة: {n}"
     }
   },
   "publisher.articles": {

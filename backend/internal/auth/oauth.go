@@ -18,6 +18,8 @@ import (
 
 const MCPResourcePath = "/api/v1/publisher/mcp"
 const oauthScope = "publisher offline_access"
+const oauthGrantLifetime = 30 * 24 * time.Hour
+const oauthAccessLifetime = 15 * time.Minute
 
 var oauthCallback = regexp.MustCompile(`^https://chatgpt\.com/(connector_platform_oauth_redirect|connector/oauth/[A-Za-z0-9_-]{1,160})$`)
 var pkceVerifier = regexp.MustCompile(`^[A-Za-z0-9._~-]{43,128}$`)
@@ -35,7 +37,8 @@ func (s *Service) oauthPublisher(r *http.Request, raw string) (PublisherToken, e
 	if r.URL.Path != MCPResourcePath && !internal {
 		return out, ErrAuth
 	}
-	e := s.DB.QueryRowContext(r.Context(), `SELECT t.id,t.owner_id,t.label,t.expires_at,t.allow_articles,g.access_hash,EXISTS(SELECT 1 FROM api_token_scopes s WHERE s.token_id=t.id AND s.scope=?) FROM oauth_grants g JOIN api_tokens t ON t.id=g.token_id JOIN owner o ON o.id=t.owner_id WHERE g.access_hash=? AND g.revoked=0 AND g.access_expires>? AND g.expires_at>? AND g.auth_version=o.auth_version AND t.revoked_at IS NULL AND t.expires_at>?`, pluginToolsScope, digest(raw), s.now(), s.now(), s.now()).Scan(&out.ID, &out.Owner, &out.Label, &out.Expires, &out.AllowArticles, &out.OAuthHash, &out.PluginTools)
+	now := s.now()
+	e := s.DB.QueryRowContext(r.Context(), `SELECT t.id,t.owner_id,t.label,min(t.expires_at,g.expires_at,c.expires_at),t.allow_articles,g.access_hash,EXISTS(SELECT 1 FROM api_token_scopes s WHERE s.token_id=t.id AND s.scope=?) FROM oauth_grants g JOIN api_tokens t ON t.id=g.token_id JOIN owner o ON o.id=t.owner_id JOIN oauth_clients c ON c.id=g.client_id WHERE g.access_hash=? AND g.revoked=0 AND g.access_expires>? AND g.expires_at>? AND g.auth_version=o.auth_version AND t.revoked_at IS NULL AND t.expires_at>? AND c.expires_at>?`, pluginToolsScope, digest(raw), now, now, now, now).Scan(&out.ID, &out.Owner, &out.Label, &out.Expires, &out.AllowArticles, &out.OAuthHash, &out.PluginTools)
 	if e != nil {
 		return PublisherToken{}, ErrAuth
 	}
@@ -46,7 +49,8 @@ func (s *Service) oauthCheck(ctx context.Context, tx *sql.Tx, t PublisherToken) 
 		return nil
 	}
 	var count int
-	e := tx.QueryRowContext(ctx, `SELECT count(*) FROM oauth_grants g JOIN owner o ON o.id=? WHERE g.access_hash=? AND g.token_id=? AND g.revoked=0 AND g.access_expires>? AND g.expires_at>? AND g.auth_version=o.auth_version`, t.Owner, t.OAuthHash, t.ID, s.now(), s.now()).Scan(&count)
+	now := s.now()
+	e := tx.QueryRowContext(ctx, `SELECT count(*) FROM oauth_grants g JOIN owner o ON o.id=? JOIN oauth_clients c ON c.id=g.client_id WHERE g.access_hash=? AND g.token_id=? AND g.revoked=0 AND g.access_expires>? AND g.expires_at>? AND c.expires_at>? AND g.auth_version=o.auth_version`, t.Owner, t.OAuthHash, t.ID, now, now, now).Scan(&count)
 	if e != nil {
 		return e
 	}
@@ -261,22 +265,8 @@ func (s *Service) oauthSecurity(w http.ResponseWriter, r *http.Request, session 
 		return false
 	}
 	if r.Method == "GET" && r.URL.Query().Get("id") == "" {
-		rows, e := s.DB.QueryContext(r.Context(), `SELECT g.id,t.label,g.expires_at FROM oauth_grants g JOIN api_tokens t ON t.id=g.token_id JOIN owner o ON o.id=t.owner_id WHERE t.owner_id=? AND g.revoked=0 AND g.expires_at>? AND g.auth_version=o.auth_version AND t.revoked_at IS NULL AND t.expires_at>? ORDER BY g.id LIMIT 50`, session.Owner, s.now(), s.now())
+		out, e := s.listOAuthConnections(r.Context(), session.Owner, r.URL.Query().Get("locale"))
 		if e != nil {
-			fail(w, e)
-			return true
-		}
-		defer rows.Close()
-		out := []map[string]string{}
-		for rows.Next() {
-			var id, label, expiry string
-			if e = rows.Scan(&id, &label, &expiry); e != nil {
-				fail(w, e)
-				return true
-			}
-			out = append(out, map[string]string{"id": id, "label": label, "expires_at": expiry})
-		}
-		if e = rows.Err(); e != nil {
 			fail(w, e)
 		} else {
 			jsonOut(w, 200, out)
@@ -313,12 +303,12 @@ func (s *Service) oauthSecurity(w http.ResponseWriter, r *http.Request, session 
 		return true
 	}
 	if r.Method == "GET" {
-		var redirect string
-		e := s.DB.QueryRowContext(r.Context(), `SELECT c.redirect_uri FROM oauth_requests a JOIN oauth_clients c ON c.id=a.client_id WHERE a.id=? AND a.code_hash IS NULL AND a.consumed=0 AND a.expires_at>? AND c.expires_at>?`, r.URL.Query().Get("id"), s.now(), s.now()).Scan(&redirect)
+		var redirect, clientExpiry string
+		e := s.DB.QueryRowContext(r.Context(), `SELECT c.redirect_uri,c.expires_at FROM oauth_requests a JOIN oauth_clients c ON c.id=a.client_id WHERE a.id=? AND a.code_hash IS NULL AND a.consumed=0 AND a.expires_at>? AND c.expires_at>?`, r.URL.Query().Get("id"), s.now(), s.now()).Scan(&redirect, &clientExpiry)
 		if e != nil {
 			fail(w, ErrAuth)
 		} else {
-			jsonOut(w, 200, map[string]string{"redirect_uri": redirect, "scope": oauthScope})
+			jsonOut(w, 200, map[string]string{"redirect_uri": redirect, "scope": oauthScope, "maximum_expires_at": min(clientExpiry, db.UTC(s.Now().Add(oauthGrantLifetime)))})
 		}
 		return true
 	}
@@ -362,7 +352,11 @@ func (s *Service) oauthSecurity(w http.ResponseWriter, r *http.Request, session 
 			return true
 		}
 		var n int
-		if e = tx.QueryRowContext(r.Context(), "SELECT count(*) FROM oauth_grants WHERE revoked=0 AND expires_at>?", s.now()).Scan(&n); e != nil {
+		now := s.now()
+		if e = tx.QueryRowContext(r.Context(), `SELECT count(*) FROM oauth_grants g JOIN api_tokens t ON t.id=g.token_id
+			JOIN owner o ON o.id=t.owner_id JOIN oauth_clients c ON c.id=g.client_id
+			WHERE g.revoked=0 AND g.expires_at>? AND g.auth_version=o.auth_version
+			AND t.revoked_at IS NULL AND t.expires_at>? AND c.expires_at>?`, now, now, now).Scan(&n); e != nil {
 			fail(w, e)
 			return true
 		}
@@ -430,8 +424,10 @@ func (s *Service) exchangeOAuth(ctx context.Context, f url.Values) (map[string]a
 		return nil, e
 	}
 	defer tx.Rollback()
-	var redirect string
-	if e = tx.QueryRowContext(ctx, "SELECT redirect_uri FROM oauth_clients WHERE id=? AND expires_at>?", f.Get("client_id"), s.now()).Scan(&redirect); e != nil {
+	now := s.Now().UTC().Truncate(time.Millisecond)
+	nowText := db.UTC(now)
+	var redirect, clientExpiry string
+	if e = tx.QueryRowContext(ctx, "SELECT redirect_uri,expires_at FROM oauth_clients WHERE id=? AND expires_at>?", f.Get("client_id"), nowText).Scan(&redirect, &clientExpiry); e != nil {
 		return nil, ErrAuth
 	}
 	access, e := secret()
@@ -442,16 +438,16 @@ func (s *Service) exchangeOAuth(ctx context.Context, f url.Values) (map[string]a
 	if e != nil {
 		return nil, e
 	}
-	expiry := db.UTC(s.Now().Add(30 * 24 * time.Hour))
-	accessExpiry := db.UTC(s.Now().Add(15 * time.Minute))
+	var accessExpiry string
+	accessLimit := db.UTC(now.Add(oauthAccessLifetime))
 	switch f.Get("grant_type") {
 	case "authorization_code":
 		if !validSecret(f.Get("code")) || !pkceVerifier.MatchString(f.Get("code_verifier")) || f.Get("redirect_uri") != redirect {
 			return nil, ErrAuth
 		}
-		var id, challenge, tokenID string
+		var id, challenge, tokenID, parentExpiry string
 		var version int64
-		e = tx.QueryRowContext(ctx, `SELECT a.id,a.challenge,a.token_id,a.auth_version FROM oauth_requests a JOIN api_tokens t ON t.id=a.token_id JOIN owner o ON o.id=t.owner_id WHERE a.code_hash=? AND a.client_id=? AND a.consumed=0 AND a.expires_at>? AND a.auth_version=o.auth_version AND t.revoked_at IS NULL AND t.expires_at>?`, digest(f.Get("code")), f.Get("client_id"), s.now(), s.now()).Scan(&id, &challenge, &tokenID, &version)
+		e = tx.QueryRowContext(ctx, `SELECT a.id,a.challenge,a.token_id,a.auth_version,t.expires_at FROM oauth_requests a JOIN api_tokens t ON t.id=a.token_id JOIN owner o ON o.id=t.owner_id WHERE a.code_hash=? AND a.client_id=? AND a.consumed=0 AND a.expires_at>? AND a.auth_version=o.auth_version AND t.revoked_at IS NULL AND t.expires_at>?`, digest(f.Get("code")), f.Get("client_id"), nowText, nowText).Scan(&id, &challenge, &tokenID, &version, &parentExpiry)
 		sum := sha256.Sum256([]byte(f.Get("code_verifier")))
 		if e != nil || !same(challenge, base64.RawURLEncoding.EncodeToString(sum[:])) {
 			// A repeated code is never redeemed twice. Revoke its issued grant.
@@ -469,6 +465,8 @@ func (s *Service) exchangeOAuth(ctx context.Context, f url.Values) (map[string]a
 		if _, e = tx.ExecContext(ctx, "UPDATE oauth_requests SET consumed=1 WHERE id=?", id); e != nil {
 			return nil, e
 		}
+		expiry := min(parentExpiry, clientExpiry, db.UTC(now.Add(oauthGrantLifetime)))
+		accessExpiry = min(accessLimit, expiry)
 		if _, e = tx.ExecContext(ctx, "INSERT INTO oauth_grants(id,code_hash,client_id,token_id,auth_version,access_hash,access_expires,refresh_hash,expires_at) VALUES(?,?,?,?,?,?,?,?,?)", grant, digest(f.Get("code")), f.Get("client_id"), tokenID, version, digest(access), accessExpiry, digest(refresh), expiry); e != nil {
 			return nil, e
 		}
@@ -477,8 +475,8 @@ func (s *Service) exchangeOAuth(ctx context.Context, f url.Values) (map[string]a
 			return nil, ErrAuth
 		}
 		hash := digest(f.Get("refresh_token"))
-		var id string
-		e = tx.QueryRowContext(ctx, `SELECT g.id,g.expires_at FROM oauth_grants g JOIN api_tokens t ON t.id=g.token_id JOIN owner o ON o.id=t.owner_id WHERE g.refresh_hash=? AND g.client_id=? AND g.revoked=0 AND g.expires_at>? AND g.auth_version=o.auth_version AND t.revoked_at IS NULL AND t.expires_at>?`, hash, f.Get("client_id"), s.now(), s.now()).Scan(&id, &expiry)
+		var id, expiry string
+		e = tx.QueryRowContext(ctx, `SELECT g.id,min(g.expires_at,t.expires_at) FROM oauth_grants g JOIN api_tokens t ON t.id=g.token_id JOIN owner o ON o.id=t.owner_id WHERE g.refresh_hash=? AND g.client_id=? AND g.revoked=0 AND g.expires_at>? AND g.auth_version=o.auth_version AND t.revoked_at IS NULL AND t.expires_at>?`, hash, f.Get("client_id"), nowText, nowText).Scan(&id, &expiry)
 		if e != nil {
 			if errors.Is(e, sql.ErrNoRows) {
 				_, err := tx.ExecContext(ctx, `UPDATE oauth_grants SET revoked=1 WHERE client_id=? AND id IN(SELECT grant_id FROM oauth_refresh_used WHERE hash=?)`, f.Get("client_id"), hash)
@@ -498,11 +496,16 @@ func (s *Service) exchangeOAuth(ctx context.Context, f url.Values) (map[string]a
 		if _, e = tx.ExecContext(ctx, "INSERT INTO oauth_refresh_used VALUES(?,?)", hash, id); e != nil {
 			return nil, e
 		}
+		accessExpiry = min(accessLimit, expiry, clientExpiry)
 		if _, e = tx.ExecContext(ctx, "UPDATE oauth_grants SET access_hash=?,access_expires=?,refresh_hash=? WHERE id=?", digest(access), accessExpiry, digest(refresh), id); e != nil {
 			return nil, e
 		}
 	default:
 		return nil, ErrAuth
+	}
+	until, e := time.Parse(db.TimestampLayout, accessExpiry)
+	if e != nil {
+		return nil, e
 	}
 	if e = s.audit(ctx, tx, "oauth_token_issued", ""); e != nil {
 		return nil, e
@@ -510,5 +513,5 @@ func (s *Service) exchangeOAuth(ctx context.Context, f url.Values) (map[string]a
 	if e = tx.Commit(); e != nil {
 		return nil, e
 	}
-	return map[string]any{"access_token": access, "token_type": "Bearer", "expires_in": 900, "refresh_token": refresh, "scope": oauthScope, "resource": s.Config.BaseURL + MCPResourcePath}, nil
+	return map[string]any{"access_token": access, "token_type": "Bearer", "expires_in": int(until.Sub(now) / time.Second), "refresh_token": refresh, "scope": oauthScope, "resource": s.Config.BaseURL + MCPResourcePath}, nil
 }

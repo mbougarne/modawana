@@ -33,6 +33,31 @@ func TestReferenceChoicesSearchAllRowsWithFiveItemLimit(t *testing.T) {
 		t.Fatal("kind filter failed", guide, err)
 	}
 }
+
+func TestPublishingReferencesFindNamedCollectionsAcrossKinds(t *testing.T) {
+	s, _ := fixture(t)
+	ctx := context.Background()
+	for _, name := range []struct{ key, kind, title string }{
+		{"course", "learning", "Editorial course"},
+		{"guide", "docs", "Editorial guide"},
+		{"removed", "docs", "Editorial archive"},
+	} {
+		if _, err := s.SaveCollection(ctx, name.key, "en", CollectionInput{ExpectedVersion: number(0), Kind: name.kind, Title: name.title, Slug: name.key}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.DB.ExecContext(ctx, "UPDATE collections SET removed=1 WHERE key='removed'"); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.ReferenceChoices(ctx, "fr", "publishing_collection", "Editorial", "")
+	if err != nil || len(got.Items) != 2 || got.Items[0].Title != "Editorial course" || got.Items[1].Title != "Editorial guide" {
+		t.Fatalf("publishing collections: %+v, %v", got, err)
+	}
+	got, err = s.ReferenceChoices(ctx, "fr", "publishing_collection", "Editorial", "", "course")
+	if err != nil || len(got.Items) != 1 || got.Items[0].Key != "guide" {
+		t.Fatalf("selection exclusion: %+v, %v", got, err)
+	}
+}
 func TestContentReferenceChoicesUseExistingCollectionAndLocale(t *testing.T) {
 	s, owner := fixture(t)
 	ctx := context.Background()

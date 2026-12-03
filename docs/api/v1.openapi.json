@@ -5626,10 +5626,72 @@
         ]
       }
     },
+    "/api/v1/security/oauth": {
+      "get": {
+        "operationId": "readPublishingConnections",
+        "description": "Active OAuth connections, or a pending consent request when id is provided. / اتصالات OAuth النشطة، أو طلب الموافقة عند تحديد المعرّف.",
+        "security": [
+          {
+            "ownerCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response / استجابة",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OAuthPublishingConnection"
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/OAuthPublishingConsent"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error / خطأ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/security/publisher-tokens": {
       "get": {
         "operationId": "listPublisherTokens",
-        "description": "Metadata only; no secret. / بيانات وصفية فقط دون السر.",
+        "description": "Effective destinations, permissions, expiration, and active connections. / الوجهات والصلاحيات الفعلية وتاريخ الانتهاء والاتصالات النشطة.",
+        "parameters": [
+          {"name": "locale", "in": "query", "schema": {"type": "string"}}
+        ],
         "responses": {
           "200": {
             "description": "Response / استجابة",
@@ -16151,6 +16213,16 @@
           },
           "secret": {
             "type": "string"
+          },
+          "collection_destinations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishingCollectionDestination"
+            }
+          },
+          "active_connections": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -16160,8 +16232,106 @@
           "last_used_at",
           "scopes",
           "collections",
-          "allow_articles"
+          "allow_articles",
+          "collection_destinations",
+          "active_connections"
         ],
+        "additionalProperties": false
+      },
+      "PublishingCollectionDestination": {
+        "type": "object",
+        "required": [
+          "key",
+          "title"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          }
+        }
+      },
+      "OAuthPublishingConnection": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "expires_at",
+          "scopes",
+          "collections",
+          "collection_destinations",
+          "allow_articles",
+          "token_id",
+          "token_expires_at",
+          "redirect_uri"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "expires_at": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "collections": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "collection_destinations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublishingCollectionDestination"
+            }
+          },
+          "allow_articles": {
+            "type": "boolean"
+          },
+          "token_id": {
+            "type": "string"
+          },
+          "token_expires_at": {
+            "type": "string"
+          },
+          "redirect_uri": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "OAuthPublishingConsent": {
+        "type": "object",
+        "required": [
+          "redirect_uri",
+          "scope",
+          "maximum_expires_at"
+        ],
+        "properties": {
+          "redirect_uri": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "maximum_expires_at": {
+            "type": "string"
+          }
+        },
         "additionalProperties": false
       },
       "BulkPublication": {

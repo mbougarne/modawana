@@ -20,24 +20,36 @@ export async function smokePublisher({ context, origin, root, locale, t, cert, d
   assert.ok(created.ok(), await created.text());
   try {
     await page.goto(origin + `/${locale}/admin/security`);
-    await page.getByRole('button', { name: t('auth.reauth'), exact: true }).click();
     await page.getByRole('heading', { name: t('publisher.title'), exact: true }).waitFor();
-    await page.getByLabel(t('publisher.label'), { exact: true }).fill('Scoped test runner');
-    await page.getByLabel(t('publisher.collections'), { exact: true }).fill(collection);
-    for (const scope of ['media', 'quiz', 'publish']) {
-      await page.getByLabel(t('publisher.' + scope), { exact: true }).check();
-    }
-    await page.getByRole('button', { name: t('publisher.create'), exact: true }).click();
-    const secretField = page.getByLabel(t('publisher.secret'), { exact: true });
-    await secretField.waitFor();
-    const token = await secretField.inputValue();
-    assert.match(token, /^[A-Za-z0-9_-]{43}$/);
-    await page.getByRole('button', { name: t('publisher.dismiss'), exact: true }).click();
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.screenshot({
-      path: resolve(root, `frontend/test-results/publisher-${locale}.png`),
-      fullPage: true,
+    const tokenName = page.getByLabel(t('publisher.label'), { exact: true });
+    const picker = page.getByRole('combobox', { name: t('publisher.collections'), exact: true });
+    const choices = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === '/api/v1/owner/references' &&
+        url.searchParams.get('q') === 'Publishing test'
+      );
     });
+    await picker.fill('Publishing test');
+    const named = await choices;
+    assert.equal(named.status(), 200);
+    assert.ok(
+      (await named.json()).items.some(
+        (item) => item.key === collection && item.title === 'Publishing test',
+      ),
+    );
+    await page.getByRole('option').filter({ hasText: collection }).click();
+    const secretField = page.getByLabel(t('publisher.secret'), { exact: true });
+    async function createToken(label) {
+      await tokenName.fill(label);
+      await page.getByRole('button', { name: t('publisher.create'), exact: true }).click();
+      await secretField.waitFor();
+      const token = await secretField.inputValue();
+      assert.match(token, /^[A-Za-z0-9_-]{43}$/);
+      await page.getByRole('button', { name: t('publisher.dismiss'), exact: true }).click();
+      return token;
+    }
+    let token = await createToken('Draft-only runner');
     const env = {
       ...process.env,
       BLOG_URL: origin,
@@ -63,6 +75,69 @@ export async function smokePublisher({ context, origin, root, locale, t, cert, d
       );
       return expected ? { stdout, stderr } : JSON.parse(stdout);
     }
+    const privateKey = 'cli-draft-only-' + locale;
+    const privateFile = resolve(data, 'cli-draft-only.json');
+    await writeFile(
+      privateFile,
+      JSON.stringify({
+        expected_version: 0,
+        kind: 'lesson',
+        source_locale: locale,
+        collection_key: collection,
+        position: 3,
+        slug: privateKey,
+        title: 'CLI draft-only lesson',
+        markdown: 'A private lesson draft.',
+      }),
+      { mode: 0o600 },
+    );
+    const privateArgs = [
+      'draft',
+      '--key',
+      privateKey,
+      '--locale',
+      locale,
+      '--input',
+      privateFile,
+      '--idempotency',
+      'private-one',
+    ];
+    const privateDraft = await cli(privateArgs);
+    assert.deepEqual(await cli(privateArgs), privateDraft);
+    const deniedPublish = await cli(
+      [
+        'publish',
+        '--key',
+        privateKey,
+        '--locale',
+        locale,
+        '--revision',
+        privateDraft.revision_id,
+        '--expected-version',
+        String(privateDraft.version),
+        '--idempotency',
+        'private-publish',
+      ],
+      1,
+    );
+    assert.match(deniedPublish.stderr, /403|forbidden/i);
+    assert.equal(
+      (
+        await context.request.get(origin + `/api/v1/public/content/${locale}/${privateKey}`)
+      ).status(),
+      404,
+    );
+
+    for (const scope of ['media', 'quiz', 'publish']) {
+      await page.getByLabel(t('publisher.' + scope), { exact: true }).check();
+    }
+    token = await createToken('Scoped test runner');
+    env.BLOG_PUBLISHER_TOKEN = token;
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({
+      path: resolve(root, `frontend/test-results/publisher-${locale}.png`),
+      fullPage: true,
+    });
     const file = resolve(root, 'backend/internal/media/testdata/clip.mp4');
     const mediaArgs = [
       'upload',
