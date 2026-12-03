@@ -67,7 +67,7 @@ func (d *Domain) socialRoutes(w http.ResponseWriter, r *http.Request) bool {
 		}
 	case path == socialAPI+"/content" && r.Method == http.MethodGet && d.Content != nil:
 		q := r.URL.Query()
-		items, err := d.Content.SocialCandidates(ctx, q.Get("locale"), q.Get("cursor"))
+		items, err := d.Content.SocialCandidates(ctx, q.Get("locale"), q.Get("cursor"), q.Get("key"))
 		if err != nil {
 			socialError(w, err)
 		} else {

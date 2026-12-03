@@ -693,3 +693,31 @@
   min-block-size: var(--target);
   align-content: center;
 }
+
+.public-theme-slideshow {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-end: var(--space-5);
+}
+
+.theme-slideshow-track {
+  display: flex;
+  overflow-inline: auto;
+  scroll-snap-type: inline mandatory;
+  border-radius: var(--radius-md);
+}
+
+.theme-slideshow-track img {
+  display: block;
+  flex: 0 0 100%;
+  min-inline-size: 0;
+  aspect-ratio: 16 / 7;
+  object-fit: cover;
+  scroll-snap-align: start;
+}
+
+.public-theme-slideshow nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

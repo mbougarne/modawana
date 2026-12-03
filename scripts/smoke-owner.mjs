@@ -11,6 +11,18 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
   const slug = 'editor-' + locale;
   try {
     await page.goto(origin + '/' + locale + '/admin/new');
+    await page
+      .locator('.editor-below')
+      .getByRole('heading', { name: t('editor.leadForms') })
+      .waitFor();
+    assert.equal(await page.locator('.editor-sidebar .editor-metadata').count(), 0);
+    assert.equal(
+      await page
+        .locator('.editor-below')
+        .getByRole('heading', { name: t('editor.socialSharing') })
+        .count(),
+      1,
+    );
     await page.getByRole('tab', { name: t('owner.details'), exact: true }).click();
     await label('owner.title').fill('Owner editor ' + locale);
     assert.match(await page.locator('.editor-slug').innerText(), /owner-editor-/);

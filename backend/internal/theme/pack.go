@@ -34,14 +34,15 @@ func IsPack(id string) bool { return packID.MatchString(id) }
 func PackPath(id string) string { return path.Join("themes", id, "theme.json") }
 
 type manifest struct {
-	Version int                       `json:"api_version"`
-	Name    string                    `json:"name"`
-	Layout  string                    `json:"layout"`
-	CSS     string                    `json:"css"`
-	Banner  []byte                    `json:"banner_png,omitempty"`
-	Layouts map[string]layoutManifest `json:"layouts,omitempty"`
-	Assets  map[string][]byte         `json:"assets,omitempty"`
-	Tokens  map[string]string         `json:"tokens,omitempty"`
+	Version   int                       `json:"api_version"`
+	Name      string                    `json:"name"`
+	Layout    string                    `json:"layout"`
+	CSS       string                    `json:"css"`
+	Banner    []byte                    `json:"banner_png,omitempty"`
+	Layouts   map[string]layoutManifest `json:"layouts,omitempty"`
+	Assets    map[string][]byte         `json:"assets,omitempty"`
+	Tokens    map[string]string         `json:"tokens,omitempty"`
+	Slideshow []string                  `json:"home_slideshow,omitempty"`
 }
 
 type Pack struct {
@@ -124,13 +125,16 @@ func ParsePack(id string, raw []byte) (Pack, error) {
 
 func parsePack(id string, raw []byte) (Pack, error) {
 	var m manifest
-	if bundle.Decode(raw, &m) != nil || (m.Version != 1 && m.Version != 2) || strings.TrimSpace(m.Name) != m.Name ||
+	if bundle.Decode(raw, &m) != nil || m.Version < 1 || m.Version > 3 || strings.TrimSpace(m.Name) != m.Name ||
 		m.Name == "" || len(m.Name) > 120 || strings.ContainsFunc(m.Name, unicode.IsControl) {
 		return Pack{}, ErrPack
 	}
 	sum := sha256.Sum256(raw)
 	checksum := hex.EncodeToString(sum[:])
-	if m.Version == 2 {
+	if m.Version < 3 && m.Slideshow != nil {
+		return Pack{}, ErrPack
+	}
+	if m.Version >= 2 {
 		pack, err := parsePackV2(id, checksum, m, raw)
 		pack.APIVersion = m.Version
 		return pack, err

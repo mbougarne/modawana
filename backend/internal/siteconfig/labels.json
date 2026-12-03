@@ -16089,6 +16089,158 @@
       "ar": "احفظ المقال لمعاينته بالقالب النشط."
     }
   },
+  "editor.leadForms": {
+    "section": "editor",
+    "description": "Interface text: editor.leadForms",
+    "placeholders": [],
+    "values": {
+      "en": "Lead forms",
+      "fr": "Formulaires de contact",
+      "ar": "نماذج العملاء المحتملين"
+    }
+  },
+  "editor.insertLeadForm": {
+    "section": "editor",
+    "description": "Interface text: editor.insertLeadForm",
+    "placeholders": [],
+    "values": {
+      "en": "Insert lead form",
+      "fr": "Insérer le formulaire",
+      "ar": "أدرج نموذج العملاء المحتملين"
+    }
+  },
+  "editor.tooManyForms": {
+    "section": "editor",
+    "description": "Interface text: editor.tooManyForms",
+    "placeholders": [],
+    "values": {
+      "en": "An article or Markdown page can contain up to 16 lead forms.",
+      "fr": "Un article ou une page Markdown peut contenir jusqu’à 16 formulaires.",
+      "ar": "يمكن أن يحتوي المقال أو صفحة Markdown على ما يصل إلى 16 نموذجاً."
+    }
+  },
+  "editor.blockLimit": {
+    "section": "editor",
+    "description": "Interface text: editor.blockLimit",
+    "placeholders": [],
+    "values": {
+      "en": "This page has reached its block limit.",
+      "fr": "Cette page a atteint sa limite de blocs.",
+      "ar": "بلغت هذه الصفحة الحد الأقصى للكتل."
+    }
+  },
+  "editor.socialSharing": {
+    "section": "editor",
+    "description": "Interface text: editor.socialSharing",
+    "placeholders": [],
+    "values": {
+      "en": "Social sharing",
+      "fr": "Partage social",
+      "ar": "المشاركة الاجتماعية"
+    }
+  },
+  "editor.openSocialComposer": {
+    "section": "editor",
+    "description": "Interface text: editor.openSocialComposer",
+    "placeholders": [],
+    "values": {
+      "en": "Compose a social post",
+      "fr": "Rédiger une publication sociale",
+      "ar": "اكتب منشوراً اجتماعياً"
+    }
+  },
+  "editor.socialAfterPublish": {
+    "section": "editor",
+    "description": "Interface text: editor.socialAfterPublish",
+    "placeholders": [],
+    "values": {
+      "en": "Publish this content to share it on social channels.",
+      "fr": "Publiez ce contenu pour le partager sur les réseaux sociaux.",
+      "ar": "انشر هذا المحتوى لتتمكن من مشاركته عبر القنوات الاجتماعية."
+    }
+  },
+  "social.chooseAnother": {
+    "section": "social",
+    "description": "Interface text: social.chooseAnother",
+    "placeholders": [],
+    "values": {
+      "en": "Show all published content",
+      "fr": "Afficher tout le contenu publié",
+      "ar": "اعرض جميع المحتويات المنشورة"
+    }
+  },
+  "plugins.kind.editor_panel": {
+    "section": "plugins",
+    "description": "Interface text: plugins.kind.editor_panel",
+    "placeholders": [],
+    "values": {
+      "en": "Editor panel",
+      "fr": "Panneau de l’éditeur",
+      "ar": "لوحة المحرر"
+    }
+  },
+  "themeFeature.learning": {
+    "section": "themeFeature",
+    "description": "Interface text: themeFeature.learning",
+    "placeholders": [],
+    "values": {
+      "en": "Show Learning in this theme",
+      "fr": "Afficher l’apprentissage dans ce thème",
+      "ar": "اعرض التعلّم في هذا القالب"
+    }
+  },
+  "themeFeature.learningHelp": {
+    "section": "themeFeature",
+    "description": "Interface text: themeFeature.learningHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Controls the built-in home and menu links. Published course links stay available.",
+      "fr": "Contrôle l’accueil et les liens des menus intégrés. Les liens des cours publiés restent disponibles.",
+      "ar": "يتحكم في الصفحة الرئيسية وروابط القوائم المدمجة. تبقى روابط الدورات المنشورة متاحة."
+    }
+  },
+  "themeFeature.slideshow": {
+    "section": "themeFeature",
+    "description": "Interface text: themeFeature.slideshow",
+    "placeholders": [],
+    "values": {
+      "en": "Theme slideshow",
+      "fr": "Diaporama du thème",
+      "ar": "عرض شرائح القالب"
+    }
+  },
+  "themeFeature.enableSlideshow": {
+    "section": "themeFeature",
+    "description": "Interface text: themeFeature.enableSlideshow",
+    "placeholders": [],
+    "values": {
+      "en": "Show the homepage slideshow",
+      "fr": "Afficher le diaporama sur l’accueil",
+      "ar": "اعرض شرائح الصفحة الرئيسية"
+    }
+  },
+  "themeFeature.slideshowHelp": {
+    "section": "themeFeature",
+    "description": "Interface text: themeFeature.slideshowHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Uses the images declared by this approved theme.",
+      "fr": "Utilise les images déclarées par ce thème approuvé.",
+      "ar": "يستخدم الصور التي يعلنها هذا القالب المعتمد."
+    }
+  },
+  "themeFeature.slide": {
+    "section": "themeFeature",
+    "description": "Interface text: themeFeature.slide",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "Slide {n}",
+      "fr": "Diapositive {n}",
+      "ar": "الشريحة {n}"
+    }
+  },
   "themeProfile.enable": {
     "section": "themeProfile",
     "description": "Interface text: themeProfile.enable",

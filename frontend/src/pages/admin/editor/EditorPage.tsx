@@ -1,5 +1,7 @@
 import { EditorialPanel, type Suggestion } from './EditorialPanel';
 import { SEOFields } from './SEOFields';
+import { EditorExtensions } from './EditorExtensions';
+import type { LeadForm } from '../../../api/forms';
 import { isLocale, localeCodes } from '../../../../../ui/src/i18n/locales';
 import { useOwnerLeaveGuard } from '../../../features/owner/useOwnerLeaveGuard';
 import { TaxonomyCreate } from '../../../features/owner/TaxonomyCreate';
@@ -11,12 +13,12 @@ import { generateStableKey } from '@ui/components/StableKeyField';
 import { EditorTabs } from '../../../../../ui/src/editor/EditorTabs';
 import { EditorTags } from '../../../../../ui/src/editor/EditorTags';
 import { PageBlockEditor } from './PageBlockEditor';
-import { createBlock, landingBlocks, textFitsMarkdownBlock } from './pageBlocks';
+import { countBlocks, createBlock, landingBlocks, textFitsMarkdownBlock } from './pageBlocks';
 import { QuizBuilder } from './QuizBuilder';
 import { validQuiz } from '../../../api/learning';
 import type { QuizPath } from '../../../api/learning';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, Field, I18nProvider, MarkdownToolbar, useI18n, type MarkdownAction } from '@ui';
 import { resolveLabel } from '../../../../../ui/src/i18n/resolve';
 import { markdownEdit, editorStatistics } from '@ui/editor/markdown';
@@ -134,6 +136,29 @@ export function EditorPage({ csrf }: { csrf: string }) {
   const allTerms = [...(terms.data?.items || []), ...createdTerms];
   const dirty = JSON.stringify(working) !== initial;
   const replaceSavedRoute = useOwnerLeaveGuard(dirty);
+  function insertLeadForm(form: LeadForm) {
+    if (blockMode && working.page_blocks) {
+      const blocks = working.page_blocks.blocks;
+      if (countBlocks(blocks) >= 100) {
+        setNotice('editor.blockLimit');
+        return;
+      }
+      change('page_blocks', {
+        ...working.page_blocks,
+        blocks: [
+          ...blocks,
+          createBlock('form', { form_key: form.key, form_version: form.version }),
+        ],
+      });
+    } else {
+      change(
+        'markdown',
+        working.markdown.trimEnd() + '\n\n{{lead-form ' + form.key + ' ' + form.version + '}}\n',
+      );
+    }
+    setTab('write');
+  }
+
   function finishPermalink() {
     if (!working.slug.trim()) {
       slugManual.current = false;
@@ -147,11 +172,16 @@ export function EditorPage({ csrf }: { csrf: string }) {
         setNotice('validation.content_slug');
         return;
       }
-      const blockIssue = e.fields.find((field) => field.path === 'page_blocks');
-      if (blockIssue?.code === 'form_stale') {
-        setNotice('validation.form_stale');
+      const formIssue = e.fields.find(
+        (field) => field.code === 'form_stale' || field.code === 'too_many_forms',
+      );
+      if (formIssue) {
+        setNotice(
+          formIssue.code === 'form_stale' ? 'validation.form_stale' : 'editor.tooManyForms',
+        );
         return;
       }
+      const blockIssue = e.fields.find((field) => field.path === 'page_blocks');
       if (
         blockIssue?.code === 'page_block_unavailable' ||
         blockIssue?.code === 'page_block_media'
@@ -804,17 +834,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                   )}
                 </div>
                 <div className="vb-paper editor-paper">
-                  {params.key && ready && (
-                    <EditorialPanel
-                      key={params.key + ':' + lang + ':' + working.source_locale}
-                      itemKey={params.key}
-                      locale={lang}
-                      sourceLocale={working.source_locale}
-                      csrf={csrf}
-                      canApply={canApplyEditorial}
-                      apply={applyEditorial}
-                    />
-                  )}
                   <EditorTabs
                     current={tab}
                     onChange={setTab}
@@ -1113,6 +1132,248 @@ export function EditorPage({ csrf }: { csrf: string }) {
                     </span>
                   </div>
                 </div>
+                <div className="editor-below">
+                  <div
+                    id="panel-details"
+                    role={narrow ? 'tabpanel' : 'region'}
+                    aria-label={t('owner.details')}
+                    aria-labelledby={narrow ? 'tab-details' : undefined}
+                    hidden={narrow && tab !== 'details'}
+                    className="editor-metadata"
+                  >
+                    <section className="owner-panel">
+                      <h2>{t('owner.kind')}</h2>
+                      <p className="vb-meta">
+                        {t('owner.locale')}: {t('language.' + lang)}
+                      </p>
+                      <div className="owner-row">
+                        {base && <CopyStableKey key={base.key} value={base.key} />}
+                        <Field label={t('owner.kind')}>
+                          <select
+                            value={working.kind}
+                            disabled={!!params.key && standalone}
+                            onChange={(e) => {
+                              const kind = e.target.value as DraftInput['kind'];
+                              if ((kind === 'doc' || kind === 'page') && tab === 'quiz') {
+                                setTab('write');
+                              }
+                              setWorking((w) => ({
+                                ...w,
+                                kind,
+                                page_template: kind === 'page' ? 'standard' : undefined,
+                                body_format: kind === 'page' ? w.body_format : undefined,
+                                page_blocks: kind === 'page' ? w.page_blocks : undefined,
+                                category_key: kind === 'page' ? undefined : w.category_key,
+                                tag_keys: kind === 'page' ? [] : w.tag_keys,
+                                position:
+                                  kind === 'article' || kind === 'page'
+                                    ? undefined
+                                    : kind === base?.kind
+                                      ? base.position
+                                      : 0,
+                                expected_collection_version: undefined,
+                                collection_key:
+                                  kind === base?.kind
+                                    ? base.collection_key || undefined
+                                    : undefined,
+                              }));
+                            }}
+                          >
+                            {['article', 'lesson', 'doc', 'page'].map((k) => (
+                              <option
+                                key={k}
+                                value={k}
+                                disabled={
+                                  ((k === 'doc' || k === 'page') && !!working.quiz) ||
+                                  (k === 'page' && !!params.key && !standalone)
+                                }
+                              >
+                                {t('owner.' + k)}
+                              </option>
+                            ))}
+                          </select>
+                        </Field>
+                      </div>
+                      {base && working.kind !== base.kind && (
+                        <p className="vb-help">{t('conversion.inlineHelp')}</p>
+                      )}
+                    </section>
+                    <section className="owner-panel editor-details-card">
+                      <h2>{t('owner.details')}</h2>
+                      {standalone && (
+                        <Field label={t('owner.pageTemplate')}>
+                          <select
+                            value={working.page_template ?? 'standard'}
+                            onChange={(event) =>
+                              change('page_template', event.target.value as PageTemplate)
+                            }
+                          >
+                            <option value="standard">{t('owner.standardPage')}</option>
+                            <option value="landing">{t('owner.landingPage')}</option>
+                          </select>
+                        </Field>
+                      )}
+                      {!standalone && (
+                        <>
+                          <Field label={t('owner.category')}>
+                            <select
+                              value={working.category_key || ''}
+                              onChange={(e) => change('category_key', e.target.value)}
+                            >
+                              <option value="">{t('owner.none')}</option>
+                              {allTerms
+                                .filter((v) => v.kind === 'category')
+                                .map((v) => (
+                                  <option key={v.key} value={v.key}>
+                                    {v.label}
+                                  </option>
+                                ))}
+                            </select>
+                          </Field>
+                          <TaxonomyCreate
+                            kind="category"
+                            locale={lang}
+                            csrf={csrf}
+                            disabled={busy}
+                            onCreated={(term) => {
+                              setCreatedTerms((items) => [...items, term]);
+                              change('category_key', term.key);
+                            }}
+                          />
+                          <section className="editor-tag-card">
+                            <h3>{t('public.tags')}</h3>
+                            <EditorTags
+                              value={working.tag_keys || []}
+                              terms={allTerms.filter((term) => term.kind === 'tag')}
+                              onChange={(keys) => change('tag_keys', keys)}
+                            />
+                            <TaxonomyCreate
+                              kind="tag"
+                              locale={lang}
+                              csrf={csrf}
+                              disabled={busy || (working.tag_keys?.length || 0) >= 8}
+                              onCreated={(term) => {
+                                setCreatedTerms((items) => [...items, term]);
+                                setWorking((current) => ({
+                                  ...current,
+                                  tag_keys: [
+                                    ...new Set([...(current.tag_keys || []), term.key]),
+                                  ].slice(0, 8),
+                                }));
+                                setNotice('config.unsaved');
+                              }}
+                            />
+                          </section>
+                        </>
+                      )}
+                      {(working.kind === 'doc' || working.kind === 'lesson') && (
+                        <>
+                          <ReferencePicker
+                            label={t('owner.collectionKey')}
+                            value={working.collection_key || ''}
+                            disabled={!!base?.collection_key && working.kind === base.kind}
+                            kind={working.kind === 'lesson' ? 'learning' : 'docs'}
+                            locale={lang}
+                            onChange={(key, choice) =>
+                              setWorking((w) => ({
+                                ...w,
+                                collection_key: key,
+                                expected_collection_version: choice?.version,
+                              }))
+                            }
+                          />
+                          <p className="vb-help">
+                            {t(
+                              base?.collection_key && working.kind === base.kind
+                                ? 'editor.pathAssigned'
+                                : 'editor.pathHelp',
+                            )}
+                          </p>
+                          <Field label={t('owner.position')}>
+                            <input
+                              type="number"
+                              min={0}
+                              disabled={!!base?.collection_key && working.kind === base.kind}
+                              max={500}
+                              value={working.position ?? 0}
+                              onChange={(e) => change('position', Number(e.target.value))}
+                            />
+                          </Field>
+                        </>
+                      )}
+                      {working.source_locale !== lang && (
+                        <Field label={t('owner.sourceRevision')}>
+                          <input
+                            value={working.source_revision_id || ''}
+                            onChange={(e) => change('source_revision_id', e.target.value)}
+                          />
+                        </Field>
+                      )}
+                      {base && (
+                        <nav aria-label={t('public.translations')}>
+                          {localeCodes.map((l) => (
+                            <a
+                              key={l}
+                              href={`/${locale}/admin/editor/${key}/${l}?source=${base.source_locale}`}
+                            >
+                              {t('language.' + l)}
+                            </a>
+                          ))}
+                        </nav>
+                      )}
+                    </section>
+                  </div>
+                  <section className="owner-panel editor-utilities">
+                    <h2>{t('editor.draftTools')}</h2>
+                    <Button onClick={download}>{t('owner.exportDraft')}</Button>
+                    <Button
+                      disabled={busy}
+                      onClick={() => {
+                        if (!dirty || window.confirm(t('owner.confirmDiscard'))) {
+                          void load();
+                        }
+                      }}
+                    >
+                      {t('config.reload')}
+                    </Button>
+                    {base && (
+                      <Button disabled={busy} onClick={() => void run(() => loadHistory())}>
+                        {t('owner.history')}
+                      </Button>
+                    )}
+                  </section>
+                  {working.kind !== 'lesson' && (
+                    <section className="owner-panel editor-module">
+                      <SEOFields draft={working} onChange={(seo) => change('seo', seo)} />
+                    </section>
+                  )}
+                  <section className="owner-panel editor-module">
+                    <h2>{t('editor.socialSharing')}</h2>
+                    {base?.published_revision_id ? (
+                      <Link
+                        to={`/${locale}/admin/social?${new URLSearchParams({ key: base.key, locale: lang })}`}
+                      >
+                        {t('editor.openSocialComposer')}
+                      </Link>
+                    ) : (
+                      <p>{t('editor.socialAfterPublish')}</p>
+                    )}
+                  </section>
+                  <EditorExtensions
+                    onForm={working.kind === 'article' || standalone ? insertLeadForm : undefined}
+                  />
+                  {params.key && ready && (
+                    <EditorialPanel
+                      key={params.key + ':' + lang + ':' + working.source_locale}
+                      itemKey={params.key}
+                      locale={lang}
+                      sourceLocale={working.source_locale}
+                      csrf={csrf}
+                      canApply={canApplyEditorial}
+                      apply={applyEditorial}
+                    />
+                  )}
+                </div>
               </div>
               <aside className="editor-sidebar" aria-label={t('owner.details')}>
                 <section className="owner-panel editor-publish-card">
@@ -1206,216 +1467,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                       </Button>
                     )}
                   </div>
-                </section>
-                <div
-                  id="panel-details"
-                  role={narrow ? 'tabpanel' : 'region'}
-                  aria-label={t('owner.details')}
-                  aria-labelledby={narrow ? 'tab-details' : undefined}
-                  hidden={narrow && tab !== 'details'}
-                  className="editor-metadata"
-                >
-                  <section className="owner-panel">
-                    <h2>{t('owner.kind')}</h2>
-                    <p className="vb-meta">
-                      {t('owner.locale')}: {t('language.' + lang)}
-                    </p>
-                    <div className="owner-row">
-                      {base && <CopyStableKey key={base.key} value={base.key} />}
-                      <Field label={t('owner.kind')}>
-                        <select
-                          value={working.kind}
-                          disabled={!!params.key && standalone}
-                          onChange={(e) => {
-                            const kind = e.target.value as DraftInput['kind'];
-                            if ((kind === 'doc' || kind === 'page') && tab === 'quiz') {
-                              setTab('write');
-                            }
-                            setWorking((w) => ({
-                              ...w,
-                              kind,
-                              page_template: kind === 'page' ? 'standard' : undefined,
-                              body_format: kind === 'page' ? w.body_format : undefined,
-                              page_blocks: kind === 'page' ? w.page_blocks : undefined,
-                              category_key: kind === 'page' ? undefined : w.category_key,
-                              tag_keys: kind === 'page' ? [] : w.tag_keys,
-                              position:
-                                kind === 'article' || kind === 'page'
-                                  ? undefined
-                                  : kind === base?.kind
-                                    ? base.position
-                                    : 0,
-                              expected_collection_version: undefined,
-                              collection_key:
-                                kind === base?.kind ? base.collection_key || undefined : undefined,
-                            }));
-                          }}
-                        >
-                          {['article', 'lesson', 'doc', 'page'].map((k) => (
-                            <option
-                              key={k}
-                              value={k}
-                              disabled={
-                                ((k === 'doc' || k === 'page') && !!working.quiz) ||
-                                (k === 'page' && !!params.key && !standalone)
-                              }
-                            >
-                              {t('owner.' + k)}
-                            </option>
-                          ))}
-                        </select>
-                      </Field>
-                    </div>
-                    {base && working.kind !== base.kind && (
-                      <p className="vb-help">{t('conversion.inlineHelp')}</p>
-                    )}
-                  </section>
-                  <section className="owner-panel editor-details-card">
-                    <h2>{t('owner.details')}</h2>
-                    {standalone && (
-                      <Field label={t('owner.pageTemplate')}>
-                        <select
-                          value={working.page_template ?? 'standard'}
-                          onChange={(event) =>
-                            change('page_template', event.target.value as PageTemplate)
-                          }
-                        >
-                          <option value="standard">{t('owner.standardPage')}</option>
-                          <option value="landing">{t('owner.landingPage')}</option>
-                        </select>
-                      </Field>
-                    )}
-                    {!standalone && (
-                      <>
-                        <Field label={t('owner.category')}>
-                          <select
-                            value={working.category_key || ''}
-                            onChange={(e) => change('category_key', e.target.value)}
-                          >
-                            <option value="">{t('owner.none')}</option>
-                            {allTerms
-                              .filter((v) => v.kind === 'category')
-                              .map((v) => (
-                                <option key={v.key} value={v.key}>
-                                  {v.label}
-                                </option>
-                              ))}
-                          </select>
-                        </Field>
-                        <TaxonomyCreate
-                          kind="category"
-                          locale={lang}
-                          csrf={csrf}
-                          disabled={busy}
-                          onCreated={(term) => {
-                            setCreatedTerms((items) => [...items, term]);
-                            change('category_key', term.key);
-                          }}
-                        />
-                        <section className="editor-tag-card">
-                          <h3>{t('public.tags')}</h3>
-                          <EditorTags
-                            value={working.tag_keys || []}
-                            terms={allTerms.filter((term) => term.kind === 'tag')}
-                            onChange={(keys) => change('tag_keys', keys)}
-                          />
-                          <TaxonomyCreate
-                            kind="tag"
-                            locale={lang}
-                            csrf={csrf}
-                            disabled={busy || (working.tag_keys?.length || 0) >= 8}
-                            onCreated={(term) => {
-                              setCreatedTerms((items) => [...items, term]);
-                              setWorking((current) => ({
-                                ...current,
-                                tag_keys: [
-                                  ...new Set([...(current.tag_keys || []), term.key]),
-                                ].slice(0, 8),
-                              }));
-                              setNotice('config.unsaved');
-                            }}
-                          />
-                        </section>
-                      </>
-                    )}
-                    {working.kind !== 'lesson' && (
-                      <SEOFields draft={working} onChange={(seo) => change('seo', seo)} />
-                    )}
-                    {(working.kind === 'doc' || working.kind === 'lesson') && (
-                      <>
-                        <ReferencePicker
-                          label={t('owner.collectionKey')}
-                          value={working.collection_key || ''}
-                          disabled={!!base?.collection_key && working.kind === base.kind}
-                          kind={working.kind === 'lesson' ? 'learning' : 'docs'}
-                          locale={lang}
-                          onChange={(key, choice) =>
-                            setWorking((w) => ({
-                              ...w,
-                              collection_key: key,
-                              expected_collection_version: choice?.version,
-                            }))
-                          }
-                        />
-                        <p className="vb-help">
-                          {t(
-                            base?.collection_key && working.kind === base.kind
-                              ? 'editor.pathAssigned'
-                              : 'editor.pathHelp',
-                          )}
-                        </p>
-                        <Field label={t('owner.position')}>
-                          <input
-                            type="number"
-                            min={0}
-                            disabled={!!base?.collection_key && working.kind === base.kind}
-                            max={500}
-                            value={working.position ?? 0}
-                            onChange={(e) => change('position', Number(e.target.value))}
-                          />
-                        </Field>
-                      </>
-                    )}
-                    {working.source_locale !== lang && (
-                      <Field label={t('owner.sourceRevision')}>
-                        <input
-                          value={working.source_revision_id || ''}
-                          onChange={(e) => change('source_revision_id', e.target.value)}
-                        />
-                      </Field>
-                    )}
-                    {base && (
-                      <nav aria-label={t('public.translations')}>
-                        {localeCodes.map((l) => (
-                          <a
-                            key={l}
-                            href={`/${locale}/admin/editor/${key}/${l}?source=${base.source_locale}`}
-                          >
-                            {t('language.' + l)}
-                          </a>
-                        ))}
-                      </nav>
-                    )}
-                  </section>
-                </div>
-                <section className="owner-panel editor-utilities">
-                  <h2>{t('editor.draftTools')}</h2>
-                  <Button onClick={download}>{t('owner.exportDraft')}</Button>
-                  <Button
-                    disabled={busy}
-                    onClick={() => {
-                      if (!dirty || window.confirm(t('owner.confirmDiscard'))) {
-                        void load();
-                      }
-                    }}
-                  >
-                    {t('config.reload')}
-                  </Button>
-                  {base && (
-                    <Button disabled={busy} onClick={() => void run(() => loadHistory())}>
-                      {t('owner.history')}
-                    </Button>
-                  )}
                 </section>
               </aside>
             </div>

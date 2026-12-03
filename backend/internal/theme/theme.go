@@ -98,6 +98,10 @@ type Citation struct {
 	Text, Label, Copy, Copied, CopyFailed string
 }
 
+type Slide struct {
+	ID, URL, Label string
+}
+
 type ArticleSection struct {
 	ID, Title  string
 	Subsection bool
@@ -123,34 +127,36 @@ type Footer struct {
 
 // Page carries the shared shell and the view for the requested public route.
 type Page struct {
-	Store         *StoreView
-	ThemeID       string
-	Layout        []string
-	BannerURL     string
-	Error         string
-	HomeLabel     string
-	Locale        string
-	Direction     string
-	Head          template.HTML // host-rendered metadata, styles and island scripts
-	SkipLabel     string
-	Brand         Brand
-	Nav           []Link
-	MenuNav       []Link // the default phone menu adds the home entry
-	NavLabel      string
-	SearchLabel   string
-	SearchURL     string
-	LanguageLabel string
-	LanguageShort string
-	Languages     []Language
-	MenuLabel     string
-	ThemeLabel    string
-	Edit          *Link
-	Article       *Article
-	Home          *Home
-	About         *About
-	Discovery     *Discovery
-	Reading       *Reading
-	Footer        Footer
+	Store          *StoreView
+	ThemeID        string
+	Layout         []string
+	BannerURL      string
+	Error          string
+	HomeLabel      string
+	Locale         string
+	Direction      string
+	Head           template.HTML // host-rendered metadata, styles and island scripts
+	SkipLabel      string
+	Brand          Brand
+	Nav            []Link
+	MenuNav        []Link // the default phone menu adds the home entry
+	NavLabel       string
+	SearchLabel    string
+	SearchURL      string
+	LanguageLabel  string
+	LanguageShort  string
+	Languages      []Language
+	MenuLabel      string
+	ThemeLabel     string
+	Edit           *Link
+	Article        *Article
+	Home           *Home
+	Slides         []Slide
+	SlideshowLabel string
+	About          *About
+	Discovery      *Discovery
+	Reading        *Reading
+	Footer         Footer
 }
 
 // Render writes the complete public document.

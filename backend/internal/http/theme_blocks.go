@@ -41,10 +41,14 @@ func (s *Server) themePageBlocks(ctx context.Context, c *content.PublicContent, 
 			}
 			return dest, err
 		},
-		Markdown: func(markdown string) (template.HTML, error) {
+		Markdown: func(block, markdown string) (template.HTML, error) {
 			projection := *c
 			projection.Markdown = markdown
-			return s.themeMarkdown(&projection, c.Locale, head, label)
+			result, err := s.themeMarkdownDocument(&projection, c.Locale, head, label, false,
+				func(id string, ref forms.Reference) (template.HTML, error) {
+					return s.themeLeadForm(ctx, c, head, label, content.BlockMarkdownFormID(block, id), ref)
+				})
+			return result.HTML, err
 		},
 		Links: func(section string, limit int) ([]content.PageBlockLink, error) {
 			if hiddenLocale(ctx, c.Locale) {

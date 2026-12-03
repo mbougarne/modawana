@@ -516,11 +516,18 @@ func TestPublicThemeSelection(t *testing.T) {
 	}
 	for _, choice := range []string{"folio", "studio"} {
 		snapshot["public_theme"] = choice
+		snapshot["theme_learning"] = map[string]bool{"folio": false}
 		apply()
 		home := request("/fr", choice, false).Body.String()
 		if !strings.Contains(home, `data-home-layout="`+choice+`"`) ||
 			strings.Contains(home, "Classic profile introduction") || strings.Contains(home, `class="vb-hero public-hero"`) {
 			t.Fatal("theme rendered Classic's profile layout", choice)
+		}
+		if choice == "folio" && (strings.Contains(home, `href="/fr/learn"`) || strings.Contains(home, "public-course")) {
+			t.Fatal("Folio still advertised learning after opting out")
+		}
+		if choice == "folio" {
+			request("/fr/learn", choice, false)
 		}
 		if w := request("/fr/about", "", false); w.Code != 404 {
 			t.Fatal("disabled About route responded", choice, w.Code)

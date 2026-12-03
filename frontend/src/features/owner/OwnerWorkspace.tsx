@@ -54,12 +54,14 @@ export function OwnerNavigation({
   contributions = [],
   layout,
   profileEnabled = true,
+  themeHasSlideshow = false,
 }: {
   current?: string;
   showIcons?: boolean;
   contributions?: RegisteredContribution[];
   layout?: DashboardLayout | null;
   profileEnabled?: boolean;
+  themeHasSlideshow?: boolean;
 } = {}) {
   const { locale, t } = useI18n();
   const entries = pages
@@ -70,6 +72,14 @@ export function OwnerNavigation({
       label: t('owner.' + id),
       path: `/${locale}/admin/${id}`,
     }));
+  if (themeHasSlideshow) {
+    entries.push({
+      id: 'theme-slideshow',
+      icon: 'image',
+      label: t('themeFeature.slideshow'),
+      path: `/${locale}/admin/themes#theme-slideshow`,
+    });
+  }
   for (const item of contributions) {
     if (item.kind === 'admin_navigation') {
       entries.push({
@@ -308,6 +318,7 @@ export function OwnerWorkspace({
               showIcons={slate}
               contributions={catalog.data?.items}
               profileEnabled={configuration?.profile_enabled}
+              themeHasSlideshow={configuration?.theme_has_slideshow}
               layout={layout}
             />
           </div>

@@ -99,7 +99,11 @@ export function SocialPublishing({ csrf }: { csrf: string }) {
   const [activeCSRF, setCSRF] = useState('');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const oauth = new URLSearchParams(location.search).get('oauth');
+  const params = new URLSearchParams(location.search);
+  const oauth = params.get('oauth');
+  const initialKey = params.get('key') ?? '';
+  const requestedLocale = params.get('locale');
+  const initialLocale = isLocale(requestedLocale) ? requestedLocale : locale;
   const destinations = account.data?.destinations ?? [];
   const connected = destinations.filter(
     (destination): destination is Connected => !!destination.connection,
@@ -189,6 +193,9 @@ export function SocialPublishing({ csrf }: { csrf: string }) {
       )}
       {connected.length > 0 && (
         <Composer
+          key={initialKey + ':' + initialLocale}
+          initialKey={initialKey}
+          initialLocale={initialLocale}
           destinations={connected}
           csrf={activeCSRF || csrf}
           refresh={refresh}
@@ -260,22 +267,27 @@ function Composer({
   csrf,
   refresh,
   initialText,
+  initialKey,
+  initialLocale,
 }: {
   destinations: Connected[];
   initialText: string;
+  initialKey: string;
+  initialLocale: Locale;
   csrf: string;
   refresh: () => void;
 }) {
-  const { t, locale, date } = useI18n();
-  const [language, setLanguage] = useState(locale);
+  const { t, date } = useI18n();
+  const [language, setLanguage] = useState(initialLocale);
+  const [filter, setFilter] = useState(initialKey);
   const [connectionID, selectConnection] = useState('');
   const destination =
     destinations.find((item) => item.connection.id === connectionID) ?? destinations[0];
   const [cursor, setCursor] = useState('');
   const candidates = useResource<{ items: Candidate[]; next?: string }>(
-    api + '/content?' + new URLSearchParams({ locale: language, cursor }),
+    api + '/content?' + new URLSearchParams({ locale: language, cursor, key: filter }),
   );
-  const [selected, select] = useState('');
+  const [selected, select] = useState(initialKey);
   const [text, setText] = useState(initialText);
   const [when, setWhen] = useState('');
   const [review, setReview] = useState<ReviewedPost>();
@@ -378,6 +390,7 @@ function Composer({
               onChange={(event) => {
                 if (isLocale(event.target.value)) {
                   setLanguage(event.target.value);
+                  setFilter('');
                   setCursor('');
                   select('');
                   setReview(undefined);
@@ -408,6 +421,11 @@ function Composer({
               ))}
             </select>
           </Field>
+          {filter && (
+            <Button type="button" variant="quiet" onClick={() => setFilter('')}>
+              {t('social.chooseAnother')}
+            </Button>
+          )}
           {candidates.error && <p role="alert">{t('social.failedRequest')}</p>}
           {candidates.data?.items.length === 0 && <p>{t('social.noContent')}</p>}
           {cursor && (

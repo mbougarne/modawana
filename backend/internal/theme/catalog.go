@@ -24,6 +24,7 @@ var studioCSS string
 type Appearance struct {
 	ID, CSS, BannerURL string
 	Layout             []string
+	HomeSlides         []string
 	views              map[string]viewLayout
 	variant            VariantDefinition
 }

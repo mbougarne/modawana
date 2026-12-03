@@ -22,10 +22,15 @@ func siteIssues(s Site) []FieldIssue {
 	if _, ok := theme.Lookup(s.PublicTheme); !ok && !theme.IsPack(s.PublicTheme) && !theme.IsVariant(s.PublicTheme) {
 		add("public_theme", "public_theme")
 	}
-	for id := range s.ThemeProfile {
-		if _, ok := theme.Lookup(id); !ok && !theme.IsPack(id) && !theme.IsVariant(id) {
-			add("theme_profile", "public_theme")
-			break
+	for _, option := range []struct {
+		field  string
+		values map[string]bool
+	}{{"theme_profile", s.ThemeProfile}, {"theme_learning", s.ThemeLearning}, {"theme_slideshow", s.ThemeSlideshow}} {
+		for id := range option.values {
+			if _, ok := theme.Lookup(id); !ok && !theme.IsPack(id) && !theme.IsVariant(id) {
+				add(option.field, "public_theme")
+				break
+			}
 		}
 	}
 	seenSections := map[string]bool{}

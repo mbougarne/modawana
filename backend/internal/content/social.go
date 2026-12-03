@@ -78,9 +78,10 @@ type SocialCandidates struct {
 }
 
 // SocialCandidates exposes titles of exact published revisions to the composer.
-func (s *Service) SocialCandidates(ctx context.Context, locale, cursor string) (SocialCandidates, error) {
+func (s *Service) SocialCandidates(ctx context.Context, locale, cursor, key string) (SocialCandidates, error) {
 	out := SocialCandidates{Items: []SocialCandidate{}}
-	if !localeOK(locale) || cursor != "" && !keyPattern.MatchString(cursor) {
+	if !localeOK(locale) || cursor != "" && !keyPattern.MatchString(cursor) ||
+		key != "" && !keyPattern.MatchString(key) {
 		return out, ErrInvalid
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)
@@ -94,7 +95,7 @@ func (s *Service) SocialCandidates(ctx context.Context, locale, cursor string) (
 	}
 	rows, err := tx.QueryContext(ctx, `SELECT i.key,r.id,r.title FROM content_versions v
 		JOIN content_items i ON i.id=v.item_id JOIN revisions r ON r.id=v.published_revision_id
-		WHERE v.locale=? AND i.key>? ORDER BY i.key LIMIT 51`, locale, cursor)
+		WHERE v.locale=? AND i.key>? AND (?='' OR i.key=?) ORDER BY i.key LIMIT 51`, locale, cursor, key, key)
 	if err != nil {
 		return out, err
 	}

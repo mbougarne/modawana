@@ -9,6 +9,7 @@ export type Contribution = {
     | 'admin_navigation'
     | 'settings'
     | 'widget'
+    | 'editor_panel'
     | 'public_projection'
     | 'provider_adapter';
   key: string;

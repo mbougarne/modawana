@@ -47,10 +47,11 @@ type blockReferences struct {
 }
 
 type blockValidation struct {
-	refs         blockReferences
-	ids          map[string]bool
-	rewriteMedia map[string]string
-	rewrites     int
+	refs          blockReferences
+	markdownForms int
+	ids           map[string]bool
+	rewriteMedia  map[string]string
+	rewrites      int
 }
 
 type markdownBlock struct {
@@ -208,10 +209,9 @@ func (w *blockValidation) walk(blocks []pageBlock, depth int) error {
 			if bundle.Decode(props, &form) != nil || !form.Valid() {
 				return ErrInvalid
 			}
-			if w.refs.forms == nil {
-				w.refs.forms = map[string]forms.Reference{}
+			if err := w.addForm(b.ID, form); err != nil {
+				return err
 			}
-			w.refs.forms[b.ID] = form
 			continue
 		}
 		updated, err := w.properties(b.Type, b.ID, props, depth)
@@ -244,6 +244,15 @@ func (w *blockValidation) properties(kind, id string, raw []byte, depth int) (js
 		rewritten, err := w.markdown(p.Markdown)
 		if err != nil {
 			return nil, err
+		}
+		for placement, ref := range render.LeadForms([]byte(rewritten)) {
+			w.markdownForms++
+			if w.markdownForms > render.MaxLeadForms {
+				return nil, typeIssue("page_blocks", "too_many_forms")
+			}
+			if err := w.addForm(BlockMarkdownFormID(id, placement), ref); err != nil {
+				return nil, err
+			}
 		}
 		return replaceBlockString(raw, "markdown", p.Markdown, rewritten)
 	case "core.heading":
@@ -319,6 +328,21 @@ func (w *blockValidation) properties(kind, id string, raw []byte, depth int) (js
 		}
 	}
 	return nil, ErrInvalid
+}
+
+func BlockMarkdownFormID(block, placement string) string {
+	return "markdown-" + hash(block + ":" + placement)[:32]
+}
+
+func (w *blockValidation) addForm(id string, ref forms.Reference) error {
+	if _, exists := w.refs.forms[id]; exists {
+		return ErrInvalid
+	}
+	if w.refs.forms == nil {
+		w.refs.forms = map[string]forms.Reference{}
+	}
+	w.refs.forms[id] = ref
+	return nil
 }
 
 func (w *blockValidation) markdown(body string) (string, error) {

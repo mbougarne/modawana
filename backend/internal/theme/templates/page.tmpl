@@ -37,6 +37,14 @@
 {{define "page-content"}}
 <main id="content" tabindex="-1" class="public-main{{if not .Article}} public-themed-index{{end}}">
 {{with .Edit}}<div class="public-owner-actions"><a class="vb-btn vb-btn-quiet vb-btn-sm" href="{{.URL}}">{{.Label}}</a></div>{{end}}
+{{if .Slides}}
+<section class="public-theme-slideshow" aria-label="{{.SlideshowLabel}}">
+<div class="theme-slideshow-track" tabindex="0" aria-label="{{.SlideshowLabel}}">
+{{range .Slides}}<img id="{{.ID}}" src="{{.URL}}" alt="">{{end}}
+</div>
+<nav aria-label="{{.SlideshowLabel}}">{{range .Slides}}<a class="vb-btn vb-btn-sm vb-btn-quiet" href="#{{.ID}}">{{.Label}}</a>{{end}}</nav>
+</section>
+{{end}}
 {{if .Error}}<section class="public-section"><h1 class="vb-title">{{.Error}}</h1><a class="vb-link" href="{{.Brand.HomeURL}}">{{.HomeLabel}}</a></section>{{else if .Article}}{{template "public-article" .Article}}{{else if .Home}}{{template "public-home" .Home}}{{else if .About}}{{template "public-about" .About}}{{else if .Discovery}}{{template "public-discovery" .Discovery}}{{else if .Reading}}{{template "public-reading" .Reading}}{{else if .Store}}{{template "public-store" .Store}}{{end}}
 </main>
 {{end}}

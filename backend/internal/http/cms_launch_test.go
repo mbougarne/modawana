@@ -270,4 +270,37 @@ func TestSpanishLandingPageWithLeadFormAndSEO(t *testing.T) {
 		t.Fatal(err)
 	}
 	request("POST", submit, cfg.BaseURL, older, http.StatusNotFound)
+
+	articleMarkdown := "Get updates.\n\n{{lead-form contacto 2}}\n\n```text\n{{lead-form contacto 1}}\n```"
+	article, err := contents.Save(ctx, owner, "updates", "es", "", content.DraftInput{
+		ExpectedVersion: &zero, Kind: "article", SourceLocale: "es", Slug: "updates",
+		Title: "Updates", Markdown: articleMarkdown,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	placement := url.Values{"form": {"contacto"}, "version": {"2"}, "locale": {"es"}, "page": {"updates"},
+		"revision": {article.RevisionID}, "block": {"markdown-14"}, "retry": {strings.Repeat("7", 32)},
+		"consent": {"yes"}, "f_email": {"article@example.test"}}
+	request("POST", submit, cfg.BaseURL, placement, http.StatusNotFound)
+	preview := ownerRequest("GET", "/en/admin/article-preview/updates/es/"+article.RevisionID, false, http.StatusOK)
+	if !strings.Contains(preview, "<fieldset disabled>") {
+		t.Fatal("an article's private lead form preview must be disabled")
+	}
+	if _, err := contents.ChangePublication(ctx, owner, "updates", "es", "", "publish",
+		content.Action{ExpectedVersion: &article.Version, RevisionID: article.RevisionID}); err != nil {
+		t.Fatal(err)
+	}
+	html := request("GET", "/es/articles/updates", "", nil, http.StatusOK).Body.String()
+	if strings.Count(html, "<form class=\"lead-form\"") != 1 || !strings.Contains(html, "{{lead-form contacto 1}}") {
+		t.Fatal("a root placement should render once and code fences should remain literal")
+	}
+	request("POST", submit, cfg.BaseURL, placement, http.StatusOK)
+	forged := url.Values{"form": {"contacto"}, "version": {"2"}, "locale": {"es"}, "page": {"updates"},
+		"revision": {article.RevisionID}, "block": {"markdown-1"}, "retry": {strings.Repeat("8", 32)},
+		"consent": {"yes"}, "f_email": {"article@example.test"}}
+	request("POST", submit, cfg.BaseURL, forged, http.StatusNotFound)
+	if placements := ownerRequest("GET", formPath+"/placements", false, http.StatusOK); !strings.Contains(placements, `"key":"updates"`) {
+		t.Fatal("article omitted from form placements")
+	}
 }

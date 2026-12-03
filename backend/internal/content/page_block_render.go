@@ -22,7 +22,7 @@ type PageBlockRenderOptions struct {
 	Unavailable          string
 	UnavailableExtension func(string) string
 	Empty                string
-	Markdown             func(string) (template.HTML, error)
+	Markdown             func(string, string) (template.HTML, error)
 	Links                func(section string, limit int) ([]PageBlockLink, error)
 	Resource             func(resource.Reference) (resource.Destination, error)
 	ExtensionBlock       func(string, int, json.RawMessage) (extension.TextPanel, bool)
@@ -142,7 +142,7 @@ func (r pageBlockRenderer) block(v *renderedBlock, props json.RawMessage) error 
 		}
 		if v.Fallback == "" {
 			var err error
-			v.HTML, err = r.Markdown(p.Markdown)
+			v.HTML, err = r.Markdown(v.ID, p.Markdown)
 			return err
 		}
 	case "heading":
