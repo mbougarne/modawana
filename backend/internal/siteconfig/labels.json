@@ -5546,6 +5546,226 @@
       "ar": "الاستيراد والتصدير"
     }
   },
+  "backupReceipt.title": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.title",
+    "placeholders": [],
+    "values": {
+      "en": "Backup and recovery",
+      "fr": "Sauvegarde et restauration",
+      "ar": "النسخ الاحتياطي والاستعادة"
+    }
+  },
+  "backupReceipt.attested": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.attested",
+    "placeholders": [],
+    "values": {
+      "en": "The operator records completed transfers and successful isolated restore drills here.",
+      "fr": "L’opérateur consigne ici les transferts terminés et les exercices de restauration isolée réussis.",
+      "ar": "يسجّل المشغّل هنا عمليات النقل المكتملة وتمارين الاستعادة المعزولة الناجحة."
+    }
+  },
+  "backupReceipt.latest": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.latest",
+    "placeholders": [],
+    "values": {
+      "en": "Latest encrypted off-host backup",
+      "fr": "Dernière sauvegarde chiffrée hors serveur",
+      "ar": "أحدث نسخة مشفّرة خارج المضيف"
+    }
+  },
+  "backupReceipt.empty": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.empty",
+    "placeholders": [],
+    "values": {
+      "en": "No verified encrypted off-host backup is recorded.",
+      "fr": "Aucune sauvegarde chiffrée hors serveur vérifiée n’est enregistrée.",
+      "ar": "لم تُسجّل نسخة مشفّرة متحقّق منها خارج المضيف."
+    }
+  },
+  "backupReceipt.untested": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.untested",
+    "placeholders": [],
+    "values": {
+      "en": "This backup has no successful isolated restore on record.",
+      "fr": "Aucune restauration isolée réussie n’est enregistrée pour cette sauvegarde.",
+      "ar": "لا يوجد سجل لاستعادة معزولة ناجحة من هذه النسخة."
+    }
+  },
+  "backupReceipt.stale": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.stale",
+    "placeholders": [],
+    "values": {
+      "en": "This backup is older than the 24-hour site recovery target.",
+      "fr": "Cette sauvegarde dépasse l’objectif de reprise du site de 24 heures.",
+      "ar": "يتجاوز عمر هذه النسخة هدف استعادة الموقع البالغ 24 ساعة."
+    }
+  },
+  "backupReceipt.lastRestore": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.lastRestore",
+    "placeholders": [],
+    "values": {
+      "en": "Last successful isolated restore",
+      "fr": "Dernière restauration isolée réussie",
+      "ar": "آخر استعادة معزولة ناجحة"
+    }
+  },
+  "backupReceipt.copyVerified": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.copyVerified",
+    "placeholders": [],
+    "values": {
+      "en": "Off-host backup verified",
+      "fr": "Sauvegarde hors serveur vérifiée",
+      "ar": "وقت التحقّق من النسخة خارج المضيف"
+    }
+  },
+  "backupReceipt.snapshot": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.snapshot",
+    "placeholders": [],
+    "values": {
+      "en": "Snapshot started",
+      "fr": "Début de la capture",
+      "ar": "بدء أخذ اللقطة"
+    }
+  },
+  "backupReceipt.release": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.release",
+    "placeholders": [],
+    "values": {
+      "en": "Matching release commit",
+      "fr": "Commit de la version correspondante",
+      "ar": "معرّف الإصدار المطابق"
+    }
+  },
+  "backupReceipt.age": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.age",
+    "placeholders": [],
+    "values": {
+      "en": "Backup age and potential data-loss window",
+      "fr": "Âge de la sauvegarde et fenêtre de perte potentielle",
+      "ar": "عمر النسخة وفترة فقدان البيانات المحتملة"
+    }
+  },
+  "backupReceipt.restoreVerified": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.restoreVerified",
+    "placeholders": [],
+    "values": {
+      "en": "Isolated restore verified",
+      "fr": "Restauration isolée vérifiée",
+      "ar": "وقت التحقّق من الاستعادة المعزولة"
+    }
+  },
+  "backupReceipt.elapsed": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.elapsed",
+    "placeholders": [],
+    "values": {
+      "en": "Restore drill duration",
+      "fr": "Durée de l’exercice de restauration",
+      "ar": "مدة تمرين الاستعادة"
+    }
+  },
+  "backupReceipt.drillLoss": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.drillLoss",
+    "placeholders": [],
+    "values": {
+      "en": "Potential data loss at drill start",
+      "fr": "Perte potentielle au début de l’exercice",
+      "ar": "فترة فقدان البيانات المحتملة عند بدء التمرين"
+    }
+  },
+  "backupReceipt.reconnect": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.reconnect",
+    "placeholders": [],
+    "values": {
+      "en": "Required after restore",
+      "fr": "Actions requises après la restauration",
+      "ar": "إجراءات مطلوبة بعد الاستعادة"
+    }
+  },
+  "backupReceipt.service.owner": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.service.owner",
+    "placeholders": [],
+    "values": {
+      "en": "Re-enroll owner access and regenerate recovery codes.",
+      "fr": "Réinscrire l’accès propriétaire et régénérer les codes de récupération.",
+      "ar": "أعد تسجيل دخول المالك وأنشئ رموز استرداد جديدة."
+    }
+  },
+  "backupReceipt.service.staff": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.service.staff",
+    "placeholders": [],
+    "values": {
+      "en": "Reinvite staff.",
+      "fr": "Réinviter le personnel.",
+      "ar": "أعد دعوة الموظفين."
+    }
+  },
+  "backupReceipt.service.publisher": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.service.publisher",
+    "placeholders": [],
+    "values": {
+      "en": "Reissue publisher tokens and reconnect publishing clients.",
+      "fr": "Réémettre les jetons de publication et reconnecter les clients.",
+      "ar": "أصدِر رموز النشر من جديد وأعد ربط عملاء النشر."
+    }
+  },
+  "backupReceipt.service.social": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.service.social",
+    "placeholders": [],
+    "values": {
+      "en": "Reconnect social publishing accounts.",
+      "fr": "Reconnecter les comptes de publication sur les réseaux sociaux.",
+      "ar": "أعد ربط حسابات النشر الاجتماعي."
+    }
+  },
+  "backupReceipt.service.editorial": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.service.editorial",
+    "placeholders": [],
+    "values": {
+      "en": "Reconnect the editorial provider.",
+      "fr": "Reconnecter le fournisseur éditorial.",
+      "ar": "أعد ربط مزوّد خدمات التحرير."
+    }
+  },
+  "backupReceipt.service.plugin-secrets": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.service.plugin-secrets",
+    "placeholders": [],
+    "values": {
+      "en": "Re-enter extension secrets.",
+      "fr": "Ressaisir les secrets des extensions.",
+      "ar": "أعد إدخال أسرار الإضافات."
+    }
+  },
+  "backupReceipt.service.paypal": {
+    "section": "backupReceipt",
+    "description": "Interface text: backupReceipt.service.paypal",
+    "placeholders": [],
+    "values": {
+      "en": "Reconnect PayPal and reconcile payment activity.",
+      "fr": "Reconnecter PayPal et rapprocher les paiements.",
+      "ar": "أعد ربط PayPal وطابق نشاط المدفوعات."
+    }
+  },
   "transfer.help": {
     "section": "transfer",
     "description": "Interface text: transfer.help",

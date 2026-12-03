@@ -31,7 +31,11 @@ try {
   await writeFile(resolve(backups, 'daily/keep-me.zip.age'), 'unrelated');
   const mock = async (name, code) =>
     writeFile(resolve(bin, name), '#!/bin/sh\nset -eu\n' + code + '\n', { mode: 0o700 });
-  await mock('blog', 'printf snapshot > "$3"');
+  const events = resolve(work, 'events');
+  await mock(
+    'blog',
+    'case "$1" in backup) printf snapshot > "$3" ;; backup-receipt) printf "receipt\n" >> "$BACKUP_TEST_EVENTS" ;; *) exit 1 ;; esac',
+  );
   await mock('age', 'cp "$5" "$4"');
   await mock('ssh', 'exit 0');
   await mock('rsync', 'exit 1');
@@ -42,6 +46,8 @@ try {
     BLOG_BACKUP_DIR: backups,
     BLOG_BACKUP_REMOTE: 'backup@host:/private/blog',
     BLOG_BACKUP_RECIPIENT: 'public-test-recipient',
+    BLOG_BACKUP_RELEASE: 'a'.repeat(40),
+    BACKUP_TEST_EVENTS: events,
   };
   let result = spawnSync('sh', ['scripts/backup-daily.sh'], { cwd: root, env, encoding: 'utf8' });
   assert.notEqual(result.status, 0, 'failed transfer must fail the job');
@@ -54,6 +60,11 @@ try {
     (await readdir(backups)).some((name) => name.startsWith('.pending-')),
     false,
     'plaintext temporary archive removed',
+  );
+  assert.equal(
+    (await readdir(work)).includes('events'),
+    false,
+    'failed transfer must not create a receipt',
   );
   result = spawnSync('sh', ['scripts/backup-retain.sh', backups], { cwd: root, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
@@ -68,6 +79,10 @@ try {
     env: { ...env, BLOG_BACKUP_REMOTE: '-oProxyCommand@host:/private' },
   });
   assert.equal(result.status, 2, 'unsafe SSH target rejected');
+  await mock('rsync', 'printf "transfer\n" >> "$BACKUP_TEST_EVENTS"');
+  result = spawnSync('sh', ['scripts/backup-daily.sh'], { cwd: root, env, encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(await readFile(events, 'utf8'), 'transfer\ntransfer\nreceipt\n');
   console.log(
     'Linux retention, failed-transfer preservation, plaintext cleanup and SSH target validation passed; network/encryption commands were simulated.',
   );

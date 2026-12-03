@@ -211,7 +211,7 @@ func prepareSnapshot(ctx context.Context, root string, started int64) error {
 	}
 	// Rebuild pages as well as deleting rows, so old deleted ciphertext is
 	// removed even when the extension credentials are already empty.
-	for _, statement := range []string{"PRAGMA secure_delete=ON", "DELETE FROM plugin_secrets", "UPDATE editorial_settings SET enabled=0,credential=NULL", "VACUUM"} {
+	for _, statement := range []string{"PRAGMA secure_delete=ON", "DELETE FROM plugin_secrets", "DELETE FROM backup_receipts", "UPDATE editorial_settings SET enabled=0,credential=NULL", "VACUUM"} {
 		if _, err := database.ExecContext(ctx, statement); err != nil {
 			return err
 		}

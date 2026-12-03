@@ -14,6 +14,7 @@
   and phone. Automated accessibility tests do not replace manual screen-reader review.
 - Verify an encrypted off-server backup, separate key backup, and an isolated restore
   with the matching release. Confirm credential invalidation, re-enrollment and resume.
+  Record the verified copy and drill in the [backup and recovery receipt](operations/recovery.md#backup-and-restore-receipt).
 - If using scheduled delivery, test from the actual runner with the intended credentials:
   both destinations, one-destination failure, uncertain responses, and retries without
   duplicates. Verify continuity before enabling the timer; avoid overlapping schedules.

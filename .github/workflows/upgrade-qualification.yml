@@ -4,6 +4,7 @@ on:
     paths:
       - '.github/workflows/upgrade-qualification.yml'
       - 'scripts/release/smoke-upgrade.mjs'
+      - 'scripts/release/rehearsal-fixture.mjs'
       - 'scripts/release/upgrade-runtime.mjs'
       - 'scripts/release/verify-package.mjs'
       - 'deploy/Dockerfile'

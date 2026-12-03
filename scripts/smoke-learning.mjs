@@ -3,7 +3,7 @@ import { confirmAction } from './smoke-dialog.mjs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-export async function smokeLearning({ context, origin, root, locale, t }) {
+export async function smokeLearning({ context, origin, root, locale, t, retainProgress = false }) {
   const { csrf } = await (await context.request.get(origin + '/api/v1/session')).json();
   const headers = { Origin: origin, 'X-CSRF-Token': csrf };
   async function request(method, path, data) {
@@ -179,6 +179,10 @@ export async function smokeLearning({ context, origin, root, locale, t }) {
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       true,
     );
+    if (retainProgress) {
+      assert.deepEqual(errors, []);
+      return { storageState: await reader.storageState(), lockedPath: base + keys[3] };
+    }
     await confirmAction(page, t('progress.confirm'), () =>
       page.getByRole('button', { name: t('progress.reset'), exact: true }).click(),
     );

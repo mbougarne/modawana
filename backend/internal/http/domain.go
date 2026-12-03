@@ -170,7 +170,7 @@ func (d *Domain) Handle(w http.ResponseWriter, r *http.Request) bool {
 	if d.Content != nil && d.mcpRoutes(w, r) {
 		return true
 	}
-	if d.Content != nil && (d.publisherRoutes(w, r) || d.portabilityRoutes(w, r)) {
+	if d.Content != nil && (d.backupReceiptRoute(w, r) || d.publisherRoutes(w, r) || d.portabilityRoutes(w, r)) {
 		return true
 	}
 	if d.Learning != nil && (d.learningRoutes(w, r) || d.Content != nil && d.attemptRoutes(w, r)) {
