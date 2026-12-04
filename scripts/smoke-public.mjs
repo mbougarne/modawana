@@ -173,8 +173,26 @@ export async function smokePublic({ context, origin, root, locale, t }) {
         await preview.locator(`[data-home-layout="${theme}"]`).waitFor();
         assert.equal(await preview.locator('.public-hero').count(), 0);
         assert.ok(!(await preview.locator('main').textContent()).includes('second owner'));
-        await preview.setViewportSize({ width: 390, height: 844 });
-        assert.ok(await preview.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        const posts = preview.locator('[data-home-posts] .vb-posts').first();
+        for (const width of [1280, 320]) {
+          await preview.setViewportSize({ width, height: 844 });
+          await preview.evaluate(() => document.fonts.ready);
+          assert.ok(
+            await preview.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          );
+          const first = await posts.locator('li').nth(0).boundingBox();
+          const second = await posts.locator('li').nth(1).boundingBox();
+          assert.ok(first && second);
+          if (theme === 'studio' && width === 1280) {
+            assert.equal(
+              first.y,
+              second.y,
+              'Studio puts the lead beside the next story on desktop',
+            );
+          } else {
+            assert.ok(second.y >= first.y + first.height, 'Stories follow a single reading column');
+          }
+        }
         await preview.screenshot({
           path: resolve(root, `frontend/test-results/theme-${theme}-${locale}.png`),
           fullPage: true,

@@ -26,6 +26,7 @@ type Appearance struct {
 	Layout             []string
 	views              map[string]viewLayout
 	variant            VariantDefinition
+	studioHome         bool
 }
 
 func Lookup(id string) (Appearance, bool) {
@@ -35,11 +36,14 @@ func Lookup(id string) (Appearance, bool) {
 	case Folio:
 		return Appearance{ID: Folio, CSS: folioCSS}, true
 	case Studio:
-		return Appearance{ID: Studio, CSS: studioCSS}, true
+		return Appearance{ID: Studio, CSS: studioCSS, studioHome: true}, true
 	default:
 		return Appearance{ID: Classic}, false
 	}
 }
+
+// UsesStudioHome identifies home views that can display a featured cover.
+func (a Appearance) UsesStudioHome() bool { return a.studioHome }
 
 func layoutView(kind string) string {
 	switch kind {

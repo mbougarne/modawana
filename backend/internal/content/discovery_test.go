@@ -1,13 +1,17 @@
 package content
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"image"
+	"image/png"
 	"testing"
 
 	"github.com/mbougarne/modawana/backend/internal/access"
 	"github.com/mbougarne/modawana/backend/internal/db"
+	"github.com/mbougarne/modawana/backend/internal/media"
 )
 
 func TestDiscoveryFiltersCountsAndPagination(t *testing.T) {
@@ -101,5 +105,46 @@ func TestDiscoveryFiltersCountsAndPagination(t *testing.T) {
 	page, e = s.Discover(ctx, Filter{Locale: "ar", Query: "private"}, access.Principal{})
 	if e != nil || page.Total != 0 {
 		t.Fatal("unpublished title leaked", page, e)
+	}
+}
+
+func TestDiscoveryLeadCoverFollowsPublishedRevision(t *testing.T) {
+	s, owner := fixture(t)
+	ctx := t.Context()
+	var pngBytes bytes.Buffer
+	if err := png.Encode(&pngBytes, image.NewRGBA(image.Rect(0, 0, 32, 24))); err != nil {
+		t.Fatal(err)
+	}
+	cover, err := media.New(s.DB, s.Files, s.Access).Upload(ctx, owner, "print.png", "image/png", "content", &pngBytes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := input()
+	in.CoverMediaID = cover.ID
+	for _, key := range []string{"first", "second"} {
+		in.Slug = key
+		draft, err := s.Save(ctx, owner, key, "en", "", in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := s.ChangePublication(ctx, owner, key, "en", "", "publish", Action{ExpectedVersion: number(draft.Version), RevisionID: draft.RevisionID}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Removing the cover in a draft leaves the published feature untouched.
+	in.CoverMediaID = ""
+	in.ExpectedVersion = number(2)
+	if _, err := s.Save(ctx, owner, "second", "en", "", in); err != nil {
+		t.Fatal(err)
+	}
+	for _, enabled := range []bool{true, false} {
+		page, err := s.Discover(ctx, Filter{Locale: "en", LeadCover: enabled}, access.Principal{})
+		if err != nil || len(page.Items) != 2 || page.Items[1].Cover != nil {
+			t.Fatal(page, err)
+		}
+		image := page.Items[0].Cover
+		if enabled && (image == nil || image.URL != cover.URL || image.Width != 32 || image.Height != 24) || !enabled && image != nil {
+			t.Fatal("unexpected cover", enabled, image)
+		}
 	}
 }

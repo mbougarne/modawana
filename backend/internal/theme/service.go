@@ -108,6 +108,13 @@ func (s *Service) Appearance(ctx context.Context, q Query, id string) (Appearanc
 // Artifact binds a proposed theme to the approval and verified bytes used to render it.
 func (s *Service) Artifact(ctx context.Context, q Query, id string) (string, Appearance, bool, error) {
 	if appearance, ok := Lookup(id); ok {
+		if id == Folio || id == Studio {
+			bases, err := builtinRevisions()
+			if err != nil {
+				return "", Appearance{}, false, err
+			}
+			return id + ":" + bases[id][0].digest, appearance, true, nil
+		}
 		return id, appearance, true, nil
 	}
 	if IsVariant(id) && s != nil {

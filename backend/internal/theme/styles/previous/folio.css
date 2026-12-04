@@ -1,0 +1,101 @@
+[data-public-theme='folio'] .vb-shell {
+  max-inline-size: 74rem;
+}
+[data-public-theme='folio'] .public-header {
+  border-block-end: 1px solid var(--hairline);
+  border-radius: 0;
+  margin-block-end: var(--space-6);
+}
+[data-public-theme='folio'] .public-nav {
+  background: transparent;
+  border: 0;
+}
+[data-public-theme='folio'] .public-nav a[aria-current='page'] {
+  color: var(--majorelle);
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+[data-public-theme='folio'] :is(.vb-title, .vb-pagehead h1, .vb-h2, .vb-post-main b) {
+  font-family: Georgia, var(--font-display), serif;
+  letter-spacing: normal;
+}
+[data-public-theme='folio'] :is(h1, h2, .vb-post-main b):lang(ar) {
+  font-family: var(--font-arabic);
+}
+[data-public-theme='folio'] .public-banner {
+  border-radius: var(--radius-sm);
+}
+[data-public-theme='folio'] .public-section {
+  border-block-start: 1px solid var(--hairline);
+  padding-block-start: var(--space-5);
+}
+[data-public-theme='folio'] .vb-post {
+  border-block-end: 1px solid var(--hairline);
+}
+[data-public-theme='folio'] .public-reader-article > .vb-art-head {
+  text-align: start;
+  justify-items: start;
+  margin-inline: 0;
+}
+[data-public-theme='folio'] .public-reader-article > .vb-art-head .vb-art-meta {
+  justify-content: flex-start;
+}
+[data-public-theme='folio'] .vb-footer {
+  border-block-start: 1px solid var(--hairline);
+  border-radius: 0;
+  background: transparent;
+}
+
+.public-store-grid,
+.public-store-gallery,
+.public-store-variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.public-store-grid img,
+.public-store-gallery img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+}
+
+.public-store-gallery {
+  margin-block: 1rem;
+}
+
+.public-store-variants li {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.public-store-description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+[data-public-theme='folio'] .themed-home-intro {
+  display: flex;
+  gap: var(--space-5);
+  align-items: start;
+  justify-content: space-between;
+  padding-block: var(--space-4);
+}
+
+[data-public-theme='folio'] .themed-home-intro .vb-title {
+  font-size: clamp(2.8rem, 8vi, 6rem);
+  font-weight: 400;
+  margin-block-end: 0;
+}
+
+[data-public-theme='folio'] .themed-home-portrait {
+  inline-size: min(22vi, 8rem);
+  aspect-ratio: 1;
+  object-fit: cover;
+}

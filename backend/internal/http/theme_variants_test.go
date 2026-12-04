@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -199,5 +200,98 @@ func TestThemeVariantPreviewApplyExportAndRestore(t *testing.T) {
 	get(previewArticle, 409)
 	if page := request("GET", "/en/articles/variant-article", anon, nil, 200); !strings.Contains(page.Body.String(), `data-public-theme="classic"`) {
 		t.Fatal("unavailable base did not trigger the public fallback")
+	}
+	// These digests came from the source inspector before the Folio and Studio
+	// redesign. A saved JSON definition and an exported copy share this format.
+	for baseID, pin := range map[string]string{
+		"folio":  "50a5eb19273fbd0648053b4622b3aac5cdaaf4193d04ae75875243038f66b5cc",
+		"studio": "dd3ac821542e1fa263a6edfa85af8a6582304ae55b8d2d82a80f79f47db32c0e",
+	} {
+		previous := theme.VariantDefinition{Format: 1, Name: "Saved layout", BaseID: baseID, BaseDigest: pin, ArticleWidth: "narrow", StoreCards: "list"}
+		var old theme.Variant
+		decode(request("POST", themeVariantsAPI, ownerLogin, previous, 201), &old)
+		var current, saved theme.Source
+		decode(get(themeGalleryAPI+"/"+baseID+"/source?view=home", 200), &current)
+		decode(get(themeGalleryAPI+"/"+old.ID+"/source?view=home", 200), &saved)
+		if current.BaseDigest == pin || saved.BaseDigest != pin || len(current.Files) == 0 || len(saved.Files) < 3 ||
+			saved.Files[2].Path != "styles/previous/"+baseID+".css" {
+			t.Fatal("source inspector did not distinguish the pinned base from the redesign")
+		}
+		hasStudioTemplate := func(source theme.Source) bool {
+			return slices.ContainsFunc(source.Files, func(file theme.SourceFile) bool {
+				return file.Path == "templates/studio/home-posts.tmpl"
+			})
+		}
+		if hasStudioTemplate(current) != (baseID == theme.Studio) || hasStudioTemplate(saved) {
+			t.Fatal("source inspector selected the wrong home template")
+		}
+		expectedCSS := strings.ReplaceAll(saved.Files[2].Content, "[data-public-theme='"+baseID+"']", "[data-public-theme='"+old.ID+"']")
+		if saved.Files[1].Path != "variant.css" || saved.Files[1].Content != expectedCSS {
+			t.Fatal("source inspector did not scope the retained styles to the saved variant")
+		}
+		decode(get(themeVariantsAPI+"/"+old.ID+"/export", 200), &exported)
+		if exported != previous {
+			t.Fatal("export changed the saved base or its overrides")
+		}
+		invalid := previous
+		invalid.BaseDigest = strings.Repeat("0", 64)
+		request("POST", themeVariantsAPI, ownerLogin, invalid, 409)
+
+		decode(get("/api/v1/settings", 200), &site)
+		decode(get("/api/v1/profile", 200), &profile)
+		proposal.PublicTheme = old.ID
+		nextSite, err := json.Marshal(proposal)
+		if err != nil {
+			t.Fatal(err)
+		}
+		input := sitecandidate.Input{
+			Site:          siteconfig.Input{ExpectedVersion: &site.Version, Snapshot: nextSite},
+			Profile:       siteconfig.Input{ExpectedVersion: &profile.Version, Snapshot: profile.Snapshot},
+			CompareThemes: []string{baseID, old.ID},
+		}
+		decode(request("POST", siteCandidateAPI, ownerLogin, input, 201), &preview)
+		frame := "/en/admin/site-preview/" + preview.ID + "/desktop/frame/compare/"
+		if !strings.Contains(get(frame+old.ID+"/light/en", 200).Body.String(), expectedCSS) ||
+			!strings.Contains(get(frame+baseID+"/light/en", 200).Body.String(), current.Files[0].Content) {
+			t.Fatal("comparison did not render the respective pinned and current styles")
+		}
+		// Old candidates recorded only the built-in ID as their reviewed
+		// artifact. They must be reviewed again against the new source.
+		if _, err := c.DB.Exec("UPDATE site_candidates SET proposal=json_set(proposal, ?, ?) WHERE id=?",
+			"$.comparison_artifacts."+baseID, baseID, preview.ID); err != nil {
+			t.Fatal(err)
+		}
+		get(frame+baseID+"/light/en", 409)
+		get(frame+old.ID+"/light/en", 200)
+		input.CompareThemes = nil
+		decode(request("POST", siteCandidateAPI, ownerLogin, input, 201), &preview)
+		request("POST", siteCandidateAPI+"/"+preview.ID+"/apply", ownerLogin, map[string]bool{"confirm_reviews": true}, 200)
+		live := request("GET", "/en/articles/variant-article", anon, nil, 200).Body.String()
+		if !strings.Contains(live, expectedCSS) || !strings.Contains(live, "--measure: 38rem") ||
+			!strings.Contains(live, `data-public-theme="`+old.ID+`"`) {
+			t.Fatal("public reader lost the pinned appearance or its width override")
+		}
+		store := request("GET", "/en/store", anon, nil, 200).Body.String()
+		if !strings.Contains(store, expectedCSS) || !strings.Contains(store, ".public-store-grid > .vb-card:has(> img)") {
+			t.Fatal("public storefront lost the pinned appearance or its card override")
+		}
+
+		decode(get("/api/v1/settings", 200), &site)
+		proposal.PublicTheme = baseID
+		nextSite, err = json.Marshal(proposal)
+		if err != nil {
+			t.Fatal(err)
+		}
+		input.Site = siteconfig.Input{ExpectedVersion: &site.Version, Snapshot: nextSite}
+		decode(request("POST", siteCandidateAPI, ownerLogin, input, 201), &preview)
+		if _, err := c.DB.Exec("UPDATE site_candidates SET proposal=json_set(proposal, '$.artifact', ?) WHERE id=?", baseID, preview.ID); err != nil {
+			t.Fatal(err)
+		}
+		request("POST", siteCandidateAPI+"/"+preview.ID+"/apply", ownerLogin, map[string]bool{"confirm_reviews": true}, 409)
+	}
+	var classicSource theme.Source
+	decode(get(themeGalleryAPI+"/classic/source?view=article", 200), &classicSource)
+	if classicSource.BaseDigest != "5946b1a6c154b48dbb4f0ca62895d3ac6506e522cb15b0d87455c778921c8fb1" {
+		t.Fatal("Classic's base revision changed")
 	}
 }

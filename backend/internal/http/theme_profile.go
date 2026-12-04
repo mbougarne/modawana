@@ -118,7 +118,7 @@ func (s *Server) themeHome(ctx context.Context, settings siteconfig.Public, loca
 		if !ok || p.WritingLimit < 1 {
 			return nil, "", errThemeUnavailable
 		}
-		filter := content.Filter{Locale: locale, Limit: p.WritingLimit, ExcludePages: true}
+		filter := content.Filter{Locale: locale, Limit: p.WritingLimit, ExcludePages: true, LeadCover: settings.Theme.UsesStudioHome()}
 		if !profile {
 			filter.Kind = "article"
 		}

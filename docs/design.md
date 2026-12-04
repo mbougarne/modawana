@@ -78,3 +78,12 @@ to its language editor from the preview. [Public pages](public-pages.md)
 
 Folio and Studio have their own home layouts. Each theme can enable the
 built-in Profile module independently. [Profile by theme](public-pages.md#profile-by-theme)
+
+Slate groups the default owner navigation by task. The dashboard keeps creation
+shortcuts and recent drafts together, and the setup checklist expands on demand.
+Saved navigation and widget order take precedence over these defaults.
+
+Folio uses a ruled masthead, serif story titles and a single reading column.
+Studio gives the latest entry on the homepage a larger card. A published cover
+can illustrate it, and an entry without a cover uses the same title and summary.
+Articles can display larger images while keeping paragraphs at reading width.

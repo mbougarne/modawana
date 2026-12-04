@@ -1,0 +1,10 @@
+{{define "public-posts"}}
+{{range .}}<div class="vb-year">
+<h3><bdi>{{.Number}}</bdi></h3>
+<ul class="vb-posts">{{range .Posts}}<li class="vb-post">
+{{if .URL}}<a href="{{.URL}}">
+{{if .CoverURL}}<img class="studio-feature-cover" src="{{.CoverURL}}" width="{{.CoverWidth}}" height="{{.CoverHeight}}" alt="">{{end}}
+{{template "public-post" .}}</a>{{else}}<div class="vb-post-locked">{{template "public-post" .}}</div>{{end}}
+</li>{{end}}</ul>
+</div>{{end}}
+{{end}}

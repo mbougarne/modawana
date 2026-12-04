@@ -2,14 +2,11 @@ package theme
 
 import (
 	"context"
-	"crypto/sha256"
 	"database/sql"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"regexp"
 	"strings"
-	"sync"
 	"unicode"
 
 	"github.com/mbougarne/modawana/backend/internal/db"
@@ -45,39 +42,36 @@ func (v VariantDefinition) valid() bool {
 		(v.StoreCards == "" || v.StoreCards == "list") && (v.ArticleWidth != "" || v.StoreCards != "")
 }
 
-var builtinBaseDigests = sync.OnceValues(func() (map[string]string, error) {
-	entries, err := files.ReadDir("templates")
-	if err != nil {
-		return nil, err
-	}
-	var templates strings.Builder
-	for _, entry := range entries {
-		content, err := files.ReadFile("templates/" + entry.Name())
-		if err != nil {
-			return nil, err
-		}
-		templates.WriteString("\x00" + entry.Name() + "\x00")
-		templates.Write(content)
-	}
-	result := map[string]string{}
-	for _, id := range []string{Classic, Folio, Studio} {
-		appearance, _ := Lookup(id)
-		hash := sha256.Sum256([]byte(appearance.ForView("article").CSS + templates.String()))
-		result[id] = hex.EncodeToString(hash[:])
-	}
-	return result, nil
-})
-
-func (s *Service) variantBase(ctx context.Context, q Query, id string) (Appearance, string, error) {
-	if appearance, ok := Lookup(id); ok {
-		digests, err := builtinBaseDigests()
-		return appearance, digests[id], err
+func (s *Service) variantBases(ctx context.Context, q Query, id string) ([]baseRevision, error) {
+	if _, ok := Lookup(id); ok {
+		bases, err := builtinRevisions()
+		return bases[id], err
 	}
 	pack, err := s.ApprovedPack(ctx, q, id)
 	if errors.Is(err, sql.ErrNoRows) || errors.Is(err, ErrPack) || errors.Is(err, ErrPackFiles) || errors.Is(err, ErrPackChanged) {
-		return Appearance{}, "", ErrVariantBase
+		return nil, ErrVariantBase
 	}
-	return pack.Appearance, pack.Checksum, err
+	if err != nil {
+		return nil, err
+	}
+	return []baseRevision{{appearance: pack.Appearance, digest: pack.Checksum}}, nil
+}
+
+func pinnedRevision(bases []baseRevision, digest string) (baseRevision, error) {
+	for _, base := range bases {
+		if base.digest == digest {
+			return base, nil
+		}
+	}
+	return baseRevision{}, ErrVariantBase
+}
+
+func (s *Service) pinnedBase(ctx context.Context, q Query, definition VariantDefinition) (baseRevision, error) {
+	bases, err := s.variantBases(ctx, q, definition.BaseID)
+	if err != nil {
+		return baseRevision{}, err
+	}
+	return pinnedRevision(bases, definition.BaseDigest)
 }
 
 func decodeVariant(id, raw string) (Variant, error) {
@@ -120,17 +114,18 @@ func (s *Service) Variants(ctx context.Context, q Query) ([]Variant, error) {
 	}
 	// Release the rows before verifying bases through the same SQLite handle.
 	rows.Close()
-	digests := map[string]string{}
+	bases := map[string][]baseRevision{}
 	for i, variant := range result {
-		digest, read := digests[variant.BaseID]
+		revisions, read := bases[variant.BaseID]
 		if !read {
-			_, digest, err = s.variantBase(ctx, q, variant.BaseID)
+			revisions, err = s.variantBases(ctx, q, variant.BaseID)
 			if err != nil && !errors.Is(err, ErrVariantBase) {
 				return nil, err
 			}
-			digests[variant.BaseID] = digest
+			bases[variant.BaseID] = revisions
 		}
-		result[i].Available = digest == variant.BaseDigest && variant.VariantDefinition.valid()
+		_, err := pinnedRevision(revisions, variant.BaseDigest)
+		result[i].Available = err == nil && variant.VariantDefinition.valid()
 	}
 	return result, nil
 }
@@ -144,12 +139,8 @@ func (s *Service) CreateVariant(ctx context.Context, definition VariantDefinitio
 		return Variant{}, err
 	}
 	defer tx.Rollback()
-	_, digest, err := s.variantBase(ctx, tx, definition.BaseID)
-	if err != nil {
+	if _, err := s.pinnedBase(ctx, tx, definition); err != nil {
 		return Variant{}, err
-	}
-	if digest != definition.BaseDigest {
-		return Variant{}, ErrVariantBase
 	}
 	id, err := db.NewID()
 	if err != nil {
@@ -183,13 +174,14 @@ func (s *Service) variantArtifact(ctx context.Context, q Query, id string) (stri
 	if err != nil {
 		return "", Appearance{}, false, err
 	}
-	base, digest, err := s.variantBase(ctx, q, variant.BaseID)
-	if errors.Is(err, ErrVariantBase) || (err == nil && (digest != variant.BaseDigest || !variant.VariantDefinition.valid())) {
+	base, err := s.pinnedBase(ctx, q, variant.VariantDefinition)
+	if errors.Is(err, ErrVariantBase) || (err == nil && !variant.VariantDefinition.valid()) {
 		return "", fallback, false, nil
 	}
 	if err != nil {
 		return "", Appearance{}, false, err
 	}
-	base.ID, base.variant = id, variant.VariantDefinition
-	return id + ":" + variant.BaseDigest, base, true, nil
+	appearance := base.appearance
+	appearance.ID, appearance.variant = id, variant.VariantDefinition
+	return id + ":" + variant.BaseDigest, appearance, true, nil
 }

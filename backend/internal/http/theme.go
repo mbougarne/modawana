@@ -173,7 +173,7 @@ func (s *Server) renderThemed(ctx context.Context, r *http.Request, page content
 		return nil, false
 	}
 	view.Head = template.HTML(headHTML.String())
-	if err := theme.Render(&out, view); err != nil {
+	if err := appearance.Render(&out, view); err != nil {
 		s.options.Logger.Error("theme render fallback", "reason", "template", "kind", page.Kind)
 		return nil, false
 	}

@@ -147,6 +147,7 @@ func (s *Service) Taxonomy(ctx context.Context, locale string, private bool) ([]
 }
 
 type Filter struct {
+	LeadCover    bool   `json:"-"`
 	Locale       string `json:"locale"`
 	Kind         string `json:"kind"`
 	Category     string `json:"category"`
@@ -157,18 +158,19 @@ type Filter struct {
 	ExcludePages bool   `json:"exclude_pages,omitempty"`
 }
 type ListEntry struct {
-	URL            string   `json:"url"`
-	CategoryKey    string   `json:"category_key,omitempty"`
-	Tags           []string `json:"tag_keys"`
-	ReadingMinutes int      `json:"reading_minutes,omitempty"`
-	Key            string   `json:"key"`
-	Kind           string   `json:"kind"`
-	Locale         string   `json:"locale"`
-	Slug           string   `json:"slug"`
-	Title          string   `json:"title"`
-	Summary        string   `json:"summary"`
-	Published      string   `json:"published_at"`
-	Locked         bool     `json:"locked"`
+	Cover          *PublicMedia `json:"-"`
+	URL            string       `json:"url"`
+	CategoryKey    string       `json:"category_key,omitempty"`
+	Tags           []string     `json:"tag_keys"`
+	ReadingMinutes int          `json:"reading_minutes,omitempty"`
+	Key            string       `json:"key"`
+	Kind           string       `json:"kind"`
+	Locale         string       `json:"locale"`
+	Slug           string       `json:"slug"`
+	Title          string       `json:"title"`
+	Summary        string       `json:"summary"`
+	Published      string       `json:"published_at"`
+	Locked         bool         `json:"locked"`
 }
 type Page struct {
 	Products []ListEntry `json:"products,omitempty"`
@@ -241,19 +243,20 @@ func (s *Service) Discover(ctx context.Context, f Filter, p access.Principal) (P
 		args = append(args, c.Date, c.Date, c.ID)
 	}
 	args = append(args, f.Limit+1)
-	rows, e := tx.QueryContext(ctx, "SELECT v.id,i.key,i.kind,v.locale,v.slug,r.title,r.summary,v.last_published_at,r.reading_minutes,coalesce((SELECT key FROM categories WHERE id=r.category_id),''),r.id"+from+" ORDER BY v.last_published_at DESC,v.id LIMIT ?", args...)
+	rows, e := tx.QueryContext(ctx, "SELECT v.id,i.key,i.kind,v.locale,v.slug,r.title,r.summary,v.last_published_at,r.reading_minutes,coalesce((SELECT key FROM categories WHERE id=r.category_id),''),r.id,coalesce(r.cover_media_id,'')"+from+" ORDER BY v.last_published_at DESC,v.id LIMIT ?", args...)
 	if e != nil {
 		return out, e
 	}
 	type row struct {
 		id       string
 		revision string
+		coverID  string
 		entry    ListEntry
 	}
 	items := []row{}
 	for rows.Next() {
 		var a row
-		if e = rows.Scan(&a.id, &a.entry.Key, &a.entry.Kind, &a.entry.Locale, &a.entry.Slug, &a.entry.Title, &a.entry.Summary, &a.entry.Published, &a.entry.ReadingMinutes, &a.entry.CategoryKey, &a.revision); e != nil {
+		if e = rows.Scan(&a.id, &a.entry.Key, &a.entry.Kind, &a.entry.Locale, &a.entry.Slug, &a.entry.Title, &a.entry.Summary, &a.entry.Published, &a.entry.ReadingMinutes, &a.entry.CategoryKey, &a.revision, &a.coverID); e != nil {
 			rows.Close()
 			return out, e
 		}
@@ -286,6 +289,11 @@ func (s *Service) Discover(ctx context.Context, f Filter, p access.Principal) (P
 		}
 		if a.entry.Locked {
 			a.entry.ReadingMinutes = 0
+		} else if f.LeadCover && len(out.Items) == 0 && a.coverID != "" {
+			a.entry.Cover, e = s.discoveryCover(ctx, tx, p, a.coverID)
+			if e != nil {
+				return out, e
+			}
 		}
 		a.entry.Tags = []string{}
 		tags, e := tx.QueryContext(ctx, "SELECT t.key FROM revision_tags rt JOIN tags t ON t.id=rt.tag_id WHERE rt.revision_id=? ORDER BY t.key", a.revision)
@@ -313,4 +321,24 @@ func (s *Service) Discover(ctx context.Context, f Filter, p access.Principal) (P
 		out.Next = base64.RawURLEncoding.EncodeToString(b)
 	}
 	return out, nil
+}
+
+// Only the lead story uses a cover. Check the media grant in the same
+// transaction as the published revision and omit a missing upload.
+func (s *Service) discoveryCover(ctx context.Context, tx *sql.Tx, principal access.Principal, id string) (*PublicMedia, error) {
+	decision, err := s.Access.ResolveIn(ctx, tx, access.Request{Principal: principal, Surface: access.Media, ResourceID: id, Method: "GET"})
+	if err != nil || !decision.AllowsBody() {
+		return nil, err
+	}
+	cover, err := media.Get(ctx, tx, id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	if cover.Kind != "image" || !s.Files.UploadPresent(cover.File) {
+		return nil, nil
+	}
+	return &PublicMedia{ID: cover.ID, Kind: cover.Kind, MIME: cover.MIME, URL: cover.URL, Width: cover.Width, Height: cover.Height}, nil
 }

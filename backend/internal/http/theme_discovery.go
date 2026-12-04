@@ -43,6 +43,9 @@ func themePosts(entries []content.ListEntry, terms []content.Term, locale string
 			DateISO: entry.Published, DateText: formatPublicDate(entry.Published, locale),
 			Badge: categories[entry.CategoryKey],
 		}
+		if cover := entry.Cover; cover != nil {
+			post.CoverURL, post.CoverWidth, post.CoverHeight = cover.URL, cover.Width, cover.Height
+		}
 		if entry.Kind != "article" {
 			post.Badge = label("kind." + entry.Kind)
 		}

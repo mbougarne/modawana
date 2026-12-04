@@ -28,9 +28,15 @@ Choose Classic or Slate in **Dashboard layout → Admin appearance**. This brows
 choice applies immediately. Use the **Site default** and **My layout** selectors
 to save a shared default and a personal preference. Both admin themes expose
 **Themes** for public site appearance and **Menus** for public navigation.
-Slate uses a sidebar at desktop widths. On phones both themes use a **Menu**
+Slate groups its default desktop sidebar into Content, Site, and Operations. On phones both themes use a **Menu**
 button, and Escape closes the menu and returns focus to its button. Both
 admin themes follow the light or dark appearance preference.
+
+In Slate, **New content** is in the header on desktop and mobile. Expand **Set up
+your site** on the dashboard to continue an unfinished setup, or use **Recently
+saved** in the content widget to reopen a draft. When changing publication status
+for a selection, inspect the titles in the review dialog. Escape returns focus
+to the action that opened it.
 
 Admin navigation switches screens without a document reload. The editor and configuration pages confirm before leaving when they contain unsaved changes.
 

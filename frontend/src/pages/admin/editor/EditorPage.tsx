@@ -711,6 +711,7 @@ export function EditorPage({ csrf }: { csrf: string }) {
           <fieldset
             disabled={busy}
             className="owner-fields content-editor"
+            data-dirty={dirty}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               const file = e.dataTransfer.files[0];

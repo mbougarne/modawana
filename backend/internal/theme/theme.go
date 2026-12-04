@@ -13,10 +13,13 @@ import (
 	"io"
 )
 
-//go:embed templates/*.tmpl
+const studioHomeTemplate = "templates/studio/home-posts.tmpl"
+
+//go:embed templates/*.tmpl templates/studio/*.tmpl
 var files embed.FS
 
 var templates = template.Must(template.ParseFS(files, "templates/*.tmpl"))
+var studioHomeTemplates = template.Must(template.Must(templates.Clone()).ParseFS(files, studioHomeTemplate))
 
 // Link is one resolved navigation or tag destination.
 type Link struct {
@@ -154,8 +157,11 @@ type Page struct {
 }
 
 // Render writes the complete public document.
-func Render(w io.Writer, page Page) error {
+func (a Appearance) Render(w io.Writer, page Page) error {
 	page.Layout = layoutSlots(page.Layout)
+	if a.studioHome && page.Home != nil {
+		return studioHomeTemplates.ExecuteTemplate(w, "page.tmpl", page)
+	}
 	return templates.ExecuteTemplate(w, "page.tmpl", page)
 }
 

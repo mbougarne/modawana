@@ -132,6 +132,7 @@ export const size = {
 } as const;
 
 export const fontFamilies = {
+  "editorial": "Georgia, \"Times New Roman\", serif",
   "display": "\"Bricolage Grotesque\", \"IBM Plex Sans\", system-ui, sans-serif",
   "sans": "\"IBM Plex Sans\", system-ui, -apple-system, \"Segoe UI\", sans-serif",
   "mono": "\"IBM Plex Mono\", ui-monospace, SFMono-Regular, Menlo, monospace",

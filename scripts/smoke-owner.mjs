@@ -789,7 +789,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       assert.ok(settings.save.left >= 0 && settings.save.right <= settings.viewportWidth + 1);
       if (width === 1280) {
         assert.equal(settings.rail.top, 0);
-        assert.equal(settings.rail.width, 320);
+        assert.equal(settings.rail.width, 248);
         assert.equal(settings.rail.bottom, settings.viewportHeight);
         assert.ok(Math.abs(settings.railStartOffset) <= 1, 'Slate rail follows inline start');
         assert.ok(
@@ -809,6 +809,18 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       assert.deepEqual(posts.content, settings.content, 'admin navigation shifted the workspace');
       assert.equal(posts.headerWidth, settings.headerWidth);
       assert.ok(posts.overflow <= 1, `Slate posts overflow at ${width}`);
+      const item = page.locator('.owner-post-list input[type="checkbox"]').first();
+      await item.check();
+      const review = button('bulk.apply');
+      await review.focus();
+      await page.keyboard.press('Enter');
+      const dialog = page.getByRole('dialog', { name: t('bulk.confirm'), exact: true });
+      await dialog.waitFor();
+      assert.ok(await dialog.evaluate((node) => node.contains(document.activeElement)));
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'hidden' });
+      assert.ok(await review.evaluate((node) => node === document.activeElement));
+      await item.uncheck();
       await section('settings');
       await page.locator('.config-media .vb-file-drop button').first().waitFor();
     }
