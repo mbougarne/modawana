@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useOwnerAppearanceContext } from './OwnerAppearance';
 import { Link } from 'react-router-dom';
 import { Button, useI18n } from '@ui';
 import { AuthError, call, requestErrorKey } from '../auth/api';
@@ -24,6 +25,7 @@ const steps = [
 
 export function FirstSiteSetup({ csrf }: { csrf: string }) {
   const { locale, t } = useI18n();
+  const slate = useOwnerAppearanceContext().theme === 'slate';
   const status = useResource<SiteSetup>('/api/v1' + setupPath);
   const setup = status.data;
   const [busy, setBusy] = useState(false);
@@ -51,9 +53,8 @@ export function FirstSiteSetup({ csrf }: { csrf: string }) {
     return null;
   }
   const next = steps.find(([step]) => !setup?.[step]);
-  return (
-    <section className="owner-panel first-site-setup" aria-labelledby="first-site-heading">
-      <h2 id="first-site-heading">{t('siteSetup.title')}</h2>
+  const content = (
+    <>
       <ResourceState resource={status} />
       {setup && (
         <>
@@ -86,6 +87,18 @@ export function FirstSiteSetup({ csrf }: { csrf: string }) {
         </>
       )}
       {notice && <p role="alert">{t(notice)}</p>}
+    </>
+  );
+  const heading = <h2 id="first-site-heading">{t('siteSetup.title')}</h2>;
+  return slate ? (
+    <details className="slate-site-setup" open={notice || status.error ? true : undefined}>
+      <summary>{heading}</summary>
+      {content}
+    </details>
+  ) : (
+    <section className="owner-panel first-site-setup" aria-labelledby="first-site-heading">
+      {heading}
+      {content}
     </section>
   );
 }

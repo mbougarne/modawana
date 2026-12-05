@@ -68,11 +68,31 @@ Markdown بصيغة الطلب الحالية. أرسل `body_format: "markdown"
 | `core.call_to_action` | عنوان `heading` حتى 200 محرف ونص اختياري `text` حتى 1000 وحقول الربط نفسها في `core.button` |
 | `core.content_list` | قسم `section` بقيمة `writing` أو `pages` أو `learning` أو `docs` وحد `limit` من 1 إلى 12 |
 
+تقبل كل كتلة أساسية، بما فيها `core.form`، خاصيتين اختياريتين للعرض.
+تختار الخاصية `variant` أحد تخطيطات المضيف لنوع الكتلة، وتختار الخاصية
+`surface` خلفية من القيم `tinted` أو `outlined` أو `accent` أو `inverted`.
+احذف الخاصية لاستخدام الإعداد الافتراضي للقالب. تُرفض أي قيمة أخرى. يكتب
+المحرك القيم المخزنة في السمتين `data-variant` و`data-surface` على غلاف
+الكتلة، وتنسّق ورقة أنماط المضيف كل قيمة في جميع القوالب.
+
+| النوع | قيم `variant` |
+| --- | --- |
+| `core.hero` | `cover`، `centered`، `text`، `band`، `poster`، `editorial` |
+| `core.markdown` | `centered`، `lede`، `columns`، `dropcap`، `narrow` |
+| `core.heading` | `ruled`، `centered`، `display`، `accent` |
+| `core.image` | `wide`، `portrait`، `framed`، `bleed`، `caption-side`، `arch` |
+| `core.button` | `centered`، `band`، `card` |
+| `core.call_to_action` | `centered`، `band`، `card`، `ticket`، `split` |
+| `core.content_list` | `numbered`، `cards`، `two-column`، `headlines` |
+| `core.columns` | `framed`، `tinted`، `ruled`، `wide-start`، `wide-end` |
+| `core.form` | `centered`، `band`، `card`، `ticket` |
+
 تُرجع استجابات مسودات المالك والسجل الوثيقة المخزنة في `page_blocks`.
 تستخدم مراجعات الكتل مسارات الإصدارات والمراجعة والنشر نفسها. يعرض المسار
 `/{adminLocale}/admin/page-preview/{key}/{contentLocale}/{revisionID}`
 مراجعة محفوظة بعينها بصيغة HTML للمالك. الاستجابة خاصة وتحمل توجيه
-`noindex`. تستخدم الصفحات العامة المحرك نفسه للمراجعة المنشورة الحالية،
+`noindex`. يستخدم المحرّر `?embedded=1` لعرض معاينة للقراءة فقط في إطار من
+الأصل نفسه. تستخدم الصفحات العامة المحرك نفسه للمراجعة المنشورة الحالية،
 وتعرض رسالة بلغة الصفحة عند غياب إحدى تبعيات الكتل. تعرض قوائم المحتوى
 النتائج المنشورة حالياً بلغة الصفحة.
 

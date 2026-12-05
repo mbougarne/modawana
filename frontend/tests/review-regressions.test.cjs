@@ -353,6 +353,20 @@ test('standalone page builder converts Markdown, reorders with the keyboard and 
     });
     assert.equal(editor.querySelector('.block-editor-card').id, added.id);
     assert.equal(document.activeElement.id, added.id);
+    const addedID = added.id.replace('page-block-', '');
+    const choose = (group, value) =>
+      act(async () =>
+        editor.querySelector(`input[name="${group}-${addedID}"][value="${value}"]`).click(),
+      );
+    await choose('variant', 'ruled');
+    await choose('variant', 'display');
+    await choose('surface', 'inverted');
+    await choose('surface', '');
+    assert.equal(editor.querySelector(`input[name="variant-${addedID}"]:checked`).value, 'display');
+
+    await act(async () => button('Writing and learning', editor).click());
+    const columns = editor.querySelectorAll('.block-editor-items > li > .block-editor-card')[2];
+    assert.equal(document.activeElement, columns);
 
     await act(async () => button(DEFAULT_LABELS['owner.save'].en).click());
     assert.equal(saved.expected_version, 2);
@@ -360,9 +374,21 @@ test('standalone page builder converts Markdown, reorders with the keyboard and 
     assert.equal(saved.markdown, '');
     assert.equal(saved.page_template, 'landing');
     assert.equal(saved.page_blocks.blocks[0].id, added.id.replace('page-block-', ''));
+    assert.equal(saved.page_blocks.blocks[0].properties.variant, 'display');
+    assert.equal('surface' in saved.page_blocks.blocks[0].properties, false);
     assert.equal(saved.page_blocks.blocks[1].properties.markdown, '# مرحباً');
+    const sections = saved.page_blocks.blocks[2].properties.columns;
+    assert.equal(sections[0][0].properties.text, DEFAULT_LABELS['page.writing'].ar);
+    assert.equal(sections[1][1].properties.section, 'learning');
     const preview = m.el.querySelector('#panel-preview a');
     assert.equal(preview.getAttribute('href'), '/en/admin/page-preview/contact/ar/saved-blocks');
+    await act(async () => button(DEFAULT_LABELS['owner.preview'].en).click());
+    assert.equal(
+      m.el.querySelector('iframe').getAttribute('src'),
+      `${preview.getAttribute('href')}?embedded=1`,
+    );
+    await act(async () => button(DEFAULT_LABELS['sitePreview.phone'].en).click());
+    assert.equal(m.el.querySelector('.page-revision-canvas').dataset.width, 'phone');
     assert.ok(m.el.querySelector('a[href="/ar/pages/contact"]'));
   } finally {
     await m.cleanup();

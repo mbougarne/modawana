@@ -1,4 +1,5 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { OwnerAppearanceContext } from './OwnerAppearance';
 import { useI18n } from '../../../../ui/src/i18n/I18nProvider';
 import { call, AuthError } from '../auth/api';
 
@@ -35,6 +36,10 @@ export function BulkPublication({
 }) {
   const { t } = useI18n();
   const statusLabel = useId();
+  const reviewHeading = useId();
+  const modal = useRef<HTMLDialogElement>(null);
+  const resultNotice = useRef<HTMLParagraphElement>(null);
+  const slate = useContext(OwnerAppearanceContext)?.theme === 'slate';
   const [selected, setSelected] = useState<Selection>({});
   const [operation, setOperation] = useState('publish');
   const [confirm, setConfirm] = useState(false);
@@ -42,6 +47,15 @@ export function BulkPublication({
   const [notice, setNotice] = useState('');
   const [result, setResult] = useState<{ changed: number; unchanged: number }>();
   const count = Object.keys(selected).length;
+  useEffect(() => {
+    const dialog = modal.current;
+    if (confirm && dialog && !dialog.open) {
+      dialog.showModal();
+    } else if (!confirm && dialog?.open) {
+      dialog.close();
+      resultNotice.current?.focus();
+    }
+  }, [confirm, slate]);
   function change(next: Selection) {
     if (Object.keys(next).length > limit) {
       setNotice('bulk.limit');
@@ -134,6 +148,34 @@ export function BulkPublication({
       setConfirm(false);
     }
   }
+  const review = confirm && (
+    <>
+      <h2 id={reviewHeading}>{t('bulk.confirm')}</h2>
+      <p>
+        {t(operation === 'publish' ? 'bulk.confirmPublish' : 'bulk.confirmUnpublish', {
+          n: count,
+        })}
+      </p>
+      <details>
+        <summary>{t('bulk.selection')}</summary>
+        <ul className="bulk-selection">
+          {Object.values(selected).map((item) => (
+            <li key={id(item)}>
+              {item.title} · <bdi>{item.locale}</bdi>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <div className="owner-row">
+        <button type="button" className="vb-btn vb-btn-primary" onClick={() => void apply()}>
+          {t('bulk.confirmApply')}
+        </button>
+        <button type="button" className="vb-btn vb-btn-secondary" onClick={() => setConfirm(false)}>
+          {t('config.cancel')}
+        </button>
+      </div>
+    </>
+  );
   const pageSelected = items.length > 0 && items.every((item) => !!selected[id(item)]);
   return (
     <fieldset className="owner-fields posts-content" disabled={busy} aria-busy={busy}>
@@ -206,37 +248,26 @@ export function BulkPublication({
           <summary>{t('workspace.bulkHelp')}</summary>
           <p className="vb-help">{t('bulk.help')}</p>
         </details>
-        {confirm && (
-          <section className="owner-panel" aria-label={t('bulk.confirm')}>
-            <h2>{t('bulk.confirm')}</h2>
-            <p>
-              {t(operation === 'publish' ? 'bulk.confirmPublish' : 'bulk.confirmUnpublish', {
-                n: count,
-              })}
-            </p>
-            <details>
-              <summary>{t('bulk.selection')}</summary>
-              <ul className="bulk-selection">
-                {Object.values(selected).map((item) => (
-                  <li key={id(item)}>
-                    {item.title} · <bdi>{item.locale}</bdi>
-                  </li>
-                ))}
-              </ul>
-            </details>
-            <div className="owner-row">
-              <button type="button" className="vb-btn vb-btn-primary" onClick={() => void apply()}>
-                {t('bulk.confirmApply')}
-              </button>
-              <button
-                type="button"
-                className="vb-btn vb-btn-secondary"
-                onClick={() => setConfirm(false)}
-              >
-                {t('config.cancel')}
-              </button>
-            </div>
-          </section>
+        {slate ? (
+          <dialog
+            ref={modal}
+            className="slate-review"
+            aria-labelledby={reviewHeading}
+            onCancel={(event) => {
+              event.preventDefault();
+              if (!busy) {
+                setConfirm(false);
+              }
+            }}
+          >
+            {review}
+          </dialog>
+        ) : (
+          confirm && (
+            <section className="owner-panel" aria-label={t('bulk.confirm')}>
+              {review}
+            </section>
+          )
         )}
         {notice && (
           <p role="alert" className="workspace-alert" data-tone="error">
@@ -244,7 +275,13 @@ export function BulkPublication({
           </p>
         )}
         {result && (
-          <p role="status" className="workspace-alert" data-tone="success">
+          <p
+            ref={resultNotice}
+            tabIndex={-1}
+            role="status"
+            className="workspace-alert"
+            data-tone="success"
+          >
             {t('bulk.result', { changed: result.changed, unchanged: result.unchanged })}
           </p>
         )}

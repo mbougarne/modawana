@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { Button, Tag, useI18n } from '@ui';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { Button, Field, Tag, useI18n } from '@ui';
 import { useResource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
 import { call } from '../auth/api';
@@ -16,14 +17,77 @@ type Delivery = {
   can_retry: boolean;
 };
 
-export function PluginDeliveries({ csrf }: { csrf: string }) {
+export function PluginDeliveries({
+  csrf,
+  plugins,
+}: {
+  csrf: string;
+  plugins: { slug: string; name?: string }[];
+}) {
+  const { t } = useI18n();
+  const { hash } = useLocation();
+  const [params, setParams] = useSearchParams();
+  const plugin = params.get('plugin') ?? '';
+  const heading = useRef<HTMLHeadingElement>(null);
+  const options = new Map([
+    ['forms', t('owner.forms')],
+    ['social', t('owner.social')],
+    ['store', t('owner.store')],
+    ...plugins.map(({ slug, name }) => [slug, name || slug] as const),
+  ]);
+  if (plugin && !options.has(plugin)) {
+    options.set(plugin, plugin);
+  }
+  useEffect(() => {
+    if (hash === '#plugin-deliveries') {
+      heading.current?.focus();
+    }
+  }, [hash]);
+  return (
+    <section
+      id="plugin-deliveries"
+      className="owner-panel owner-form"
+      aria-labelledby="plugin-delivery-heading"
+    >
+      <h2 id="plugin-delivery-heading" tabIndex={-1} ref={heading}>
+        {t('plugins.deliveries')}
+      </h2>
+      <div className="plugin-delivery-filter">
+        <Field label={t('plugins.deliveries.subscriber')}>
+          <select
+            value={plugin}
+            onChange={(event) => {
+              const next = new URLSearchParams(params);
+              if (event.target.value) {
+                next.set('plugin', event.target.value);
+              } else {
+                next.delete('plugin');
+              }
+              setParams(next);
+            }}
+          >
+            <option value="">{t('owner.all')}</option>
+            {[...options].map(([slug, name]) => (
+              <option key={slug} value={slug} dir="auto">
+                {name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+      <PluginDeliveryHistory key={plugin} csrf={csrf} plugin={plugin} />
+    </section>
+  );
+}
+
+function PluginDeliveryHistory({ csrf, plugin }: { csrf: string; plugin: string }) {
   const { locale, t } = useI18n();
   const [cursors, setCursors] = useState(['']);
   const [retrying, setRetrying] = useState('');
   const [notice, setNotice] = useState('');
   const cursor = cursors[cursors.length - 1];
   const resource = useResource<{ items: Delivery[]; next?: string }>(
-    '/api/v1/plugin-deliveries?cursor=' + encodeURIComponent(cursor),
+    '/api/v1/plugin-deliveries?' + new URLSearchParams({ cursor, ...(plugin && { plugin }) }),
   );
   const next = resource.data?.next;
 
@@ -44,8 +108,7 @@ export function PluginDeliveries({ csrf }: { csrf: string }) {
 
   const date = (value: string) => new Date(value).toLocaleString(locale);
   return (
-    <section className="owner-panel owner-form" aria-labelledby="plugin-delivery-heading">
-      <h2 id="plugin-delivery-heading">{t('plugins.deliveries')}</h2>
+    <>
       <div className="owner-fields">
         <Button variant="quiet" onClick={resource.retry} disabled={resource.loading}>
           {t('plugins.deliveries.refresh')}
@@ -93,6 +156,6 @@ export function PluginDeliveries({ csrf }: { csrf: string }) {
           </Button>
         )}
       </div>
-    </section>
+    </>
   );
 }

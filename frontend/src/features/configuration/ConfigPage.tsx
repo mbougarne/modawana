@@ -395,7 +395,7 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
               )}
             </section>
           )}
-          <footer className="config-save">
+          <footer className="config-save" data-dirty={dirty}>
             <span>
               <Label name={dirty ? 'config.unsaved' : 'config.current'} />
             </span>

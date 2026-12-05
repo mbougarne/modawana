@@ -10,6 +10,7 @@ import { localizedContribution, useExtensionCatalog } from './ExtensionCatalog';
 import { PluginDeliveries } from './PluginDeliveries';
 import { PluginDirectory, type PluginCatalog } from './PluginDirectory';
 import { PluginInstallRequests, type InstallRequest } from './PluginInstallRequests';
+import { PluginWorkflows, pluginDeliveryLink } from './PluginWorkflows';
 import {
   PluginChangeReview,
   PluginPageImpact,
@@ -121,23 +122,12 @@ export function Plugins({ csrf }: { csrf: string }) {
   }
 
   const items = resource.data?.items || [];
-  const nativeModules = [
-    { slug: 'social-publishing', page: 'social' },
-    { slug: 'analytics', page: 'analytics' },
-    { slug: 'editorial-ai', page: 'editorial' },
-  ].flatMap((module) => {
-    const adapters = catalog.filter(
-      (entry) => entry.extension === module.slug && entry.kind === 'provider_adapter',
-    );
-    return adapters.length > 0 ? [{ ...module, adapters }] : [];
-  });
+  const deliveryPlugins = items.filter((item) => item.manifest?.events?.length);
+  const root = `/${locale}/admin/plugins`;
   return (
     <>
-      <OwnerPageHeading title={t('owner.plugins')} description={t('workspace.pluginsHelp')}>
-        <Link className="vb-btn vb-btn-secondary" to={`/${locale}/admin/plugins/lesson-deliveries`}>
-          {t('lessonDelivery.title')}
-        </Link>
-      </OwnerPageHeading>
+      <OwnerPageHeading title={t('owner.plugins')} description={t('workspace.pluginsHelp')} />
+      <PluginWorkflows />
       <ResourceState resource={resource} />
       {resource.data && (
         <PluginDirectory
@@ -147,28 +137,7 @@ export function Plugins({ csrf }: { csrf: string }) {
         />
       )}
       <PluginInstallRequests resource={requests} />
-      {nativeModules.map(({ slug, page, adapters }) => (
-        <section
-          key={slug}
-          id={'extension-' + slug}
-          tabIndex={-1}
-          className="owner-panel owner-form"
-        >
-          <h2>
-            <Link to={`/${locale}/admin/${page}`}>{t('owner.' + page)}</Link>
-          </h2>
-          <ul>
-            {adapters.map((adapter) => (
-              <li key={adapter.key}>
-                <bdi>{localizedContribution(adapter.label, locale)}</bdi>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      {resource.data && items.length === 0 && nativeModules.length === 0 && (
-        <p>{t('plugins.empty')}</p>
-      )}
+      {resource.data && items.length === 0 && <p>{t('plugins.empty')}</p>}
       {items.map((item) => {
         const activeReview = review?.slug === item.slug ? review : undefined;
         const message = feedback?.slug === item.slug ? feedback.label : undefined;
@@ -176,14 +145,14 @@ export function Plugins({ csrf }: { csrf: string }) {
         const contributions = catalog.filter((entry) => entry.extension === item.slug);
         const settings = contributions.find((entry) => entry.kind === 'settings');
         const approved = item.manifest;
+        const sectionID = 'extension-' + item.slug;
+        const configuration = approved && !!(approved.settings?.length || approved.secrets?.length);
+        const pages = approved?.contributions?.some((c) => c.kind === 'builder_block');
+        const workspace = item.running && approved?.workspace;
+        const events = !!approved?.events?.length;
         const jobs = (item.manifest || item.next_manifest)?.jobs;
         return (
-          <section
-            key={item.slug}
-            id={'extension-' + item.slug}
-            tabIndex={-1}
-            className="owner-panel owner-form"
-          >
+          <section key={item.slug} id={sectionID} tabIndex={-1} className="owner-panel owner-form">
             <h2>
               {item.name || item.slug}{' '}
               {item.version && <span className="vb-meta">{item.version}</span>}
@@ -201,6 +170,36 @@ export function Plugins({ csrf }: { csrf: string }) {
               ) : null}
               {item.enabled && <Tag>{t(item.running ? 'plugins.running' : 'plugins.stopped')}</Tag>}
             </p>
+            {(workspace || configuration || events || pages) && (
+              <div className="owner-fields">
+                {workspace && (
+                  <Link
+                    className="vb-btn vb-btn-primary"
+                    to={`${root}/local/${encodeURIComponent(item.slug)}/workspace`}
+                  >
+                    {t('pluginWorkspace.open')}
+                  </Link>
+                )}
+                {configuration && (
+                  <Link className="vb-btn vb-btn-secondary" to={`${root}#${sectionID}:settings`}>
+                    {t('plugins.settings')}
+                  </Link>
+                )}
+                {events && (
+                  <Link
+                    className="vb-btn vb-btn-secondary"
+                    to={pluginDeliveryLink(locale, item.slug)}
+                  >
+                    {t('plugins.deliveries')}
+                  </Link>
+                )}
+                {pages && impact !== item.slug && (
+                  <Button variant="quiet" onClick={() => setImpact(item.slug)}>
+                    {t('plugins.affectedPages')}
+                  </Button>
+                )}
+              </div>
+            )}
             {item.candidate_checksum && (
               <p className="vb-meta plugin-candidate-checksum">
                 {t('pluginRequests.candidate')} <bdi>{item.candidate_checksum}</bdi>
@@ -276,6 +275,39 @@ export function Plugins({ csrf }: { csrf: string }) {
                 ))}
               </p>
             ) : null}
+            {approved?.routes?.length || approved?.hooks?.length ? (
+              <details className="owner-form plugin-integration-details">
+                <summary>{t('plugins.integrationDetails')}</summary>
+                {!!approved.routes?.length && (
+                  <ul>
+                    {approved.routes.map((route) => (
+                      <li key={route.method + ':' + route.path + ':' + !!route.public}>
+                        <code dir="ltr">
+                          {route.method} {route.public ? '/plugins/' : '/api/v1/plugins/'}
+                          {item.slug}
+                          {route.path}
+                        </code>{' '}
+                        <Tag>
+                          {t(route.public ? 'plugins.routePublic' : 'plugins.routePrivate')}
+                        </Tag>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {!!approved.hooks?.length && (
+                  <ul>
+                    {approved.hooks.map((hook) => (
+                      <li key={hook.name + ':' + hook.version}>
+                        <code dir="ltr">
+                          {hook.name} v{hook.version}
+                        </code>{' '}
+                        <Tag>{t('plugins.hook')}</Tag>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </details>
+            ) : null}
             {jobs?.length ? (
               <div>
                 <h3>{t('plugins.jobs')}</h3>
@@ -303,8 +335,8 @@ export function Plugins({ csrf }: { csrf: string }) {
                 </ul>
               </div>
             ) : null}
-            {approved && (approved.settings?.length || approved.secrets?.length) ? (
-              <div id={'extension-' + item.slug + ':settings'} tabIndex={-1}>
+            {configuration && (
+              <div id={sectionID + ':settings'} tabIndex={-1}>
                 {settings && <h3 dir="auto">{localizedContribution(settings.label, locale)}</h3>}
                 <PluginConfiguration
                   slug={item.slug}
@@ -312,7 +344,7 @@ export function Plugins({ csrf }: { csrf: string }) {
                   onUpdate={resource.retry}
                 />
               </div>
-            ) : null}
+            )}
             {impact === item.slug && <PluginPageImpact slug={item.slug} />}
             {item.reason && <p className="vb-meta">{item.reason}</p>}
             {activeReview ? (
@@ -332,14 +364,6 @@ export function Plugins({ csrf }: { csrf: string }) {
               />
             ) : (
               <div className="owner-fields">
-                {item.running && approved?.workspace && (
-                  <Link
-                    className="vb-btn vb-btn-primary"
-                    to={`/${locale}/admin/plugins/local/${encodeURIComponent(item.slug)}/workspace`}
-                  >
-                    {t('pluginWorkspace.open')}
-                  </Link>
-                )}
                 {(item.state === 'available' || item.state === 'changed') && (
                   <Button
                     disabled={!!busy}
@@ -362,7 +386,7 @@ export function Plugins({ csrf }: { csrf: string }) {
                     >
                       {t(item.enabled ? 'plugins.reviewDisable' : 'plugins.enable')}
                     </Button>
-                    {!item.enabled && impact !== item.slug && (
+                    {!item.enabled && !pages && impact !== item.slug && (
                       <Button variant="quiet" onClick={() => setImpact(item.slug)}>
                         {t('plugins.affectedPages')}
                       </Button>
@@ -390,7 +414,7 @@ export function Plugins({ csrf }: { csrf: string }) {
           </section>
         );
       })}
-      <PluginDeliveries csrf={csrf} />
+      <PluginDeliveries csrf={csrf} plugins={deliveryPlugins} />
       {resource.data &&
         feedback?.label === 'plugins.saved' &&
         !items.some((item) => item.slug === feedback.slug) && (

@@ -518,7 +518,7 @@ func TestPublicThemeSelection(t *testing.T) {
 		snapshot["public_theme"] = choice
 		apply()
 		home := request("/fr", choice, false).Body.String()
-		if !strings.Contains(home, `data-home-layout="`+choice+`"`) ||
+		if !strings.Contains(home, `data-home-layout="`+choice+`-index"`) ||
 			strings.Contains(home, "Classic profile introduction") || strings.Contains(home, `class="vb-hero public-hero"`) {
 			t.Fatal("theme rendered Classic's profile layout", choice)
 		}

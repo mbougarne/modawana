@@ -47,6 +47,13 @@ type Source struct {
 // InspectSource reads the template sources embedded in this binary and the
 // exact approved pack bytes. The route kind selects only public templates.
 func (s *Service) InspectSource(ctx context.Context, q Query, id, view string) (Source, error) {
+	if IsVariant(id) && s != nil {
+		return s.inspectVariant(ctx, q, id, view)
+	}
+	return s.inspectBase(ctx, q, id, view, "")
+}
+
+func (s *Service) inspectBase(ctx context.Context, q Query, id, view, pin string) (Source, error) {
 	paths := []string{"templates/page.tmpl"}
 	switch view {
 	case "home":
@@ -59,12 +66,23 @@ func (s *Service) InspectSource(ctx context.Context, q Query, id, view string) (
 	default:
 		return Source{}, ErrSourceNotFound
 	}
-	if IsVariant(id) && s != nil {
-		return s.inspectVariant(ctx, q, id, view)
-	}
 	var out Source
+	var builtinStyles []SourceFile
 	appearance, builtin := Lookup(id)
-	if !builtin {
+	if builtin {
+		bases, err := builtinRevisions()
+		if err != nil {
+			return Source{}, err
+		}
+		base := bases[id][0]
+		if pin != "" {
+			base, err = pinnedRevision(bases[id], pin)
+			if err != nil {
+				return Source{}, ErrSourceNotFound
+			}
+		}
+		appearance, out.BaseDigest, builtinStyles = base.appearance, base.digest, base.styles
+	} else {
 		pack, err := s.ApprovedPack(ctx, q, id)
 		if errors.Is(err, sql.ErrNoRows) || errors.Is(err, ErrPack) || errors.Is(err, ErrPackFiles) || errors.Is(err, ErrPackChanged) {
 			return Source{}, ErrSourceNotFound
@@ -93,15 +111,18 @@ func (s *Service) InspectSource(ctx context.Context, q Query, id, view string) (
 			out.Assets = append(out.Assets, SourceAsset{Name: name, URL: packAssetURL(id, pack.Checksum, name)})
 		}
 	}
+	if view == "home" && appearance.featuredHome {
+		paths = append(paths, "templates/discovery.tmpl", studioHomeTemplate)
+	}
 	out.LayoutOrigin = appearance.layoutOrigin(view)
 	appearance = appearance.ForView(view)
 	out.Slots, out.BannerURL = layoutSlots(appearance.Layout), appearance.BannerURL
 	if appearance.CSS != "" {
-		path := "scoped.css"
 		if builtin {
-			path = "styles/" + id + ".css"
+			out.Files = append(out.Files, builtinStyles...)
+		} else {
+			out.Files = append(out.Files, SourceFile{Path: "scoped.css", Content: appearance.CSS})
 		}
-		out.Files = append(out.Files, SourceFile{Path: path, Content: appearance.CSS})
 	}
 	for _, path := range paths {
 		content, err := files.ReadFile(path)
@@ -111,11 +132,6 @@ func (s *Service) InspectSource(ctx context.Context, q Query, id, view string) (
 		out.Files = append(out.Files, SourceFile{Path: path, Content: string(content)})
 	}
 	if builtin {
-		_, baseDigest, err := s.variantBase(ctx, q, id)
-		if err != nil {
-			return Source{}, err
-		}
-		out.BaseDigest = baseDigest
 		digest := sha256.New()
 		for _, source := range out.Files {
 			_, _ = digest.Write([]byte(source.Path + "\x00" + source.Content + "\x00"))
@@ -134,7 +150,7 @@ func (s *Service) inspectVariant(ctx context.Context, q Query, id, view string) 
 		return Source{}, ErrSourceNotFound
 	}
 	base := appearance.variant
-	source, err := s.InspectSource(ctx, q, base.BaseID, view)
+	source, err := s.inspectBase(ctx, q, base.BaseID, view, base.BaseDigest)
 	if err != nil {
 		return Source{}, err
 	}

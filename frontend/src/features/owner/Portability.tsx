@@ -1,5 +1,6 @@
 import { authenticatedTransfer } from '../auth/reauthenticate';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Button, useI18n } from '@ui';
 import { OwnerPageHeading } from './OwnerWorkspace';
 import { FileDropInput } from '../../../../ui/src/components/FileDropInput';
@@ -8,6 +9,12 @@ import { BackupReceipt } from './BackupReceipt';
 
 export function Portability({ csrf }: { csrf: string }) {
   const { t, locale } = useI18n();
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#notion-import') {
+      document.getElementById('notion-import-title')?.focus();
+    }
+  }, [hash]);
   const [file, setFile] = useState<File>();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');

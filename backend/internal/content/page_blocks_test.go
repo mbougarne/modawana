@@ -190,3 +190,35 @@ func TestUnknownBlockIsPreservedButRequiresSupportToPublish(t *testing.T) {
 		t.Fatal("unavailable block dependency did not block publication", err)
 	}
 }
+
+func TestPageBlockStylesAreLimitedToHostPresentations(t *testing.T) {
+	wrap := func(blocks string) []byte { return []byte(`{"version":1,"blocks":[` + blocks + `]}`) }
+	accepted := wrap(`{"id":"intro","type":"core.hero","version":1,"properties":{"heading":"Welcome","variant":"editorial","surface":"inverted"}},` +
+		`{"id":"note","type":"core.call_to_action","version":1,"properties":{"heading":"Visit","label":"Open","href":"/en","variant":"ticket"}},` +
+		`{"id":"join","type":"core.form","version":1,"properties":{"form_key":"contact","form_version":1,"variant":"card","surface":"tinted"}},` +
+		`{"id":"grid","type":"core.columns","version":1,"properties":{"columns":[[],[]],"variant":"wide-start"}}`)
+	if err := ValidatePageBlocks(accepted); err != nil {
+		t.Fatal(err)
+	}
+	for name, payload := range map[string][]byte{
+		"variant from another block": wrap(`{"id":"intro","type":"core.heading","version":1,"properties":{"level":2,"text":"Hi","variant":"ticket"}}`),
+		"unknown surface":            wrap(`{"id":"intro","type":"core.heading","version":1,"properties":{"level":2,"text":"Hi","surface":"neon"}}`),
+		"markup in variant":          wrap(`{"id":"intro","type":"core.heading","version":1,"properties":{"level":2,"text":"Hi","variant":"\" onclick=\""}}`),
+		"non-string variant":         wrap(`{"id":"intro","type":"core.heading","version":1,"properties":{"level":2,"text":"Hi","variant":1}}`),
+	} {
+		t.Run(name, func(t *testing.T) {
+			if err := ValidatePageBlocks(payload); !errors.Is(err, ErrInvalid) {
+				t.Fatal("unsupported style accepted", err)
+			}
+		})
+	}
+	html, err := RenderPageBlocks(wrap(`{"id":"intro","type":"core.heading","version":1,"properties":{"level":2,"text":"Hi","variant":"ruled","surface":"accent"}},`+
+		`{"id":"plain","type":"core.heading","version":1,"properties":{"level":2,"text":"Plain"}}`), PageBlockRenderOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(html), `data-block-id="intro" data-variant="ruled" data-surface="accent"`) ||
+		strings.Contains(string(html), `data-block-id="plain" data-variant`) {
+		t.Fatalf("styles were not rendered as host attributes:\n%s", html)
+	}
+}

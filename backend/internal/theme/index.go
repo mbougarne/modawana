@@ -69,6 +69,8 @@ type About struct {
 }
 
 type Post struct {
+	CoverURL                               string
+	CoverWidth, CoverHeight                int
 	Title, Summary, URL, DateISO, DateText string
 	Badge, Kind, LockLabel                 string
 	Tags                                   []string

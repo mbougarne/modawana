@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button, Field, useI18n, type Locale } from '@ui';
 import { isLocale, localeCodes } from '../../../../ui/src/i18n/locales';
 import type {
@@ -74,7 +75,9 @@ function SubmissionForm({ submit, title, children }: SaveForm) {
 export function StoreWorkspace({ csrf, staff = false }: { csrf: string; staff?: boolean }) {
   const { locale, t } = useI18n();
   const access = { csrf, root: staff ? '/staff/store' : '/owner/store' };
-  const [section, setSection] = useState<'catalog' | 'checkout' | 'orders'>('catalog');
+  const [params, setParams] = useSearchParams();
+  const view = params.get('view');
+  const section = view === 'orders' || (view === 'checkout' && !staff) ? view : 'catalog';
   const [language, setLanguage] = useState(locale);
   const [cursor, setCursor] = useState('');
   const [key, setKey] = useState('');
@@ -93,6 +96,19 @@ export function StoreWorkspace({ csrf, staff = false }: { csrf: string; staff?: 
     true,
   );
   const [draft, setDraft] = useState<StoreDraft>();
+
+  function setSection(nextView: 'catalog' | 'checkout' | 'orders') {
+    if (nextView === section) {
+      return;
+    }
+    const next = new URLSearchParams(params);
+    if (nextView === 'catalog') {
+      next.delete('view');
+    } else {
+      next.set('view', nextView);
+    }
+    setParams(next);
+  }
 
   function select(next: string) {
     setDraft(undefined);

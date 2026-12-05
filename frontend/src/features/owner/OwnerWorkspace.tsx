@@ -26,27 +26,27 @@ import {
 } from './DashboardLayout';
 
 const pages = [
-  ['dashboard', 'page'],
-  ['posts', 'ul'],
-  ['pages', 'page'],
-  ['collections', 'folder'],
-  ['taxonomy', 'tag'],
-  ['media', 'image'],
-  ['themes', 'split'],
-  ['menus', 'menu'],
-  ['settings', 'settings'],
-  ['profile', 'user'],
-  ['labels', 'quote'],
-  ['security', 'lock'],
-  ['transfer', 'upload'],
-  ['plugins', 'plug'],
-  ['forms', 'page'],
-  ['social', 'link'],
-  ['analytics', 'ul'],
-  ['editorial', 'quote'],
-  ['store', 'folder'],
-  ['layout', 'settings'],
-] as const satisfies readonly (readonly [string, IconName])[];
+  ['dashboard', 'page', ''],
+  ['posts', 'ul', 'content'],
+  ['pages', 'page', 'content'],
+  ['collections', 'folder', 'content'],
+  ['taxonomy', 'tag', 'content'],
+  ['media', 'image', 'content'],
+  ['themes', 'split', 'site'],
+  ['menus', 'menu', 'site'],
+  ['settings', 'settings', 'site'],
+  ['profile', 'user', 'site'],
+  ['labels', 'quote', 'site'],
+  ['security', 'lock', 'operations'],
+  ['transfer', 'upload', 'operations'],
+  ['plugins', 'plug', 'operations'],
+  ['forms', 'page', 'operations'],
+  ['social', 'link', 'operations'],
+  ['analytics', 'ul', 'operations'],
+  ['editorial', 'quote', 'operations'],
+  ['store', 'folder', 'operations'],
+  ['layout', 'settings', 'operations'],
+] as const satisfies readonly (readonly [string, IconName, string])[];
 
 export function OwnerNavigation({
   current,
@@ -64,7 +64,8 @@ export function OwnerNavigation({
   const { locale, t } = useI18n();
   const entries = pages
     .filter(([id]) => id !== 'profile' || profileEnabled || current === id)
-    .map(([id, icon]) => ({
+    .map(([id, icon, group]) => ({
+      group,
       id: id as string,
       icon: icon as IconName,
       label: t('owner.' + id),
@@ -75,6 +76,7 @@ export function OwnerNavigation({
       entries.push({
         id: 'extension:' + contributionKey(item),
         icon: 'plug',
+        group: 'operations',
         label: localizedContribution(item.label, locale),
         path: `/${locale}/admin/plugins#extension-${item.extension}${item.target === 'settings' ? ':settings' : ''}`,
       });
@@ -87,11 +89,11 @@ export function OwnerNavigation({
       to={target.path}
       aria-current={target.id === current ? 'page' : undefined}
     >
-      {showIcons && <Icon name={target.icon} size={16} />}
+      {showIcons && <Icon name={target.icon} size={18} />}
       <span dir="auto">{label}</span>
     </Link>
   );
-  if (!layout?.navigation) {
+  if (!showIcons && !layout?.navigation) {
     return (
       <nav className="owner-navigation vb-nav" aria-label={t('config.owner')}>
         {entries.map((row) => renderEntry(row))}
@@ -99,12 +101,12 @@ export function OwnerNavigation({
     );
   }
   const order = orderedItems(
-    entries.filter((row) => !pinned.includes(row.id)),
-    layout.navigation,
+    layout?.navigation ? entries.filter((row) => !pinned.includes(row.id)) : entries,
+    layout?.navigation,
   ).filter(({ item }) => !item.hidden);
   const groups = new Map<string, typeof order>();
   for (const row of order) {
-    const group = row.item.group ?? '';
+    const group = layout?.navigation ? (row.item.group ?? '') : row.target.group;
     const entries = groups.get(group);
     if (entries) {
       entries.push(row);
@@ -132,7 +134,8 @@ export function OwnerNavigation({
           links
         );
       })}
-      {entries.filter((row) => pinned.includes(row.id)).map((row) => renderEntry(row))}
+      {layout?.navigation &&
+        entries.filter((row) => pinned.includes(row.id)).map((row) => renderEntry(row))}
     </nav>
   );
 }
@@ -186,11 +189,20 @@ export function OwnerWorkspace({
   const dashboard = useResource<DashboardState>(csrf ? dashboardURL : undefined);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuID = useId();
+  const menu = useRef<HTMLDivElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => setMenuOpen(false), [location.key]);
   const layout = appliedLayout(dashboard.data);
   const appearance = useOwnerAppearance(layout?.appearance.theme);
   const slate = appearance.theme === 'slate';
+  useEffect(() => {
+    if (slate && menuOpen) {
+      const nav = menu.current?.querySelector('nav');
+      const link =
+        nav?.querySelector<HTMLAnchorElement>('[aria-current="page"]') ?? nav?.querySelector('a');
+      link?.focus();
+    }
+  }, [menuOpen, slate]);
   const postsHref = `/${locale}/admin/posts`;
   const [signingOut, setSigningOut] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -251,9 +263,12 @@ export function OwnerWorkspace({
               <nav className="workspace-quick-links" aria-label={t('ownerAppearance.quickActions')}>
                 <Link to={`/${locale}/admin/new`}>
                   <Icon name="plus" size={16} />
-                  {t('owner.new')}
+                  <span>{t('owner.new')}</span>
                 </Link>
-                <a href={siteHref}>{t('auth.viewSite')}</a>
+                <a href={siteHref}>
+                  <Icon name="eye" size={18} />
+                  {t('auth.viewSite')}
+                </a>
               </nav>
             )}
             <button
@@ -294,9 +309,10 @@ export function OwnerWorkspace({
               </Button>
             </div>
           </header>
-          <div className="workspace-navigation" id={menuID} data-menu-open={menuOpen}>
+          <div className="workspace-navigation" ref={menu} id={menuID} data-menu-open={menuOpen}>
             {slate && (
               <Link className="vb-brand workspace-rail-brand" to={postsHref}>
+                <Icon name="split" size={22} />
                 {t('config.owner')}
               </Link>
             )}

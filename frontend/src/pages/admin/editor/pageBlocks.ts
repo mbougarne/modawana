@@ -68,3 +68,32 @@ export function moveBlock(blocks: PageBlock[], from: number, offset: number) {
   [next[from], next[to]] = [next[to], next[from]];
   return next;
 }
+
+// Keep in step with blockVariants and blockSurfaces in backend/internal/content/page_blocks.go.
+export const blockVariants: Record<BlockKind, readonly string[]> = {
+  hero: ['cover', 'centered', 'text', 'band', 'poster', 'editorial'],
+  markdown: ['centered', 'lede', 'columns', 'dropcap', 'narrow'],
+  heading: ['ruled', 'centered', 'display', 'accent'],
+  image: ['wide', 'portrait', 'framed', 'bleed', 'caption-side', 'arch'],
+  button: ['centered', 'band', 'card'],
+  call_to_action: ['centered', 'band', 'card', 'ticket', 'split'],
+  content_list: ['numbered', 'cards', 'two-column', 'headlines'],
+  columns: ['framed', 'tinted', 'ruled', 'wide-start', 'wide-end'],
+  form: ['centered', 'band', 'card', 'ticket'],
+};
+
+export const blockSurfaces = ['tinted', 'outlined', 'accent', 'inverted'] as const;
+
+export function withBlockStyle(
+  block: PageBlock,
+  field: 'variant' | 'surface',
+  value: string,
+): PageBlock {
+  const properties = { ...block.properties };
+  if (value) {
+    properties[field] = value;
+  } else {
+    delete properties[field];
+  }
+  return { ...block, properties };
+}

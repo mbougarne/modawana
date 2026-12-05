@@ -13,6 +13,8 @@ export type PluginManifest = {
   version: string;
   description?: string;
   capabilities?: string[];
+  hooks?: { name: string; version: number }[];
+  routes?: { method: string; path: string; public?: boolean }[];
   settings?: { name: string; label: Labels; type: 'string' | 'integer' | 'boolean' }[];
   secrets?: { name: string; label: Labels }[];
   events?: { name: string; version: number }[];

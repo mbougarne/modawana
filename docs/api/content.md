@@ -106,11 +106,32 @@ and null values are rejected.
 | `core.call_to_action` | `heading` up to 200 characters, optional `text` up to 1000 and the same link fields as `core.button` |
 | `core.content_list` | `section` of `writing`, `pages`, `learning` or `docs`, and `limit` from 1 to 12 |
 
+Every core block, including `core.form`, also accepts two optional
+presentation properties. `variant` selects one of the host layouts for that
+block type, and `surface` selects a background: `tinted`, `outlined`, `accent`
+or `inverted`. Omit a property to use the theme default. Any other value is
+rejected. The renderer writes the stored values to `data-variant` and
+`data-surface` on the block wrapper, and the host stylesheet styles each one in
+every theme.
+
+| Type | `variant` values |
+| --- | --- |
+| `core.hero` | `cover`, `centered`, `text`, `band`, `poster`, `editorial` |
+| `core.markdown` | `centered`, `lede`, `columns`, `dropcap`, `narrow` |
+| `core.heading` | `ruled`, `centered`, `display`, `accent` |
+| `core.image` | `wide`, `portrait`, `framed`, `bleed`, `caption-side`, `arch` |
+| `core.button` | `centered`, `band`, `card` |
+| `core.call_to_action` | `centered`, `band`, `card`, `ticket`, `split` |
+| `core.content_list` | `numbered`, `cards`, `two-column`, `headlines` |
+| `core.columns` | `framed`, `tinted`, `ruled`, `wide-start`, `wide-end` |
+| `core.form` | `centered`, `band`, `card`, `ticket` |
+
 Owner draft and history responses return the stored document in `page_blocks`.
 Block revisions use the same version, review and publication endpoints.
 The owner-only HTML route
 `/{adminLocale}/admin/page-preview/{key}/{contentLocale}/{revisionID}`
 renders an exact saved standalone revision. The response is private and noindex.
+The editor uses `?embedded=1` to display a read-only preview in a same-origin frame.
 Public pages use the same renderer for the current published revision. A missing
 block dependency displays a localized fallback. Content lists use current
 published discovery results in the page language.

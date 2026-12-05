@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button, useI18n } from '@ui';
+import { Button, Icon, useI18n } from '@ui';
 import { call } from '../auth/api';
 import { localizedContribution, contributionKey, useExtensionCatalog } from './ExtensionCatalog';
 import { OwnerPageHeading } from './OwnerWorkspace';
@@ -9,6 +9,7 @@ import { FirstSiteSetup } from './FirstSiteSetup';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
 import { useResource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
+import { PluginDashboardLinks } from './PluginWorkflows';
 import {
   appliedLayout,
   dashboardGroups,
@@ -20,7 +21,7 @@ import {
   type DashboardLayout,
 } from './DashboardLayout';
 
-const builtinWidgets = ['content', 'site'];
+const builtinWidgets = ['content', 'site', 'plugins'];
 
 type RecentDraft = {
   key: string;
@@ -62,6 +63,7 @@ function RecentDrafts({ locale }: { locale: string }) {
 export function OwnerDashboard({ csrf }: { csrf: string }) {
   const { t, locale } = useI18n();
   const { state } = useDashboardLayout();
+  const slate = useOwnerAppearanceContext().theme === 'slate';
   const { items } = useExtensionCatalog();
   const { data: configuration } = usePublicConfiguration();
   const site = configuration?.site;
@@ -84,30 +86,54 @@ export function OwnerDashboard({ csrf }: { csrf: string }) {
         <Link to={`/${locale}/admin/layout`}>{t('owner.layout')}</Link>
       </OwnerPageHeading>
       <FirstSiteSetup csrf={csrf} />
-      {display.map(({ target, item }) => (
-        <section className="owner-panel" key={target.id}>
-          <h2 dir="auto">{item.rename?.[locale] || item.rename?.en || target.label}</h2>
-          {target.id === 'content' && (
-            <>
-              <div className="owner-fields">
-                <Link to={`/${locale}/admin/new`}>{t('owner.new')}</Link>
-                <Link to={`/${locale}/admin/new?kind=page`}>{t('owner.newPage')}</Link>
-                <Link to={`/${locale}/admin/posts`}>{t('owner.posts')}</Link>
+      <div className="dashboard-widgets">
+        {display.map(({ target, item }) => (
+          <section className="owner-panel dashboard-widget" data-widget={target.id} key={target.id}>
+            <h2 dir="auto">{item.rename?.[locale] || item.rename?.en || target.label}</h2>
+            {target.id === 'content' && (
+              <>
+                <div className="owner-fields dashboard-shortcuts">
+                  <Link to={`/${locale}/admin/new`}>
+                    {slate && <Icon name="plus" size={18} />}
+                    {t('owner.new')}
+                  </Link>
+                  <Link to={`/${locale}/admin/new?kind=page`}>
+                    {slate && <Icon name="page" size={18} />}
+                    {t('owner.newPage')}
+                  </Link>
+                  <Link to={`/${locale}/admin/posts`}>
+                    {slate && <Icon name="ul" size={18} />}
+                    {t('owner.posts')}
+                  </Link>
+                </div>
+                <RecentDrafts locale={locale} />
+              </>
+            )}
+            {target.id === 'site' && (
+              <div className="owner-fields dashboard-shortcuts">
+                <a href={siteHref}>
+                  {slate && <Icon name="eye" size={18} />}
+                  {t('auth.viewSite')}
+                </a>
+                <Link to={`/${locale}/admin/settings`}>
+                  {slate && <Icon name="settings" size={18} />}
+                  {t('owner.settings')}
+                </Link>
+                <Link to={`/${locale}/admin/themes`}>
+                  {slate && <Icon name="split" size={18} />}
+                  {t('owner.themes')}
+                </Link>
+                <Link to={`/${locale}/admin/menus`}>
+                  {slate && <Icon name="menu" size={18} />}
+                  {t('owner.menus')}
+                </Link>
               </div>
-              <RecentDrafts locale={locale} />
-            </>
-          )}
-          {target.id === 'site' && (
-            <div className="owner-fields">
-              <a href={siteHref}>{t('auth.viewSite')}</a>
-              <Link to={`/${locale}/admin/settings`}>{t('owner.settings')}</Link>
-              <Link to={`/${locale}/admin/themes`}>{t('owner.themes')}</Link>
-              <Link to={`/${locale}/admin/menus`}>{t('owner.menus')}</Link>
-            </div>
-          )}
-          {target.text && <p dir="auto">{target.text}</p>}
-        </section>
-      ))}
+            )}
+            {target.id === 'plugins' && <PluginDashboardLinks showIcons={slate} />}
+            {target.text && <p dir="auto">{target.text}</p>}
+          </section>
+        ))}
+      </div>
     </>
   );
 }

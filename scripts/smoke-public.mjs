@@ -93,7 +93,7 @@ export async function smokePublic({ context, origin, root, locale, t }) {
         ')',
     });
     await publish('public-article', article);
-    const other = await save('public-other');
+    const other = await save('public-other', 'article', { cover_media_id: photo.id });
     await publish('public-other', other);
     await save('private-article');
     // A draft edit must not alter the published page.
@@ -170,15 +170,47 @@ export async function smokePublic({ context, origin, root, locale, t }) {
     try {
       for (const theme of ['folio', 'studio']) {
         await preview.goto(origin + `/${locale}/admin/settings/theme-preview?theme=${theme}`);
-        await preview.locator(`[data-home-layout="${theme}"]`).waitFor();
+        await preview.locator(`[data-home-layout="${theme}-index"]`).waitFor({ state: 'attached' });
         assert.equal(await preview.locator('.public-hero').count(), 0);
         assert.ok(!(await preview.locator('main').textContent()).includes('second owner'));
-        await preview.setViewportSize({ width: 390, height: 844 });
-        assert.ok(await preview.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await preview.screenshot({
-          path: resolve(root, `frontend/test-results/theme-${theme}-${locale}.png`),
-          fullPage: true,
-        });
+        const posts = preview.locator('[data-home-posts] .vb-posts').first();
+        const lead = posts.locator('li').first();
+        const cover = lead.locator('img');
+        assert.equal(await cover.getAttribute('src'), photo.url);
+        for (const width of [1280, 320]) {
+          await preview.setViewportSize({ width, height: 844 });
+          await preview.evaluate(() => document.fonts.ready);
+          assert.ok(
+            await preview.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          );
+          const first = await lead.boundingBox();
+          const second = await posts.locator('li').nth(1).boundingBox();
+          const imageBox = await cover.boundingBox();
+          const headline = await lead.locator('.vb-post-main').boundingBox();
+          assert.ok(first && second && imageBox && headline);
+          assert.ok(second.y >= first.y + first.height, 'The lead has its own row');
+          if (theme === 'studio' && width === 1280) {
+            const header = await preview.locator('.public-header').boundingBox();
+            const main = await preview.locator('.public-main').boundingBox();
+            assert.ok(header && main);
+            assert.ok(
+              locale === 'ar' ? header.x >= main.x + main.width : header.x + header.width <= main.x,
+            );
+          }
+          if (theme === 'folio' && width === 1280) {
+            assert.ok(
+              locale === 'ar'
+                ? imageBox.x >= headline.x + headline.width
+                : imageBox.x + imageBox.width <= headline.x,
+            );
+          } else {
+            assert.ok(imageBox.y + imageBox.height <= headline.y);
+          }
+          await preview.screenshot({
+            path: resolve(root, `frontend/test-results/theme-${theme}-${locale}-${width}.png`),
+            fullPage: true,
+          });
+        }
       }
     } finally {
       await preview.close();

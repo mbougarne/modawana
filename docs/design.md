@@ -78,3 +78,19 @@ to its language editor from the preview. [Public pages](public-pages.md)
 
 Folio and Studio have their own home layouts. Each theme can enable the
 built-in Profile module independently. [Profile by theme](public-pages.md#profile-by-theme)
+
+Slate groups the default owner navigation by task on a dark rail. The dashboard
+places recent drafts alongside site and plugin shortcuts. The setup checklist
+expands on demand. Saved navigation and widget order take precedence over these defaults.
+
+Folio uses a ruled masthead, serif story titles and a single reading column.
+Its lead story pairs a published cover with the headline and summary. Studio
+uses a navigation rail on wide screens and gives the lead image a gallery-style
+display above the headline. Both show the headline and summary when the lead
+story has no cover. Landing page blocks take on the active theme’s styling.
+Folio sets dates, tags and section labels in small mono capitals, gives
+summaries an italic serif and opens Latin-script articles with a drop cap and
+centered pull quotes. Studio places covers and store images on a warm wall tone
+with a soft shadow, uses the mono face for dates and prices, and rounds actions.
+Block layouts and backgrounds come from the host stylesheet, so they behave the
+same in every theme and in right-to-left pages.

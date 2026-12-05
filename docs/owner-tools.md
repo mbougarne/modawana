@@ -65,11 +65,16 @@ revision is published. Pages support media, translations and revision history.
 Choose **Use page builder** to add blocks or **Start with Landing preset**
 to copy a hero and content list into a new page. **Convert Markdown to blocks**
 places existing Markdown in a new draft. The published revision stays live
-until you publish the new draft. Use the **Move block up** and **Move block down**
+until you publish the new draft. Open **Section library** to append an introduction,
+side-by-side writing and learning lists, or an enabled lead form. You can edit
+each inserted block independently. Use the **Move block up** and **Move block down**
 buttons to reorder with the keyboard. A focused block also accepts
-**Alt+Up** and **Alt+Down**. Save the draft, then open **Preview → Open saved
-page preview** to see the exact revision on the server. Translations still
-need review against their published source revision.
+**Alt+Up** and **Alt+Down**. Open **Presentation** on a block to pick a
+**Layout** from the sketches and a **Background**. Arrow keys move between the
+choices, and **Theme default** or **None** removes the choice. Save the draft, then open **Preview**. Switch between
+**Full width** and **Phone preview** to see the saved revision in the active public
+theme. **Open saved page preview** opens that revision in its own tab.
+Translations still need review against their published source revision.
 
 **View published page** opens the localized URL. In **Menus**, choose **Add
 link** in the header or footer, set the destination to **Page**, and search by

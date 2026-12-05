@@ -68,12 +68,8 @@ func themeActions(p siteconfig.Profile, locale string) []theme.Action {
 func (s *Server) themeHome(ctx context.Context, settings siteconfig.Public, locale string, label func(string) string) (*theme.Home, template.CSS, error) {
 	p := settings.Profile
 	profile := settings.Site.ProfileEnabled(settings.Theme)
-	style := settings.Theme.BaseID()
-	if profile && style == theme.Classic {
-		style = "classic-profile"
-	}
 	view := &theme.Home{
-		Style:   style,
+		Style:   settings.Theme.HomeLayout(profile),
 		Heading: profileText(p.Headline, locale), Bio: profileText(p.Bio, locale),
 		Actions: themeActions(p, locale), NowTitle: label("home.now"),
 		MoreLabel: label("home.everything"), Arrow: themeArrow(locale), Empty: label("public.empty"),
@@ -118,7 +114,7 @@ func (s *Server) themeHome(ctx context.Context, settings siteconfig.Public, loca
 		if !ok || p.WritingLimit < 1 {
 			return nil, "", errThemeUnavailable
 		}
-		filter := content.Filter{Locale: locale, Limit: p.WritingLimit, ExcludePages: true}
+		filter := content.Filter{Locale: locale, Limit: p.WritingLimit, ExcludePages: true, LeadCover: settings.Theme.UsesFeaturedHome()}
 		if !profile {
 			filter.Kind = "article"
 		}

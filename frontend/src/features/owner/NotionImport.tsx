@@ -72,8 +72,10 @@ export function NotionImport({ csrf }: { csrf: string }) {
     setNotice('');
   }
   return (
-    <section className="owner-form owner-panel" aria-busy={busy}>
-      <h2>{t('notion.title')}</h2>
+    <section className="owner-form owner-panel" id="notion-import" aria-busy={busy}>
+      <h2 tabIndex={-1} id="notion-import-title">
+        {t('notion.title')}
+      </h2>
       <p>{t('notion.help')}</p>
       <FileDropInput
         label={t('notion.file')}
