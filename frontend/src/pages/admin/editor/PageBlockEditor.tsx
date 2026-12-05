@@ -19,8 +19,11 @@ import {
   countBlocks,
   createBlock,
   moveBlock,
+  withBlockStyle,
   type BlockKind,
 } from './pageBlocks';
+import { PageBlockStyle } from './PageBlockStyle';
+import { PageSectionLibrary } from './PageSectionLibrary';
 
 type ListProps = {
   blocks: PageBlock[];
@@ -35,11 +38,15 @@ type ListProps = {
 
 export function PageBlockEditor({
   value,
+  title,
+  summary,
   locale,
   csrf,
   onChange,
 }: {
   value: PageBlockDocument;
+  title: string;
+  summary: string;
   locale: Locale;
   csrf: string;
   onChange: (value: PageBlockDocument) => void;
@@ -51,6 +58,7 @@ export function PageBlockEditor({
     ? formCatalog.data.filter((form) => form.enabled && !form.withdrawn)
     : [];
   const nextFocus = useRef('');
+  const remaining = 100 - countBlocks(value.blocks);
   useLayoutEffect(() => {
     if (nextFocus.current) {
       document.getElementById('page-block-' + nextFocus.current)?.focus();
@@ -92,18 +100,31 @@ export function PageBlockEditor({
           <MediaLibrary csrf={csrf} imageOnly onSelect={choose} />
         </section>
       ) : (
-        <BlockList
-          blocks={value.blocks}
-          forms={forms}
-          onChange={(blocks) => onChange({ ...value, blocks })}
-          level={1}
-          locale={locale}
-          full={countBlocks(value.blocks) >= 100}
-          focus={(id) => {
-            nextFocus.current = id;
-          }}
-          pickImage={setPicker}
-        />
+        <>
+          <PageSectionLibrary
+            title={title}
+            summary={summary}
+            locale={locale}
+            form={forms[0]}
+            remaining={remaining}
+            insert={(blocks) => {
+              nextFocus.current = blocks[0].id;
+              onChange({ ...value, blocks: [...value.blocks, ...blocks] });
+            }}
+          />
+          <BlockList
+            blocks={value.blocks}
+            forms={forms}
+            onChange={(blocks) => onChange({ ...value, blocks })}
+            level={1}
+            locale={locale}
+            full={remaining <= 0}
+            focus={(id) => {
+              nextFocus.current = id;
+            }}
+            pickImage={setPicker}
+          />
+        </>
       )}
     </div>
   );
@@ -237,7 +258,11 @@ function BlockList({ blocks, forms, onChange, level, full, locale, focus, pickIm
                         if (form) {
                           update(index, {
                             ...block,
-                            properties: { form_key: form.key, form_version: form.version },
+                            properties: {
+                              ...block.properties,
+                              form_key: form.key,
+                              form_version: form.version,
+                            },
                           });
                         }
                       }}
@@ -284,6 +309,13 @@ function BlockList({ blocks, forms, onChange, level, full, locale, focus, pickIm
                   <TextPanelFields block={block} locale={locale} change={change} />
                 ) : (
                   <p className="vb-help">{t('pageBlocks.unknownHelp')}</p>
+                )}
+                {currentKind && (
+                  <PageBlockStyle
+                    block={block}
+                    kind={currentKind}
+                    change={(field, style) => update(index, withBlockStyle(block, field, style))}
+                  />
                 )}
               </fieldset>
             </li>

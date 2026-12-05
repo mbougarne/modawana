@@ -234,6 +234,7 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, nonce string) {
 	private := len(parts) >= 2 && parts[1] == "admin"
 	staffUI := len(parts) == 2 && pageLocale(parts[0]) && parts[1] == "staff"
 	pagePreview := private && len(parts) == 6 && (parts[2] == "page-preview" || parts[2] == "article-preview") && pageLocale(parts[0]) && pageLocale(parts[4])
+	embeddedPage := pagePreview && parts[2] == "page-preview" && r.URL.Query().Get("embedded") == "1"
 	if pagePreview {
 		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 		w.Header().Set("Referrer-Policy", "no-referrer")
@@ -456,6 +457,7 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, nonce string) {
 
 	if public || preview || pagePreview || status >= 400 {
 		head.PrivatePreview = preview || pagePreview
+		head.EmbeddedPage = embeddedPage && status == http.StatusOK
 		if preview {
 			settings.Site.PublicTheme = previewTheme.ID
 			settings.Theme = previewTheme
@@ -505,6 +507,10 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, nonce string) {
 			// can serialize it as "null" under the default no-referrer policy.
 			w.Header().Set("Referrer-Policy", "same-origin")
 		}
+		if status == http.StatusOK && embeddedPage {
+			w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+			w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self' 'nonce-"+nonce+"'; img-src 'self'; font-src 'self'; media-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'; form-action 'none'")
+		}
 		w.WriteHeader(status)
 		if r.Method != "HEAD" {
 			if _, err := w.Write(body); err == nil && status == http.StatusOK && analyticsPath != "" {
@@ -533,6 +539,7 @@ type headData struct {
 	BrandCSS, ExtraCSS, ThemeCSS         template.CSS
 	Boot, ReaderLabels, Structured       template.JS
 	NoIndex, SitePreview, PrivatePreview bool
+	EmbeddedPage                         bool
 	Favicon                              string
 	Title, Description, Canonical        string
 	Feed                                 string
@@ -559,7 +566,7 @@ func (s *Server) serveAsset(w http.ResponseWriter, r *http.Request) {
 // headSource is the single source of the document head: the shell and the
 // theme renderer both execute it, so metadata cannot drift between the SPA
 // and server-rendered pages.
-const headSource = `<meta charset="utf-8"><meta name="csp-nonce" content="{{.Nonce}}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{.Title}}</title>{{if .NoIndex}}<meta name="robots" content="noindex">{{end}}<meta name="description" content="{{.Description}}"><meta property="og:title" content="{{.Title}}"><meta property="og:description" content="{{.Description}}">{{if .Social.Image}}<meta property="og:type" content="{{.Social.Type}}"><meta property="og:site_name" content="{{.Social.SiteName}}"><meta property="og:image" content="{{.Social.Image}}"><meta property="og:image:alt" content="{{.Social.Alt}}">{{if .Social.Width}}<meta property="og:image:width" content="{{.Social.Width}}"><meta property="og:image:height" content="{{.Social.Height}}">{{end}}<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{.Title}}"><meta name="twitter:description" content="{{.Description}}"><meta name="twitter:image" content="{{.Social.Image}}"><meta name="twitter:image:alt" content="{{.Social.Alt}}">{{end}}{{if .Canonical}}<link rel="canonical" href="{{.Canonical}}"><meta property="og:url" content="{{.Canonical}}">{{end}}{{if .Feed}}<link rel="alternate" type="application/rss+xml" title="RSS" href="{{.Feed}}">{{end}}{{range .Alternatives}}<link rel="alternate" hreflang="{{.Locale}}" href="{{.URL}}">{{end}}<script nonce="{{.Nonce}}">{{if .ColorMode}}document.documentElement.dataset.theme={{.ColorMode}}{{else}}try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}{{end}}</script>{{range .Styles}}<link rel="stylesheet" href="{{.}}">{{end}}{{if .BrandCSS}}<style id="initial-brand" nonce="{{.Nonce}}">{{.BrandCSS}}</style>{{end}}{{if .ExtraCSS}}<style nonce="{{.Nonce}}">{{.ExtraCSS}}</style>{{end}}{{if .ThemeCSS}}<style id="builtin-theme" nonce="{{.Nonce}}">{{.ThemeCSS}}</style>{{end}}{{if .Favicon}}<link rel="icon" href="{{.Favicon}}">{{end}}{{if .Structured}}<script type="application/ld+json" nonce="{{.Nonce}}">{{.Structured}}</script>{{end}}{{if .Boot}}<script id="public-configuration" type="application/json" nonce="{{.Nonce}}">{{.Boot}}</script>{{end}}{{if .ReaderLabels}}<script id="reader-labels" type="application/json" nonce="{{.Nonce}}">{{.ReaderLabels}}</script>{{end}}{{range .Scripts}}<script defer src="{{.}}" nonce="{{$.Nonce}}"></script>{{end}}`
+const headSource = `<meta charset="utf-8"><meta name="csp-nonce" content="{{.Nonce}}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{.Title}}</title>{{if .NoIndex}}<meta name="robots" content="noindex">{{end}}<meta name="description" content="{{.Description}}"><meta property="og:title" content="{{.Title}}"><meta property="og:description" content="{{.Description}}">{{if .Social.Image}}<meta property="og:type" content="{{.Social.Type}}"><meta property="og:site_name" content="{{.Social.SiteName}}"><meta property="og:image" content="{{.Social.Image}}"><meta property="og:image:alt" content="{{.Social.Alt}}">{{if .Social.Width}}<meta property="og:image:width" content="{{.Social.Width}}"><meta property="og:image:height" content="{{.Social.Height}}">{{end}}<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{{.Title}}"><meta name="twitter:description" content="{{.Description}}"><meta name="twitter:image" content="{{.Social.Image}}"><meta name="twitter:image:alt" content="{{.Social.Alt}}">{{end}}{{if .Canonical}}<link rel="canonical" href="{{.Canonical}}"><meta property="og:url" content="{{.Canonical}}">{{end}}{{if .Feed}}<link rel="alternate" type="application/rss+xml" title="RSS" href="{{.Feed}}">{{end}}{{range .Alternatives}}<link rel="alternate" hreflang="{{.Locale}}" href="{{.URL}}">{{end}}{{if not .EmbeddedPage}}<script nonce="{{.Nonce}}">{{if .ColorMode}}document.documentElement.dataset.theme={{.ColorMode}}{{else}}try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}{{end}}</script>{{end}}{{range .Styles}}<link rel="stylesheet" href="{{.}}">{{end}}{{if .BrandCSS}}<style id="initial-brand" nonce="{{.Nonce}}">{{.BrandCSS}}</style>{{end}}{{if .ExtraCSS}}<style nonce="{{.Nonce}}">{{.ExtraCSS}}</style>{{end}}{{if .ThemeCSS}}<style id="builtin-theme" nonce="{{.Nonce}}">{{.ThemeCSS}}</style>{{end}}{{if .Favicon}}<link rel="icon" href="{{.Favicon}}">{{end}}{{if .Structured}}<script type="application/ld+json" nonce="{{.Nonce}}">{{.Structured}}</script>{{end}}{{if .Boot}}<script id="public-configuration" type="application/json" nonce="{{.Nonce}}">{{.Boot}}</script>{{end}}{{if .ReaderLabels}}<script id="reader-labels" type="application/json" nonce="{{.Nonce}}">{{.ReaderLabels}}</script>{{end}}{{range .Scripts}}<script defer src="{{.}}" nonce="{{$.Nonce}}"></script>{{end}}`
 
 var shell = template.Must(template.New("shell").Parse(`<!doctype html><html lang="{{.Locale}}" dir="{{.Direction}}"><head>` + headSource + `</head><body><div id="root"></div><noscript lang="en" dir="ltr">JavaScript is required. <span lang="ar" dir="rtl">يتطلب JavaScript.</span> <span lang="fr">JavaScript est nécessaire.</span></noscript></body></html>`))
 

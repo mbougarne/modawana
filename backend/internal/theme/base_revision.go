@@ -8,8 +8,7 @@ import (
 	"sync"
 )
 
-// The pre-redesign stylesheets are still served for variants pinned to those
-// bytes. They use the same host templates as the current built-ins.
+// Retain the stylesheets used by existing built-in theme pins.
 //
 //go:embed styles/previous/folio.css
 var previousFolioCSS string
@@ -20,7 +19,7 @@ var previousStudioCSS string
 type baseRevision struct {
 	appearance Appearance
 	digest     string
-	cssPath    string
+	styles     []SourceFile
 }
 
 // Each theme's current base comes first. Use the original digest algorithm
@@ -48,21 +47,27 @@ var builtinRevisions = sync.OnceValues(func() (map[string][]baseRevision, error)
 		return nil, err
 	}
 	result := map[string][]baseRevision{}
-	add := func(appearance Appearance, path string) {
+	add := func(appearance Appearance, styles ...SourceFile) {
 		source := appearance.ForView("article").CSS + templates.String()
-		if appearance.studioHome {
+		if appearance.featuredHome {
 			source += "\x00" + studioHomeTemplate + "\x00" + string(featuredPosts)
 		}
 		hash := sha256.Sum256([]byte(source))
 		result[appearance.ID] = append(result[appearance.ID], baseRevision{
-			appearance: appearance, digest: hex.EncodeToString(hash[:]), cssPath: path,
+			appearance: appearance, digest: hex.EncodeToString(hash[:]), styles: styles,
 		})
 	}
-	for _, id := range []string{Classic, Folio, Studio} {
-		current, _ := Lookup(id)
-		add(current, "styles/"+id+".css")
-	}
-	add(Appearance{ID: Folio, CSS: previousFolioCSS}, "styles/previous/folio.css")
-	add(Appearance{ID: Studio, CSS: previousStudioCSS}, "styles/previous/studio.css")
+	classic, _ := Lookup(Classic)
+	folio, _ := Lookup(Folio)
+	studio, _ := Lookup(Studio)
+	folioBase := SourceFile{Path: "styles/folio.css", Content: folioCSS}
+	studioBase := SourceFile{Path: "styles/studio.css", Content: studioCSS}
+	add(classic, SourceFile{Path: "styles/classic.css", Content: classicCSS})
+	add(folio, folioBase, SourceFile{Path: "styles/folio-editorial.css", Content: folioEditorialCSS})
+	add(studio, studioBase, SourceFile{Path: "styles/studio-portfolio.css", Content: studioPortfolioCSS})
+	add(Appearance{ID: Folio, CSS: folioCSS}, folioBase)
+	add(Appearance{ID: Studio, CSS: studioCSS, featuredHome: true}, studioBase)
+	add(Appearance{ID: Folio, CSS: previousFolioCSS}, SourceFile{Path: "styles/previous/folio.css", Content: previousFolioCSS})
+	add(Appearance{ID: Studio, CSS: previousStudioCSS}, SourceFile{Path: "styles/previous/studio.css", Content: previousStudioCSS})
 	return result, nil
 })

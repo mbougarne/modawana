@@ -139,7 +139,7 @@ func TestSpanishLandingPageWithLeadFormAndSEO(t *testing.T) {
 		t.Fatal("lead or consent snapshot lost", err)
 	}
 	worker := outbox.Worker{DB: contents.DB, Handle: forms.PrepareNotification}
-	deliveries, err := worker.List(ctx, "")
+	deliveries, err := worker.List(ctx, "", "")
 	if err != nil || len(deliveries.Items) != 1 || deliveries.Items[0].Event != outbox.LeadCaptured {
 		t.Fatal("expected one queued notification", err)
 	}

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Button, Field, useI18n } from '@ui';
 import {
   formsURL,
@@ -31,6 +32,13 @@ function emptyForm(): LeadForm {
 
 export function FormsPage({ csrf }: { csrf: string }) {
   const { t } = useI18n();
+  const { hash } = useLocation();
+  const inboxHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (hash === '#leads') {
+      inboxHeading.current?.focus();
+    }
+  }, [hash]);
   const forms = useResource<LeadForm[]>(formsURL);
   const [cursor, setCursor] = useState('');
   const inbox = useResource<{ items: Lead[]; next?: string }>(
@@ -211,8 +219,10 @@ export function FormsPage({ csrf }: { csrf: string }) {
         <FormVersions key={form.key + ':' + form.version} formKey={form.key} csrf={csrf} />
       )}
 
-      <section>
-        <h2>{t('forms.inbox')}</h2>
+      <section id="leads">
+        <h2 ref={inboxHeading} tabIndex={-1}>
+          {t('forms.inbox')}
+        </h2>
         <a className="vb-btn" href={leadsURL + '/export'}>
           {t('forms.export')}
         </a>

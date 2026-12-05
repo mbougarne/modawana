@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/url"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -53,31 +54,68 @@ type blockValidation struct {
 	rewrites     int
 }
 
+// blockStyle selects one of the host-owned presentations for a core block.
+// Both members are optional and are checked against blockVariants and
+// blockSurfaces, so stored documents can only name styles the host renders.
+type blockStyle struct {
+	Variant string `json:"variant,omitempty"`
+	Surface string `json:"surface,omitempty"`
+}
+
+var blockVariants = map[string][]string{
+	"core.hero":           {"cover", "centered", "text", "band", "poster", "editorial"},
+	"core.markdown":       {"centered", "lede", "columns", "dropcap", "narrow"},
+	"core.heading":        {"ruled", "centered", "display", "accent"},
+	"core.image":          {"wide", "portrait", "framed", "bleed", "caption-side", "arch"},
+	"core.button":         {"centered", "band", "card"},
+	"core.call_to_action": {"centered", "band", "card", "ticket", "split"},
+	"core.content_list":   {"numbered", "cards", "two-column", "headlines"},
+	"core.columns":        {"framed", "tinted", "ruled", "wide-start", "wide-end"},
+	"core.form":           {"centered", "band", "card", "ticket"},
+}
+
+var blockSurfaces = []string{"tinted", "outlined", "accent", "inverted"}
+
+func (s blockStyle) valid(kind string) bool {
+	return (s.Variant == "" || slices.Contains(blockVariants[kind], s.Variant)) &&
+		(s.Surface == "" || slices.Contains(blockSurfaces, s.Surface))
+}
+
 type markdownBlock struct {
 	Markdown string `json:"markdown"`
+	blockStyle
 }
 type headingBlock struct {
 	Text  string `json:"text"`
 	Level int    `json:"level"`
+	blockStyle
 }
 type imageBlock struct {
 	MediaID string `json:"media_id"`
 	Alt     string `json:"alt"`
 	Caption string `json:"caption,omitempty"`
+	blockStyle
 }
 type buttonBlock struct {
 	Label    string              `json:"label"`
 	Href     string              `json:"href,omitempty"`
 	Resource *resource.Reference `json:"resource,omitempty"`
+	blockStyle
 }
 type columnsBlock struct {
 	Columns [][]pageBlock `json:"columns"`
+	blockStyle
 }
 type heroBlock struct {
 	Heading string `json:"heading"`
 	Text    string `json:"text,omitempty"`
 	MediaID string `json:"media_id,omitempty"`
 	Alt     string `json:"alt,omitempty"`
+	blockStyle
+}
+type formBlock struct {
+	forms.Reference
+	blockStyle
 }
 type callToActionBlock struct {
 	Heading string `json:"heading"`
@@ -87,6 +125,7 @@ type callToActionBlock struct {
 type contentListBlock struct {
 	Section string `json:"section"`
 	Limit   int    `json:"limit"`
+	blockStyle
 }
 
 func draftBlockReferences(in DraftInput) (blockReferences, error) {
@@ -203,15 +242,19 @@ func (w *blockValidation) walk(blocks []pageBlock, depth int) error {
 			w.refs.extensionBlocks = append(w.refs.extensionBlocks, *b)
 			continue
 		}
+		var style blockStyle
+		if json.Unmarshal(props, &style) != nil || !style.valid(b.Type) {
+			return ErrInvalid
+		}
 		if b.Type == "core.form" {
-			var form forms.Reference
+			var form formBlock
 			if bundle.Decode(props, &form) != nil || !form.Valid() {
 				return ErrInvalid
 			}
 			if w.refs.forms == nil {
 				w.refs.forms = map[string]forms.Reference{}
 			}
-			w.refs.forms[b.ID] = form
+			w.refs.forms[b.ID] = form.Reference
 			continue
 		}
 		updated, err := w.properties(b.Type, b.ID, props, depth)

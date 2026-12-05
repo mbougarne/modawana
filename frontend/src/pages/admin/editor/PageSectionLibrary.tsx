@@ -1,0 +1,78 @@
+import { Button, Icon, useI18n, type Locale } from '@ui';
+import { resolveLabel } from '../../../../../ui/src/i18n/resolve';
+import type { PageBlock } from '../../../api/content';
+import type { LeadForm } from '../../../api/forms';
+import { createBlock } from './pageBlocks';
+
+export function PageSectionLibrary({
+  title,
+  summary,
+  locale,
+  form,
+  remaining,
+  insert,
+}: {
+  title: string;
+  summary: string;
+  locale: Locale;
+  form?: LeadForm;
+  remaining: number;
+  insert: (blocks: PageBlock[]) => void;
+}) {
+  const { t, dir } = useI18n();
+  const forContent = (key: string) => resolveLabel(key, locale).text;
+  return (
+    <details className="block-section-library" dir={dir}>
+      <summary>{t('pageBlocks.sections')}</summary>
+      <div className="block-section-options">
+        <Button
+          type="button"
+          disabled={remaining < 1}
+          onClick={() =>
+            insert([
+              createBlock('hero', {
+                heading: title.trim() || forContent('pageBlocks.welcome'),
+                text: summary,
+              }),
+            ])
+          }
+        >
+          <Icon name="image" size={18} /> {t('pageBlocks.sectionIntro')}
+        </Button>
+        <Button
+          type="button"
+          disabled={remaining < 5}
+          onClick={() =>
+            insert([
+              createBlock('columns', {
+                columns: [
+                  [
+                    createBlock('heading', { text: forContent('page.writing') }),
+                    createBlock('content_list', { section: 'writing', limit: 3 }),
+                  ],
+                  [
+                    createBlock('heading', { text: forContent('page.learn') }),
+                    createBlock('content_list', { section: 'learning', limit: 3 }),
+                  ],
+                ],
+              }),
+            ])
+          }
+        >
+          <Icon name="split" size={18} /> {t('pageBlocks.sectionWritingLearning')}
+        </Button>
+        {form && (
+          <Button
+            type="button"
+            disabled={remaining < 1}
+            onClick={() =>
+              insert([createBlock('form', { form_key: form.key, form_version: form.version })])
+            }
+          >
+            <Icon name="page" size={18} /> {t('pageBlocks.form')} · <bdi>{form.title}</bdi>
+          </Button>
+        )}
+      </div>
+    </details>
+  );
+}

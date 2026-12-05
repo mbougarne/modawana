@@ -128,6 +128,9 @@ func TestSavedPageAndArticlePreviews(t *testing.T) {
 		previewPath := "/en/admin/page-preview/" + key + "/" + tc.lang + "/" + saved.RevisionID
 		publicPath := "/" + tc.lang + "/pages/" + tc.slug
 		request(previewPath, false, 401)
+		if blocked := request(previewPath+"?embedded=1", false, 401); blocked.Header().Get("X-Frame-Options") != "DENY" {
+			t.Fatal("unauthenticated preview can be framed")
+		}
 		request(publicPath, true, 404)
 		if tc.lang == "en" {
 			request(img.URL, false, 404)
@@ -146,6 +149,13 @@ func TestSavedPageAndArticlePreviews(t *testing.T) {
 			t.Fatal("Arabic footer projection missing or unescaped")
 		}
 		before := pageBody(preview)
+		framed := request(previewPath+"?embedded=1", true, 200)
+		policy := framed.Header().Get("Content-Security-Policy")
+		if pageBody(framed) != before || preview.Header().Get("X-Frame-Options") != "DENY" ||
+			framed.Header().Get("X-Frame-Options") != "SAMEORIGIN" || framed.Header().Get("Cache-Control") != "no-store" ||
+			!strings.Contains(policy, "frame-ancestors 'self'; form-action 'none'") || strings.Contains(policy, "script-src") {
+			t.Fatal("framed preview did not preserve the revision or its privacy boundaries")
+		}
 		for _, want := range []string{`data-page-template="landing"`, `<h3 dir="auto">A &lt; B</h3>`, "<strong>Body</strong>", "&lt;Editorial note&gt;", img.URL, `data-block-id="posts"`} {
 			if !strings.Contains(before, want) {
 				t.Fatalf("preview missing %q", want)

@@ -38,6 +38,9 @@ saved** in the content widget to reopen a draft. When changing publication statu
 for a selection, inspect the titles in the review dialog. Escape returns focus
 to the action that opened it.
 
+The **Plugins** widget opens plugin management, delivery history and any running
+plugin workspaces. Use **Dashboard layout** to move or hide the widget.
+
 Admin navigation switches screens without a document reload. The editor and configuration pages confirm before leaving when they contain unsaved changes.
 
 ### Dashboard layout preferences

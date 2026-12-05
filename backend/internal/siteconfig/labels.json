@@ -7220,6 +7220,76 @@
       "ar": "إعدادات الإضافة"
     }
   },
+  "plugins.manage": {
+    "section": "plugins",
+    "description": "Interface text: plugins.manage",
+    "placeholders": [],
+    "values": {
+      "en": "Manage plugins",
+      "fr": "Gérer les extensions",
+      "ar": "إدارة الإضافات"
+    }
+  },
+  "plugins.builtinWorkflows": {
+    "section": "plugins",
+    "description": "Interface text: plugins.builtinWorkflows",
+    "placeholders": [],
+    "values": {
+      "en": "Built-in tools",
+      "fr": "Outils intégrés",
+      "ar": "الأدوات المدمجة"
+    }
+  },
+  "plugins.payments": {
+    "section": "plugins",
+    "description": "Interface text: plugins.payments",
+    "placeholders": [],
+    "values": {
+      "en": "Payments",
+      "fr": "Paiements",
+      "ar": "المدفوعات"
+    }
+  },
+  "plugins.integrationDetails": {
+    "section": "plugins",
+    "description": "Interface text: plugins.integrationDetails",
+    "placeholders": [],
+    "values": {
+      "en": "Routes and hooks",
+      "fr": "Routes et points d’extension",
+      "ar": "المسارات ونقاط الربط"
+    }
+  },
+  "plugins.routePublic": {
+    "section": "plugins",
+    "description": "Interface text: plugins.routePublic",
+    "placeholders": [],
+    "values": {
+      "en": "Public route",
+      "fr": "Route publique",
+      "ar": "مسار عام"
+    }
+  },
+  "plugins.routePrivate": {
+    "section": "plugins",
+    "description": "Interface text: plugins.routePrivate",
+    "placeholders": [],
+    "values": {
+      "en": "Owner API",
+      "fr": "API propriétaire",
+      "ar": "واجهة المالك"
+    }
+  },
+  "plugins.hook": {
+    "section": "plugins",
+    "description": "Interface text: plugins.hook",
+    "placeholders": [],
+    "values": {
+      "en": "Hook",
+      "fr": "Point d’extension",
+      "ar": "نقطة ربط"
+    }
+  },
   "plugins.saveSettings": {
     "section": "plugins",
     "description": "Interface text: plugins.saveSettings",
@@ -8718,6 +8788,16 @@
       "en": "Event deliveries",
       "fr": "Livraisons d’événements",
       "ar": "تسليم الأحداث"
+    }
+  },
+  "plugins.deliveries.subscriber": {
+    "section": "plugins",
+    "description": "Interface text: plugins.deliveries.subscriber",
+    "placeholders": [],
+    "values": {
+      "en": "Subscriber",
+      "fr": "Abonné",
+      "ar": "المشترك"
     }
   },
   "lessonDelivery.title": {
@@ -15102,6 +15182,16 @@
       "ar": "اختصارات الموقع"
     }
   },
+  "ownerLayout.widget.plugins": {
+    "section": "ownerLayout",
+    "description": "Interface text: ownerLayout.widget.plugins",
+    "placeholders": [],
+    "values": {
+      "en": "Plugins",
+      "fr": "Extensions",
+      "ar": "الإضافات"
+    }
+  },
   "ownerLayout.hide": {
     "section": "ownerLayout",
     "description": "Interface text: ownerLayout.hide",
@@ -15560,6 +15650,386 @@
       "ar": "وصف الصورة"
     }
   },
+  "pageBlocks.style": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.style",
+    "placeholders": [],
+    "values": {
+      "en": "Presentation",
+      "fr": "Présentation",
+      "ar": "طريقة العرض"
+    }
+  },
+  "pageBlocks.variant": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant",
+    "placeholders": [],
+    "values": {
+      "en": "Layout",
+      "fr": "Mise en page",
+      "ar": "التخطيط"
+    }
+  },
+  "pageBlocks.surface": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.surface",
+    "placeholders": [],
+    "values": {
+      "en": "Background",
+      "fr": "Arrière-plan",
+      "ar": "الخلفية"
+    }
+  },
+  "pageBlocks.variant.default": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.default",
+    "placeholders": [],
+    "values": {
+      "en": "Theme default",
+      "fr": "Par défaut du thème",
+      "ar": "افتراضي القالب"
+    }
+  },
+  "pageBlocks.variant.cover": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.cover",
+    "placeholders": [],
+    "values": {
+      "en": "Wide cover",
+      "fr": "Couverture large",
+      "ar": "غلاف عريض"
+    }
+  },
+  "pageBlocks.variant.centered": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.centered",
+    "placeholders": [],
+    "values": {
+      "en": "Centered",
+      "fr": "Centré",
+      "ar": "في المنتصف"
+    }
+  },
+  "pageBlocks.variant.text": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.text",
+    "placeholders": [],
+    "values": {
+      "en": "Text only",
+      "fr": "Texte seul",
+      "ar": "نص فقط"
+    }
+  },
+  "pageBlocks.variant.band": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.band",
+    "placeholders": [],
+    "values": {
+      "en": "Dark band",
+      "fr": "Bandeau sombre",
+      "ar": "شريط داكن"
+    }
+  },
+  "pageBlocks.variant.poster": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.poster",
+    "placeholders": [],
+    "values": {
+      "en": "Poster",
+      "fr": "Affiche",
+      "ar": "ملصق"
+    }
+  },
+  "pageBlocks.variant.editorial": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.editorial",
+    "placeholders": [],
+    "values": {
+      "en": "Magazine cover",
+      "fr": "Couverture de magazine",
+      "ar": "غلاف مجلة"
+    }
+  },
+  "pageBlocks.variant.lede": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.lede",
+    "placeholders": [],
+    "values": {
+      "en": "Large lede",
+      "fr": "Chapeau en grand",
+      "ar": "مقدمة بخط كبير"
+    }
+  },
+  "pageBlocks.variant.columns": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.columns",
+    "placeholders": [],
+    "values": {
+      "en": "Two columns",
+      "fr": "Deux colonnes",
+      "ar": "عمودان"
+    }
+  },
+  "pageBlocks.variant.dropcap": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.dropcap",
+    "placeholders": [],
+    "values": {
+      "en": "Drop cap",
+      "fr": "Lettrine",
+      "ar": "حرف استهلالي"
+    }
+  },
+  "pageBlocks.variant.narrow": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.narrow",
+    "placeholders": [],
+    "values": {
+      "en": "Reading column",
+      "fr": "Colonne de lecture",
+      "ar": "عمود قراءة"
+    }
+  },
+  "pageBlocks.variant.ruled": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.ruled",
+    "placeholders": [],
+    "values": {
+      "en": "Ruled",
+      "fr": "Encadré de filets",
+      "ar": "بين خطين"
+    }
+  },
+  "pageBlocks.variant.display": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.display",
+    "placeholders": [],
+    "values": {
+      "en": "Display size",
+      "fr": "Très grand",
+      "ar": "حجم عرض كبير"
+    }
+  },
+  "pageBlocks.variant.accent": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.accent",
+    "placeholders": [],
+    "values": {
+      "en": "Accent rule",
+      "fr": "Filet d’accent",
+      "ar": "خط مميز"
+    }
+  },
+  "pageBlocks.variant.wide": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.wide",
+    "placeholders": [],
+    "values": {
+      "en": "Wide crop",
+      "fr": "Recadrage large",
+      "ar": "قص عريض"
+    }
+  },
+  "pageBlocks.variant.portrait": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.portrait",
+    "placeholders": [],
+    "values": {
+      "en": "Portrait",
+      "fr": "Portrait",
+      "ar": "عمودي"
+    }
+  },
+  "pageBlocks.variant.framed": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.framed",
+    "placeholders": [],
+    "values": {
+      "en": "Framed",
+      "fr": "Encadré",
+      "ar": "بإطار"
+    }
+  },
+  "pageBlocks.variant.bleed": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.bleed",
+    "placeholders": [],
+    "values": {
+      "en": "Edge to edge",
+      "fr": "Bord à bord",
+      "ar": "من الحافة إلى الحافة"
+    }
+  },
+  "pageBlocks.variant.caption-side": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.caption-side",
+    "placeholders": [],
+    "values": {
+      "en": "Caption beside",
+      "fr": "Légende à côté",
+      "ar": "الوصف بجانب الصورة"
+    }
+  },
+  "pageBlocks.variant.arch": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.arch",
+    "placeholders": [],
+    "values": {
+      "en": "Arched",
+      "fr": "En arche",
+      "ar": "مقوس"
+    }
+  },
+  "pageBlocks.variant.card": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.card",
+    "placeholders": [],
+    "values": {
+      "en": "Card",
+      "fr": "Carte",
+      "ar": "بطاقة"
+    }
+  },
+  "pageBlocks.variant.ticket": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.ticket",
+    "placeholders": [],
+    "values": {
+      "en": "Ticket",
+      "fr": "Billet",
+      "ar": "تذكرة"
+    }
+  },
+  "pageBlocks.variant.split": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.split",
+    "placeholders": [],
+    "values": {
+      "en": "Split",
+      "fr": "Scindé",
+      "ar": "مقسوم"
+    }
+  },
+  "pageBlocks.variant.numbered": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.numbered",
+    "placeholders": [],
+    "values": {
+      "en": "Numbered",
+      "fr": "Numérotée",
+      "ar": "مرقمة"
+    }
+  },
+  "pageBlocks.variant.cards": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.cards",
+    "placeholders": [],
+    "values": {
+      "en": "Cards",
+      "fr": "Cartes",
+      "ar": "بطاقات"
+    }
+  },
+  "pageBlocks.variant.two-column": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.two-column",
+    "placeholders": [],
+    "values": {
+      "en": "Two columns",
+      "fr": "Deux colonnes",
+      "ar": "عمودان"
+    }
+  },
+  "pageBlocks.variant.headlines": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.headlines",
+    "placeholders": [],
+    "values": {
+      "en": "Headlines",
+      "fr": "Gros titres",
+      "ar": "عناوين بارزة"
+    }
+  },
+  "pageBlocks.variant.tinted": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.tinted",
+    "placeholders": [],
+    "values": {
+      "en": "Tinted",
+      "fr": "Teinté",
+      "ar": "ملون"
+    }
+  },
+  "pageBlocks.variant.wide-start": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.wide-start",
+    "placeholders": [],
+    "values": {
+      "en": "Wide first column",
+      "fr": "Première colonne large",
+      "ar": "العمود الأول عريض"
+    }
+  },
+  "pageBlocks.variant.wide-end": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.wide-end",
+    "placeholders": [],
+    "values": {
+      "en": "Wide last column",
+      "fr": "Dernière colonne large",
+      "ar": "العمود الأخير عريض"
+    }
+  },
+  "pageBlocks.surface.default": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.surface.default",
+    "placeholders": [],
+    "values": {
+      "en": "None",
+      "fr": "Aucun",
+      "ar": "بدون"
+    }
+  },
+  "pageBlocks.surface.tinted": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.surface.tinted",
+    "placeholders": [],
+    "values": {
+      "en": "Tinted",
+      "fr": "Teinté",
+      "ar": "ملون"
+    }
+  },
+  "pageBlocks.surface.outlined": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.surface.outlined",
+    "placeholders": [],
+    "values": {
+      "en": "Outlined",
+      "fr": "Contour",
+      "ar": "محدد بإطار"
+    }
+  },
+  "pageBlocks.surface.accent": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.surface.accent",
+    "placeholders": [],
+    "values": {
+      "en": "Accent",
+      "fr": "Accent",
+      "ar": "لون مميز"
+    }
+  },
+  "pageBlocks.surface.inverted": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.surface.inverted",
+    "placeholders": [],
+    "values": {
+      "en": "Inverted",
+      "fr": "Inversé",
+      "ar": "معكوس"
+    }
+  },
   "pageBlocks.start": {
     "section": "pageBlocks",
     "description": "Interface text: pageBlocks.start",
@@ -15598,6 +16068,66 @@
       "en": "Welcome",
       "fr": "Bienvenue",
       "ar": "مرحباً"
+    }
+  },
+  "pageBlocks.sections": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.sections",
+    "placeholders": [],
+    "values": {
+      "en": "Section library",
+      "fr": "Bibliothèque de sections",
+      "ar": "مكتبة الأقسام"
+    }
+  },
+  "pageBlocks.sectionIntro": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.sectionIntro",
+    "placeholders": [],
+    "values": {
+      "en": "Introduction",
+      "fr": "Introduction",
+      "ar": "مقدمة"
+    }
+  },
+  "pageBlocks.sectionWritingLearning": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.sectionWritingLearning",
+    "placeholders": [],
+    "values": {
+      "en": "Writing and learning",
+      "fr": "Articles et parcours",
+      "ar": "الكتابات ومسارات التعلّم"
+    }
+  },
+  "pageBlocks.previewWidth": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.previewWidth",
+    "placeholders": [],
+    "values": {
+      "en": "Preview width",
+      "fr": "Largeur de l’aperçu",
+      "ar": "عرض المعاينة"
+    }
+  },
+  "pageBlocks.fullWidth": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.fullWidth",
+    "placeholders": [],
+    "values": {
+      "en": "Full width",
+      "fr": "Pleine largeur",
+      "ar": "العرض الكامل"
+    }
+  },
+  "pageBlocks.previewFrame": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.previewFrame",
+    "placeholders": [],
+    "values": {
+      "en": "Saved page preview",
+      "fr": "Aperçu de la page enregistrée",
+      "ar": "معاينة الصفحة المحفوظة"
     }
   },
   "pageBlocks.openPreview": {

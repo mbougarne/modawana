@@ -11,6 +11,7 @@ import { generateStableKey } from '@ui/components/StableKeyField';
 import { EditorTabs } from '../../../../../ui/src/editor/EditorTabs';
 import { EditorTags } from '../../../../../ui/src/editor/EditorTags';
 import { PageBlockEditor } from './PageBlockEditor';
+import { PageRevisionPreview } from './PageRevisionPreview';
 import { createBlock, landingBlocks, textFitsMarkdownBlock } from './pageBlocks';
 import { QuizBuilder } from './QuizBuilder';
 import { validQuiz } from '../../../api/learning';
@@ -861,6 +862,8 @@ export function EditorPage({ csrf }: { csrf: string }) {
                       {blockMode && working.page_blocks ? (
                         <PageBlockEditor
                           value={working.page_blocks}
+                          title={working.title}
+                          summary={working.summary ?? ''}
                           csrf={csrf}
                           locale={lang}
                           onChange={(blocks) => change('page_blocks', blocks)}
@@ -902,39 +905,45 @@ export function EditorPage({ csrf }: { csrf: string }) {
                       aria-labelledby="tab-preview"
                       hidden={tab !== 'preview'}
                     >
-                      {(standalone || working.kind === 'article') && (
-                        <div className="block-preview-actions">
-                          {base && !dirty ? (
-                            <Button
-                              href={`/${locale}/admin/${standalone ? 'page' : 'article'}-preview/${encodeURIComponent(base.key)}/${lang}/${base.revision.revision_id}`}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              {t('pageBlocks.openPreview')}
-                            </Button>
-                          ) : (
-                            <>
-                              <p className="vb-help">
-                                {t(
-                                  standalone
-                                    ? 'pageBlocks.saveToPreview'
-                                    : 'editor.saveThemePreview',
-                                )}
-                              </p>
+                      {standalone && base && !dirty && tab === 'preview' ? (
+                        <PageRevisionPreview
+                          href={`/${locale}/admin/page-preview/${encodeURIComponent(base.key)}/${lang}/${base.revision.revision_id}`}
+                        />
+                      ) : (
+                        (standalone || working.kind === 'article') && (
+                          <div className="block-preview-actions">
+                            {base && !dirty ? (
                               <Button
-                                type="button"
-                                disabled={busy || !working.title}
-                                onClick={() =>
-                                  void run(async () => {
-                                    await save();
-                                  })
-                                }
+                                href={`/${locale}/admin/${standalone ? 'page' : 'article'}-preview/${encodeURIComponent(base.key)}/${lang}/${base.revision.revision_id}`}
+                                target="_blank"
+                                rel="noreferrer"
                               >
-                                {t('owner.save')}
+                                {t('pageBlocks.openPreview')}
                               </Button>
-                            </>
-                          )}
-                        </div>
+                            ) : (
+                              <>
+                                <p className="vb-help">
+                                  {t(
+                                    standalone
+                                      ? 'pageBlocks.saveToPreview'
+                                      : 'editor.saveThemePreview',
+                                  )}
+                                </p>
+                                <Button
+                                  type="button"
+                                  disabled={busy || !working.title}
+                                  onClick={() =>
+                                    void run(async () => {
+                                      await save();
+                                    })
+                                  }
+                                >
+                                  {t('owner.save')}
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        )
                       )}
                       {!standalone && (
                         <I18nProvider locale={lang} syncDocument={false}>

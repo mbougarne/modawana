@@ -824,6 +824,53 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       await section('settings');
       await page.locator('.config-media .vb-file-drop button').first().waitFor();
     }
+    await section('dashboard');
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const pluginWidget = page.locator('[data-widget="plugins"]');
+    await pluginWidget.waitFor();
+    await page.screenshot({
+      path: resolve(root, `frontend/test-results/theme-slate-${locale}-1280.png`),
+    });
+    await pluginWidget.getByRole('link', { name: t('plugins.manage'), exact: true }).click();
+    const workflows = page.getByRole('region', { name: t('plugins.builtinWorkflows') });
+    const forms = workflows.getByRole('listitem').filter({ hasText: t('owner.forms') });
+    await forms.waitFor();
+    await page.screenshot({
+      path: resolve(root, `frontend/test-results/plugins-slate-${locale}-1280.png`),
+    });
+    await forms.getByRole('link', { name: t('plugins.deliveries'), exact: true }).click();
+    await page.waitForURL((url) => url.searchParams.get('plugin') === 'forms');
+    await page.waitForFunction(
+      () => document.querySelector('#plugin-deliveries select')?.value === 'forms',
+    );
+    const subscriber = label('plugins.deliveries.subscriber');
+    assert.equal(await subscriber.inputValue(), 'forms');
+    await subscriber.selectOption('store');
+    await page.waitForURL((url) => url.searchParams.get('plugin') === 'store');
+    await workflows.getByRole('link', { name: t('plugins.payments'), exact: true }).click();
+    assert.equal(await button('checkout.settings').getAttribute('aria-pressed'), 'true');
+
+    await page.goto(origin + `/${locale}/admin/new?kind=page`);
+    await label('owner.title').fill('Page builder smoke ' + locale);
+    await button('pageBlocks.start').click();
+    await page.locator('.block-section-library summary').click();
+    await button('pageBlocks.sectionIntro').click();
+    await button('pageBlocks.sectionWritingLearning').click();
+    assert.equal(await page.locator('.block-editor-card').count(), 6);
+    await button('owner.save').click();
+    await page.waitForURL(/\/admin\/editor\/key-[0-9a-f-]{36}\//);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.getByRole('tab', { name: t('owner.preview'), exact: true }).click();
+    const frame = page.frameLocator('.page-revision-canvas iframe');
+    const content = frame.locator('.page-block-hero h2');
+    await content.waitFor();
+    assert.equal(await content.textContent(), 'Page builder smoke ' + locale);
+    await frame.locator('.public-header .vb-brand:not([href])').waitFor();
+    const full = await page.locator('.page-revision-canvas iframe').boundingBox();
+    await button('sitePreview.phone').click();
+    const phone = await page.locator('.page-revision-canvas iframe').boundingBox();
+    assert.ok(full && phone && full.width > phone.width && phone.width <= 384);
+
     await section('layout');
     await themePicker.selectOption('classic');
     assert.deepEqual(errors, []);

@@ -23,7 +23,8 @@ func (d *Domain) deliveryRoutes(w http.ResponseWriter, r *http.Request) bool {
 			writeError(w, MethodNotAllowed)
 			return true
 		}
-		result, err := d.Deliveries.List(r.Context(), r.URL.Query().Get("cursor"))
+		query := r.URL.Query()
+		result, err := d.Deliveries.List(r.Context(), query.Get("cursor"), query.Get("plugin"))
 		switch {
 		case errors.Is(err, outbox.ErrInvalid):
 			writeError(w, InvalidFields)

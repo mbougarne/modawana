@@ -259,10 +259,10 @@ a separate draft when saved. If the exact base is unavailable, the variant is
 unavailable for activation and an already applied variant uses the Classic
 fallback. Variant files contain the selected options and the base digest.
 
-Sites using Folio or Studio directly pick up the redesigned theme on upgrade.
-A variant pinned to the revision immediately before the redesign keeps its
-original stylesheet and overrides in previews and on the live site. You can
-also import an export pinned to that revision. To adopt the new design with
+Sites using Folio or Studio directly pick up the current theme on upgrade.
+Variants pinned to retained Folio or Studio revisions keep their original
+stylesheets, home templates and overrides in previews and on the live site.
+You can also import an export pinned to a retained revision. To adopt the new design with
 the same options, inspect the current Folio or Studio base, create a new
 variant, compare it with the saved variant, and apply your choice. Prepare a
 fresh preview when upgrading with a pending Folio or Studio preview prepared

@@ -30,7 +30,7 @@ type PageBlockRenderOptions struct {
 
 type renderedBlock struct {
 	ID, Kind, Text, Heading, Caption, Alt, Label, Href string
-	HrefLocale                                         string
+	HrefLocale, Variant, Surface                       string
 	Level                                              int
 	Media                                              *PublicMedia
 	HTML                                               template.HTML
@@ -42,7 +42,7 @@ type renderedBlock struct {
 var pageBlockHTML = template.Must(template.New("page-blocks").Parse(`
 <div class="page-blocks">{{template "blocks" .}}</div>
 {{define "blocks"}}{{range .}}
-<div class="page-block page-block-{{.Kind}}" data-block-id="{{.ID}}">
+<div class="page-block page-block-{{.Kind}}" data-block-id="{{.ID}}"{{if .Variant}} data-variant="{{.Variant}}"{{end}}{{if .Surface}} data-surface="{{.Surface}}"{{end}}>
 {{if .Fallback}}<p class="public-notice">{{.Fallback}}</p>
 {{else if eq .Kind "form"}}{{.HTML}}
 {{else if eq .Kind "markdown"}}{{.HTML}}
@@ -104,6 +104,9 @@ func (r pageBlockRenderer) blocks(blocks []pageBlock) ([]renderedBlock, error) {
 			}
 		} else {
 			view.Kind = strings.TrimPrefix(b.Type, "core.")
+			var style blockStyle
+			_ = json.Unmarshal(b.Properties, &style)
+			view.Variant, view.Surface = style.Variant, style.Surface
 			if err := r.block(&view, b.Properties); err != nil {
 				return nil, err
 			}

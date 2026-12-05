@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -120,7 +121,7 @@ func TestDeliveryRecoversAfterWorkerStopsDuringDelivery(t *testing.T) {
 		t.Fatal("successful delivery was replayed", worked, err)
 	}
 	requireEffectCount(t, d, 1)
-	page, err := next.List(t.Context(), "")
+	page, err := next.List(t.Context(), "", "")
 	if err != nil || len(page.Items) != 1 || page.Items[0].State != "succeeded" || page.Items[0].Attempts != 2 {
 		t.Fatal(page, err)
 	}
@@ -181,7 +182,7 @@ func TestFailedEffectsRollbackAndOwnerRetryReusesOperation(t *testing.T) {
 		now = now.Add(time.Hour)
 	}
 	requireEffectCount(t, d, 0)
-	page, err := w.List(t.Context(), "")
+	page, err := w.List(t.Context(), "", "")
 	if err != nil || len(page.Items) != 1 || !page.Items[0].CanRetry || page.Items[0].State != "failed" {
 		t.Fatal(page, err)
 	}
@@ -220,7 +221,7 @@ func TestExhaustedLeaseBecomesRetryable(t *testing.T) {
 	if _, err := w.claim(t.Context()); !errors.Is(err, sql.ErrNoRows) {
 		t.Fatal("exhausted job was leased again", err)
 	}
-	page, err := w.List(t.Context(), "")
+	page, err := w.List(t.Context(), "", "")
 	if err != nil || len(page.Items) != 1 || page.Items[0].State != "failed" ||
 		!page.Items[0].CanRetry || page.Items[0].LastError != "lease_expired" {
 		t.Fatal(page, err)
@@ -263,8 +264,40 @@ func TestStaffRevocationFencesQueuedPublicationEffect(t *testing.T) {
 		t.Fatal(failure, err)
 	}
 	requireEffectCount(t, d, 0)
-	page, err := w.List(ctx, "")
+	page, err := w.List(ctx, "", "")
 	if err != nil || len(page.Items) != 1 || page.Items[0].State != "paused" {
 		t.Fatal(page, err)
+	}
+}
+
+func TestDeliveryHistoryAppliesTheSubscriberFilterBeforePagination(t *testing.T) {
+	now := time.Now()
+	_, d := queueFixture(t, now)
+	ctx := t.Context()
+	var event string
+	if err := d.QueryRowContext(ctx, "SELECT id FROM outbox_events").Scan(&event); err != nil {
+		t.Fatal(err)
+	}
+	for index := range 27 {
+		subscriber := "example-archived"
+		if index == 26 {
+			subscriber = "another-plugin"
+		}
+		sqlExec(t, d, `INSERT INTO outbox_deliveries(id,event_id,plugin_id,plugin_slug,available_at,updated_at)
+			VALUES(?, ?, ?, ?, ?, ?)`, fmt.Sprintf("%032x", index+1), event, fmt.Sprintf("%032x", index+2),
+			subscriber, now.UnixMilli(), now.UnixMilli()+int64(index+1))
+	}
+	w := Worker{DB: d}
+	first, err := w.List(ctx, "", "example-archived")
+	if err != nil || len(first.Items) != 25 || first.Next == "" || first.Items[0].Plugin != "example-archived" {
+		t.Fatal(first, err)
+	}
+	last, err := w.List(ctx, first.Next, "example-archived")
+	if err != nil || len(last.Items) != 1 || last.Next != "" || last.Items[0].ID == first.Items[24].ID || last.Items[0].Plugin != "example-archived" {
+		t.Fatal(last, err)
+	}
+	empty, err := w.List(ctx, "", "absent")
+	if err != nil || len(empty.Items) != 0 {
+		t.Fatal(empty, err)
 	}
 }

@@ -222,7 +222,7 @@ func TestThemeVariantPreviewApplyExportAndRestore(t *testing.T) {
 				return file.Path == "templates/studio/home-posts.tmpl"
 			})
 		}
-		if hasStudioTemplate(current) != (baseID == theme.Studio) || hasStudioTemplate(saved) {
+		if !hasStudioTemplate(current) || hasStudioTemplate(saved) {
 			t.Fatal("source inspector selected the wrong home template")
 		}
 		expectedCSS := strings.ReplaceAll(saved.Files[2].Content, "[data-public-theme='"+baseID+"']", "[data-public-theme='"+old.ID+"']")

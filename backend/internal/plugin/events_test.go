@@ -56,7 +56,7 @@ func TestApprovedWasmSubscriptionDeliversPublication(t *testing.T) {
 	deadline := time.Now().Add(8 * time.Second)
 	var id string
 	for {
-		page, err := w.List(ctx, "")
+		page, err := w.List(ctx, "", "")
 		if err != nil || len(page.Items) != 1 {
 			t.Fatal(page, err)
 		}
@@ -78,7 +78,7 @@ func TestApprovedWasmSubscriptionDeliversPublication(t *testing.T) {
 		t.Fatal(err)
 	}
 	publish("after-disable")
-	page, err := w.List(ctx, "")
+	page, err := w.List(ctx, "", "")
 	if err != nil || len(page.Items) != 1 || !strings.EqualFold(page.Items[0].ID, id) {
 		t.Fatal("disabled plugin received new work", page, err)
 	}

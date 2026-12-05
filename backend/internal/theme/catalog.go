@@ -20,13 +20,20 @@ var folioCSS string
 //go:embed styles/studio.css
 var studioCSS string
 
+//go:embed styles/folio-editorial.css
+var folioEditorialCSS string
+
+//go:embed styles/studio-portfolio.css
+var studioPortfolioCSS string
+
 // Appearance is the validated presentation applied to host-rendered pages.
 type Appearance struct {
 	ID, CSS, BannerURL string
 	Layout             []string
 	views              map[string]viewLayout
 	variant            VariantDefinition
-	studioHome         bool
+	featuredHome       bool
+	compactHome        bool
 }
 
 func Lookup(id string) (Appearance, bool) {
@@ -34,16 +41,27 @@ func Lookup(id string) (Appearance, bool) {
 	case Classic:
 		return Appearance{ID: Classic}, true
 	case Folio:
-		return Appearance{ID: Folio, CSS: folioCSS}, true
+		return Appearance{ID: Folio, CSS: folioCSS + "\n" + folioEditorialCSS, featuredHome: true, compactHome: true}, true
 	case Studio:
-		return Appearance{ID: Studio, CSS: studioCSS, studioHome: true}, true
+		return Appearance{ID: Studio, CSS: studioCSS + "\n" + studioPortfolioCSS, featuredHome: true, compactHome: true}, true
 	default:
 		return Appearance{ID: Classic}, false
 	}
 }
 
-// UsesStudioHome identifies home views that can display a featured cover.
-func (a Appearance) UsesStudioHome() bool { return a.studioHome }
+// UsesFeaturedHome identifies home views that can display a featured cover.
+func (a Appearance) UsesFeaturedHome() bool { return a.featuredHome }
+
+func (a Appearance) HomeLayout(profile bool) string {
+	base := a.BaseID()
+	if profile && base == Classic {
+		return "classic-profile"
+	}
+	if !profile && a.compactHome {
+		return base + "-index"
+	}
+	return base
+}
 
 func layoutView(kind string) string {
 	switch kind {

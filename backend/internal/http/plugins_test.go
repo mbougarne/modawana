@@ -154,6 +154,9 @@ func TestPluginRoutesOwnerBoundaryAndLifecycle(t *testing.T) {
 		w.Header().Get("Cache-Control") != "no-store" || strings.TrimSpace(w.Body.String()) != `{"items":[]}` {
 		t.Fatal("owner deliveries", w.Code, w.Body.String())
 	}
+	if w := request("GET", "/api/v1/plugin-deliveries?plugin=example%2Fprivate", "", true, false); w.Code != 422 {
+		t.Fatal("invalid delivery subscriber", w.Code)
+	}
 	const retryPath = "/api/v1/plugin-deliveries/00000000000000000000000000000001/retry"
 	if w := request("POST", retryPath, "", true, false); w.Code != 403 {
 		t.Fatal("retry without CSRF/origin", w.Code)

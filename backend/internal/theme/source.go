@@ -67,7 +67,7 @@ func (s *Service) inspectBase(ctx context.Context, q Query, id, view, pin string
 		return Source{}, ErrSourceNotFound
 	}
 	var out Source
-	cssPath := "scoped.css"
+	var builtinStyles []SourceFile
 	appearance, builtin := Lookup(id)
 	if builtin {
 		bases, err := builtinRevisions()
@@ -81,7 +81,7 @@ func (s *Service) inspectBase(ctx context.Context, q Query, id, view, pin string
 				return Source{}, ErrSourceNotFound
 			}
 		}
-		appearance, out.BaseDigest, cssPath = base.appearance, base.digest, base.cssPath
+		appearance, out.BaseDigest, builtinStyles = base.appearance, base.digest, base.styles
 	} else {
 		pack, err := s.ApprovedPack(ctx, q, id)
 		if errors.Is(err, sql.ErrNoRows) || errors.Is(err, ErrPack) || errors.Is(err, ErrPackFiles) || errors.Is(err, ErrPackChanged) {
@@ -111,14 +111,18 @@ func (s *Service) inspectBase(ctx context.Context, q Query, id, view, pin string
 			out.Assets = append(out.Assets, SourceAsset{Name: name, URL: packAssetURL(id, pack.Checksum, name)})
 		}
 	}
-	if view == "home" && appearance.studioHome {
+	if view == "home" && appearance.featuredHome {
 		paths = append(paths, "templates/discovery.tmpl", studioHomeTemplate)
 	}
 	out.LayoutOrigin = appearance.layoutOrigin(view)
 	appearance = appearance.ForView(view)
 	out.Slots, out.BannerURL = layoutSlots(appearance.Layout), appearance.BannerURL
 	if appearance.CSS != "" {
-		out.Files = append(out.Files, SourceFile{Path: cssPath, Content: appearance.CSS})
+		if builtin {
+			out.Files = append(out.Files, builtinStyles...)
+		} else {
+			out.Files = append(out.Files, SourceFile{Path: "scoped.css", Content: appearance.CSS})
+		}
 	}
 	for _, path := range paths {
 		content, err := files.ReadFile(path)

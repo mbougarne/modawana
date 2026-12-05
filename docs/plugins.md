@@ -372,9 +372,11 @@ storage and no network or secret access. For a future provider adapter, use
 the same `operation_id` with provider-supported idempotency, or reconcile that
 operation before sending it again. Provider delivery is at least once.
 
-In **Plugins → Event deliveries**, an owner can inspect statuses, attempt counts,
-the next scheduled attempt, and sanitized failures. An attempt holds a
-one-minute lease. A stopped worker's outstanding job can be reclaimed after
+In **Plugins → Event deliveries**, an owner can filter by subscriber and inspect
+statuses, attempt counts, the next scheduled attempt, and sanitized failures.
+The **Event deliveries** link on a plugin opens its filtered history. The owner
+API accepts an optional `plugin` slug alongside the `cursor` query parameter.
+An attempt holds a one-minute lease. A stopped worker's job can be reclaimed after
 the lease expires, with the same operation ID. Five failed or interrupted
 attempts exhaust the budget. Retry renews that budget on the same job.
 A later publication can deliver before a job waiting in backoff.

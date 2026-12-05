@@ -1,0 +1,64 @@
+.plugin-workflows > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plugin-workflows li {
+  min-inline-size: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--sunk);
+  overflow-wrap: anywhere;
+}
+.plugin-workflows li p {
+  margin: 0;
+}
+.plugin-workflow-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--target);
+  font-weight: 600;
+  text-decoration: none;
+}
+.plugin-workflow-link svg {
+  flex: none;
+  color: var(--majorelle);
+}
+.plugin-workflow-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.plugin-workflow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+}
+.plugin-workflows li .vb-link,
+.plugin-workspace-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target);
+}
+.plugin-workspace-links {
+  margin-block-start: var(--space-3);
+}
+.plugin-delivery-filter {
+  min-inline-size: 0;
+  max-inline-size: min(100%, 24rem);
+}
+.plugin-delivery-filter select {
+  inline-size: 100%;
+}
+.plugin-integration-details summary {
+  align-content: center;
+  min-block-size: var(--target);
+  cursor: pointer;
+}
+.plugin-integration-details code {
+  overflow-wrap: anywhere;
+}

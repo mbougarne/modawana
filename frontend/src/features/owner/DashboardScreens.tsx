@@ -9,6 +9,7 @@ import { FirstSiteSetup } from './FirstSiteSetup';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
 import { useResource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
+import { PluginDashboardLinks } from './PluginWorkflows';
 import {
   appliedLayout,
   dashboardGroups,
@@ -20,7 +21,7 @@ import {
   type DashboardLayout,
 } from './DashboardLayout';
 
-const builtinWidgets = ['content', 'site'];
+const builtinWidgets = ['content', 'site', 'plugins'];
 
 type RecentDraft = {
   key: string;
@@ -87,7 +88,7 @@ export function OwnerDashboard({ csrf }: { csrf: string }) {
       <FirstSiteSetup csrf={csrf} />
       <div className="dashboard-widgets">
         {display.map(({ target, item }) => (
-          <section className="owner-panel dashboard-widget" key={target.id}>
+          <section className="owner-panel dashboard-widget" data-widget={target.id} key={target.id}>
             <h2 dir="auto">{item.rename?.[locale] || item.rename?.en || target.label}</h2>
             {target.id === 'content' && (
               <>
@@ -128,6 +129,7 @@ export function OwnerDashboard({ csrf }: { csrf: string }) {
                 </Link>
               </div>
             )}
+            {target.id === 'plugins' && <PluginDashboardLinks showIcons={slate} />}
             {target.text && <p dir="auto">{target.text}</p>}
           </section>
         ))}

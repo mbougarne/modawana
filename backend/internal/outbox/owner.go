@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/hex"
 	"errors"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -12,6 +13,7 @@ import (
 )
 
 var ErrInvalid = errors.New("invalid delivery lookup")
+var subscriberSlug = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,63}$`)
 
 type Status struct {
 	ID          string `json:"id"`
@@ -40,8 +42,11 @@ func validID(id string) bool {
 
 // List returns status metadata only. Event data, settings, lease tokens and
 // invocation errors stay out of owner diagnostics.
-func (w *Worker) List(ctx context.Context, cursor string) (StatusPage, error) {
+func (w *Worker) List(ctx context.Context, cursor, subscriber string) (StatusPage, error) {
 	page := StatusPage{Items: []Status{}}
+	if subscriber != "" && !subscriberSlug.MatchString(subscriber) {
+		return page, ErrInvalid
+	}
 	var before int64
 	var beforeID string
 	if cursor != "" {
@@ -56,8 +61,8 @@ func (w *Worker) List(ctx context.Context, cursor string) (StatusPage, error) {
 	rows, err := w.DB.QueryContext(ctx, `SELECT d.id,d.plugin_slug,e.name,d.state,d.attempts,
 		d.updated_at,d.available_at,d.last_error,EXISTS (SELECT 1 `+eligibleFrom+`)
 		FROM outbox_deliveries d JOIN outbox_events e ON e.id=d.event_id
-		WHERE (?=0 OR (d.updated_at,d.id)<(?,?)) ORDER BY d.updated_at DESC,d.id DESC LIMIT ?`,
-		before, before, beforeID, limit+1)
+		WHERE (?='' OR d.plugin_slug=?) AND (?=0 OR (d.updated_at,d.id)<(?,?))
+		ORDER BY d.updated_at DESC,d.id DESC LIMIT ?`, subscriber, subscriber, before, before, beforeID, limit+1)
 	if err != nil {
 		return page, err
 	}
