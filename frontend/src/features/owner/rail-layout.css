@@ -693,7 +693,7 @@ html:has(> body > #root) {
     gap: var(--space-1);
   }
 
-  .owner-workspace[data-admin-layout='rail'] .editor-publish-actions {
+  .owner-workspace[data-admin-layout='rail'] .editor-primary {
     background: var(--ws-sheet);
     border-color: var(--ws-border);
     border-radius: var(--ws-radius);
@@ -701,10 +701,7 @@ html:has(> body > #root) {
   }
 
   .owner-workspace[data-admin-layout='rail']
-    :is(
-      .config-save[data-dirty='false'],
-      .content-editor[data-dirty='false'] .editor-publish-actions
-    ) {
+    :is(.config-save[data-dirty='false'], .content-editor[data-dirty='false'] .editor-primary) {
     position: static;
   }
 

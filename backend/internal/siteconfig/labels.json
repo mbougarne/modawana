@@ -7420,6 +7420,38 @@
       "ar": "التنسيق"
     }
   },
+  "editor.split": {
+    "section": "editor",
+    "description": "Interface text: editor.split",
+    "placeholders": [],
+    "values": {
+      "en": "Split",
+      "fr": "Côte à côte",
+      "ar": "عرض مقسوم"
+    }
+  },
+  "editor.assist": {
+    "section": "editor",
+    "description": "Interface text: editor.assist",
+    "placeholders": [],
+    "values": {
+      "en": "Assist",
+      "fr": "Assistance",
+      "ar": "مساعدة"
+    }
+  },
+  "editor.backTo": {
+    "section": "editor",
+    "description": "Interface text: editor.backTo",
+    "placeholders": [
+      "page"
+    ],
+    "values": {
+      "en": "Back to {page}",
+      "fr": "Retour à {page}",
+      "ar": "العودة إلى {page}"
+    }
+  },
   "editor.titlePlaceholder": {
     "section": "editor",
     "description": "Interface text: editor.titlePlaceholder",

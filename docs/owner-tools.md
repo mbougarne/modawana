@@ -25,11 +25,15 @@ A specific admin link retains its destination when it asks you to sign in.
 1. Open **Content** and create an Article, Lesson or Doc. Give it a title and choose
    the content language. New titles suggest slugs; use **Edit permalink** before
    publication. Published slugs stay fixed, even after unpublishing.
-2. Use **Write**, **Preview**, **Media**, **Quiz** and **Details** to edit the
-   same draft. Docs do not have quizzes. Below the text, cards hold the **Cover
+2. The bar above the editor shows the back link, the content type and its save
+   state, the languages, **Assist** (when Editorial AI is on), the views and the
+   main actions. Use **Write**, **Split** (text and preview side by side on wide
+   screens), **Preview**, **Media**, **Quiz** and **Details** to edit the same
+   draft. Docs do not have quizzes. Below the text, cards hold the **Cover
    image**, **Search engines**, **Social sharing**, **Translations** and
    **Revision history**. **Editorial AI** is first in the sidebar, or above the
-   title on phones. Save an article or page
+   title on phones; choose a task such as **Summary** to start, and
+   **Assist** in the bar takes you to it. Save an article or page
    and open its preview in the active theme from **Preview**. The preview
    shows the saved revision privately and links to its exact language editor.
 3. Choose, paste or drop media, or select an existing library file. Add alternative
@@ -37,7 +41,8 @@ A specific admin link retains its destination when it asks you to sign in.
    Videos can use an uploaded image poster, VTT captions and a plain-text transcript.
 4. **Save draft** creates an immutable revision. **Save and publish** first saves
    the current work, then publishes that exact revision/version. A cancelled or failed
-   save never publishes an older revision. You can start another item with **New content**.
+   save never publishes an older revision. On phones both buttons stay at the bottom
+   of the screen. You can start another item with **New content**.
 
 Publish/unpublish and history restoration check versions. Restoring history creates
 a new draft and leaves the live revision unchanged. After a conflict, export the

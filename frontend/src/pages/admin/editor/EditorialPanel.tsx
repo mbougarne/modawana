@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { Icon } from '../../../../../ui/src/components/Icon';
 import { Button, Field } from '../../../../../ui/src/components/primitives';
 import { useI18n } from '../../../../../ui/src/i18n/I18nProvider';
 import type { Locale } from '../../../api/content';
@@ -53,6 +54,7 @@ export function EditorialPanel(props: Props) {
 function SuggestionForm({ itemKey, locale, sourceLocale, canApply, apply, csrf }: Props) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const headingId = useId();
   const [kind, setKind] = useState<Kind>('summary');
   const [fields, setFields] = useState<SourceField[]>([]);
   const [busy, setBusy] = useState(false);
@@ -126,36 +128,43 @@ function SuggestionForm({ itemKey, locale, sourceLocale, canApply, apply, csrf }
     }
   }
 
+  const tasks = options.filter((option) => option !== 'translation' || sourceLocale !== locale);
   return (
-    <details
-      className="owner-panel editorial-panel"
-      onToggle={(event) => setOpen(event.currentTarget.open)}
-    >
-      <summary>{t('owner.editorial')}</summary>
-      <p>{t('editorial.contextHelp')}</p>
-      <fieldset className="owner-fields" disabled={busy}>
-        <Field label={t('editorial.task')}>
-          <select
-            value={kind}
-            onChange={(event) => {
-              const value = options.find((option) => option === event.target.value);
-              if (value) {
-                setKind(value);
-                setFields([]);
-                setSuggestion(undefined);
-                setNotice('');
+    <section className="owner-panel editorial-panel" aria-labelledby={headingId}>
+      <header className="editorial-head">
+        <span className="editorial-mark" aria-hidden="true">
+          <Icon name="sparkle" size={16} />
+        </span>
+        <div>
+          <h2 id={headingId}>{t('owner.editorial')}</h2>
+          <p className="vb-help">{t('editorial.contextHelp')}</p>
+        </div>
+      </header>
+      <div className="editorial-tasks" role="group" aria-label={t('editorial.task')}>
+        {tasks.map((option) => (
+          <button
+            key={option}
+            type="button"
+            className="editorial-chip"
+            aria-pressed={open && kind === option}
+            disabled={busy}
+            onClick={() => {
+              if (open && kind === option) {
+                setOpen(false);
+                return;
               }
+              setKind(option);
+              setFields([]);
+              setSuggestion(undefined);
+              setNotice('');
+              setOpen(true);
             }}
           >
-            {options
-              .filter((option) => option !== 'translation' || sourceLocale !== locale)
-              .map((option) => (
-                <option key={option} value={option}>
-                  {t('editorial.kind.' + option)}
-                </option>
-              ))}
-          </select>
-        </Field>
+            {t('editorial.kind.' + option)}
+          </button>
+        ))}
+      </div>
+      <fieldset className="owner-fields" disabled={busy} hidden={!open}>
         {source.loading && <p role="status">{t('public.loading')}</p>}
         {source.error && <p>{t('editorial.sourceUnavailable')}</p>}
         {sourceData && (
@@ -232,6 +241,6 @@ function SuggestionForm({ itemKey, locale, sourceLocale, canApply, apply, csrf }
           {!canApply(suggestion) && <p>{t('editorial.copyDraft')}</p>}
         </div>
       )}
-    </details>
+    </section>
   );
 }

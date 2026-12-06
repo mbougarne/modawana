@@ -1143,3 +1143,553 @@
     display: none;
   }
 }
+
+/* ── Editor ────────────────────────────────────────────────────────── */
+.owner-workspace[data-admin-theme='meridian'] .workspace-content:has(.content-editor) {
+  padding-block-start: 0;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-bar {
+  position: sticky;
+  inset-block-start: 60px;
+  z-index: 15;
+  gap: 10px 14px;
+  margin-inline: calc(-1 * clamp(16px, 3vw, 36px));
+  padding: 10px clamp(16px, 3vw, 36px);
+  border-block-end: 1px solid var(--m-line);
+  background: color-mix(in srgb, var(--m-bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-back {
+  inline-size: var(--target);
+  block-size: var(--target);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--m-muted);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-back:hover {
+  border-color: var(--m-line);
+  background: var(--m-panel);
+  color: var(--ink);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-meta strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-save-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--m-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-save-state::before {
+  content: '';
+  flex: none;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--m-ok);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-save-state[data-state='unsaved']::before {
+  background: var(--m-warn);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-languages {
+  margin-inline: auto;
+  padding: 3px;
+  border: 1px solid var(--m-line);
+  border-radius: 11px;
+  background: var(--m-panel);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-languages a {
+  gap: 8px;
+  min-block-size: 30px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--m-muted);
+  font-size: 13px;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-languages a b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-languages a span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-languages a span::before {
+  content: '';
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--m-ok);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-languages a[aria-current='page'] {
+  background: var(--m-accent-soft);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-actions {
+  gap: 8px;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-actions .editor-tabs {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--m-bg);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-actions .editor-tabs [role='tab'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--m-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.owner-workspace[data-admin-theme='meridian']
+  .editor-actions
+  .editor-tabs
+  [role='tab'][aria-selected='true'] {
+  background: var(--m-panel);
+  color: var(--ink);
+  box-shadow: 0 1px 2px #0000001f;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-tab-count {
+  color: var(--m-faint);
+  font: 500 12px/1 var(--font-sans);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-assist {
+  border-color: color-mix(in srgb, var(--m-accent) 35%, var(--m-line));
+  background: var(--m-accent-soft);
+  color: var(--ink);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-assist svg {
+  color: var(--m-accent);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-layout {
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 28px;
+  padding-block-start: 24px;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-writing-column {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+/* Title and summary sit on the page, without a card. */
+.owner-workspace[data-admin-theme='meridian'] .content-editor .editor-heading {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .content-editor :is(.editor-title, .editor-summary) {
+  min-block-size: 0;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  resize: none;
+  field-sizing: content;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .content-editor .editor-title {
+  color: var(--ink);
+  font: 650 28px/1.25 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .content-editor .editor-summary {
+  color: var(--m-muted);
+  font: 400 16px/1.5 var(--font-sans);
+}
+
+.owner-workspace[data-admin-theme='meridian']:lang(ar)
+  .content-editor
+  :is(.editor-title, .editor-summary) {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
+.owner-workspace[data-admin-theme='meridian']
+  .content-editor
+  :is(.editor-title, .editor-summary):focus {
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+
+.owner-workspace[data-admin-theme='meridian']
+  .content-editor
+  :is(.editor-title, .editor-summary):focus-visible {
+  box-shadow: inset 0 -2px 0 var(--m-accent-soft);
+}
+
+.owner-workspace[data-admin-theme='meridian']
+  .content-editor
+  :is(.editor-title, .editor-summary)::placeholder {
+  color: var(--m-faint);
+}
+
+/* Address: one box with the fixed prefix and the editable slug. */
+.owner-workspace[data-admin-theme='meridian'] .editor-permalink {
+  display: flex;
+  align-items: center;
+  min-block-size: 38px;
+  overflow: hidden;
+  border: 1px solid var(--m-line);
+  border-radius: 9px;
+  background: var(--m-panel);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-permalink:focus-within {
+  border-color: var(--m-accent);
+  box-shadow: 0 0 0 3px var(--m-accent-soft);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-permalink .editor-address {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
+  padding-inline-start: 10px;
+  color: var(--ink);
+  font: 400 13px/1 var(--font-mono);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-address-prefix {
+  flex: none;
+  max-inline-size: 55%;
+  overflow: hidden;
+  color: var(--m-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-permalink .editor-address input {
+  flex: 1;
+  min-inline-size: 60px;
+  min-block-size: 36px;
+  padding: 0 4px 0 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font: 400 13px var(--font-mono);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-permalink .vb-btn {
+  min-block-size: 36px;
+  border: 0;
+  border-inline-start: 1px solid var(--m-line);
+  border-radius: 0;
+  font-size: 13px;
+}
+
+/* Writing area: toolbar and text are separate cards. */
+.owner-workspace[data-admin-theme='meridian'] .content-editor .editor-paper {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .content-editor .editor-paper-body {
+  padding: 0;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-panes > div {
+  display: grid;
+  gap: 12px;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .content-editor .editor-paper .vb-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--m-line);
+  border-radius: 11px;
+  background: var(--m-panel);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .content-editor .editor-paper .vb-toolbar button {
+  min-inline-size: 34px;
+  block-size: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--m-muted);
+}
+
+.owner-workspace[data-admin-theme='meridian']
+  .content-editor
+  .editor-paper
+  .vb-toolbar
+  button:hover {
+  background: var(--m-bg);
+  color: var(--ink);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .content-editor .editor-markdown {
+  min-block-size: 520px;
+  padding: 18px 20px;
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-panel);
+  font: 400 14px/1.8 var(--font-mono);
+}
+
+.owner-workspace[data-admin-theme='meridian']:lang(ar) .content-editor .editor-markdown,
+.owner-workspace[data-admin-theme='meridian'] .content-editor .editor-markdown:lang(ar) {
+  font: 400 16px/1.9 var(--font-arabic);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .content-editor #panel-preview {
+  min-block-size: 520px;
+  padding: 6px 24px 24px;
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-panel);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .content-editor .editor-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--m-muted);
+  font-size: 13px;
+}
+
+/* Cards below the text */
+.owner-workspace[data-admin-theme='meridian'] .editor-cards {
+  display: grid;
+  gap: 14px;
+  margin-block-start: 12px;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-cards > .editor-card {
+  margin: 0;
+  padding: calc(var(--m-pad) + 4px);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-cards .editor-card > h2 {
+  font: 650 16px/1.3 var(--font-display);
+}
+
+/* Sidebar */
+.owner-workspace[data-admin-theme='meridian'] .editor-sidebar {
+  display: grid;
+  gap: 10px;
+  inset-block-start: 136px;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-sidebar .owner-panel {
+  margin: 0;
+  padding: var(--m-pad);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-ai:focus {
+  outline: none;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editorial-panel {
+  gap: 12px;
+  border-color: color-mix(in srgb, var(--m-accent) 40%, var(--m-line));
+  background: linear-gradient(160deg, var(--m-accent-soft), var(--m-panel) 70%);
+  box-shadow: 0 10px 30px -22px var(--m-accent);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-ai:focus-visible .editorial-panel {
+  box-shadow:
+    0 0 0 3px var(--m-accent-soft),
+    0 0 0 1px var(--m-accent);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editorial-head {
+  gap: 10px;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editorial-mark {
+  border-radius: 9px;
+  background: var(--m-accent);
+  color: var(--m-accent-ink);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editorial-head h2 {
+  font: 650 15px/1.3 var(--font-display);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editorial-head .vb-help {
+  margin: 0;
+  font-size: 12px;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editorial-chip {
+  min-block-size: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--m-line);
+  background: var(--m-panel);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editorial-chip:hover {
+  border-color: var(--m-accent);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editorial-chip[aria-pressed='true'] {
+  border-color: var(--m-accent);
+  background: var(--m-accent);
+  color: var(--m-accent-ink);
+}
+
+@media (max-width: 1100px) {
+  .owner-workspace[data-admin-theme='meridian'] .editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .owner-workspace[data-admin-theme='meridian'] .editor-languages {
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 999px) {
+  /* No blur here: it would make the bar the box that the fixed actions sit in. */
+  .owner-workspace[data-admin-theme='meridian'] .editor-bar {
+    position: static;
+    backdrop-filter: none;
+  }
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-bar .editor-back {
+  background: transparent;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .content-editor .editor-status,
+.owner-workspace[data-admin-theme='meridian'] .content-editor .editor-status * {
+  font-family: var(--font-sans);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-sidebar .vb-meta {
+  font-family: var(--font-sans);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .workspace-status {
+  justify-self: start;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--m-line);
+  color: var(--m-muted);
+  font: 600 12px/20px var(--font-sans);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .workspace-status[data-state='published'] {
+  background: var(--m-ok-soft);
+  color: var(--m-ok);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-tags .vb-taginput {
+  min-block-size: 38px;
+  padding: 6px;
+  border: 1px solid var(--m-line);
+  border-radius: 9px;
+  background: var(--m-panel);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-tags .vb-taginput:focus-within {
+  border-color: var(--m-accent);
+  box-shadow: 0 0 0 3px var(--m-accent-soft);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-tags .vb-taginput input {
+  min-block-size: 26px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .editor-tags .vb-tok {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-block-size: 26px;
+  padding-inline: 8px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--m-accent-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .workspace-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--m-info-soft);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .workspace-alert[data-tone='warning'] {
+  background: var(--m-warn-soft);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .workspace-alert[data-tone='error'] {
+  background: var(--m-bad-soft);
+}
+
+@media (max-width: 960px) {
+  .owner-workspace[data-admin-theme='meridian'] .editor-primary {
+    padding: 8px;
+    border: 1px solid var(--m-line);
+    border-radius: 14px;
+    background: var(--m-panel);
+    box-shadow: var(--m-shadow);
+  }
+}

@@ -410,14 +410,20 @@ test('Editorial suggestions send only checked public fields and apply through th
   const m = await mount('editorial', 'en', {}, component);
   try {
     const panel = m.el.querySelector('.editorial-panel');
-    await act(async () => {
-      panel.open = true;
-      panel.dispatchEvent(new window.Event('toggle'));
-    });
+    const summary = [...panel.querySelectorAll('.editorial-chip')].find(
+      (button) => button.textContent === DEFAULT_LABELS['editorial.kind.summary'].en,
+    );
+    assert.equal(summary.getAttribute('aria-pressed'), 'false');
+    await act(async () => summary.click());
+    assert.equal(summary.getAttribute('aria-pressed'), 'true');
+    const generate = () =>
+      [...panel.querySelectorAll('button')].find(
+        (button) => button.textContent === DEFAULT_LABELS['editorial.generate'].en,
+      );
     assert.equal(submissions.length, 0);
-    assert.equal(panel.querySelector('button').disabled, true);
+    assert.equal(generate().disabled, true);
     await act(async () => panel.querySelector('input[type="checkbox"]').click());
-    await act(async () => panel.querySelector('button').click());
+    await act(async () => generate().click());
     assert.deepEqual(submissions, [
       {
         url: '/api/v1/owner/editorial/suggest',

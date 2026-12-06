@@ -2089,6 +2089,9 @@ export const DEFAULT_LABELS = {
   'labels.reset': l('Reset locale override', 'Réinitialiser cette langue', 'إعادة نص اللغة الأصلي'),
   'labels.key': l('Label key', 'Clé du texte', 'مفتاح النص'),
   'editor.formatting': l('Formatting', 'Mise en forme', 'التنسيق'),
+  'editor.split': l('Split', 'Côte à côte', 'عرض مقسوم'),
+  'editor.assist': l('Assist', 'Assistance', 'مساعدة'),
+  'editor.backTo': l('Back to {page}', 'Retour à {page}', 'العودة إلى {page}'),
   'editor.titlePlaceholder': l('Title', 'Titre', 'العنوان'),
   'editor.summaryPlaceholder': l(
     'One-sentence summary',

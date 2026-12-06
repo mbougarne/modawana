@@ -6,7 +6,7 @@ export function EditorTabs({
   current,
   onChange,
 }: {
-  tabs: { key: string; label: string; count?: number }[];
+  tabs: { key: string; label: string; count?: number; controls?: string }[];
   current: string;
   onChange: (key: string) => void;
 }) {
@@ -47,7 +47,7 @@ export function EditorTabs({
           type="button"
           role="tab"
           id={'tab-' + tab.key}
-          aria-controls={'panel-' + tab.key}
+          aria-controls={tab.controls ?? 'panel-' + tab.key}
           aria-label={tab.label}
           aria-selected={tab.key === current}
           tabIndex={tab.key === current ? 0 : -1}

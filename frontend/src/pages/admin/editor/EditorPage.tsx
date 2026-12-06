@@ -17,7 +17,8 @@ import { QuizBuilder } from './QuizBuilder';
 import { validQuiz } from '../../../api/learning';
 import type { QuizPath } from '../../../api/learning';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Icon } from '../../../../../ui/src/components/Icon';
 import { Button, Field, I18nProvider, MarkdownToolbar, useI18n, type MarkdownAction } from '@ui';
 import { resolveLabel } from '../../../../../ui/src/i18n/resolve';
 import { markdownEdit, editorStatistics } from '@ui/editor/markdown';
@@ -37,6 +38,7 @@ import type {
   PageBlockDocument,
 } from '../../../api/content';
 import { useResource } from '../../public/api';
+import { editorialAPI, type EditorialConfig } from '../../../api/editorial';
 
 const empty = (locale: Locale, kind: DraftInput['kind'] = 'article'): DraftInput => ({
   expected_version: 0,
@@ -90,6 +92,7 @@ export function EditorPage({ csrf }: { csrf: string }) {
   const canQuiz = working.kind === 'article' || working.kind === 'lesson';
   const [pendingFile, setPendingFile] = useState<File>();
   const [tab, setTab] = useState('write');
+  const editorialSettings = useResource<EditorialConfig>(editorialAPI);
   const [editingSlug, setEditingSlug] = useState(false);
   const permalinkInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -694,15 +697,17 @@ export function EditorPage({ csrf }: { csrf: string }) {
     reveal('panel-media');
   }
   const editorial = params.key && ready && (
-    <EditorialPanel
-      key={params.key + ':' + lang + ':' + working.source_locale}
-      itemKey={params.key}
-      locale={lang}
-      sourceLocale={working.source_locale}
-      csrf={csrf}
-      canApply={canApplyEditorial}
-      apply={applyEditorial}
-    />
+    <div className="editor-ai" id="editor-ai" tabIndex={-1}>
+      <EditorialPanel
+        key={params.key + ':' + lang + ':' + working.source_locale}
+        itemKey={params.key}
+        locale={lang}
+        sourceLocale={working.source_locale}
+        csrf={csrf}
+        canApply={canApplyEditorial}
+        apply={applyEditorial}
+      />
+    </div>
   );
   const stateLabel = busy
     ? 'auth.busy'
@@ -714,10 +719,97 @@ export function EditorPage({ csrf }: { csrf: string }) {
           : 'owner.changed'
         : 'owner.draft';
   const statistics = editorStatistics(working.markdown);
+  const assist = editorialSettings.data?.enabled && editorial;
+  const canPublish =
+    !busy && !!key && !!working.title && !(!!working.quiz && !validQuiz(working.quiz));
+  const editorTabs = [
+    { key: 'write', label: t('owner.write') },
+    ...(narrow || blockMode
+      ? []
+      : [{ key: 'split', label: t('editor.split'), controls: 'panel-write panel-preview' }]),
+    { key: 'preview', label: t('owner.preview') },
+    { key: 'media', label: t('owner.media'), count: media.length },
+    ...(!canQuiz
+      ? []
+      : [
+          {
+            key: 'quiz',
+            label: t('owner.quiz'),
+            count: working.quiz?.questions.length || 0,
+          },
+        ]),
+    ...(narrow ? [{ key: 'details', label: t('owner.details') }] : []),
+  ];
+  const editorBar = (
+    <div className="editor-bar">
+      <Link
+        className="vb-icon editor-back"
+        to={`/${locale}/admin/${standalone ? 'pages' : 'posts'}`}
+        aria-label={t('editor.backTo', { page: t(standalone ? 'owner.pages' : 'owner.posts') })}
+      >
+        <Icon name="chevron" size={18} />
+      </Link>
+      <div className="editor-meta">
+        <strong>{t('kind.' + working.kind)}</strong>
+        <span className="editor-save-state" data-state={dirty || !base ? 'unsaved' : 'saved'}>
+          {t(stateLabel)}
+        </span>
+      </div>
+      {base && (
+        <nav className="editor-languages" aria-label={t('public.translations')}>
+          {localeCodes.map((l) => (
+            <a
+              key={l}
+              href={`/${locale}/admin/editor/${key}/${l}?source=${base.source_locale}`}
+              aria-current={l === lang ? 'page' : undefined}
+              lang={l}
+              title={t('language.' + l)}
+            >
+              <b>{l.toUpperCase()}</b>
+              {l === base.source_locale && <span>{t('editor.sourceLanguage')}</span>}
+            </a>
+          ))}
+        </nav>
+      )}
+      <div className="editor-actions">
+        {assist && (
+          <button
+            type="button"
+            className="vb-btn vb-btn-secondary editor-assist"
+            onClick={() => reveal('editor-ai')}
+          >
+            <Icon name="sparkle" size={16} />
+            <span>{t('editor.assist')}</span>
+          </button>
+        )}
+        <EditorTabs current={tab} onChange={setTab} tabs={editorTabs} />
+        <div className="editor-primary">
+          <Button
+            disabled={!canPublish}
+            onClick={() =>
+              void run(async () => {
+                await save();
+              })
+            }
+          >
+            {t('owner.save')}
+          </Button>
+          <Button
+            variant="primary"
+            disabled={!canPublish}
+            onClick={() => void run(() => action('publish'))}
+          >
+            {t(dirty || !base ? 'editor.savePublish' : 'owner.publish')}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
   return (
     <>
       <h1 className="vb-visually-hidden">{t('owner.editor')}</h1>
-      {notice && (
+      {/* Unsaved changes are shown by the save state in the editor bar. */}
+      {notice && notice !== 'config.unsaved' && (
         <p
           role="status"
           className="workspace-alert"
@@ -764,6 +856,7 @@ export function EditorPage({ csrf }: { csrf: string }) {
               }
             }}
           >
+            {editorBar}
             <div className="vb-editor editor-layout" data-tab={tab}>
               <div className="editor-writing-column">
                 {narrow && editorial}
@@ -847,25 +940,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                   )}
                 </div>
                 <div className="vb-paper editor-paper">
-                  <EditorTabs
-                    current={tab}
-                    onChange={setTab}
-                    tabs={[
-                      { key: 'write', label: t('owner.write') },
-                      { key: 'preview', label: t('owner.preview') },
-                      { key: 'media', label: t('owner.media'), count: media.length },
-                      ...(!canQuiz
-                        ? []
-                        : [
-                            {
-                              key: 'quiz',
-                              label: t('owner.quiz'),
-                              count: working.quiz?.questions.length || 0,
-                            },
-                          ]),
-                      ...(narrow ? [{ key: 'details', label: t('owner.details') }] : []),
-                    ]}
-                  />
                   <div
                     className="vb-paper-body editor-paper-body"
                     hidden={narrow && tab === 'details'}
@@ -874,7 +948,7 @@ export function EditorPage({ csrf }: { csrf: string }) {
                       id="panel-write"
                       role="tabpanel"
                       aria-labelledby="tab-write"
-                      hidden={tab !== 'write'}
+                      hidden={tab !== 'write' && tab !== 'split'}
                     >
                       {standalone && !blockMode && (
                         <div className="block-editor-actions block-editor-start">
@@ -932,9 +1006,9 @@ export function EditorPage({ csrf }: { csrf: string }) {
                       id="panel-preview"
                       role="tabpanel"
                       aria-labelledby="tab-preview"
-                      hidden={tab !== 'preview'}
+                      hidden={tab !== 'preview' && tab !== 'split'}
                     >
-                      {standalone && base && !dirty && tab === 'preview' ? (
+                      {standalone && base && !dirty && (tab === 'preview' || tab === 'split') ? (
                         <PageRevisionPreview
                           href={`/${locale}/admin/page-preview/${encodeURIComponent(base.key)}/${lang}/${base.revision.revision_id}`}
                         />
@@ -1253,33 +1327,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                     <p className="vb-help">{t('editor.pathPublishHelp')}</p>
                   )}
                   <div className="editor-publish-actions">
-                    <Button
-                      variant="primary"
-                      disabled={
-                        busy ||
-                        !key ||
-                        !working.title ||
-                        (!!working.quiz && !validQuiz(working.quiz))
-                      }
-                      onClick={() =>
-                        void run(async () => {
-                          await save();
-                        })
-                      }
-                    >
-                      {t('owner.save')}
-                    </Button>
-                    <Button
-                      disabled={
-                        busy ||
-                        !key ||
-                        !working.title ||
-                        (!!working.quiz && !validQuiz(working.quiz))
-                      }
-                      onClick={() => void run(() => action('publish'))}
-                    >
-                      {t(dirty || !base ? 'editor.savePublish' : 'owner.publish')}
-                    </Button>
                     {working.kind === 'lesson' && (
                       <Button
                         disabled={
