@@ -14,6 +14,8 @@ import {
 import { useResource } from '../../pages/public/api';
 import { call, requestErrorKey } from '../auth/api';
 import { OwnerPageHeading } from './OwnerWorkspace';
+import { useAdminTheme } from './OwnerAppearance';
+import { MeridianForms } from '../../meridian/Forms';
 
 const fieldKinds: FieldKind[] = ['text', 'email', 'textarea'];
 const statuses: LeadStatus[] = ['new', 'contacted', 'closed'];
@@ -30,7 +32,38 @@ function emptyForm(): LeadForm {
   };
 }
 
+/** Saves a lead form definition as a new version. */
+export const saveLeadForm = (form: LeadForm, csrf: string) =>
+  call<LeadForm>('/owner/forms', 'PUT', form, csrf);
+
+/** Updates a lead's status and tags, or deletes it. */
+export const updateLead = (
+  id: string,
+  method: 'PATCH' | 'DELETE',
+  changes: { status: LeadStatus; tags: string[] } | undefined,
+  csrf: string,
+) => call<void>('/owner/leads/' + id, method, changes, csrf);
+
+/** Withdraws one published version of a form. */
+export const withdrawFormVersion = (key: string, version: number, csrf: string) =>
+  call(
+    '/owner/forms/' + encodeURIComponent(key) + '/withdrawals/' + version,
+    'PUT',
+    undefined,
+    csrf,
+  );
+
+export { emptyForm, fieldKinds, statuses };
+
 export function FormsPage({ csrf }: { csrf: string }) {
+  return useAdminTheme() === 'meridian' ? (
+    <MeridianForms csrf={csrf} />
+  ) : (
+    <ClassicForms csrf={csrf} />
+  );
+}
+
+function ClassicForms({ csrf }: { csrf: string }) {
   const { t } = useI18n();
   const { hash } = useLocation();
   const inboxHeading = useRef<HTMLHeadingElement>(null);
@@ -76,7 +109,7 @@ export function FormsPage({ csrf }: { csrf: string }) {
             setBusy(true);
             setNotice('');
             try {
-              const saved = await call<LeadForm>('/owner/forms', 'PUT', form, csrf);
+              const saved = await saveLeadForm(form, csrf);
               setForm(saved);
               forms.retry();
               setNotice('forms.saved');
@@ -260,12 +293,7 @@ function FormVersions({ formKey, csrf }: { formKey: string; csrf: string }) {
     setWithdrawing(true);
     setNotice('');
     try {
-      await call(
-        '/owner/forms/' + encodeURIComponent(formKey) + '/withdrawals/' + version,
-        'PUT',
-        undefined,
-        csrf,
-      );
+      await withdrawFormVersion(formKey, version, csrf);
       versions.retry();
       setNotice('forms.withdrawn');
     } catch (error) {
@@ -352,7 +380,7 @@ function LeadCard({ lead, csrf, reload }: { lead: Lead; csrf: string; reload: ()
                 .filter(Boolean),
             }
           : undefined;
-      await call<void>('/owner/leads/' + lead.id, method, changes, csrf);
+      await updateLead(lead.id, method, changes, csrf);
       reload();
     } catch {
       setError(true);

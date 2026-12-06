@@ -13173,6 +13173,108 @@
       "ar": "إعدادات القوائم"
     }
   },
+  "meridian.sameWindow": {
+    "section": "meridian",
+    "description": "Interface text: meridian.sameWindow",
+    "placeholders": [],
+    "values": {
+      "en": "Same period",
+      "fr": "Même période",
+      "ar": "الفترة نفسها"
+    }
+  },
+  "meridian.daysWithVisits": {
+    "section": "meridian",
+    "description": "Interface text: meridian.daysWithVisits",
+    "placeholders": [],
+    "values": {
+      "en": "Days with visits",
+      "fr": "Jours avec des visites",
+      "ar": "أيام فيها زيارات"
+    }
+  },
+  "meridian.on": {
+    "section": "meridian",
+    "description": "Interface text: meridian.on",
+    "placeholders": [],
+    "values": {
+      "en": "On",
+      "fr": "Activée",
+      "ar": "مفعّلة"
+    }
+  },
+  "meridian.off": {
+    "section": "meridian",
+    "description": "Interface text: meridian.off",
+    "placeholders": [],
+    "values": {
+      "en": "Off",
+      "fr": "Désactivée",
+      "ar": "متوقفة"
+    }
+  },
+  "meridian.unread": {
+    "section": "meridian",
+    "description": "Interface text: meridian.unread",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} new",
+      "fr": "{n} nouveaux",
+      "ar": "{n} جديدة"
+    }
+  },
+  "meridian.formsList": {
+    "section": "meridian",
+    "description": "Interface text: meridian.formsList",
+    "placeholders": [],
+    "values": {
+      "en": "Forms",
+      "fr": "Formulaires",
+      "ar": "النماذج"
+    }
+  },
+  "meridian.formOn": {
+    "section": "meridian",
+    "description": "Interface text: meridian.formOn",
+    "placeholders": [],
+    "values": {
+      "en": "Accepting answers",
+      "fr": "Accepte les réponses",
+      "ar": "يستقبل الإجابات"
+    }
+  },
+  "meridian.formOff": {
+    "section": "meridian",
+    "description": "Interface text: meridian.formOff",
+    "placeholders": [],
+    "values": {
+      "en": "Paused",
+      "fr": "En pause",
+      "ar": "متوقف"
+    }
+  },
+  "meridian.lead": {
+    "section": "meridian",
+    "description": "Interface text: meridian.lead",
+    "placeholders": [],
+    "values": {
+      "en": "Lead",
+      "fr": "Contact",
+      "ar": "العميل المحتمل"
+    }
+  },
+  "meridian.withdraw": {
+    "section": "meridian",
+    "description": "Interface text: meridian.withdraw",
+    "placeholders": [],
+    "values": {
+      "en": "Withdraw",
+      "fr": "Retirer",
+      "ar": "سحب"
+    }
+  },
   "meridian.storePublished": {
     "section": "meridian",
     "description": "Interface text: meridian.storePublished",
