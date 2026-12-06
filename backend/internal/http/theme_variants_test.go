@@ -291,7 +291,9 @@ func TestThemeVariantPreviewApplyExportAndRestore(t *testing.T) {
 	}
 	var classicSource theme.Source
 	decode(get(themeGalleryAPI+"/classic/source?view=article", 200), &classicSource)
-	if classicSource.BaseDigest != "5946b1a6c154b48dbb4f0ca62895d3ac6506e522cb15b0d87455c778921c8fb1" {
+	// The current base renders product descriptions as Markdown. The base
+	// pinned before that change is retained (see theme.TestRetainedRevisions...).
+	if classicSource.BaseDigest != "ad7152c3f338e5f461b04ad5e9d8687ba9090a1fdb84d81928b51c74389fee89" {
 		t.Fatal("Classic's base revision changed")
 	}
 }

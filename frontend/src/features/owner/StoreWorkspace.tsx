@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button, Field, useI18n, type Locale } from '@ui';
 import { isLocale, localeCodes } from '../../../../ui/src/i18n/locales';
 import type {
@@ -200,12 +200,21 @@ export function StoreWorkspace({ csrf, staff = false }: { csrf: string; staff?: 
               <ul className="store-product-list">
                 {workspace.data.products.map((product) => (
                   <li key={product.key}>
-                    <Button
-                      variant={key === product.key ? 'secondary' : 'quiet'}
-                      onClick={() => select(product.key)}
-                    >
-                      <bdi>{product.title}</bdi>
-                    </Button>{' '}
+                    {staff ? (
+                      <Button
+                        variant={key === product.key ? 'secondary' : 'quiet'}
+                        onClick={() => select(product.key)}
+                      >
+                        <bdi>{product.title || product.key}</bdi>
+                      </Button>
+                    ) : (
+                      <Link
+                        className="vb-link"
+                        to={`/${locale}/admin/store/products/${encodeURIComponent(product.key)}/${language}`}
+                      >
+                        <bdi>{product.title || product.key}</bdi>
+                      </Link>
+                    )}{' '}
                     <span>
                       {t(
                         product.published
@@ -226,36 +235,48 @@ export function StoreWorkspace({ csrf, staff = false }: { csrf: string; staff?: 
                   </Button>
                 )}
               </div>
-              <Field label={t('store.productKey')}>
-                <input
-                  dir="ltr"
-                  maxLength={64}
-                  value={newKey}
-                  onChange={(event) => setNewKey(event.target.value)}
-                />
-              </Field>
-              <Button
-                disabled={!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(newKey)}
-                onClick={() => {
-                  setKey(newKey);
-                  setDraft({
-                    key: newKey,
-                    locale: language,
-                    version: 0,
-                    slug: newKey,
-                    title: '',
-                    description: '',
-                    category: '',
-                    images: [],
-                    variants: [],
-                    published: false,
-                    published_version: 0,
-                  });
-                  setNewKey('');
-                }}
-              >
-                {t('store.newProduct')}
-              </Button>
+              {!staff && (
+                <Link
+                  className="vb-btn vb-btn-primary"
+                  to={`/${locale}/admin/store/new?language=${language}`}
+                >
+                  {t('store.newProduct')}
+                </Link>
+              )}
+              {staff && (
+                <>
+                  <Field label={t('store.productKey')}>
+                    <input
+                      dir="ltr"
+                      maxLength={64}
+                      value={newKey}
+                      onChange={(event) => setNewKey(event.target.value)}
+                    />
+                  </Field>
+                  <Button
+                    disabled={!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(newKey)}
+                    onClick={() => {
+                      setKey(newKey);
+                      setDraft({
+                        key: newKey,
+                        locale: language,
+                        version: 0,
+                        slug: newKey,
+                        title: '',
+                        description: '',
+                        category: '',
+                        images: [],
+                        variants: [],
+                        published: false,
+                        published_version: 0,
+                      });
+                      setNewKey('');
+                    }}
+                  >
+                    {t('store.newProduct')}
+                  </Button>
+                </>
+              )}
             </section>
             {!selected && <ResourceState resource={product} />}
             {selected && (

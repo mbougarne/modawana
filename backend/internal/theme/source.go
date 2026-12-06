@@ -125,7 +125,11 @@ func (s *Service) inspectBase(ctx context.Context, q Query, id, view, pin string
 		}
 	}
 	for _, path := range paths {
-		content, err := files.ReadFile(path)
+		read := path
+		if appearance.previousTemplates && path == "templates/store.tmpl" {
+			read = previousStoreTemplate
+		}
+		content, err := files.ReadFile(read)
 		if err != nil {
 			return Source{}, err
 		}

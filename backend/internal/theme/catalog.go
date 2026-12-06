@@ -34,6 +34,9 @@ type Appearance struct {
 	variant            VariantDefinition
 	featuredHome       bool
 	compactHome        bool
+	// previousTemplates renders a retained built-in revision with the
+	// templates its pin verified.
+	previousTemplates bool
 }
 
 func Lookup(id string) (Appearance, bool) {

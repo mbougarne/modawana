@@ -1,4 +1,5 @@
 import { StoreWorkspace } from './StoreWorkspace';
+import { ProductEditor } from './ProductEditor';
 import { EditorialSettings } from './EditorialSettings';
 import { AnalyticsPage } from './AnalyticsPage';
 import { FormsPage } from './FormsPage';
@@ -12,6 +13,7 @@ import { DashboardLayoutSettings, OwnerDashboard } from './DashboardScreens';
 import { Organization } from './Organization';
 import { OwnerPageHeading } from './OwnerWorkspace';
 import { useI18n } from '@ui';
+import { useLocation } from 'react-router-dom';
 import { OwnerFrame } from './OwnerFrame';
 import { OwnerPosts } from './OwnerPosts';
 import { EditorPage } from '../../pages/admin/editor/EditorPage';
@@ -37,13 +39,23 @@ export function OwnerArea({
     | 'analytics'
     | 'editorial'
     | 'store'
+    | 'product'
     | 'dashboard'
     | 'layout';
 }) {
   const { t } = useI18n();
+  const location = useLocation();
   return (
     <OwnerFrame
-      current={page === 'editor' ? 'posts' : page.startsWith('plugin-') ? 'plugins' : page}
+      current={
+        page === 'editor'
+          ? 'posts'
+          : page === 'product'
+            ? 'store'
+            : page.startsWith('plugin-')
+              ? 'plugins'
+              : page
+      }
     >
       {(csrf) =>
         page === 'posts' || page === 'pages' ? (
@@ -58,6 +70,8 @@ export function OwnerArea({
           <DashboardLayoutSettings csrf={csrf} />
         ) : page === 'store' ? (
           <StoreWorkspace csrf={csrf} />
+        ) : page === 'product' ? (
+          <ProductEditor key={location.pathname} csrf={csrf} />
         ) : page === 'editorial' ? (
           <EditorialSettings />
         ) : page === 'analytics' ? (

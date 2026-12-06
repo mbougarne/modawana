@@ -15,11 +15,17 @@ import (
 
 const studioHomeTemplate = "templates/studio/home-posts.tmpl"
 
-//go:embed templates/*.tmpl templates/studio/*.tmpl
+// previousStoreTemplate is the store template that built-in revisions pinned
+// before descriptions were rendered as Markdown verify and render with.
+const previousStoreTemplate = "templates/previous/store.tmpl"
+
+//go:embed templates/*.tmpl templates/studio/*.tmpl templates/previous/*.tmpl
 var files embed.FS
 
 var templates = template.Must(template.ParseFS(files, "templates/*.tmpl"))
 var featuredHomeTemplates = template.Must(template.Must(templates.Clone()).ParseFS(files, studioHomeTemplate))
+var previousTemplates = template.Must(template.Must(templates.Clone()).ParseFS(files, previousStoreTemplate))
+var previousFeaturedHomeTemplates = template.Must(template.Must(previousTemplates.Clone()).ParseFS(files, studioHomeTemplate))
 
 // Link is one resolved navigation or tag destination.
 type Link struct {
@@ -159,10 +165,14 @@ type Page struct {
 // Render writes the complete public document.
 func (a Appearance) Render(w io.Writer, page Page) error {
 	page.Layout = layoutSlots(page.Layout)
-	if a.featuredHome && page.Home != nil {
-		return featuredHomeTemplates.ExecuteTemplate(w, "page.tmpl", page)
+	set, featured := templates, featuredHomeTemplates
+	if a.previousTemplates {
+		set, featured = previousTemplates, previousFeaturedHomeTemplates
 	}
-	return templates.ExecuteTemplate(w, "page.tmpl", page)
+	if a.featuredHome && page.Home != nil {
+		return featured.ExecuteTemplate(w, "page.tmpl", page)
+	}
+	return set.ExecuteTemplate(w, "page.tmpl", page)
 }
 
 func layoutSlots(slots []string) []string {

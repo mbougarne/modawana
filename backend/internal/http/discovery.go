@@ -51,7 +51,7 @@ func (d *Domain) discoverProducts(ctx context.Context, f content.Filter) (conten
 	out.Total, out.Next = page.Total, page.Next
 	for _, product := range page.Products {
 		out.Items = append(out.Items, content.ListEntry{Key: product.Key, Locale: product.Locale, Kind: "product",
-			URL: product.URL, Slug: product.Slug, Title: product.Title, Summary: product.Description, CategoryKey: product.Category, Published: product.Published, Tags: []string{}})
+			URL: product.URL, Slug: product.Slug, Title: product.Title, Summary: storeSummary(product.Description, product.Locale), CategoryKey: product.Category, Published: product.Published, Tags: []string{}})
 	}
 	return out, nil
 }

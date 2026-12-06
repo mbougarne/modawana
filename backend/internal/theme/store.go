@@ -1,5 +1,7 @@
 package theme
 
+import "html/template"
+
 type StoreView struct {
 	Title, URL, Back, BackURL                                               string
 	Search, SearchLabel, Submit, CategoryLabel, Empty, Next, NextURL, Error string
@@ -12,8 +14,10 @@ type StoreView struct {
 
 type StoreProduct struct {
 	Title, Description, URL, Price string
-	Images                         []StoreImage
-	Variants                       []StoreVariant
+	// DescriptionHTML is sanitized renderer output; empty means plain text.
+	DescriptionHTML template.HTML
+	Images          []StoreImage
+	Variants        []StoreVariant
 }
 
 type StoreImage struct{ URL, Alt string }

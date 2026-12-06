@@ -49,9 +49,14 @@ func TestExpiredOwnerSessionRedirectsHTMLButNeverAPIs(t *testing.T) {
 		h.ServeHTTP(w, r)
 		return w
 	}
-	for _, path := range []string{"/en/admin/transfer", "/en/admin/themes", "/ar/admin/menus"} {
+	for _, path := range []string{"/en/admin/transfer", "/en/admin/themes", "/ar/admin/menus", "/en/admin/store/new", "/ar/admin/store/products/high-atlas/fr"} {
 		if w := request(path); w.Code != 200 || !strings.Contains(w.Body.String(), `id="root"`) {
 			t.Fatalf("valid owner page %s: %d %s", path, w.Code, w.Body.String())
+		}
+	}
+	for _, path := range []string{"/en/admin/store/products/Bad_Key/en", "/en/admin/store/products/high-atlas/xx", "/en/admin/store/products/high-atlas", "/en/admin/store/edit"} {
+		if w := request(path); w.Code != 404 {
+			t.Fatalf("invalid product editor page %s: %d", path, w.Code)
 		}
 	}
 	now = now.Add(2 * time.Minute)
@@ -71,7 +76,7 @@ func TestExpiredOwnerSessionRedirectsHTMLButNeverAPIs(t *testing.T) {
 func TestAdminBrowserNavigationRequiresLoginWithoutServingPrivateShell(t *testing.T) {
 	h, _ := testServer(t, nil)
 	for _, locale := range []string{"en", "ar", "fr"} {
-		for _, path := range []string{"", "/security", "/posts?q=one%26two", "/editor/private-key/ar", "/preview/private-key/fr", "/transfer", "/plugins", "/themes", "/menus"} {
+		for _, path := range []string{"", "/security", "/posts?q=one%26two", "/editor/private-key/ar", "/preview/private-key/fr", "/transfer", "/plugins", "/themes", "/menus", "/store/new", "/store/products/private-key/ar"} {
 			for _, method := range []string{"GET", "HEAD"} {
 				target := "/" + locale + "/admin" + path
 				r := httptest.NewRequest(method, target, nil)

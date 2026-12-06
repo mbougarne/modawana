@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
-	"strings"
 
 	"github.com/mbougarne/modawana/backend/internal/content"
 	"github.com/mbougarne/modawana/backend/internal/store"
@@ -72,6 +71,7 @@ func (s *Server) themeStore(ctx context.Context, r *http.Request, page content.P
 	}
 	if data.Product != nil {
 		product := themeProduct(*data.Product, data.Currency, data.Digits, label)
+		product.DescriptionHTML, product.Description = storeDescription(data.Product.Description, page.Locale)
 		view.Product = &product
 		return view, nil
 	}
@@ -99,8 +99,7 @@ func (s *Server) themeStore(ctx context.Context, r *http.Request, page content.P
 		view.Categories = append(view.Categories, theme.Choice{Value: item.Key, Label: item.Title, Selected: category == item.Key})
 	}
 	for _, item := range data.Products {
-		summary, _, _ := strings.Cut(item.Description, "\n")
-		item.Description = summary
+		item.Description = storeSummary(item.Description, page.Locale)
 		view.Products = append(view.Products, themeProduct(item, data.Currency, data.Digits, label))
 	}
 	if data.Next != "" {

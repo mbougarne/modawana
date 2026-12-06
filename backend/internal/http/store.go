@@ -50,7 +50,7 @@ func (d *Domain) resolveStore(ctx context.Context, path string) (content.PageRou
 	case 3:
 		result, err = d.Store.PublicProduct(ctx, language, parts[2])
 		if err == nil {
-			page.Kind, page.URL, page.Title, page.Summary = "product", result.Product.URL, result.Product.Title, result.Product.Description
+			page.Kind, page.URL, page.Title, page.Summary = "product", result.Product.URL, result.Product.Title, storeSummary(result.Product.Description, language)
 		}
 	default:
 		return page, sql.ErrNoRows

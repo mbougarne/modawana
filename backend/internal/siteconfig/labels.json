@@ -3274,6 +3274,320 @@
       "ar": "خيار نشط"
     }
   },
+  "store.editProduct": {
+    "section": "store",
+    "description": "Interface text: store.editProduct",
+    "placeholders": [],
+    "values": {
+      "en": "Edit product",
+      "fr": "Modifier le produit",
+      "ar": "تحرير المنتج"
+    }
+  },
+  "store.allProducts": {
+    "section": "store",
+    "description": "Interface text: store.allProducts",
+    "placeholders": [],
+    "values": {
+      "en": "All products",
+      "fr": "Tous les produits",
+      "ar": "كل المنتجات"
+    }
+  },
+  "store.namePlaceholder": {
+    "section": "store",
+    "description": "Interface text: store.namePlaceholder",
+    "placeholders": [],
+    "values": {
+      "en": "Product name",
+      "fr": "Nom du produit",
+      "ar": "اسم المنتج"
+    }
+  },
+  "store.descriptionPlaceholder": {
+    "section": "store",
+    "description": "Interface text: store.descriptionPlaceholder",
+    "placeholders": [],
+    "values": {
+      "en": "Materials, size, how it is made, care",
+      "fr": "Matériaux, dimensions, fabrication, entretien",
+      "ar": "المواد والمقاس وطريقة الصنع والعناية"
+    }
+  },
+  "store.descriptionHelp": {
+    "section": "store",
+    "description": "Interface text: store.descriptionHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Bold, italic, strikethrough and lists show on the product page.",
+      "fr": "Le gras, l’italique, le texte barré et les listes s’affichent sur la fiche produit.",
+      "ar": "يظهر الخط العريض والمائل والمشطوب والقوائم في صفحة المنتج."
+    }
+  },
+  "store.variantsAndStock": {
+    "section": "store",
+    "description": "Interface text: store.variantsAndStock",
+    "placeholders": [],
+    "values": {
+      "en": "Variants and stock",
+      "fr": "Variantes et stock",
+      "ar": "الخيارات والمخزون"
+    }
+  },
+  "store.saveForVariants": {
+    "section": "store",
+    "description": "Interface text: store.saveForVariants",
+    "placeholders": [],
+    "values": {
+      "en": "Save the product to add variants, prices and stock.",
+      "fr": "Enregistrez le produit pour ajouter des variantes, des prix et du stock.",
+      "ar": "احفظ المنتج لإضافة الخيارات والأسعار والمخزون."
+    }
+  },
+  "store.variantSummary": {
+    "section": "store",
+    "description": "Interface text: store.variantSummary",
+    "placeholders": [
+      "available",
+      "count"
+    ],
+    "values": {
+      "en": "{count} on sale · {available} available",
+      "fr": "{count} en vente · {available} disponibles",
+      "ar": "{count} معروضة للبيع · {available} متاحة"
+    }
+  },
+  "store.variantsHelp": {
+    "section": "store",
+    "description": "Interface text: store.variantsHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Variants and prices are shared by every language; labels are per language. A SKU cannot change once saved.",
+      "fr": "Les variantes et les prix sont communs à toutes les langues ; les libellés sont propres à chaque langue. Un SKU ne peut plus changer une fois enregistré.",
+      "ar": "الخيارات والأسعار مشتركة بين كل اللغات، أما التسميات فلكل لغة على حدة. لا يمكن تغيير رمز SKU بعد حفظه."
+    }
+  },
+  "store.skuInvalid": {
+    "section": "store",
+    "description": "Interface text: store.skuInvalid",
+    "placeholders": [],
+    "values": {
+      "en": "Use capitals, digits, dots, dashes or underscores for the SKU.",
+      "fr": "Utilisez des majuscules, des chiffres, des points, des tirets ou des tirets bas pour le SKU.",
+      "ar": "استخدم الأحرف الكبيرة والأرقام والنقاط والشرطات في رمز SKU."
+    }
+  },
+  "store.priceInvalid": {
+    "section": "store",
+    "description": "Interface text: store.priceInvalid",
+    "placeholders": [],
+    "values": {
+      "en": "Enter a price above 0.",
+      "fr": "Saisissez un prix supérieur à 0.",
+      "ar": "أدخل سعراً أكبر من 0."
+    }
+  },
+  "store.priceIn": {
+    "section": "store",
+    "description": "Interface text: store.priceIn",
+    "placeholders": [
+      "currency"
+    ],
+    "values": {
+      "en": "Price ({currency})",
+      "fr": "Prix ({currency})",
+      "ar": "السعر ({currency})"
+    }
+  },
+  "store.onSale": {
+    "section": "store",
+    "description": "Interface text: store.onSale",
+    "placeholders": [],
+    "values": {
+      "en": "On sale",
+      "fr": "En vente",
+      "ar": "معروض للبيع"
+    }
+  },
+  "store.available": {
+    "section": "store",
+    "description": "Interface text: store.available",
+    "placeholders": [],
+    "values": {
+      "en": "available",
+      "fr": "disponibles",
+      "ar": "متاحة"
+    }
+  },
+  "store.adjustStock": {
+    "section": "store",
+    "description": "Interface text: store.adjustStock",
+    "placeholders": [],
+    "values": {
+      "en": "Adjust stock",
+      "fr": "Ajuster le stock",
+      "ar": "تعديل المخزون"
+    }
+  },
+  "store.stockAfter": {
+    "section": "store",
+    "description": "Interface text: store.stockAfter",
+    "placeholders": [
+      "after",
+      "before"
+    ],
+    "values": {
+      "en": "Stock {before} → {after}",
+      "fr": "Stock {before} → {after}",
+      "ar": "المخزون {before} ← {after}"
+    }
+  },
+  "store.belowReserved": {
+    "section": "store",
+    "description": "Interface text: store.belowReserved",
+    "placeholders": [
+      "quantity"
+    ],
+    "values": {
+      "en": "Stock cannot go below the {quantity} reserved in open orders.",
+      "fr": "Le stock ne peut pas descendre sous les {quantity} réservés dans les commandes en cours.",
+      "ar": "لا يمكن أن يقل المخزون عن {quantity} محجوزة في طلبات مفتوحة."
+    }
+  },
+  "store.photos": {
+    "section": "store",
+    "description": "Interface text: store.photos",
+    "placeholders": [],
+    "values": {
+      "en": "Photos",
+      "fr": "Photos",
+      "ar": "الصور"
+    }
+  },
+  "store.photoNumber": {
+    "section": "store",
+    "description": "Interface text: store.photoNumber",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "Photo {n}",
+      "fr": "Photo {n}",
+      "ar": "الصورة {n}"
+    }
+  },
+  "store.mainPhoto": {
+    "section": "store",
+    "description": "Interface text: store.mainPhoto",
+    "placeholders": [],
+    "values": {
+      "en": "Main",
+      "fr": "Principale",
+      "ar": "الرئيسية"
+    }
+  },
+  "store.addPhoto": {
+    "section": "store",
+    "description": "Interface text: store.addPhoto",
+    "placeholders": [],
+    "values": {
+      "en": "Add photo",
+      "fr": "Ajouter une photo",
+      "ar": "أضف صورة"
+    }
+  },
+  "store.imageAltIn": {
+    "section": "store",
+    "description": "Interface text: store.imageAltIn",
+    "placeholders": [
+      "language"
+    ],
+    "values": {
+      "en": "Alternative text · {language}",
+      "fr": "Texte alternatif · {language}",
+      "ar": "النص البديل · {language}"
+    }
+  },
+  "store.makeMain": {
+    "section": "store",
+    "description": "Interface text: store.makeMain",
+    "placeholders": [],
+    "values": {
+      "en": "Make main photo",
+      "fr": "Définir comme photo principale",
+      "ar": "اجعلها الصورة الرئيسية"
+    }
+  },
+  "store.moveEarlier": {
+    "section": "store",
+    "description": "Interface text: store.moveEarlier",
+    "placeholders": [],
+    "values": {
+      "en": "Move earlier",
+      "fr": "Déplacer avant",
+      "ar": "انقلها إلى الأمام"
+    }
+  },
+  "store.moveLater": {
+    "section": "store",
+    "description": "Interface text: store.moveLater",
+    "placeholders": [],
+    "values": {
+      "en": "Move later",
+      "fr": "Déplacer après",
+      "ar": "انقلها إلى الخلف"
+    }
+  },
+  "store.photosHelp": {
+    "section": "store",
+    "description": "Interface text: store.photosHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Add up to 8 photos. The first is the main one in the shop and in link previews.",
+      "fr": "Ajoutez jusqu’à 8 photos. La première est la photo principale de la boutique et des aperçus de liens.",
+      "ar": "أضف حتى 8 صور. الأولى هي الصورة الرئيسية في المتجر وفي معاينة الروابط."
+    }
+  },
+  "store.inShop": {
+    "section": "store",
+    "description": "Interface text: store.inShop",
+    "placeholders": [],
+    "values": {
+      "en": "In the shop",
+      "fr": "Dans la boutique",
+      "ar": "في المتجر"
+    }
+  },
+  "store.viewProduct": {
+    "section": "store",
+    "description": "Interface text: store.viewProduct",
+    "placeholders": [],
+    "values": {
+      "en": "View in the shop",
+      "fr": "Voir dans la boutique",
+      "ar": "اعرض في المتجر"
+    }
+  },
+  "store.productKeyHelp": {
+    "section": "store",
+    "description": "Interface text: store.productKeyHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Lowercase letters, digits, dashes and underscores. It cannot change later.",
+      "fr": "Lettres minuscules, chiffres, tirets et tirets bas. Il ne pourra plus changer.",
+      "ar": "أحرف صغيرة وأرقام وشرطات. لا يمكن تغييره لاحقاً."
+    }
+  },
+  "store.translationsHelp": {
+    "section": "store",
+    "description": "Interface text: store.translationsHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Each language has its own name, description, address and photo text. Variants and prices are shared.",
+      "fr": "Chaque langue a son propre nom, sa description, son adresse et le texte de ses photos. Les variantes et les prix sont communs.",
+      "ar": "لكل لغة اسمها ووصفها ورابطها ونصوص صورها. الخيارات والأسعار مشتركة."
+    }
+  },
   "store.saveVariant": {
     "section": "store",
     "description": "Interface text: store.saveVariant",
@@ -18181,6 +18495,16 @@
       "en": "Italic",
       "fr": "Italique",
       "ar": "مائل"
+    }
+  },
+  "toolbar.strike": {
+    "section": "toolbar",
+    "description": "Interface text: toolbar.strike",
+    "placeholders": [],
+    "values": {
+      "en": "Strikethrough",
+      "fr": "Barré",
+      "ar": "يتوسطه خط"
     }
   },
   "toolbar.code": {
