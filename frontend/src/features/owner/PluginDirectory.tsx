@@ -61,16 +61,15 @@ export function inventoryState(item: Pick<InventoryItem, 'running' | 'state'>) {
   }
 }
 
-export function PluginDirectory({
-  inventory,
-  catalog,
-  hostAPI,
-}: {
+export interface DirectoryProps {
   inventory: InventoryItem[];
   catalog: PluginCatalog;
   hostAPI: number;
-}) {
-  const { t, locale } = useI18n();
+}
+
+/** Searchable local and signed catalog entries, shared by every admin theme. */
+export function useDirectory({ inventory, catalog, hostAPI }: DirectoryProps) {
+  const { locale } = useI18n();
   const [query, setQuery] = useState('');
   const [compatibleOnly, setCompatibleOnly] = useState(false);
   const terms = searchable(query).trim().split(/\s+/).filter(Boolean);
@@ -132,7 +131,13 @@ export function PluginDirectory({
     const content = searchable(entry.text.join(' '));
     return terms.every((term) => content.includes(term));
   });
+  return { query, setQuery, compatibleOnly, setCompatibleOnly, entries };
+}
 
+export function PluginDirectory(props: DirectoryProps) {
+  const { t, locale } = useI18n();
+  const { catalog } = props;
+  const { query, setQuery, compatibleOnly, setCompatibleOnly, entries } = useDirectory(props);
   return (
     <section className="owner-panel plugin-directory" aria-labelledby="plugin-directory-title">
       <h2 id="plugin-directory-title">{t('pluginDirectory.title')}</h2>

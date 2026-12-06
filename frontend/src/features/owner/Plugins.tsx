@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button, Tag, useI18n } from '@ui';
 import { OwnerPageHeading } from './OwnerWorkspace';
+import { useAdminTheme } from './OwnerAppearance';
+import { MeridianPlugins } from '../../meridian/Plugins';
 import { useResource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
 import { authenticatedTransfer } from '../auth/reauthenticate';
@@ -18,7 +20,7 @@ import {
   type ReviewBinding,
 } from './PluginChangeReview';
 
-type PluginItem = {
+export type PluginItem = {
   slug: string;
   name?: string;
   version?: string;
@@ -42,9 +44,18 @@ type PluginItem = {
 };
 
 export function Plugins({ csrf }: { csrf: string }) {
-  const { t, locale } = useI18n();
+  const theme = useAdminTheme();
+  const plugins = usePlugins();
+  return theme === 'meridian' ? (
+    <MeridianPlugins csrf={csrf} plugins={plugins} />
+  ) : (
+    <ClassicPlugins csrf={csrf} plugins={plugins} />
+  );
+}
+
+/** Inventory, install requests and reviewed plugin actions, shared by every admin theme. */
+export function usePlugins() {
   const { items: catalog, refresh } = useExtensionCatalog();
-  const { hash } = useLocation();
   const resource = useResource<{
     items: PluginItem[];
     host_api_version: number;
@@ -60,11 +71,6 @@ export function Plugins({ csrf }: { csrf: string }) {
   const [feedback, setFeedback] = useState<{ slug: string; label: string }>();
   const [review, setReview] = useState<{ slug: string; action: ChangeAction }>();
   const [impact, setImpact] = useState('');
-  useEffect(() => {
-    if (resource.data && hash.startsWith('#extension-')) {
-      document.getElementById(hash.slice(1))?.focus();
-    }
-  }, [resource.data, hash]);
   async function act(item: PluginItem, action: ChangeAction | 'enable', binding?: ReviewBinding) {
     if (busy) {
       return;
@@ -123,6 +129,50 @@ export function Plugins({ csrf }: { csrf: string }) {
 
   const items = resource.data?.items || [];
   const deliveryPlugins = items.filter((item) => item.manifest?.events?.length);
+  return {
+    catalog,
+    resource,
+    requests,
+    busy,
+    feedback,
+    setFeedback,
+    review,
+    setReview,
+    impact,
+    setImpact,
+    act,
+    startReview,
+    items,
+    deliveryPlugins,
+  };
+}
+
+export type PluginsState = ReturnType<typeof usePlugins>;
+
+function ClassicPlugins({ csrf, plugins }: { csrf: string; plugins: PluginsState }) {
+  const { t, locale } = useI18n();
+  const { hash } = useLocation();
+  const {
+    catalog,
+    resource,
+    requests,
+    busy,
+    feedback,
+    setFeedback,
+    review,
+    setReview,
+    impact,
+    setImpact,
+    act,
+    startReview,
+    items,
+    deliveryPlugins,
+  } = plugins;
+  useEffect(() => {
+    if (resource.data && hash.startsWith('#extension-')) {
+      document.getElementById(hash.slice(1))?.focus();
+    }
+  }, [resource.data, hash]);
   const root = `/${locale}/admin/plugins`;
   return (
     <>

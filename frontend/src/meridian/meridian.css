@@ -3831,3 +3831,183 @@ fieldset.m-fieldset {
 .m-matrix tbody tr[data-selected] > * {
   background: var(--m-accent-soft);
 }
+
+/* Plugins */
+.m-list li[data-selected] {
+  background: var(--m-accent-soft);
+}
+
+.m-list .m-wrap {
+  white-space: normal;
+}
+
+.m-list .m-link,
+.m-plugin-requests .m-link {
+  font-size: 13px;
+}
+
+.m-plugin-requests li {
+  align-items: start;
+}
+
+.m-checksum {
+  overflow-wrap: anywhere;
+  color: var(--m-muted);
+  font: 12px/1.4 var(--font-mono);
+}
+
+.m-list small.m-checksum {
+  white-space: normal;
+}
+
+.m-plugin-details .m-w-head h2 {
+  flex-wrap: wrap;
+}
+
+.m-plugin-details .m-w-head h2 > span:focus {
+  outline: none;
+}
+
+.m-plugin-body {
+  display: grid;
+  gap: 16px;
+}
+
+.m-plugin-body > .m-notice {
+  margin: 0;
+}
+
+.m-plugin-facts {
+  margin: 0;
+}
+
+.m-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+.m-plugin-block {
+  display: grid;
+  gap: 8px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--m-line);
+}
+
+.m-plugin-block:focus {
+  outline: none;
+}
+
+.m-plugin-block h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.m-plugin-block p {
+  margin: 0;
+}
+
+.m-code-list,
+.m-plain-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.m-code-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.m-code-list code {
+  font: 13px/1.4 var(--font-mono);
+}
+
+.m-plain-list small {
+  color: var(--m-muted);
+}
+
+.m-plain-list p {
+  margin: 2px 0 0;
+  color: var(--m-muted);
+  font-size: 13px;
+}
+
+.m-plugin-review {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--m-accent);
+  border-radius: var(--m-radius);
+  box-shadow: 0 0 0 3px var(--m-accent-soft);
+}
+
+.m-plugin-review h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.m-plugin-review h3:focus {
+  outline: none;
+}
+
+.m-plugin-versions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.m-plugin-version {
+  padding: 12px;
+  border: 1px solid var(--m-line);
+  border-radius: 10px;
+  background: var(--m-raised);
+}
+
+.m-plugin-version h4 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.m-plugin-version .m-checksum {
+  margin: 0 0 10px;
+}
+
+.m-plugin-settings {
+  display: grid;
+  gap: 14px;
+}
+
+.owner-workspace fieldset.m-plugin-fields {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+}
+
+.m-plugin-restore,
+.m-plugin-secret {
+  display: grid;
+  gap: 4px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--m-line);
+}
+
+.m-plugin-catalog {
+  margin-inline-start: auto;
+}
+
+.m-cell-note {
+  display: block;
+  color: var(--m-muted);
+  font-size: 12px;
+}

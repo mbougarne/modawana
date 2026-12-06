@@ -19,6 +19,8 @@
     "src/pages/admin/settings/MenuSettings.tsx",
     "src/features/owner/ProductEditor.tsx",
     "src/meridian/Overview.tsx",
+    "src/features/owner/Plugins.tsx",
+    "src/meridian/Plugins.tsx",
     "src/meridian/Labels.tsx",
     "src/features/owner/DashboardScreens.tsx",
     "src/meridian/Layout.tsx",
