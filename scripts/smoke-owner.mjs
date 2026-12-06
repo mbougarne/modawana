@@ -794,6 +794,15 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     assert.equal(await page.locator('select[data-config-path="public_theme"]').count(), 0);
     await section('settings');
     await page.locator('.config-media .vb-file-drop button').first().waitFor();
+    // The section index lists every settings section and jumps to it.
+    const index = page.locator('.config-section-index a');
+    assert.equal(await index.count(), 5);
+    await index.nth(3).click();
+    assert.equal(await index.nth(3).getAttribute('aria-current'), 'true');
+    await page
+      .locator('#settings-history .config-history, #settings-history button')
+      .first()
+      .waitFor();
     const metrics = () =>
       page.locator('.owner-workspace[data-admin-theme="slate"]').evaluate((shell) => {
         const workspace = shell.getBoundingClientRect();

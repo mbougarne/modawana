@@ -21,6 +21,7 @@
     "src/pages/admin/settings/ThemeSourceExplorer.tsx",
     "src/features/configuration/ValidationIssues.tsx",
     "src/features/configuration/controls.tsx",
+    "src/features/configuration/SettingsIndex.tsx",
     "src/features/owner/ReferencePicker.tsx",
     "src/pages/admin/editor/lessonPlan.ts",
     "src/features/owner/CollectionContents.tsx",

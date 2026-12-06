@@ -3252,6 +3252,12 @@ export const DEFAULT_LABELS = {
   ),
   'config.saved': l('Saved and applied.', 'Enregistré et appliqué.', 'تم الحفظ والتطبيق.'),
   'config.unsaved': l('Unsaved changes', 'Modifications non enregistrées', 'تعديلات غير محفوظة'),
+  'config.unsavedIn': l(
+    'Unsaved changes in {sections}',
+    'Modifications non enregistrées : {sections}',
+    'تغييرات غير محفوظة في {sections}',
+  ),
+  'config.settingsSections': l('Settings sections', 'Sections des réglages', 'أقسام الإعدادات'),
   'config.cancel': l('Cancel changes', 'Annuler les modifications', 'إلغاء التعديلات'),
   'config.save': l('Save and apply', 'Enregistrer et appliquer', 'حفظ وتطبيق'),
   'config.noReview': l(

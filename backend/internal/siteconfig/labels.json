@@ -11260,6 +11260,28 @@
       "ar": "تعديلات غير محفوظة"
     }
   },
+  "config.unsavedIn": {
+    "section": "config",
+    "description": "Interface text: config.unsavedIn",
+    "placeholders": [
+      "sections"
+    ],
+    "values": {
+      "en": "Unsaved changes in {sections}",
+      "fr": "Modifications non enregistrées : {sections}",
+      "ar": "تغييرات غير محفوظة في {sections}"
+    }
+  },
+  "config.settingsSections": {
+    "section": "config",
+    "description": "Interface text: config.settingsSections",
+    "placeholders": [],
+    "values": {
+      "en": "Settings sections",
+      "fr": "Sections des réglages",
+      "ar": "أقسام الإعدادات"
+    }
+  },
   "config.cancel": {
     "section": "config",
     "description": "Interface text: config.cancel",

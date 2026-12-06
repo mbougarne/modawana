@@ -145,7 +145,7 @@ export function LocalizedField({
 export function Section({ name, children }: { name: string; children: ReactNode }) {
   return (
     <section className="config-panel">
-      <h2>
+      <h2 tabIndex={-1}>
         <Label name={name} />
       </h2>
       {children}
