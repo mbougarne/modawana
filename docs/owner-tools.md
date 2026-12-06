@@ -32,6 +32,11 @@ A specific admin link retains its destination when it asks you to sign in.
    title on phones. Save an article or page
    and open its preview in the active theme from **Preview**. The preview
    shows the saved revision privately and links to its exact language editor.
+   In the Meridian admin theme the bar above the editor holds the back link, the
+   save state, the languages, **Assist** (when Editorial AI is on), **Write**,
+   **Split** (text and preview side by side), **Preview**, **Media** and **Quiz**,
+   **Save draft** and **Save and publish**. In **Organize**, press Enter in **Add a
+   tag** to add a matching tag or create a new one, and add a category inline.
 3. Choose, paste or drop media, or select an existing library file. Add alternative
    text, insert its stable `/media/{id}` reference, and optionally choose a cover.
    Videos can use an uploaded image poster, VTT captions and a plain-text transcript.

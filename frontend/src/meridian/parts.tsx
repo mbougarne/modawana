@@ -294,3 +294,169 @@ export function MMarkdownTools({
     </div>
   );
 }
+
+/** Segmented tabs for an editor's views; arrow keys move between them. */
+export function MTabs({
+  tabs,
+  current,
+  onChange,
+  label,
+}: {
+  tabs: { key: string; label: string; count?: number; controls?: string }[];
+  current: string;
+  onChange: (key: string) => void;
+  label: string;
+}) {
+  const { dir } = useI18n();
+  return (
+    <div
+      className="m-seg"
+      role="tablist"
+      aria-label={label}
+      onKeyDown={(event) => {
+        const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+        if (!keys.includes(event.key)) {
+          return;
+        }
+        const buttons = [
+          ...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+        ];
+        const index = buttons.indexOf(event.target as HTMLButtonElement);
+        if (index < 0) {
+          return;
+        }
+        event.preventDefault();
+        const step = (event.key === 'ArrowRight' ? 1 : -1) * (dir === 'rtl' ? -1 : 1);
+        const next =
+          event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? buttons.length - 1
+              : (index + step + buttons.length) % buttons.length;
+        buttons[next].focus();
+        onChange(tabs[next].key);
+      }}
+    >
+      {tabs.map((tab) => (
+        <button
+          key={tab.key}
+          type="button"
+          role="tab"
+          id={'tab-' + tab.key}
+          aria-controls={tab.controls ?? 'panel-' + tab.key}
+          aria-selected={tab.key === current}
+          tabIndex={tab.key === current ? 0 : -1}
+          onClick={() => onChange(tab.key)}
+        >
+          {tab.label}
+          {tab.count !== undefined && (
+            <span className="m-seg-count" aria-hidden="true">
+              {tab.count}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Tags as chips; Enter adds the one matching tag or creates a new one. */
+export function MTagInput({
+  value,
+  terms,
+  onChange,
+  onCreate,
+  max = 8,
+  disabled,
+}: {
+  value: string[];
+  terms: { key: string; label: string }[];
+  onChange: (keys: string[]) => void;
+  onCreate: (label: string) => Promise<void>;
+  max?: number;
+  disabled?: boolean;
+}) {
+  const { t } = useI18n();
+  const [search, setSearch] = useState('');
+  const [busy, setBusy] = useState(false);
+  const help = useId();
+  const needle = search.trim().toLocaleLowerCase();
+  const matches = terms.filter(
+    (term) =>
+      !value.includes(term.key) &&
+      (term.key + ' ' + term.label).toLocaleLowerCase().includes(needle),
+  );
+  const exact = matches.find((term) => term.label.toLocaleLowerCase() === needle);
+  function add(key: string) {
+    if (value.length < max && !value.includes(key)) {
+      onChange([...value, key]);
+      setSearch('');
+    }
+  }
+  async function enter() {
+    if (!needle || value.length >= max) {
+      return;
+    }
+    if (exact || matches.length === 1) {
+      add((exact ?? matches[0]).key);
+      return;
+    }
+    if (!matches.length) {
+      setBusy(true);
+      try {
+        await onCreate(search.trim());
+        setSearch('');
+      } finally {
+        setBusy(false);
+      }
+    }
+  }
+  return (
+    <div className="m-tags">
+      <div className="m-tag-input">
+        {value.map((key) => {
+          const label = terms.find((term) => term.key === key)?.label || key;
+          return (
+            <span className="m-tag-chip" key={key}>
+              <bdi>{label}</bdi>
+              <button
+                type="button"
+                aria-label={t('tag.remove', { tag: label })}
+                onClick={() => onChange(value.filter((item) => item !== key))}
+              >
+                ×
+              </button>
+            </span>
+          );
+        })}
+        <input
+          type="search"
+          aria-label={t('meridian.addTag')}
+          aria-describedby={help}
+          placeholder={t('meridian.addTag')}
+          value={search}
+          disabled={disabled || busy || value.length >= max}
+          onChange={(event) => setSearch(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              void enter();
+            }
+          }}
+        />
+      </div>
+      {needle && matches.length > 0 && (
+        <div className="m-tag-suggest">
+          {matches.slice(0, 5).map((term) => (
+            <button type="button" key={term.key} onClick={() => add(term.key)}>
+              + <bdi>{term.label}</bdi>
+            </button>
+          ))}
+        </div>
+      )}
+      <small className="m-field-help" id={help}>
+        {t('meridian.tagHelp')} · {value.length}/{max}
+      </small>
+    </div>
+  );
+}
