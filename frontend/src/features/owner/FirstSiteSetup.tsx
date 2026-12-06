@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useOwnerAppearanceContext } from './OwnerAppearance';
+import { useOwnerAppearanceContext, usesRail } from './OwnerAppearance';
 import { Link } from 'react-router-dom';
 import { Button, useI18n } from '@ui';
 import { AuthError, call, requestErrorKey } from '../auth/api';
@@ -25,7 +25,7 @@ const steps = [
 
 export function FirstSiteSetup({ csrf }: { csrf: string }) {
   const { locale, t } = useI18n();
-  const slate = useOwnerAppearanceContext().theme === 'slate';
+  const rail = usesRail(useOwnerAppearanceContext().theme);
   const status = useResource<SiteSetup>('/api/v1' + setupPath);
   const setup = status.data;
   const [busy, setBusy] = useState(false);
@@ -90,8 +90,8 @@ export function FirstSiteSetup({ csrf }: { csrf: string }) {
     </>
   );
   const heading = <h2 id="first-site-heading">{t('siteSetup.title')}</h2>;
-  return slate ? (
-    <details className="slate-site-setup" open={notice || status.error ? true : undefined}>
+  return rail ? (
+    <details className="rail-site-setup" open={notice || status.error ? true : undefined}>
       <summary>{heading}</summary>
       {content}
     </details>

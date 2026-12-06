@@ -5,7 +5,8 @@ import { useTheme } from '../../../../ui/src/theme/ThemeProvider';
 import { Button } from '../../../../ui/src/components/primitives';
 import { Icon, type IconName } from '../../../../ui/src/components/Icon';
 import { OwnerLanguageMenu } from './OwnerLanguageMenu';
-import { OwnerAppearanceContext, useOwnerAppearance } from './OwnerAppearance';
+import { OwnerAppearanceMenu } from './OwnerAppearanceMenu';
+import { OwnerAppearanceContext, useOwnerAppearance, usesRail } from './OwnerAppearance';
 import { call } from '../auth/api';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
 import { useResource } from '../../pages/public/api';
@@ -184,7 +185,7 @@ export function OwnerWorkspace({
   onSignOut?: () => Promise<void>;
 }) {
   const { locale, dir, t } = useI18n();
-  const { resolved, toggle } = useTheme();
+  const { resolved } = useTheme();
   const location = useLocation();
   const dashboard = useResource<DashboardState>(csrf ? dashboardURL : undefined);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -194,15 +195,15 @@ export function OwnerWorkspace({
   useEffect(() => setMenuOpen(false), [location.key]);
   const layout = appliedLayout(dashboard.data);
   const appearance = useOwnerAppearance(layout?.appearance.theme);
-  const slate = appearance.theme === 'slate';
+  const rail = usesRail(appearance.theme);
   useEffect(() => {
-    if (slate && menuOpen) {
+    if (rail && menuOpen) {
       const nav = menu.current?.querySelector('nav');
       const link =
         nav?.querySelector<HTMLAnchorElement>('[aria-current="page"]') ?? nav?.querySelector('a');
       link?.focus();
     }
-  }, [menuOpen, slate]);
+  }, [menuOpen, rail]);
   const postsHref = `/${locale}/admin/posts`;
   const [signingOut, setSigningOut] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -238,6 +239,7 @@ export function OwnerWorkspace({
       <div
         className={`vb owner-workspace ds-ui ${className}`}
         data-admin-theme={appearance.theme}
+        data-admin-layout={rail ? 'rail' : 'classic'}
         data-dashboard-density={layout?.appearance.density}
         data-admin-color-mode={resolved}
         lang={locale}
@@ -259,7 +261,7 @@ export function OwnerWorkspace({
             <Link className="vb-brand" to={postsHref}>
               {t('config.owner')}
             </Link>
-            {slate && (
+            {rail && (
               <nav className="workspace-quick-links" aria-label={t('ownerAppearance.quickActions')}>
                 <Link to={`/${locale}/admin/new`}>
                   <Icon name="plus" size={16} />
@@ -287,18 +289,11 @@ export function OwnerWorkspace({
               <Button
                 href={siteHref}
                 size="sm"
-                className={slate ? 'workspace-mobile-view' : undefined}
+                className={rail ? 'workspace-mobile-view' : undefined}
               >
                 {t('auth.viewSite')}
               </Button>
-              <button
-                type="button"
-                className="vb-icon"
-                aria-label={t('nav.theme')}
-                onClick={toggle}
-              >
-                <Icon name="moon" />
-              </button>
+              <OwnerAppearanceMenu />
               <Button
                 variant="quiet"
                 size="sm"
@@ -310,7 +305,7 @@ export function OwnerWorkspace({
             </div>
           </header>
           <div className="workspace-navigation" ref={menu} id={menuID} data-menu-open={menuOpen}>
-            {slate && (
+            {rail && (
               <Link className="vb-brand workspace-rail-brand" to={postsHref}>
                 <Icon name="split" size={22} />
                 {t('config.owner')}
@@ -321,7 +316,7 @@ export function OwnerWorkspace({
             </Link>
             <OwnerNavigation
               current={current}
-              showIcons={slate}
+              showIcons={rail}
               contributions={catalog.data?.items}
               profileEnabled={configuration?.profile_enabled}
               layout={layout}
