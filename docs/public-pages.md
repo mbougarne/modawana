@@ -240,8 +240,18 @@ For the example narrow theme, choose **Article**. Under **Content column**, use
 template** to find the `<main>` that the rule styles. The source panel reads the
 approved appearance and saved site settings.
 
-The viewer uses syntax colors in JSON, CSS and host Go templates. The selected
-line stays marked when you open a value or the host content column.
+The code is read only and uses syntax colors in JSON, CSS and host Go
+templates.
+
+- **Files.** They are listed by folder, and the code has line numbers.
+- **Find.** **Find in theme files** searches the view's files. Each file shows
+  its match count, the current match is marked, and Enter, Shift+Enter or the
+  arrow buttons move between matches.
+- **Copy file.** It copies the whole file.
+- **Marked lines.** The selected line stays marked when you open a value or the
+  host content column.
+- **Live preview.** When this theme is in an open comparison preview, the
+  preview appears beside the code. To change a theme, create a variant.
 
 ## Customize and transfer a theme variant
 
