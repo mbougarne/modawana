@@ -88,7 +88,10 @@ Meridian has its own frame with a light sidebar, a sticky top bar with
 breadcrumbs, and a compact type scale: page titles 26px in the display face,
 section titles 16px, body 14px and secondary text 13px, with nothing below 12px.
 Its controls are 36px tall for mouse and trackpad and keep the 44px target on
-touch screens. All three admin themes take every colour
+touch screens. Meridian screens have their own markup and styles in
+`frontend/src/meridian` (classes start with `m-`); they share data and save logic
+with the other admin themes through hooks, so a draft survives a theme change.
+Screens without a Meridian version yet show their earlier layout inside the frame. All three admin themes take every colour
 from the design tokens, so light, dark and system colour modes apply without a
 separate palette.
 

@@ -15,6 +15,7 @@ import './features/owner/owner.css';
 import './features/owner/rail-layout.css';
 import './features/owner/slate-theme.css';
 import './features/owner/meridian-theme.css';
+import './meridian/meridian.css';
 import './pages/public/public.css';
 import {
   PublicConfigurationProvider,

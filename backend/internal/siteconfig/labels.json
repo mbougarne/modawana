@@ -12778,6 +12778,18 @@
       "ar": "المظهر"
     }
   },
+  "ownerAppearance.menuMode": {
+    "section": "ownerAppearance",
+    "description": "Interface text: ownerAppearance.menuMode",
+    "placeholders": [
+      "mode"
+    ],
+    "values": {
+      "en": "Appearance: {mode}",
+      "fr": "Apparence : {mode}",
+      "ar": "المظهر: {mode}"
+    }
+  },
   "meridian.workspace": {
     "section": "meridian",
     "description": "Interface text: meridian.workspace",
@@ -12928,6 +12940,145 @@
       "en": "Breadcrumb",
       "fr": "Fil d’Ariane",
       "ar": "مسار التنقل"
+    }
+  },
+  "meridian.savedVersion": {
+    "section": "meridian",
+    "description": "Interface text: meridian.savedVersion",
+    "placeholders": [
+      "version"
+    ],
+    "values": {
+      "en": "Saved · version {version}",
+      "fr": "Enregistré · version {version}",
+      "ar": "محفوظ · الإصدار {version}"
+    }
+  },
+  "meridian.addressHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.addressHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Made from the name until you edit it.",
+      "fr": "Créée à partir du nom tant que vous ne la modifiez pas.",
+      "ar": "يُنشأ من الاسم إلى أن تعدّله."
+    }
+  },
+  "meridian.liveAddressHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.liveAddressHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Changing a live address keeps the old one working as a redirect.",
+      "fr": "Modifier une adresse publiée garde l’ancienne active sous forme de redirection.",
+      "ar": "تغيير عنوان منشور يُبقي العنوان القديم يعمل كإعادة توجيه."
+    }
+  },
+  "meridian.status": {
+    "section": "meridian",
+    "description": "Interface text: meridian.status",
+    "placeholders": [],
+    "values": {
+      "en": "Status",
+      "fr": "Statut",
+      "ar": "الحالة"
+    }
+  },
+  "meridian.organize": {
+    "section": "meridian",
+    "description": "Interface text: meridian.organize",
+    "placeholders": [],
+    "values": {
+      "en": "Organize",
+      "fr": "Organiser",
+      "ar": "التنظيم"
+    }
+  },
+  "meridian.inventory": {
+    "section": "meridian",
+    "description": "Interface text: meridian.inventory",
+    "placeholders": [],
+    "values": {
+      "en": "Inventory",
+      "fr": "Stock",
+      "ar": "المخزون"
+    }
+  },
+  "meridian.reservedInOrders": {
+    "section": "meridian",
+    "description": "Interface text: meridian.reservedInOrders",
+    "placeholders": [],
+    "values": {
+      "en": "reserved in open orders",
+      "fr": "réservés dans des commandes en cours",
+      "ar": "محجوزة في طلبات مفتوحة"
+    }
+  },
+  "meridian.photosCount": {
+    "section": "meridian",
+    "description": "Interface text: meridian.photosCount",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} of 8",
+      "fr": "{n} sur 8",
+      "ar": "{n} من 8"
+    }
+  },
+  "meridian.noAlt": {
+    "section": "meridian",
+    "description": "Interface text: meridian.noAlt",
+    "placeholders": [],
+    "values": {
+      "en": "No alt text",
+      "fr": "Sans texte alternatif",
+      "ar": "بلا نص بديل"
+    }
+  },
+  "meridian.photoAlt": {
+    "section": "meridian",
+    "description": "Interface text: meridian.photoAlt",
+    "placeholders": [
+      "language",
+      "n"
+    ],
+    "values": {
+      "en": "Alternative text for photo {n} · {language}",
+      "fr": "Texte alternatif de la photo {n} · {language}",
+      "ar": "النص البديل للصورة {n} · {language}"
+    }
+  },
+  "meridian.labelIn": {
+    "section": "meridian",
+    "description": "Interface text: meridian.labelIn",
+    "placeholders": [
+      "language"
+    ],
+    "values": {
+      "en": "Label · {language}",
+      "fr": "Libellé · {language}",
+      "ar": "التسمية · {language}"
+    }
+  },
+  "meridian.actions": {
+    "section": "meridian",
+    "description": "Interface text: meridian.actions",
+    "placeholders": [],
+    "values": {
+      "en": "Actions",
+      "fr": "Actions",
+      "ar": "الإجراءات"
+    }
+  },
+  "meridian.openLanguage": {
+    "section": "meridian",
+    "description": "Interface text: meridian.openLanguage",
+    "placeholders": [],
+    "values": {
+      "en": "Open",
+      "fr": "Ouvrir",
+      "ar": "فتح"
     }
   },
   "ownerAppearance.colourMode": {

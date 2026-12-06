@@ -7,7 +7,13 @@ import { Icon, type IconName } from '../../../../ui/src/components/Icon';
 import { OwnerLanguageMenu } from './OwnerLanguageMenu';
 import { OwnerAppearanceMenu } from './OwnerAppearanceMenu';
 import { OwnerAppearanceContext, useOwnerAppearance, usesRail } from './OwnerAppearance';
-import { MeridianSidebar, MeridianTopBar, type MeridianPage } from './MeridianFrame';
+import {
+  MeridianCrumbs,
+  MeridianSidebar,
+  MeridianTopBar,
+  type MeridianCrumb,
+  type MeridianPage,
+} from './MeridianFrame';
 import type { Locale } from '../../../../ui/src/types';
 import { call } from '../auth/api';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
@@ -202,6 +208,7 @@ export function OwnerWorkspace({
   const location = useLocation();
   const dashboard = useResource<DashboardState>(csrf ? dashboardURL : undefined);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [trail, setTrail] = useState<MeridianCrumb[]>();
   const menuID = useId();
   const menu = useRef<HTMLDivElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
@@ -398,9 +405,10 @@ export function OwnerWorkspace({
                 onToggleMenu={() => setMenuOpen(!menuOpen)}
                 siteHref={siteHref}
                 languagePath={path}
+                trail={trail}
               />
             )}
-            {content}
+            <MeridianCrumbs.Provider value={setTrail}>{content}</MeridianCrumbs.Provider>
           </div>
         </div>
       </div>
