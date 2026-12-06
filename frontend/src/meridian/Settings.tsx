@@ -4,13 +4,12 @@ import { Icon, type IconName } from '../../../ui/src/components/Icon';
 import { isLocale, localeCodes, publicLocaleDefaults } from '../../../ui/src/i18n/locales';
 import { brandChecks } from '../../../ui/src/theme/brand';
 import { brandPresets } from '../../../ui/src/tokens/tokens';
-import type { ConfigDocument, SiteSettings } from '../api/configuration';
+import type { SiteSettings } from '../api/configuration';
 import type { ConfigState } from '../features/configuration/ConfigPage';
 import { useFieldIssue } from '../features/configuration/ValidationIssues';
-import { call } from '../features/auth/api';
 import { useMeridianCrumbs } from '../features/owner/MeridianFrame';
 import { HomePageField, defaultHeader } from '../pages/admin/settings/MenuSettings';
-import { MConfigFrame } from './ConfigParts';
+import { MConfigFrame, MHistory } from './ConfigParts';
 import { MButton, MChip, MField, MMediaField } from './parts';
 
 type Key = keyof SiteSettings;
@@ -151,7 +150,7 @@ export function MeridianSettings({ config }: { config: ConfigState }) {
               <Redirects value={value} change={change} />
             </Section>
             <Section id="history">
-              <History config={config} />
+              <MHistory config={config} />
             </Section>
           </div>
         </div>
@@ -537,85 +536,5 @@ function Redirects({ value, change }: { value: SiteSettings; change: Change }) {
         <span className="m-muted-line">{t('meridian.redirectCount', { n: rules.length })}</span>
       </div>
     </div>
-  );
-}
-
-function History({ config }: { config: ConfigState }) {
-  const { t, date } = useI18n();
-  const { history, nextHistory, run, busy, uploads, base, csrf, kind } = config;
-  return (
-    <>
-      {history.length ? (
-        <ul className="m-list m-list-compact">
-          {history.map((item, index) => (
-            <li key={item.revision_id}>
-              <span className="m-ico" data-tone={index === 0 ? 'accent' : undefined}>
-                <Icon name="layout" size={16} />
-              </span>
-              <div>
-                <strong>
-                  <time dateTime={item.created_at}>
-                    {date(item.created_at, {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                      hour: 'numeric',
-                      minute: 'numeric',
-                    })}
-                  </time>
-                </strong>
-                <small>
-                  <bdi dir="ltr">{item.revision_id}</bdi>
-                </small>
-              </div>
-              <MButton
-                size="sm"
-                onClick={() =>
-                  void run(async () => {
-                    const document = await call<ConfigDocument>(
-                      '/' + kind + '/restore',
-                      'POST',
-                      { expected_version: base!.version, revision_id: item.revision_id },
-                      csrf,
-                    );
-                    config.edit(document.snapshot);
-                  })
-                }
-              >
-                {t('config.restore')}
-              </MButton>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <MButton size="sm" onClick={() => void run(() => config.showHistory())}>
-          {t('config.loadHistory')}
-        </MButton>
-      )}
-      <div className="m-row-actions m-history-actions">
-        {nextHistory && (
-          <MButton
-            size="sm"
-            tone="quiet"
-            onClick={() => void run(() => config.showHistory(nextHistory))}
-          >
-            {t('config.more')}
-          </MButton>
-        )}
-        <MButton
-          size="sm"
-          disabled={busy || uploads > 0}
-          onClick={() =>
-            void run(async () => {
-              const document = await call<ConfigDocument>('/' + kind + '/defaults');
-              config.edit(document.snapshot);
-            })
-          }
-        >
-          {t('config.resetAll')}
-        </MButton>
-      </div>
-      <p className="m-muted-line">{t('meridian.revisionsHelp')}</p>
-    </>
   );
 }
