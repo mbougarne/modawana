@@ -3252,3 +3252,129 @@ fieldset.m-fieldset {
   display: grid;
   gap: 16px;
 }
+
+/* Forms and leads */
+.m-forms .m-form-editor {
+  margin-block-end: 16px;
+}
+
+.m-inbox {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+  min-block-size: 360px;
+}
+
+.m-lead-list {
+  display: grid;
+  align-content: start;
+  border-inline-end: 1px solid var(--m-line);
+}
+
+.m-lead-list button {
+  display: grid;
+  gap: 3px;
+  padding: 12px 16px;
+  border: 0;
+  border-block-end: 1px solid var(--m-line);
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.m-lead-list button:hover {
+  background: var(--m-raised);
+}
+
+.m-lead-list button[aria-current='true'] {
+  background: var(--m-accent-soft);
+  box-shadow: inset 3px 0 0 var(--m-accent);
+}
+
+[dir='rtl'] .m-lead-list button[aria-current='true'] {
+  box-shadow: inset -3px 0 0 var(--m-accent);
+}
+
+.m-lead-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.m-lead-top time {
+  color: var(--m-faint);
+  font-size: 12px;
+}
+
+.m-lead-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--m-muted);
+  font-size: 13px;
+}
+
+.m-unread {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--m-accent);
+}
+
+.m-lead-detail {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 18px 20px;
+}
+
+.m-lead-detail header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.m-lead-detail header strong {
+  display: block;
+}
+
+.m-lead-detail header small {
+  color: var(--m-muted);
+  font-size: 13px;
+}
+
+.m-fact-row {
+  display: contents;
+}
+
+.m-fields-table {
+  margin-block: 8px 12px;
+  border: 1px solid var(--m-line);
+  border-radius: 10px;
+}
+
+.m-sub-head {
+  margin: 14px 0 6px;
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .m-inbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .m-lead-list {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--m-line);
+  }
+}
+
+.m-kpi-text {
+  font-size: 22px;
+}
+
+.m-fieldset > .m-btn {
+  justify-self: start;
+}

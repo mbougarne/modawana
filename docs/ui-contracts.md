@@ -76,7 +76,11 @@ heading) across the introduction, portrait and banner, Now, links and main
 action, experience, contact and home sections, with a live preview beside it.
 Meridian's **Store** shows key numbers, then **Products** (a table in the chosen
 catalog language), **Orders** (choose one for its summary, operations, payment
-tools and history) and **Checkout settings**. Expand **Set up
+tools and history) and **Checkout settings**.
+Meridian's **Forms and leads** lists forms beside an inbox: choose a lead to read
+its answers and change its status or tags; **New form** or **Edit** opens the form
+editor with a field table, versions and placements. **Analytics** shows key
+numbers, a chart with top pages, daily counts and the collection settings. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus

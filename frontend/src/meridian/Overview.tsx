@@ -436,7 +436,7 @@ function Spark({ values }: { values: number[] }) {
   );
 }
 
-function Chart({ values, label }: { values: number[]; label: string }) {
+export function Chart({ values, label }: { values: number[]; label: string }) {
   if (values.length < 2) {
     return null;
   }

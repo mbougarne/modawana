@@ -4,6 +4,8 @@ import { useResource } from '../../pages/public/api';
 import { AuthError, call } from '../auth/api';
 import { ResourceState } from '../../pages/public/ResourceState';
 import { OwnerPageHeading } from './OwnerWorkspace';
+import { useAdminTheme } from './OwnerAppearance';
+import { MeridianAnalytics } from '../../meridian/Analytics';
 
 const path = '/owner/analytics';
 
@@ -27,7 +29,23 @@ interface Report {
   pages: (Totals & { path: string })[];
 }
 
+export type { Report as AnalyticsReport, Settings as AnalyticsSettingsData };
+
+/** Saves analytics settings with the version they were read at. */
+export const saveAnalyticsSettings = (
+  settings: Omit<Settings, 'version'> & { version: number },
+  csrf: string,
+) => call<Settings>(path, 'PUT', settings, csrf);
+
 export function AnalyticsPage({ csrf }: { csrf: string }) {
+  return useAdminTheme() === 'meridian' ? (
+    <MeridianAnalytics csrf={csrf} />
+  ) : (
+    <ClassicAnalytics csrf={csrf} />
+  );
+}
+
+function ClassicAnalytics({ csrf }: { csrf: string }) {
   const { t, date, locale } = useI18n();
   const report = useResource<Report>('/api/v1' + path);
   const [saved, setSaved] = useState(false);
@@ -117,9 +135,7 @@ function AnalyticsSettings({
     setBusy(true);
     setFailure('');
     try {
-      await call<Settings>(
-        path,
-        'PUT',
+      await saveAnalyticsSettings(
         {
           version: initial.version,
           enabled,
