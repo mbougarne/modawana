@@ -13173,6 +13173,26 @@
       "ar": "إعدادات القوائم"
     }
   },
+  "meridian.backups": {
+    "section": "meridian",
+    "description": "Interface text: meridian.backups",
+    "placeholders": [],
+    "values": {
+      "en": "Backups",
+      "fr": "Sauvegardes",
+      "ar": "النسخ الاحتياطية"
+    }
+  },
+  "meridian.aiReads": {
+    "section": "meridian",
+    "description": "Interface text: meridian.aiReads",
+    "placeholders": [],
+    "values": {
+      "en": "What it may read",
+      "fr": "Ce qu’il peut lire",
+      "ar": "ما يمكنه قراءته"
+    }
+  },
   "meridian.sameWindow": {
     "section": "meridian",
     "description": "Interface text: meridian.sameWindow",

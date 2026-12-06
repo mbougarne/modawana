@@ -3,11 +3,56 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Button, useI18n } from '@ui';
 import { OwnerPageHeading } from './OwnerWorkspace';
+import { useAdminTheme } from './OwnerAppearance';
+import { MeridianPortability } from '../../meridian/Portability';
 import { FileDropInput } from '../../../../ui/src/components/FileDropInput';
 import { NotionImport } from './NotionImport';
 import { BackupReceipt } from './BackupReceipt';
 
+/** Exports or imports the content archive; returns the notice to show. */
+export async function transferArchive(importing: boolean, file: File | undefined, csrf: string) {
+  try {
+    const response = await authenticatedTransfer(
+      '/api/v1/portability/' + (importing ? 'import' : 'export'),
+      {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { 'X-CSRF-Token': csrf, 'Content-Type': 'application/zip' },
+        body: importing ? file : undefined,
+      },
+    );
+    if (!response.ok) {
+      return response.status === 401 || response.status === 403
+        ? 'transfer.reauth'
+        : response.status === 409
+          ? 'transfer.empty'
+          : 'transfer.failed';
+    }
+    if (importing) {
+      return 'transfer.imported';
+    }
+    const url = URL.createObjectURL(await response.blob());
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'blog-content.zip';
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return 'transfer.exported';
+  } catch (error) {
+    return error instanceof DOMException ? 'transfer.reauth' : 'transfer.failed';
+  }
+}
+
 export function Portability({ csrf }: { csrf: string }) {
+  return useAdminTheme() === 'meridian' ? (
+    <MeridianPortability csrf={csrf} />
+  ) : (
+    <ClassicPortability csrf={csrf} />
+  );
+}
+
+function ClassicPortability({ csrf }: { csrf: string }) {
   const { t, locale } = useI18n();
   const { hash } = useLocation();
   useEffect(() => {
@@ -27,43 +72,8 @@ export function Portability({ csrf }: { csrf: string }) {
     }
     setBusy(true);
     setNotice('');
-    try {
-      const response = await authenticatedTransfer(
-        '/api/v1/portability/' + (importing ? 'import' : 'export'),
-        {
-          method: 'POST',
-          credentials: 'same-origin',
-          cache: 'no-store',
-          headers: { 'X-CSRF-Token': csrf, 'Content-Type': 'application/zip' },
-          body: importing ? file : undefined,
-        },
-      );
-      if (!response.ok) {
-        setNotice(
-          response.status === 401 || response.status === 403
-            ? 'transfer.reauth'
-            : response.status === 409
-              ? 'transfer.empty'
-              : 'transfer.failed',
-        );
-        return;
-      }
-      if (importing) {
-        setNotice('transfer.imported');
-      } else {
-        const url = URL.createObjectURL(await response.blob());
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'blog-content.zip';
-        a.click();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setNotice('transfer.exported');
-      }
-    } catch (error) {
-      setNotice(error instanceof DOMException ? 'transfer.reauth' : 'transfer.failed');
-    } finally {
-      setBusy(false);
-    }
+    setNotice(await transferArchive(importing, file, csrf));
+    setBusy(false);
   }
   return (
     <>

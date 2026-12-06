@@ -80,7 +80,12 @@ tools and history) and **Checkout settings**.
 Meridian's **Forms and leads** lists forms beside an inbox: choose a lead to read
 its answers and change its status or tags; **New form** or **Edit** opens the form
 editor with a field table, versions and placements. **Analytics** shows key
-numbers, a chart with top pages, daily counts and the collection settings. Expand **Set up
+numbers, a chart with top pages, daily counts and the collection settings.
+Meridian's **Editorial AI** shows the provider connection with a usage bar for
+today, the key status, the daily limit and switches to enable suggestions or
+remove the key, beside **What it may read**. **Import and export** downloads the
+content bundle, imports an archive as drafts into an empty installation, and
+keeps the backup receipt and blog export archives in their own panels. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus

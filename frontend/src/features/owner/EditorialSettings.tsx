@@ -5,8 +5,48 @@ import { authenticatedTransfer } from '../auth/reauthenticate';
 import { ResourceState } from '../../pages/public/ResourceState';
 import { useResource } from '../../pages/public/api';
 import { OwnerPageHeading } from './OwnerWorkspace';
+import { useAdminTheme } from './OwnerAppearance';
+import { MeridianEditorial } from '../../meridian/Editorial';
+
+/** Saves Editorial AI settings; returns a notice key when it fails. */
+export async function saveEditorialSettings(
+  config: EditorialConfig,
+  values: { enabled: boolean; limit: string; credential: string; remove: boolean },
+) {
+  try {
+    const response = await authenticatedTransfer(editorialAPI, {
+      method: 'PUT',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        version: config.version,
+        enabled: values.enabled,
+        daily_limit: Number(values.limit),
+        credential: values.credential.trim() || undefined,
+        remove_credential: values.remove || undefined,
+      }),
+    });
+    if (response.ok) {
+      return '';
+    }
+    if (response.status === 409) {
+      return 'config.conflict';
+    }
+    const data = await response.json().catch(() => undefined);
+    return data?.error?.code === 'editorial_key'
+      ? 'editorial.keyUnavailable'
+      : 'editorial.settingsFailed';
+  } catch {
+    return 'editorial.settingsFailed';
+  }
+}
 
 export function EditorialSettings() {
+  return useAdminTheme() === 'meridian' ? <MeridianEditorial /> : <ClassicEditorial />;
+}
+
+function ClassicEditorial() {
   const { t } = useI18n();
   const settings = useResource<EditorialConfig>(editorialAPI);
   const [notice, setNotice] = useState('');
@@ -43,40 +83,14 @@ function SettingsForm({ config, saved }: { config: EditorialConfig; saved: () =>
     }
     setBusy(true);
     setNotice('');
-    try {
-      const response = await authenticatedTransfer(editorialAPI, {
-        method: 'PUT',
-        credentials: 'same-origin',
-        cache: 'no-store',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          version: config.version,
-          enabled,
-          daily_limit: Number(limit),
-          credential: credential.trim() || undefined,
-          remove_credential: remove || undefined,
-        }),
-      });
-      if (!response.ok) {
-        if (response.status === 409) {
-          setNotice('config.conflict');
-        } else {
-          const data = await response.json().catch(() => undefined);
-          setNotice(
-            data?.error?.code === 'editorial_key'
-              ? 'editorial.keyUnavailable'
-              : 'editorial.settingsFailed',
-          );
-        }
-        return;
-      }
+    const failure = await saveEditorialSettings(config, { enabled, limit, credential, remove });
+    if (failure) {
+      setNotice(failure);
+    } else {
       setCredential('');
       saved();
-    } catch {
-      setNotice('editorial.settingsFailed');
-    } finally {
-      setBusy(false);
     }
+    setBusy(false);
   }
 
   return (
