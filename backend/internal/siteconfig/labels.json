@@ -13213,6 +13213,16 @@
       "ar": "المثبّتة"
     }
   },
+  "meridian.noTokens": {
+    "section": "meridian",
+    "description": "Interface text: meridian.noTokens",
+    "placeholders": [],
+    "values": {
+      "en": "No publishing tokens yet.",
+      "fr": "Aucun jeton de publication pour l’instant.",
+      "ar": "لا توجد رموز نشر بعد."
+    }
+  },
   "meridian.lastUsed": {
     "section": "meridian",
     "description": "Interface text: meridian.lastUsed",

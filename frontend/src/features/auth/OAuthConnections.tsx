@@ -14,16 +14,8 @@ export type OAuthConnection = PublishingAccess & {
   redirect_uri: string;
 };
 
-export function OAuthConnections({
-  csrf,
-  resource,
-  onChange,
-}: {
-  csrf: string;
-  resource: Resource<OAuthConnection[]>;
-  onChange: () => void;
-}) {
-  const { t, date } = useI18n();
+/** Disconnects an OAuth publishing connection. */
+export function useOAuthRevoke(csrf: string, onChange: () => void) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function revoke(id: string) {
@@ -38,6 +30,20 @@ export function OAuthConnections({
       setBusy(false);
     }
   }
+  return { busy, error, revoke };
+}
+
+export function OAuthConnections({
+  csrf,
+  resource,
+  onChange,
+}: {
+  csrf: string;
+  resource: Resource<OAuthConnection[]>;
+  onChange: () => void;
+}) {
+  const { t, date } = useI18n();
+  const { busy, error, revoke } = useOAuthRevoke(csrf, onChange);
   return (
     <section className={styles.panel}>
       <h2>{t('oauth.connections')}</h2>

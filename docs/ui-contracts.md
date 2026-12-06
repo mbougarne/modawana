@@ -106,7 +106,9 @@ Meridian's **Security** shows **Your passkeys** as a table (status, added, last
 used) with **Test passkey**, **Rename** and **Revoke** (revoking asks to confirm)
 and a field to add a passkey, beside **Offline recovery codes**. Active sessions,
 recent security events, **Prepare for lost access** and the optional password +
-TOTP follow. The actions are the same as in Classic and Slate. Expand **Set up
+TOTP follow, then **Publishing tokens** beside **Create token** (the secret shows
+once), **Staff access** with invitations, and **Connected publishing apps**. The
+actions are the same as in Classic and Slate. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus

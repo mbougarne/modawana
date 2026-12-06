@@ -12,16 +12,16 @@ import {
 } from './PublishingAccess';
 import styles from './auth.module.css';
 
-export function PublisherTokens({
-  csrf,
-  resource,
-  onChange,
-}: {
+export interface PublisherTokensProps {
   csrf: string;
   resource: Resource<PublisherToken[]>;
   onChange: () => void;
-}) {
-  const { t, locale } = useI18n();
+}
+
+export const publisherScopes = ['draft', 'media', 'quiz', 'publish', 'plugin_tools'];
+
+/** The new-token draft, its one-time secret and token rename and revoke. */
+export function usePublisherTokens({ csrf, onChange }: Omit<PublisherTokensProps, 'resource'>) {
   const [label, setLabel] = useState('');
   const [collections, setCollections] = useState<PublishingCollection[]>([]);
   const [articles, setArticles] = useState(false);
@@ -45,6 +45,89 @@ export function PublisherTokens({
       setBusy(false);
     }
   }
+  const valid =
+    !!label.trim() &&
+    !!scopes.length &&
+    Number.isInteger(Number(days)) &&
+    Number(days) >= 1 &&
+    Number(days) <= 365 &&
+    (!!collections.length || articles || scopes.every((scope) => scope === 'plugin_tools'));
+  function create() {
+    return run(async () => {
+      const result = await call<PublisherToken>(
+        '/security/publisher-tokens',
+        'POST',
+        {
+          label,
+          scopes,
+          collections: collections.map((collection) => collection.key),
+          allow_articles: articles,
+          days: Number(days),
+        },
+        csrf,
+      );
+      setSecret(result.secret || '');
+    });
+  }
+  function rename(id: string, next: string) {
+    return run(async () => {
+      await call('/security/publisher-tokens', 'PATCH', { id, label: next }, csrf);
+    });
+  }
+  function revoke(id: string) {
+    return run(async () => {
+      await call('/security/publisher-tokens', 'DELETE', { id }, csrf);
+    });
+  }
+  function toggleScope(scope: string, on: boolean) {
+    setScopes((old) => (on ? [...old, scope] : old.filter((s) => s !== scope)));
+  }
+  return {
+    label,
+    setLabel,
+    collections,
+    setCollections,
+    articles,
+    setArticles,
+    days,
+    setDays,
+    scopes,
+    toggleScope,
+    secret,
+    setSecret,
+    busy,
+    error,
+    issues,
+    valid,
+    create,
+    rename,
+    revoke,
+  };
+}
+
+export function PublisherTokens({ csrf, resource, onChange }: PublisherTokensProps) {
+  const { t, locale } = useI18n();
+  const {
+    label,
+    setLabel,
+    collections,
+    setCollections,
+    articles,
+    setArticles,
+    days,
+    setDays,
+    scopes,
+    toggleScope,
+    secret,
+    setSecret,
+    busy,
+    error,
+    issues,
+    valid,
+    create,
+    rename,
+    revoke,
+  } = usePublisherTokens({ csrf, onChange });
   return (
     <section className={styles.panel}>
       <h2>{t('publisher.title')}</h2>
@@ -116,47 +199,17 @@ export function PublisherTokens({
           />
           {t('publisher.articles')}
         </label>
-        {['draft', 'media', 'quiz', 'publish', 'plugin_tools'].map((scope) => (
+        {publisherScopes.map((scope) => (
           <label key={scope} className={styles.actions}>
             <input
               type="checkbox"
               checked={scopes.includes(scope)}
-              onChange={(e) =>
-                setScopes((old) =>
-                  e.target.checked ? [...old, scope] : old.filter((s) => s !== scope),
-                )
-              }
+              onChange={(e) => toggleScope(scope, e.target.checked)}
             />
             {t('publisher.' + scope)}
           </label>
         ))}
-        <Button
-          disabled={
-            !label.trim() ||
-            !scopes.length ||
-            !Number.isInteger(Number(days)) ||
-            Number(days) < 1 ||
-            Number(days) > 365 ||
-            (!collections.length && !articles && scopes.some((scope) => scope !== 'plugin_tools'))
-          }
-          onClick={() =>
-            void run(async () => {
-              const result = await call<PublisherToken>(
-                '/security/publisher-tokens',
-                'POST',
-                {
-                  label,
-                  scopes,
-                  collections: collections.map((collection) => collection.key),
-                  allow_articles: articles,
-                  days: Number(days),
-                },
-                csrf,
-              );
-              setSecret(result.secret || '');
-            })
-          }
-        >
+        <Button disabled={!valid} onClick={() => void create()}>
           {t('publisher.create')}
         </Button>
       </fieldset>
@@ -191,27 +244,13 @@ export function PublisherTokens({
               onClick={() => {
                 const next = window.prompt(t('publisher.label'), token.label);
                 if (next?.trim()) {
-                  void run(async () => {
-                    await call(
-                      '/security/publisher-tokens',
-                      'PATCH',
-                      { id: token.id, label: next },
-                      csrf,
-                    );
-                  });
+                  void rename(token.id, next);
                 }
               }}
             >
               {t('publisher.rename')}
             </Button>
-            <Button
-              disabled={busy}
-              onClick={() =>
-                void run(async () => {
-                  await call('/security/publisher-tokens', 'DELETE', { id: token.id }, csrf);
-                })
-              }
-            >
+            <Button disabled={busy} onClick={() => void revoke(token.id)}>
               {t('publisher.revoke')}
             </Button>
           </li>
