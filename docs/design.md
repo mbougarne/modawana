@@ -84,8 +84,11 @@ Slate groups the default owner navigation by task on a dark rail. The dashboard
 places recent drafts alongside site and plugin shortcuts. The setup checklist
 expands on demand. Saved navigation and widget order take precedence over these defaults.
 
-Meridian uses the same layout with a light rail, roomier panels with soft depth,
-and the display face for page titles. All three admin themes take every colour
+Meridian has its own frame with a light sidebar, a sticky top bar with
+breadcrumbs, and a compact type scale: page titles 26px in the display face,
+section titles 16px, body 14px and secondary text 13px, with nothing below 12px.
+Its controls are 36px tall for mouse and trackpad and keep the 44px target on
+touch screens. All three admin themes take every colour
 from the design tokens, so light, dark and system colour modes apply without a
 separate palette.
 
