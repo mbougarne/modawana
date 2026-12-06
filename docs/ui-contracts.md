@@ -29,16 +29,22 @@ from **Appearance** in the workspace header. This browser choice applies
 immediately. Use the **Site default** and **My layout** selectors
 to save a shared default and a personal preference. Both admin themes expose
 **Themes** for public site appearance and **Menus** for public navigation.
-Slate and Meridian share the sidebar layout and group its default desktop links
-into Content, Site, and Operations. Slate uses a dark rail; Meridian uses a light
-rail with roomier panels. On phones every theme uses a **Menu** button, and Escape
-closes the menu and returns focus to its button.
+Slate and Meridian group their default desktop links into Content, Site, and
+Operations. Slate uses a dark rail. Meridian has its own frame: the sidebar shows
+the site, **Search or jump to…**, the navigation and the owner with **Sign out**;
+the top bar shows the current page, the language and **Appearance** menus,
+**View site** and **New**. Press Ctrl+K (⌘K on a Mac) or choose **Search or jump
+to…** to open a list of admin pages and things to create; type to filter, use the
+arrow keys and Enter to open, and Escape to close and return focus. The arrow next
+to **New** lists an article, a page, a collection or a product. Changing the admin
+theme keeps the open page and its unsaved edits. On phones every theme uses a
+**Menu** button, and Escape closes the menu and returns focus to its button.
 
 **Appearance** in the workspace header also sets the colour mode: **Light**,
 **Dark** or **Match system**, which follows the device setting. Escape closes it
 and returns focus to its button. Every admin theme follows the chosen mode.
 
-In Slate and Meridian, **New content** is in the header on desktop and mobile. Expand **Set up
+In Slate, **New content** is in the header on desktop and mobile; Meridian uses **New**. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus

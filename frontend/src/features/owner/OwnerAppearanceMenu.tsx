@@ -11,7 +11,7 @@ const modes: ThemeChoice[] = ['light', 'dark', 'system'];
 // browser preference as the Admin appearance settings.
 export function OwnerAppearanceMenu() {
   const { t } = useI18n();
-  const { choice, setChoice } = useTheme();
+  const { choice, setChoice, resolved } = useTheme();
   const appearance = useOwnerAppearanceContext();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -56,24 +56,26 @@ export function OwnerAppearanceMenu() {
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}
       >
-        <Icon name="moon" />
+        <Icon name={appearance.theme === 'meridian' && resolved === 'light' ? 'sun' : 'moon'} />
       </button>
       {open && (
         <div id={id} ref={menu} className="owner-appearance-popover">
           <fieldset>
             <legend>{t('ownerAppearance.colourMode')}</legend>
-            {modes.map((mode) => (
-              <label key={mode}>
-                <input
-                  type="radio"
-                  name={id + '-mode'}
-                  value={mode}
-                  checked={choice === mode}
-                  onChange={() => setChoice(mode)}
-                />
-                {t('ownerAppearance.' + mode)}
-              </label>
-            ))}
+            <div className="owner-appearance-modes">
+              {modes.map((mode) => (
+                <label key={mode}>
+                  <input
+                    type="radio"
+                    name={id + '-mode'}
+                    value={mode}
+                    checked={choice === mode}
+                    onChange={() => setChoice(mode)}
+                  />
+                  {t('ownerAppearance.' + mode)}
+                </label>
+              ))}
+            </div>
           </fieldset>
           <fieldset>
             <legend>{t('ownerAppearance.theme')}</legend>
@@ -86,6 +88,12 @@ export function OwnerAppearanceMenu() {
                   checked={appearance.theme === theme}
                   onChange={() => appearance.selectTheme(theme)}
                 />
+                <span className="owner-appearance-mini" data-mini={theme} aria-hidden="true">
+                  <i />
+                  <b />
+                  <b />
+                  <b />
+                </span>
                 {t('ownerAppearance.' + theme)}
               </label>
             ))}
