@@ -62,7 +62,12 @@ sections (front pages and empty sections), Public redirects and Saved history;
 changes show a bar naming the edited sections with **Cancel** and **Save**.
 Meridian's **Media** filters by kind, accepts dropped or chosen files, shows a
 grid and the selected file's details (size, dimensions, uses, date) with **Open
-file**, **Copy link** and **Remove**; the editor's media tab uses the same view. Expand **Set up
+file**, **Copy link** and **Remove**; the editor's media tab uses the same view.
+Meridian's **Collections** lists collections as cards; **Manage** or **New
+collection** opens an editor with the type, title, address, summary, visibility,
+ordered contents with per-language announcements, and the ordering plan.
+**Categories and tags** lists categories and a tag cloud; choose one, or **New
+category** or **New tag**, to edit its label and address in the chosen language. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus

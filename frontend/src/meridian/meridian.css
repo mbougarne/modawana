@@ -2923,3 +2923,151 @@ fieldset.m-config-fields {
 .m-w-body > .m-notice {
   margin: 0 0 12px;
 }
+
+/* Collections and taxonomy */
+.m-organization .m-quick .m-toolbar-select {
+  min-block-size: var(--target);
+}
+
+.m-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.m-tile {
+  border: 1px solid var(--m-line);
+  border-radius: var(--m-radius);
+  background: var(--m-panel);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.m-tile:hover {
+  border-color: var(--m-line-strong);
+  box-shadow: var(--m-shadow);
+}
+
+.m-tile > div {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 14px 16px 16px;
+}
+
+.m-tile strong {
+  font-size: 15px;
+}
+
+.m-tile small {
+  color: var(--m-muted);
+  font-size: 13px;
+}
+
+.m-tile-foot {
+  display: flex;
+  justify-content: flex-end;
+  inline-size: 100%;
+  margin-block-start: 6px;
+}
+
+.m-tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.m-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--m-line);
+  border-radius: 99px;
+  background: var(--m-raised);
+  color: var(--ink);
+  font: 500 13px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+.m-tag:hover {
+  border-color: var(--m-accent);
+  color: var(--m-accent);
+}
+
+.m-org-editor {
+  max-inline-size: 760px;
+}
+
+.m-w-head h2 .m-ed-back {
+  inline-size: 30px;
+  block-size: 30px;
+  min-inline-size: 30px;
+}
+
+.m-collection-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.m-collection-add > :first-child {
+  flex: 1 1 260px;
+}
+
+.m-member {
+  display: grid;
+  gap: 8px;
+}
+
+.m-member-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.m-member-index {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 6px;
+  background: var(--m-bg);
+  color: var(--m-muted);
+  font: 600 12px/1 var(--font-sans);
+}
+
+.m-member-title {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-announce {
+  display: grid;
+  gap: 6px;
+  padding-block: 4px 6px;
+}
+
+.m-page-head ~ .m-notice {
+  margin: 0 0 16px;
+}
+
+fieldset.m-fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+}
+
+.m-fieldset > .m-switch-row {
+  margin-block-end: 14px;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--m-line);
+}

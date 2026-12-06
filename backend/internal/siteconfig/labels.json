@@ -13173,6 +13173,78 @@
       "ar": "إعدادات القوائم"
     }
   },
+  "meridian.newCollection": {
+    "section": "meridian",
+    "description": "Interface text: meridian.newCollection",
+    "placeholders": [],
+    "values": {
+      "en": "New collection",
+      "fr": "Nouvelle collection",
+      "ar": "مجموعة جديدة"
+    }
+  },
+  "meridian.newTag": {
+    "section": "meridian",
+    "description": "Interface text: meridian.newTag",
+    "placeholders": [],
+    "values": {
+      "en": "New tag",
+      "fr": "Nouvelle étiquette",
+      "ar": "وسم جديد"
+    }
+  },
+  "meridian.newCategoryButton": {
+    "section": "meridian",
+    "description": "Interface text: meridian.newCategoryButton",
+    "placeholders": [],
+    "values": {
+      "en": "New category",
+      "fr": "Nouvelle catégorie",
+      "ar": "تصنيف جديد"
+    }
+  },
+  "meridian.manage": {
+    "section": "meridian",
+    "description": "Interface text: meridian.manage",
+    "placeholders": [],
+    "values": {
+      "en": "Manage",
+      "fr": "Gérer",
+      "ar": "إدارة"
+    }
+  },
+  "meridian.categories": {
+    "section": "meridian",
+    "description": "Interface text: meridian.categories",
+    "placeholders": [],
+    "values": {
+      "en": "Categories",
+      "fr": "Catégories",
+      "ar": "التصنيفات"
+    }
+  },
+  "meridian.editTag": {
+    "section": "meridian",
+    "description": "Interface text: meridian.editTag",
+    "placeholders": [
+      "tag"
+    ],
+    "values": {
+      "en": "Edit tag {tag}",
+      "fr": "Modifier l’étiquette {tag}",
+      "ar": "تعديل الوسم {tag}"
+    }
+  },
+  "meridian.version": {
+    "section": "meridian",
+    "description": "Interface text: meridian.version",
+    "placeholders": [],
+    "values": {
+      "en": "Version",
+      "fr": "Version",
+      "ar": "الإصدار"
+    }
+  },
   "meridian.dropMedia": {
     "section": "meridian",
     "description": "Interface text: meridian.dropMedia",
