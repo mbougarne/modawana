@@ -2,6 +2,8 @@ import { useId, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../../../ui/src/i18n/I18nProvider';
 import { Icon, type IconName } from '../../../ui/src/components/Icon';
+import { useMediaUpload } from '../features/configuration/controls';
+import { useFieldIssue } from '../features/configuration/ValidationIssues';
 
 // Building blocks for Meridian screens. They follow the Meridian design and
 // use only Meridian classes (m-*), so no other admin theme shapes them.
@@ -457,6 +459,104 @@ export function MTagInput({
       <small className="m-field-help" id={help}>
         {t('meridian.tagHelp')} · {value.length}/{max}
       </small>
+    </div>
+  );
+}
+
+/** An image setting: the current image, upload, choose from the library or remove. */
+export function MMediaField({
+  label,
+  purpose,
+  value,
+  onChange,
+  csrf,
+}: {
+  label: string;
+  purpose: 'logo' | 'favicon' | 'portrait' | 'banner';
+  value: string;
+  onChange: (value: string) => void;
+  csrf: string;
+}) {
+  const { t } = useI18n();
+  const issue = useFieldIssue(purpose + '_media_id');
+  const media = useMediaUpload(purpose, onChange, csrf);
+  const [picking, setPicking] = useState(false);
+  const id = useId();
+  return (
+    <div className="m-field m-media-field" {...issue}>
+      <span className="m-field-label">{label}</span>
+      <div className="m-media-row">
+        <span className="m-media-thumb">
+          {value ? <img src={'/media/' + value} alt={label} /> : <Icon name="image" size={20} />}
+        </span>
+        <div className="m-row-actions">
+          <label className="m-btn m-btn-sm">
+            <input
+              type="file"
+              className="m-sr-only"
+              accept="image/png,image/jpeg,image/webp"
+              disabled={media.busy}
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (file) {
+                  void media.upload(file);
+                }
+                event.target.value = '';
+              }}
+            />
+            <Icon name="upload" size={16} />
+            {t('config.upload')}
+          </label>
+          <MButton
+            size="sm"
+            aria-expanded={picking}
+            aria-controls={id}
+            onClick={() => {
+              setPicking(!picking);
+              if (!picking && !media.items.length) {
+                void media.load();
+              }
+            }}
+          >
+            {t('config.chooseExisting')}
+          </MButton>
+          {value && (
+            <MButton size="sm" tone="quiet" onClick={() => onChange('')}>
+              {t('config.remove')}
+            </MButton>
+          )}
+        </div>
+      </div>
+      <small className="m-field-help">
+        {t('config.uploadLimit', { n: purpose === 'portrait' || purpose === 'banner' ? 10 : 1 })}
+      </small>
+      {media.busy && <progress aria-label={t('config.upload')} max={100} value={media.progress} />}
+      {picking && (
+        <div className="m-media-picker" id={id}>
+          {media.items.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={item.id === value}
+              aria-label={item.filename}
+              title={item.filename}
+              onClick={() => onChange(item.id)}
+            >
+              <img src={'/media/' + item.id} alt="" />
+            </button>
+          ))}
+          {media.next && (
+            <MButton size="sm" onClick={() => void media.load(media.next)}>
+              {t('config.more')}
+            </MButton>
+          )}
+        </div>
+      )}
+      {media.error && (
+        <small className="m-field-error" role="alert">
+          {t(media.error)}
+        </small>
+      )}
     </div>
   );
 }

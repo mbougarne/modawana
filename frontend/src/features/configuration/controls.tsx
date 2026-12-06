@@ -153,20 +153,12 @@ export function Section({ name, children }: { name: string; children: ReactNode 
   );
 }
 
-export function MediaInput({
-  name,
-  purpose,
-  value,
-  onChange,
-  csrf,
-}: {
-  name: string;
-  purpose: 'logo' | 'favicon' | 'portrait' | 'banner';
-  value: string;
-  onChange: (v: string) => void;
-  csrf: string;
-}) {
-  const issue = useFieldIssue(purpose + '_media_id');
+/** Upload or choose an image for a settings field, with progress and errors. */
+export function useMediaUpload(
+  purpose: 'logo' | 'favicon' | 'portrait' | 'banner',
+  onChange: (v: string) => void,
+  csrf: string,
+) {
   const activity = useContext(UploadActivity);
   const changed = useRef(onChange);
   changed.current = onChange;
@@ -177,7 +169,6 @@ export function MediaInput({
     },
     [],
   );
-  const { t } = useI18n();
   const [items, setItems] = useState<MediaRecord[]>([]);
   const [next, setNext] = useState('');
   const [busy, setBusy] = useState(false);
@@ -257,6 +248,29 @@ export function MediaInput({
     setBusy(false);
     activity(-1);
   }
+  return { items, next, busy, progress, error, load, upload };
+}
+
+export function MediaInput({
+  name,
+  purpose,
+  value,
+  onChange,
+  csrf,
+}: {
+  name: string;
+  purpose: 'logo' | 'favicon' | 'portrait' | 'banner';
+  value: string;
+  onChange: (v: string) => void;
+  csrf: string;
+}) {
+  const issue = useFieldIssue(purpose + '_media_id');
+  const { t } = useI18n();
+  const { items, next, busy, progress, error, load, upload } = useMediaUpload(
+    purpose,
+    onChange,
+    csrf,
+  );
   return (
     <fieldset className="config-media" {...issue}>
       <legend>
