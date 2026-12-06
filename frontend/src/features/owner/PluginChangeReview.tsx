@@ -15,7 +15,7 @@ export type ReviewBinding = {
   candidate_checksum?: string;
 };
 
-type Review = ReviewBinding & {
+export type Review = ReviewBinding & {
   current: PluginManifest;
   current_checksum: string;
   candidate?: PluginManifest;
@@ -25,7 +25,7 @@ type Review = ReviewBinding & {
   requires_backup: boolean;
 };
 
-const actionLabels = {
+export const actionLabels = {
   install: { review: 'pluginReview.update', apply: 'plugins.reapprove' },
   disable: { review: 'plugins.reviewDisable', apply: 'plugins.disable' },
   remove: { review: 'pluginReview.remove', apply: 'pluginReview.removeApproval' },
@@ -231,7 +231,7 @@ function PluginReviewVersion({
   );
 }
 
-type PageUse = {
+export type PageUse = {
   key: string;
   locale: string;
   title: string;
@@ -240,15 +240,19 @@ type PageUse = {
   preview_revision: string;
 };
 
-export function PluginPageImpact({ slug }: { slug: string }) {
-  const { locale, t } = useI18n();
+/** Pages that use a plugin's blocks, one cursor page at a time. */
+export function usePageImpact(slug: string) {
   const [cursors, setCursors] = useState(['']);
   const cursor = cursors[cursors.length - 1];
   const resource = useResource<{ items: PageUse[]; next?: string }>(
     `/api/v1/plugin-usage/${slug}?cursor=${encodeURIComponent(cursor)}`,
   );
-  const page = resource.data;
-  const next = page?.next;
+  return { cursors, setCursors, cursor, resource, page: resource.data, next: resource.data?.next };
+}
+
+export function PluginPageImpact({ slug }: { slug: string }) {
+  const { locale, t } = useI18n();
+  const { cursors, setCursors, cursor, resource, page, next } = usePageImpact(slug);
   return (
     <div>
       <h3>{t('plugins.affectedPages')}</h3>

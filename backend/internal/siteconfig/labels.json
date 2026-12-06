@@ -13203,6 +13203,98 @@
       "ar": "منشور جديد"
     }
   },
+  "meridian.installed": {
+    "section": "meridian",
+    "description": "Interface text: meridian.installed",
+    "placeholders": [],
+    "values": {
+      "en": "Installed",
+      "fr": "Installées",
+      "ar": "المثبّتة"
+    }
+  },
+  "meridian.closeDetails": {
+    "section": "meridian",
+    "description": "Interface text: meridian.closeDetails",
+    "placeholders": [],
+    "values": {
+      "en": "Close",
+      "fr": "Fermer",
+      "ar": "إغلاق"
+    }
+  },
+  "meridian.browseDirectory": {
+    "section": "meridian",
+    "description": "Interface text: meridian.browseDirectory",
+    "placeholders": [],
+    "values": {
+      "en": "Browse directory",
+      "fr": "Parcourir l’annuaire",
+      "ar": "تصفّح الدليل"
+    }
+  },
+  "meridian.enablePlugin": {
+    "section": "meridian",
+    "description": "Interface text: meridian.enablePlugin",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Enable {name}",
+      "fr": "Activer {name}",
+      "ar": "تفعيل {name}"
+    }
+  },
+  "meridian.event": {
+    "section": "meridian",
+    "description": "Interface text: meridian.event",
+    "placeholders": [],
+    "values": {
+      "en": "Event",
+      "fr": "Événement",
+      "ar": "الحدث"
+    }
+  },
+  "meridian.plugin": {
+    "section": "meridian",
+    "description": "Interface text: meridian.plugin",
+    "placeholders": [],
+    "values": {
+      "en": "Subscriber",
+      "fr": "Abonné",
+      "ar": "المشترك"
+    }
+  },
+  "meridian.result": {
+    "section": "meridian",
+    "description": "Interface text: meridian.result",
+    "placeholders": [],
+    "values": {
+      "en": "Result",
+      "fr": "Résultat",
+      "ar": "النتيجة"
+    }
+  },
+  "meridian.attempts": {
+    "section": "meridian",
+    "description": "Interface text: meridian.attempts",
+    "placeholders": [],
+    "values": {
+      "en": "Attempts",
+      "fr": "Tentatives",
+      "ar": "المحاولات"
+    }
+  },
+  "meridian.when": {
+    "section": "meridian",
+    "description": "Interface text: meridian.when",
+    "placeholders": [],
+    "values": {
+      "en": "Updated",
+      "fr": "Mise à jour",
+      "ar": "آخر تحديث"
+    }
+  },
   "meridian.saveLabels": {
     "section": "meridian",
     "description": "Interface text: meridian.saveLabels",

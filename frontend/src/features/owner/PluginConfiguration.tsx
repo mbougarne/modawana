@@ -7,7 +7,8 @@ import { authenticatedTransfer } from '../auth/reauthenticate';
 import type { Contribution } from './ExtensionCatalog';
 
 type SettingValue = string | number | boolean;
-type Labels = Partial<Record<import('@ui/types').Locale, string>>;
+
+export type Labels = Partial<Record<import('@ui/types').Locale, string>>;
 
 export type PluginManifest = {
   version: string;
@@ -26,7 +27,7 @@ export type PluginManifest = {
   workspace?: { version: number };
 };
 
-type Configuration = {
+export type Configuration = {
   version: number;
   values: Record<string, SettingValue>;
   history: number[];
@@ -63,18 +64,17 @@ export function PluginConfiguration({
   );
 }
 
-function PluginConfigurationForm({
+/** Setting values, secret updates and settings restore for one plugin. */
+export function usePluginConfiguration({
   data,
-  manifest,
   path,
   onUpdate,
 }: {
   data: Configuration;
-  manifest: PluginManifest;
   path: string;
   onUpdate: () => void;
 }) {
-  const { t, locale } = useI18n();
+  const { locale } = useI18n();
   const [values, setValues] = useState(data.values);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -117,7 +117,42 @@ function PluginConfigurationForm({
       void save(`${path}/secrets/${name}`, { value });
     }
   }
+  return {
+    values,
+    setValues,
+    busy,
+    error,
+    revision,
+    setRevision,
+    displayLabel,
+    save,
+    submitSecret,
+  };
+}
 
+function PluginConfigurationForm({
+  data,
+  manifest,
+  path,
+  onUpdate,
+}: {
+  data: Configuration;
+  manifest: PluginManifest;
+  path: string;
+  onUpdate: () => void;
+}) {
+  const { t } = useI18n();
+  const {
+    values,
+    setValues,
+    busy,
+    error,
+    revision,
+    setRevision,
+    displayLabel,
+    save,
+    submitSecret,
+  } = usePluginConfiguration({ data, path, onUpdate });
   return (
     <>
       {!!manifest.settings?.length && (

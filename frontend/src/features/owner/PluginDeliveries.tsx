@@ -5,7 +5,7 @@ import { useResource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
 import { call } from '../auth/api';
 
-type Delivery = {
+export type Delivery = {
   id: string;
   plugin: string;
   event: string;
@@ -29,15 +29,7 @@ export function PluginDeliveries({
   const [params, setParams] = useSearchParams();
   const plugin = params.get('plugin') ?? '';
   const heading = useRef<HTMLHeadingElement>(null);
-  const options = new Map([
-    ['forms', t('owner.forms')],
-    ['social', t('owner.social')],
-    ['store', t('owner.store')],
-    ...plugins.map(({ slug, name }) => [slug, name || slug] as const),
-  ]);
-  if (plugin && !options.has(plugin)) {
-    options.set(plugin, plugin);
-  }
+  const options = useDeliveryOptions(plugins, plugin);
   useEffect(() => {
     if (hash === '#plugin-deliveries') {
       heading.current?.focus();
@@ -80,8 +72,8 @@ export function PluginDeliveries({
   );
 }
 
-function PluginDeliveryHistory({ csrf, plugin }: { csrf: string; plugin: string }) {
-  const { locale, t } = useI18n();
+/** One page of plugin and built-in deliveries with paging and retry. */
+export function useDeliveryHistory(csrf: string, plugin: string) {
   const [cursors, setCursors] = useState(['']);
   const [retrying, setRetrying] = useState('');
   const [notice, setNotice] = useState('');
@@ -105,7 +97,30 @@ function PluginDeliveryHistory({ csrf, plugin }: { csrf: string; plugin: string 
       resource.retry();
     }
   }
+  return { cursors, setCursors, retrying, notice, resource, next, retry };
+}
 
+/** The subscribers a delivery filter offers: built-in workflows and plugins with events. */
+export function useDeliveryOptions(plugins: { slug: string; name?: string }[], plugin: string) {
+  const { t } = useI18n();
+  const options = new Map([
+    ['forms', t('owner.forms')],
+    ['social', t('owner.social')],
+    ['store', t('owner.store')],
+    ...plugins.map(({ slug, name }) => [slug, name || slug] as const),
+  ]);
+  if (plugin && !options.has(plugin)) {
+    options.set(plugin, plugin);
+  }
+  return options;
+}
+
+function PluginDeliveryHistory({ csrf, plugin }: { csrf: string; plugin: string }) {
+  const { locale, t } = useI18n();
+  const { cursors, setCursors, retrying, notice, resource, next, retry } = useDeliveryHistory(
+    csrf,
+    plugin,
+  );
   const date = (value: string) => new Date(value).toLocaleString(locale);
   return (
     <>
