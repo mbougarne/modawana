@@ -4,12 +4,10 @@ import { useI18n } from '../../../ui/src/i18n/I18nProvider';
 import { Icon, type IconName } from '../../../ui/src/components/Icon';
 import { DEFAULT_LABELS } from '../../../ui/src/i18n/labels';
 import type { OwnerSecurity } from '../features/auth/AuthPage';
-import { OAuthConnections } from '../features/auth/OAuthConnections';
-import { PublisherTokens } from '../features/auth/PublisherTokens';
-import { StaffManagement } from '../features/auth/StaffManagement';
 import { recoveryServiceKeys, useRecoveryChecklist } from '../features/auth/RecoveryChecklist';
 import { useMeridianCrumbs } from '../features/owner/MeridianFrame';
 import { MIssueList } from './ConfigParts';
+import { MeridianOAuth, MeridianPublisherTokens, MeridianStaff } from './Access';
 import { MButton, MChip, MField } from './parts';
 
 /** Owner security in Meridian: passkeys, recovery codes, fallback, sessions and events. */
@@ -98,14 +96,14 @@ export function MeridianSecurity({ security }: { security: OwnerSecurity }) {
         </section>
         <Fallback security={security} />
       </div>
-      <div className="m-security-access">
-        <PublisherTokens
+      <div className="m-grid m-security-access">
+        <MeridianPublisherTokens
           csrf={security.state.csrf!}
           resource={security.publishingTokens}
           onChange={security.refreshPublishingAccess}
         />
-        <StaffManagement onSession={security.setState} />
-        <OAuthConnections
+        <MeridianStaff onSession={security.setState} />
+        <MeridianOAuth
           csrf={security.state.csrf!}
           resource={security.oauthConnections}
           onChange={security.refreshPublishingAccess}

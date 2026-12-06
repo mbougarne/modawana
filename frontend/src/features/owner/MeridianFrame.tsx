@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { builtinThemes } from '../../api/configuration';
 import { useI18n } from '../../../../ui/src/i18n/I18nProvider';
 import { Icon, type IconName } from '../../../../ui/src/components/Icon';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
@@ -299,7 +300,7 @@ export function MeridianSidebar({
   const site = configuration?.site;
   const siteName = useSiteName();
   const theme = site?.public_theme ?? 'classic';
-  const themeName = ['classic', 'folio', 'studio'].includes(theme)
+  const themeName = (builtinThemes as readonly string[]).includes(theme)
     ? t('publicTheme.' + theme)
     : undefined;
   const profileName =

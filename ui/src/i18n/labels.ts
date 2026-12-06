@@ -3644,6 +3644,11 @@ export const DEFAULT_LABELS = {
   'meridian.aiReads': l('What it may read', 'Ce qu’il peut lire', 'ما يمكنه قراءته'),
   'meridian.newPost': l('New post', 'Nouvelle publication', 'منشور جديد'),
   'meridian.installed': l('Installed', 'Installées', 'المثبّتة'),
+  'meridian.noTokens': l(
+    'No publishing tokens yet.',
+    'Aucun jeton de publication pour l’instant.',
+    'لا توجد رموز نشر بعد.',
+  ),
   'meridian.lastUsed': l('Last used', 'Dernière utilisation', 'آخر استخدام'),
   'meridian.revokeNamed': l('Revoke {name}', 'Révoquer {name}', 'إلغاء {name}'),
   'meridian.passkeyNote': l(
@@ -4004,6 +4009,8 @@ export const DEFAULT_LABELS = {
   'publicTheme.classic': l('Classic', 'Classique', 'الكلاسيكية'),
   'publicTheme.folio': l('Folio', 'Folio', 'فوليو'),
   'publicTheme.studio': l('Studio', 'Studio', 'استوديو'),
+  'publicTheme.harbor': l('Harbor', 'Harbor', 'هاربر'),
+  'publicTheme.mercer': l('Mercer', 'Mercer', 'ميرسر'),
   'config.colours': l('Brand colours', 'Couleurs de la marque', 'ألوان الهوية'),
   'config.favicon': l('Website icon', 'Icône du site', 'أيقونة الموقع'),
   'config.logo': l('Logo image', 'Image du logo', 'صورة الشعار'),

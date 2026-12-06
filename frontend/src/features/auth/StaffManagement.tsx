@@ -5,13 +5,18 @@ import { ResourceState } from '../../pages/public/ResourceState';
 import { authenticatedTransfer } from './reauthenticate';
 import type { State } from './api';
 
-type Role = 'owner' | 'editor' | 'store_manager';
-type Member = { id: string; name: string; role: Role; revoked_at?: string };
-type Invitation = Member & { expires_at: string; consumed_at?: string };
+export type Role = 'owner' | 'editor' | 'store_manager';
+
+export type Member = { id: string; name: string; role: Role; revoked_at?: string };
+
+export type Invitation = Member & { expires_at: string; consumed_at?: string };
 const base = '/api/v1/staff/management';
 
-export function StaffManagement({ onSession }: { onSession: (state: State) => void }) {
-  const { t, locale } = useI18n();
+export const staffRoles = ['owner', 'editor', 'store_manager'] as const;
+
+/** Staff members, open invitations and their reauthenticated changes. */
+export function useStaffManagement(onSession: (state: State) => void) {
+  const { locale } = useI18n();
   const directory = useResource<{ members: Member[]; invitations: Invitation[] }>(base);
   const [name, setName] = useState('');
   const [role, setRole] = useState<Role>('editor');
@@ -62,7 +67,41 @@ export function StaffManagement({ onSession }: { onSession: (state: State) => vo
       void change('/invitations', { name, role });
     }
   }
+  const invitations =
+    directory.data?.invitations.filter(
+      (invite) =>
+        !invite.consumed_at && !invite.revoked_at && Date.parse(invite.expires_at) > Date.now(),
+    ) ?? [];
+  return {
+    directory,
+    name,
+    setName,
+    role,
+    setRole,
+    link,
+    notice,
+    busy,
+    change,
+    create,
+    invitations,
+  };
+}
 
+export function StaffManagement({ onSession }: { onSession: (state: State) => void }) {
+  const { t } = useI18n();
+  const {
+    directory,
+    name,
+    setName,
+    role,
+    setRole,
+    link,
+    notice,
+    busy,
+    change,
+    create,
+    invitations,
+  } = useStaffManagement(onSession);
   return (
     <section className="owner-panel owner-form">
       <h2>{t('staff.management')}</h2>
@@ -74,7 +113,7 @@ export function StaffManagement({ onSession }: { onSession: (state: State) => vo
         <label>
           {t('staff.role')}
           <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-            {(['owner', 'editor', 'store_manager'] as const).map((value) => (
+            {staffRoles.map((value) => (
               <option value={value} key={value}>
                 {t('staff.role.' + value)}
               </option>
@@ -93,25 +132,20 @@ export function StaffManagement({ onSession }: { onSession: (state: State) => vo
       )}
       {notice && <p role="status">{t(notice)}</p>}
       <ResourceState resource={directory} />
-      {directory.data?.invitations
-        .filter(
-          (invite) =>
-            !invite.consumed_at && !invite.revoked_at && Date.parse(invite.expires_at) > Date.now(),
-        )
-        .map((invite) => (
-          <div className="owner-fields" key={invite.id}>
-            <bdi>{invite.name}</bdi>
-            <span>{t('staff.role.' + invite.role)}</span>
-            <span>{t('staff.pending')}</span>
-            <Button
-              variant="quiet"
-              disabled={busy}
-              onClick={() => void change('/invitations/' + invite.id + '/revoke')}
-            >
-              {t('staff.revoke')}
-            </Button>
-          </div>
-        ))}
+      {invitations.map((invite) => (
+        <div className="owner-fields" key={invite.id}>
+          <bdi>{invite.name}</bdi>
+          <span>{t('staff.role.' + invite.role)}</span>
+          <span>{t('staff.pending')}</span>
+          <Button
+            variant="quiet"
+            disabled={busy}
+            onClick={() => void change('/invitations/' + invite.id + '/revoke')}
+          >
+            {t('staff.revoke')}
+          </Button>
+        </div>
+      ))}
       {directory.data?.members.map((member) => (
         <div className="owner-fields" key={member.id}>
           <bdi>{member.name}</bdi>

@@ -168,7 +168,7 @@ export async function smokePublic({ context, origin, root, locale, t }) {
     await api('PUT', 'profile', { expected_version: profile.version, snapshot });
     const preview = await context.newPage();
     try {
-      for (const theme of ['folio', 'studio']) {
+      for (const theme of ['folio', 'studio', 'harbor', 'mercer']) {
         await preview.goto(origin + `/${locale}/admin/settings/theme-preview?theme=${theme}`);
         await preview.locator(`[data-home-layout="${theme}-index"]`).waitFor({ state: 'attached' });
         assert.equal(await preview.locator('.public-hero').count(), 0);
@@ -202,6 +202,13 @@ export async function smokePublic({ context, origin, root, locale, t }) {
               locale === 'ar'
                 ? imageBox.x >= headline.x + headline.width
                 : imageBox.x + imageBox.width <= headline.x,
+            );
+          } else if ((theme === 'harbor' || theme === 'mercer') && width === 1280) {
+            // Harbor and Mercer place the lead cover after the headline, like their heroes.
+            assert.ok(
+              locale === 'ar'
+                ? imageBox.x + imageBox.width <= headline.x
+                : imageBox.x >= headline.x + headline.width,
             );
           } else {
             assert.ok(imageBox.y + imageBox.height <= headline.y);

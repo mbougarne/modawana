@@ -13213,6 +13213,16 @@
       "ar": "المثبّتة"
     }
   },
+  "meridian.noTokens": {
+    "section": "meridian",
+    "description": "Interface text: meridian.noTokens",
+    "placeholders": [],
+    "values": {
+      "en": "No publishing tokens yet.",
+      "fr": "Aucun jeton de publication pour l’instant.",
+      "ar": "لا توجد رموز نشر بعد."
+    }
+  },
   "meridian.lastUsed": {
     "section": "meridian",
     "description": "Interface text: meridian.lastUsed",
@@ -14943,6 +14953,26 @@
       "en": "Studio",
       "fr": "Studio",
       "ar": "استوديو"
+    }
+  },
+  "publicTheme.harbor": {
+    "section": "publicTheme",
+    "description": "Interface text: publicTheme.harbor",
+    "placeholders": [],
+    "values": {
+      "en": "Harbor",
+      "fr": "Harbor",
+      "ar": "هاربر"
+    }
+  },
+  "publicTheme.mercer": {
+    "section": "publicTheme",
+    "description": "Interface text: publicTheme.mercer",
+    "placeholders": [],
+    "values": {
+      "en": "Mercer",
+      "fr": "Mercer",
+      "ar": "ميرسر"
     }
   },
   "config.colours": {

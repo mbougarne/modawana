@@ -3113,6 +3113,28 @@ fieldset.m-fieldset {
   color: var(--m-panel);
 }
 
+.m-theme-art[data-theme='harbor'] {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--paper) 70%, var(--sunk)),
+    color-mix(in srgb, var(--majorelle) 18%, var(--m-panel))
+  );
+  color: var(--majorelle-strong);
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+
+.m-theme-art[data-theme='mercer'] {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sunk) 80%, var(--paper)),
+    color-mix(in srgb, var(--ink) 12%, var(--m-panel))
+  );
+  color: var(--ink);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
 .m-tile .m-row-actions {
   justify-content: flex-start;
 }
@@ -4126,8 +4148,6 @@ fieldset.m-fieldset {
 }
 
 .m-security-access {
-  display: grid;
-  gap: var(--m-pad);
   margin-block-start: var(--m-pad);
 }
 
@@ -4142,4 +4162,72 @@ fieldset.m-fieldset {
 .m-passkeys .m-row-actions {
   flex-wrap: nowrap;
   justify-content: end;
+}
+
+/* Publishing access and staff */
+.m-access-list li {
+  align-items: start;
+}
+
+.m-access-facts {
+  margin: 6px 0 0;
+}
+
+.m-access-destination {
+  display: block;
+}
+
+.m-access-destination small {
+  margin-inline-start: 6px;
+  color: var(--m-muted);
+}
+
+.m-token-form {
+  display: grid;
+  gap: 10px;
+}
+
+.m-token-form .m-field {
+  margin: 0;
+}
+
+.m-token-form > .m-btn {
+  justify-self: start;
+}
+
+.m-token-collections {
+  padding: 0;
+  list-style: none;
+}
+
+.m-token-collections button {
+  margin-inline-start: 4px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.m-token-secret {
+  display: grid;
+  gap: 8px;
+}
+
+.m-staff-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+
+.m-staff-invite .m-field {
+  flex: 1;
+  min-inline-size: 160px;
+  margin: 0;
+}
+
+.m-staff-link .m-field {
+  margin: 0;
 }
