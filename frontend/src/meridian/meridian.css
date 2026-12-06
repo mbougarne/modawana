@@ -3209,3 +3209,46 @@ fieldset.m-fieldset {
 .m-form-grid {
   align-items: start;
 }
+
+/* Store */
+.m-store-main {
+  margin-block-start: 16px;
+}
+
+.m-cell-end {
+  text-align: end;
+}
+
+.m-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--m-accent);
+  cursor: pointer;
+}
+
+.m-link-button[aria-pressed='true'] code {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.m-order-detail {
+  display: grid;
+  gap: 12px;
+  border-block-start: 1px solid var(--m-line);
+}
+
+.m-order-detail h3 {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+
+.m-address {
+  font-style: normal;
+  line-height: 1.6;
+}
+
+.m-store-settings {
+  display: grid;
+  gap: 16px;
+}

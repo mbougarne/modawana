@@ -19,6 +19,7 @@
     "src/pages/admin/settings/MenuSettings.tsx",
     "src/features/owner/ProductEditor.tsx",
     "src/meridian/Overview.tsx",
+    "src/meridian/Store.tsx",
     "src/meridian/Profile.tsx",
     "src/meridian/Themes.tsx",
     "src/meridian/MediaLibrary.tsx",

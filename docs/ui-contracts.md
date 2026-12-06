@@ -73,7 +73,10 @@ Meridian's **Themes** shows each public theme as a card marked **Live** or
 option for the chosen theme; and theme pack approvals. **Save theme** applies it.
 Meridian's **Profile** edits one language at a time (choose it in the panel
 heading) across the introduction, portrait and banner, Now, links and main
-action, experience, contact and home sections, with a live preview beside it. Expand **Set up
+action, experience, contact and home sections, with a live preview beside it.
+Meridian's **Store** shows key numbers, then **Products** (a table in the chosen
+catalog language), **Orders** (choose one for its summary, operations, payment
+tools and history) and **Checkout settings**. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus
