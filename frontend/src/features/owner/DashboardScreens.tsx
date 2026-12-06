@@ -11,6 +11,7 @@ import {
   usesRail,
 } from './OwnerAppearance';
 import { MeridianOverview } from '../../meridian/Overview';
+import { MeridianLayout } from '../../meridian/Layout';
 import { FirstSiteSetup } from './FirstSiteSetup';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
 import { useResource } from '../../pages/public/api';
@@ -149,21 +150,36 @@ function ClassicDashboard({ csrf }: { csrf: string }) {
 }
 
 export function DashboardLayoutSettings({ csrf }: { csrf: string }) {
-  const { state, error, reload } = useDashboardLayout();
-  const { clearTheme } = useOwnerAppearanceContext();
-  const { t, locale } = useI18n();
-  const [scope, setScope] = useState<'site' | 'personal'>('personal');
-  const [draft, setDraft] = useState<DashboardLayout>();
-  const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState('');
-  const [presetName, setPresetName] = useState('');
-  if (!state) {
+  const theme = useAdminTheme();
+  const { t } = useI18n();
+  const { state, error } = useDashboardLayout();
+  const editor = useLayoutEditor(csrf);
+  if (!state || !editor) {
     return (
       <>
         <OwnerPageHeading title={t('owner.layout')} />
         {error && <p role="alert">{t('ownerLayout.failed')}</p>}
       </>
     );
+  }
+  return theme === 'meridian' ? (
+    <MeridianLayout editor={editor} />
+  ) : (
+    <ClassicLayout editor={editor} />
+  );
+}
+
+/** The layout being edited for one scope, with save and reset; shared by every admin theme. */
+export function useLayoutEditor(csrf: string) {
+  const { state, reload } = useDashboardLayout();
+  const { clearTheme } = useOwnerAppearanceContext();
+  const { t, locale } = useI18n();
+  const [scope, setScope] = useState<'site' | 'personal'>('personal');
+  const [draft, setDraft] = useState<DashboardLayout>();
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState('');
+  if (!state) {
+    return undefined;
   }
   const record = state[scope];
   const selected = draft ?? record.layout ?? (scope === 'personal' ? state.site.layout : null);
@@ -205,6 +221,47 @@ export function DashboardLayoutSettings({ csrf }: { csrf: string }) {
   function changeAppearance(appearance: DashboardAppearance) {
     setDraft({ ...layout, appearance });
   }
+  function changeScope(next: 'site' | 'personal') {
+    setScope(next);
+    setDraft(undefined);
+    setNotice('');
+  }
+  return {
+    scope,
+    changeScope,
+    record,
+    layout,
+    draft,
+    setDraft,
+    saving,
+    notice,
+    navigation,
+    widgets,
+    choiceLabel,
+    save,
+    changeAppearance,
+  };
+}
+
+export type LayoutEditor = NonNullable<ReturnType<typeof useLayoutEditor>>;
+
+function ClassicLayout({ editor }: { editor: LayoutEditor }) {
+  const { t } = useI18n();
+  const [presetName, setPresetName] = useState('');
+  const {
+    scope,
+    record,
+    layout,
+    draft,
+    setDraft,
+    saving,
+    notice,
+    navigation,
+    widgets,
+    choiceLabel,
+    save,
+    changeAppearance,
+  } = editor;
   return (
     <>
       <OwnerPageHeading title={t('owner.layout')} description={t('ownerLayout.help')} />
@@ -215,11 +272,9 @@ export function DashboardLayoutSettings({ csrf }: { csrf: string }) {
             {t('ownerLayout.scope')}
             <select
               value={scope}
-              onChange={(event) => {
-                setScope(event.target.value === 'site' ? 'site' : 'personal');
-                setDraft(undefined);
-                setNotice('');
-              }}
+              onChange={(event) =>
+                editor.changeScope(event.target.value === 'site' ? 'site' : 'personal')
+              }
             >
               <option value="personal">{t('ownerLayout.personal')}</option>
               <option value="site">{t('ownerLayout.site')}</option>

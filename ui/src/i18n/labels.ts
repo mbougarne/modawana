@@ -3643,6 +3643,15 @@ export const DEFAULT_LABELS = {
   'meridian.backups': l('Backups', 'Sauvegardes', 'النسخ الاحتياطية'),
   'meridian.aiReads': l('What it may read', 'Ce qu’il peut lire', 'ما يمكنه قراءته'),
   'meridian.newPost': l('New post', 'Nouvelle publication', 'منشور جديد'),
+  'meridian.renameItem': l('Rename {name}', 'Renommer {name}', 'إعادة تسمية {name}'),
+  'meridian.groupOf': l('Group for {name}', 'Groupe de {name}', 'مجموعة {name}'),
+  'meridian.showItem': l('Show {name}', 'Afficher {name}', 'إظهار {name}'),
+  'meridian.colourMode': l('Colour mode', 'Mode de couleur', 'وضع الألوان'),
+  'meridian.layoutHelp': l(
+    'Density, the saved theme, the start page and presets are part of the saved layout. Security stays reachable even when hidden.',
+    'La densité, le thème enregistré, la page de départ et les préréglages font partie de la disposition enregistrée. La sécurité reste accessible même masquée.',
+    'الكثافة والسمة المحفوظة وصفحة البداية والإعدادات المسبقة جزء من التخطيط المحفوظ. يبقى الأمان متاحًا حتى عند إخفائه.',
+  ),
   'meridian.notConnected': l('Not connected', 'Non connecté', 'غير مرتبط'),
   'meridian.socialPreviewHelp': l(
     'Choose a published revision and write the post, then preview it here before sending or scheduling.',

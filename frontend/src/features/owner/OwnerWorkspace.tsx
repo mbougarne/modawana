@@ -57,6 +57,10 @@ const pages = [
   ['layout', 'layout', 'operations'],
 ] as const satisfies readonly (readonly [string, IconName, string])[];
 
+/** The navigation icon for an owner page, shared with the Meridian layout editor. */
+export const ownerPageIcon = (id: string): IconName =>
+  pages.find(([page]) => page === id)?.[1] ?? 'page';
+
 function ownerPages(
   locale: Locale,
   t: (key: string) => string,

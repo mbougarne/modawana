@@ -109,6 +109,13 @@ appearance presets. Reordering uses keyboard-operable buttons with the item
 name in their accessible label. Display names use the current interface
 language and can be set independently in English, Arabic, and French.
 
+In Meridian, choose **My layout** or **Site default** beside **Reset layout** and
+**Save layout**. Each navigation and widget row has a rename field, a group
+(navigation only), move buttons and a **Show** switch; the start screen cannot be
+hidden. The **Admin appearance** panel applies the dashboard theme and colour mode
+in this browser at once, and edits the saved density, saved theme, start screen
+and presets.
+
 The site default and personal layout have independent revisions. A saved
 personal layout takes precedence as a whole. Resetting it returns to the site
 default, or to the built-in layout when a site layout is absent. Classic, Slate
