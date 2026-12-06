@@ -18,6 +18,7 @@
     "src/pages/admin/editor/EditorPage.tsx",
     "src/pages/admin/settings/MenuSettings.tsx",
     "src/features/owner/ProductEditor.tsx",
+    "src/meridian/Overview.tsx",
     "src/pages/admin/settings/ThemeSourceExplorer.tsx",
     "src/features/configuration/ValidationIssues.tsx",
     "src/features/configuration/controls.tsx",

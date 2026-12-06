@@ -4,7 +4,13 @@ import { Button, Icon, useI18n } from '@ui';
 import { call } from '../auth/api';
 import { localizedContribution, contributionKey, useExtensionCatalog } from './ExtensionCatalog';
 import { OwnerPageHeading } from './OwnerWorkspace';
-import { OwnerAppearanceSettings, useOwnerAppearanceContext, usesRail } from './OwnerAppearance';
+import {
+  OwnerAppearanceSettings,
+  useAdminTheme,
+  useOwnerAppearanceContext,
+  usesRail,
+} from './OwnerAppearance';
+import { MeridianOverview } from '../../meridian/Overview';
 import { FirstSiteSetup } from './FirstSiteSetup';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
 import { useResource } from '../../pages/public/api';
@@ -61,6 +67,10 @@ function RecentDrafts({ locale }: { locale: string }) {
 }
 
 export function OwnerDashboard({ csrf }: { csrf: string }) {
+  return useAdminTheme() === 'meridian' ? <MeridianOverview /> : <ClassicDashboard csrf={csrf} />;
+}
+
+function ClassicDashboard({ csrf }: { csrf: string }) {
   const { t, locale } = useI18n();
   const { state } = useDashboardLayout();
   const rail = usesRail(useOwnerAppearanceContext().theme);
