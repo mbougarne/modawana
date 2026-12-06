@@ -3640,6 +3640,13 @@ export const DEFAULT_LABELS = {
     'مسار في هذا الموقع أو https:// أو mailto:',
   ),
   'meridian.menuSettings': l('Menu settings', 'Réglages des menus', 'إعدادات القوائم'),
+  'meridian.newCollection': l('New collection', 'Nouvelle collection', 'مجموعة جديدة'),
+  'meridian.newTag': l('New tag', 'Nouvelle étiquette', 'وسم جديد'),
+  'meridian.newCategoryButton': l('New category', 'Nouvelle catégorie', 'تصنيف جديد'),
+  'meridian.manage': l('Manage', 'Gérer', 'إدارة'),
+  'meridian.categories': l('Categories', 'Catégories', 'التصنيفات'),
+  'meridian.editTag': l('Edit tag {tag}', 'Modifier l’étiquette {tag}', 'تعديل الوسم {tag}'),
+  'meridian.version': l('Version', 'Version', 'الإصدار'),
   'meridian.dropMedia': l(
     'Drop files here or browse · JPG, PNG, WebP, MP4, WebM, PDF and VTT',
     'Déposez des fichiers ici ou parcourez · JPG, PNG, WebP, MP4, WebM, PDF et VTT',

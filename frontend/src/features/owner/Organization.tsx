@@ -5,13 +5,16 @@ import { useRef, useState } from 'react';
 import { generateStableKey } from '@ui/components/StableKeyField';
 import { CopyStableKey } from './CopyStableKey';
 import { OwnerPageHeading } from './OwnerWorkspace';
+import { useAdminTheme } from './OwnerAppearance';
+import { MeridianOrganization } from '../../meridian/Organization';
 import { Button, Field, useI18n } from '@ui';
 import { call, AuthError, requestErrorKey } from '../auth/api';
 import { useResource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
 import type { CollectionDocument, CollectionInput, Locale, TaxonomyTerm } from '../../api/content';
 
-export function Organization({ csrf, page }: { csrf: string; page: 'collections' | 'taxonomy' }) {
+/** Collections or categories and tags: list, selection and saving, shared by admin themes. */
+export function useOrganization(csrf: string, page: 'collections' | 'taxonomy') {
   const { t, locale } = useI18n();
   const [language, setLanguage] = useState<Locale>(locale);
   const [cursor, setCursor] = useState('');
@@ -102,6 +105,260 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
     setTerm({ kind: 'category', label: '', slug: '', expected_version: 0 });
     setPlanDirty(false);
   }
+  function changeLanguage(lang: Locale) {
+    setLanguage(lang);
+    if (doc) {
+      void run(() => open(key, lang));
+    } else if (page === 'taxonomy' && term.expected_version > 0) {
+      void run(async () => {
+        const result = await call<{ items: TaxonomyTerm[] }>('/taxonomy?locale=' + lang);
+        const translated = result.items.find((v) => v.key === key && v.kind === term.kind);
+        termSlugManual.current = !!translated?.slug;
+        setTerm({
+          ...term,
+          label: translated?.label || '',
+          slug: translated?.slug || '',
+          expected_version: translated?.version || term.expected_version,
+        });
+      });
+    } else {
+      reset();
+    }
+  }
+  function edit(v: { key: string; kind: string; label?: string; slug?: string; version?: number }) {
+    if (page === 'collections') {
+      void run(() => open(v.key));
+    } else {
+      setNotice('');
+      termSlugManual.current = true;
+      setKey(v.key);
+      setTerm({
+        kind: v.kind,
+        label: v.label || '',
+        slug: v.slug || '',
+        expected_version: v.version || 0,
+      });
+    }
+  }
+  function setTermField(k: 'label' | 'slug', value: string) {
+    if (k === 'slug') {
+      termSlugManual.current = true;
+    }
+    setTerm({
+      ...term,
+      [k]: value,
+      ...(k === 'label'
+        ? {
+            slug: titleSlugChange(term.label, term.slug, value, termSlugManual.current, false, 120),
+          }
+        : {}),
+    });
+  }
+  function setFormField(k: 'title' | 'slug' | 'summary', value: string) {
+    if (k === 'slug') {
+      collectionSlugManual.current = true;
+    }
+    setForm({
+      ...form,
+      [k]: value,
+      ...(k === 'title'
+        ? { slug: titleSlugChange(form.title, form.slug, value, collectionSlugManual.current) }
+        : {}),
+    });
+  }
+  function setKind(kind: CollectionInput['kind']) {
+    setForm({ ...form, kind });
+    setMembers([]);
+    setPlanDirty(false);
+  }
+  function changeMembers(items: SelectedMember[]) {
+    setMembers(items);
+    setPlanDirty(true);
+  }
+  const saveTerm = () =>
+    run(async () => {
+      const r = await call<{ version: number }>(
+        `/taxonomy/${term.kind}/${key}/${language}`,
+        'PUT',
+        { expected_version: term.expected_version, label: term.label, slug: term.slug },
+        csrf,
+      );
+      setTerm({ ...term, expected_version: r.version });
+      list.retry();
+      setNotice('owner.termSaved');
+    });
+  const removeCollection = () =>
+    run(async () => {
+      if (!doc || !window.confirm(t('collection.removeConfirm'))) {
+        return;
+      }
+      await call(
+        '/collections/' + encodeURIComponent(key),
+        'DELETE',
+        { expected_version: doc.version },
+        csrf,
+      );
+      reset();
+      list.retry();
+      setNotice('collection.removed');
+    });
+  const saveCollection = () =>
+    run(async () => {
+      if (
+        (members.some((m) => m.kind === 'article') ||
+          (doc?.active_plan_id && (planDirty || doc.draft_plan_id !== doc.active_plan_id))) &&
+        !window.confirm(t('collection.confirm'))
+      ) {
+        return;
+      }
+      const payload = {
+        ...form,
+        expected_version: doc?.version || 0,
+        members: members.map((m) => ({
+          key: m.key,
+          announcements: m.announcements,
+          ...(m.expected_version ? { expected_version: m.expected_version } : {}),
+        })),
+      };
+      const signature = JSON.stringify({ key, language, payload });
+      if (retry.current?.signature !== signature) {
+        retry.current = { signature, id: crypto.randomUUID() };
+      }
+      await call(
+        '/collections/' + encodeURIComponent(key) + '/workspace?locale=' + language,
+        'PUT',
+        payload,
+        csrf,
+        { 'Idempotency-Key': retry.current.id },
+      );
+      await open(key);
+      list.retry();
+      setNotice('collection.saved');
+    });
+  function resetProgress() {
+    if (!doc || !window.confirm(t('progress.resetPathConfirm'))) {
+      return;
+    }
+    void run(async () => {
+      await call(
+        '/collections/' + key + '/progress-reset',
+        'POST',
+        { expected_version: doc.version },
+        csrf,
+      );
+      await open(key);
+      setNotice('progress.pathReset');
+    });
+  }
+  const savePlan = () =>
+    run(async () => {
+      await call(
+        `/collections/${key}/plan`,
+        'PUT',
+        {
+          expected_version: doc!.version,
+          members: members.map((m) => ({ key: m.key, announcements: m.announcements })),
+        },
+        csrf,
+      );
+      await open(key);
+      setNotice('owner.planSaved');
+    });
+  const applyPlan = () =>
+    run(async () => {
+      if (
+        !doc ||
+        !window.confirm(
+          t('progress.planImpact', {
+            path: key,
+            lessons: doc.draft_members.map((m) => m.key).join(', '),
+          }),
+        )
+      ) {
+        return;
+      }
+      await call(
+        `/collections/${key}/apply`,
+        'POST',
+        { expected_version: doc.version, plan_id: doc.draft_plan_id },
+        csrf,
+      );
+      await open(key);
+      setNotice('owner.planApplied');
+    });
+  return {
+    page,
+    language,
+    changeLanguage,
+    list,
+    setCursor,
+    notice,
+    busy,
+    key,
+    doc,
+    members,
+    changeMembers,
+    planDirty,
+    form,
+    setForm,
+    setFormField,
+    setKind,
+    term,
+    setTerm,
+    setTermField,
+    edit,
+    reset,
+    saveTerm,
+    saveCollection,
+    removeCollection,
+    resetProgress,
+    savePlan,
+    applyPlan,
+  };
+}
+
+export type OrganizationState = ReturnType<typeof useOrganization>;
+
+export function Organization({ csrf, page }: { csrf: string; page: 'collections' | 'taxonomy' }) {
+  const organization = useOrganization(csrf, page);
+  return useAdminTheme() === 'meridian' ? (
+    <MeridianOrganization organization={organization} />
+  ) : (
+    <ClassicOrganization organization={organization} />
+  );
+}
+
+function ClassicOrganization({ organization }: { organization: OrganizationState }) {
+  const { t } = useI18n();
+  const {
+    page,
+    language,
+    changeLanguage,
+    list,
+    setCursor,
+    notice,
+    busy,
+    key,
+    doc,
+    members,
+    changeMembers,
+    planDirty,
+    form,
+    setForm,
+    setFormField,
+    setKind,
+    term,
+    setTerm,
+    setTermField,
+    edit,
+    reset,
+    saveTerm,
+    saveCollection,
+    removeCollection,
+    resetProgress,
+    savePlan,
+    applyPlan,
+  } = organization;
   return (
     <>
       <OwnerPageHeading title={t('owner.' + page)} description={t('workspace.' + page + 'Help')} />
@@ -112,31 +369,7 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
             <select
               value={language}
               disabled={busy}
-              onChange={(e) => {
-                const lang = e.target.value as Locale;
-                setLanguage(lang);
-                if (doc) {
-                  void run(() => open(key, lang));
-                } else if (page === 'taxonomy' && term.expected_version > 0) {
-                  void run(async () => {
-                    const result = await call<{ items: TaxonomyTerm[] }>(
-                      '/taxonomy?locale=' + lang,
-                    );
-                    const translated = result.items.find(
-                      (v) => v.key === key && v.kind === term.kind,
-                    );
-                    termSlugManual.current = !!translated?.slug;
-                    setTerm({
-                      ...term,
-                      label: translated?.label || '',
-                      slug: translated?.slug || '',
-                      expected_version: translated?.version || term.expected_version,
-                    });
-                  });
-                } else {
-                  reset();
-                }
-              }}
+              onChange={(e) => changeLanguage(e.target.value as Locale)}
             >
               {localeCodes.map((l) => (
                 <option key={l} value={l}>
@@ -152,24 +385,7 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
                 <span>
                   {v.title || v.label || v.key} · {t('owner.' + v.kind)}
                 </span>
-                <Button
-                  disabled={busy}
-                  onClick={() => {
-                    if (page === 'collections') {
-                      void run(() => open(v.key));
-                    } else {
-                      setNotice('');
-                      termSlugManual.current = true;
-                      setKey(v.key);
-                      setTerm({
-                        kind: v.kind,
-                        label: v.label || '',
-                        slug: v.slug || '',
-                        expected_version: v.version || 0,
-                      });
-                    }
-                  }}
-                >
+                <Button disabled={busy} onClick={() => edit(v)}>
                   {t('owner.edit')}
                 </Button>
               </li>
@@ -223,51 +439,11 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
                   <input
                     value={term[k]}
                     maxLength={120}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      if (k === 'slug') {
-                        termSlugManual.current = true;
-                      }
-                      setTerm({
-                        ...term,
-                        [k]: value,
-                        ...(k === 'label'
-                          ? {
-                              slug: titleSlugChange(
-                                term.label,
-                                term.slug,
-                                value,
-                                termSlugManual.current,
-                                false,
-                                120,
-                              ),
-                            }
-                          : {}),
-                      });
-                    }}
+                    onChange={(e) => setTermField(k, e.target.value)}
                   />
                 </Field>
               ))}
-              <Button
-                disabled={!key || !term.label || !term.slug}
-                onClick={() =>
-                  void run(async () => {
-                    const r = await call<{ version: number }>(
-                      `/taxonomy/${term.kind}/${key}/${language}`,
-                      'PUT',
-                      {
-                        expected_version: term.expected_version,
-                        label: term.label,
-                        slug: term.slug,
-                      },
-                      csrf,
-                    );
-                    setTerm({ ...term, expected_version: r.version });
-                    list.retry();
-                    setNotice('owner.termSaved');
-                  })
-                }
-              >
+              <Button disabled={!key || !term.label || !term.slug} onClick={() => void saveTerm()}>
                 {t('owner.saveTerm')}
               </Button>
             </>
@@ -277,11 +453,7 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
                 <select
                   value={form.kind}
                   disabled={!!doc}
-                  onChange={(e) => {
-                    setForm({ ...form, kind: e.target.value as CollectionInput['kind'] });
-                    setMembers([]);
-                    setPlanDirty(false);
-                  }}
+                  onChange={(e) => setKind(e.target.value as CollectionInput['kind'])}
                 >
                   {['learning', 'docs'].map((k) => (
                     <option key={k} value={k}>
@@ -295,26 +467,7 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
                   <input
                     value={form[k] || ''}
                     maxLength={k === 'summary' ? 500 : k === 'slug' ? 160 : 200}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      if (k === 'slug') {
-                        collectionSlugManual.current = true;
-                      }
-                      setForm({
-                        ...form,
-                        [k]: value,
-                        ...(k === 'title'
-                          ? {
-                              slug: titleSlugChange(
-                                form.title,
-                                form.slug,
-                                value,
-                                collectionSlugManual.current,
-                              ),
-                            }
-                          : {}),
-                      });
-                    }}
+                    onChange={(e) => setFormField(k, e.target.value)}
                   />
                 </Field>
               ))}
@@ -329,10 +482,7 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
               <CollectionContents
                 key={key + language + form.kind}
                 members={members}
-                onChange={(items) => {
-                  setMembers(items);
-                  setPlanDirty(true);
-                }}
+                onChange={changeMembers}
                 kind={form.kind}
                 locale={language}
                 collectionKey={key}
@@ -340,66 +490,14 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
               />
               <p className="vb-help">{t('collection.saveHelp')}</p>
               {doc && (
-                <Button
-                  disabled={busy}
-                  onClick={() =>
-                    void run(async () => {
-                      if (!window.confirm(t('collection.removeConfirm'))) {
-                        return;
-                      }
-                      await call(
-                        '/collections/' + encodeURIComponent(key),
-                        'DELETE',
-                        { expected_version: doc.version },
-                        csrf,
-                      );
-                      reset();
-                      list.retry();
-                      setNotice('collection.removed');
-                    })
-                  }
-                >
+                <Button disabled={busy} onClick={() => void removeCollection()}>
                   {t('collection.remove')}
                 </Button>
               )}
               <Button
                 variant="primary"
                 disabled={!key || !form.title || !form.slug}
-                onClick={() =>
-                  void run(async () => {
-                    if (
-                      (members.some((m) => m.kind === 'article') ||
-                        (doc?.active_plan_id &&
-                          (planDirty || doc.draft_plan_id !== doc.active_plan_id))) &&
-                      !window.confirm(t('collection.confirm'))
-                    ) {
-                      return;
-                    }
-                    const payload = {
-                      ...form,
-                      expected_version: doc?.version || 0,
-                      members: members.map((m) => ({
-                        key: m.key,
-                        announcements: m.announcements,
-                        ...(m.expected_version ? { expected_version: m.expected_version } : {}),
-                      })),
-                    };
-                    const signature = JSON.stringify({ key, language, payload });
-                    if (retry.current?.signature !== signature) {
-                      retry.current = { signature, id: crypto.randomUUID() };
-                    }
-                    await call(
-                      '/collections/' + encodeURIComponent(key) + '/workspace?locale=' + language,
-                      'PUT',
-                      payload,
-                      csrf,
-                      { 'Idempotency-Key': retry.current.id },
-                    );
-                    await open(key);
-                    list.retry();
-                    setNotice('collection.saved');
-                  })
-                }
+                onClick={() => void saveCollection()}
               >
                 {t('collection.save')}
               </Button>
@@ -407,76 +505,16 @@ export function Organization({ csrf, page }: { csrf: string; page: 'collections'
                 <details>
                   <summary>{t('collection.advanced')}</summary>
                   {doc.kind === 'learning' && (
-                    <Button
-                      onClick={() => {
-                        if (!window.confirm(t('progress.resetPathConfirm'))) {
-                          return;
-                        }
-                        void run(async () => {
-                          await call(
-                            '/collections/' + key + '/progress-reset',
-                            'POST',
-                            { expected_version: doc.version },
-                            csrf,
-                          );
-                          await open(key);
-                          setNotice('progress.pathReset');
-                        });
-                      }}
-                    >
-                      {t('progress.resetPath')}
-                    </Button>
+                    <Button onClick={resetProgress}>{t('progress.resetPath')}</Button>
                   )}
                   {doc.draft_gate_policy > 0 && <p>{t('builder.gateHelp')}</p>}
                   <p>{t('owner.version', { n: doc.version })}</p>
                   <p className="vb-help">{t('owner.versionHelp')}</p>
                   <p>{t('owner.announcementHelp')}</p>
-                  <Button
-                    onClick={() =>
-                      void run(async () => {
-                        await call(
-                          `/collections/${key}/plan`,
-                          'PUT',
-                          {
-                            expected_version: doc.version,
-                            members: members.map((m) => ({
-                              key: m.key,
-                              announcements: m.announcements,
-                            })),
-                          },
-                          csrf,
-                        );
-                        await open(key);
-                        setNotice('owner.planSaved');
-                      })
-                    }
-                  >
-                    {t('owner.savePlan')}
-                  </Button>
+                  <Button onClick={() => void savePlan()}>{t('owner.savePlan')}</Button>
                   <Button
                     disabled={planDirty || !doc.draft_plan_id}
-                    onClick={() =>
-                      void run(async () => {
-                        if (
-                          !window.confirm(
-                            t('progress.planImpact', {
-                              path: key,
-                              lessons: doc.draft_members.map((m) => m.key).join(', '),
-                            }),
-                          )
-                        ) {
-                          return;
-                        }
-                        await call(
-                          `/collections/${key}/apply`,
-                          'POST',
-                          { expected_version: doc.version, plan_id: doc.draft_plan_id },
-                          csrf,
-                        );
-                        await open(key);
-                        setNotice('owner.planApplied');
-                      })
-                    }
+                    onClick={() => void applyPlan()}
                   >
                     {t('owner.applyPlan')}
                   </Button>
