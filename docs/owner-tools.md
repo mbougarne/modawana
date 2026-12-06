@@ -156,7 +156,10 @@ same URL private. Review the public-reuse warning before sharing protected mater
 
 Use **Settings** for colours and logo, **Profile** for introduction, portrait, Now,
 experience and links, and **Labels** for interface text. Preview/Cancel does not change
-the public site; save and apply the reviewed version. The profile's **Main action**
+the public site; save and apply the reviewed version. In **Settings**, the section
+index jumps to languages, redirects, identity, colours and history. It marks
+sections with unsaved changes, and the save bar names them. Recent revisions are
+listed under **History** with **Restore**. The profile's **Main action**
 controls the primary Home/About button; choosing an icon only changes its symbol.
 Visible configured GitHub, LinkedIn and RSS links also populate the footer. Footer
 contact text can replace the default email-linked call to action.

@@ -25,6 +25,7 @@ import { LabelsForm } from '../../pages/admin/labels/LabelsForm';
 import { usePublicConfiguration } from './PublicConfiguration';
 import './configuration.css';
 import { UploadActivity } from './controls';
+import { SettingsIndex, changedSections } from './SettingsIndex';
 
 export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) {
   const kind = page === 'themes' || page === 'menus' ? 'settings' : page;
@@ -88,6 +89,23 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
     void load();
   }, [kind]);
   const dirty = !!base && JSON.stringify(working) !== JSON.stringify(base.snapshot);
+  const sitePage = page === 'settings';
+  const changed =
+    sitePage && base && working
+      ? changedSections(working as SiteSettings, base.snapshot as SiteSettings)
+      : [];
+  // Settings shows its revisions without an extra click.
+  useEffect(() => {
+    if (sitePage && base && !history.length) {
+      void call<{ items: typeof history; next_cursor: string }>('/settings/history?cursor=')
+        .then((h) => {
+          setHistory(h.items);
+          setNextHistory(h.next_cursor);
+        })
+        .catch(() => {});
+    }
+    // A loaded document starts with its first page of revisions.
+  }, [sitePage, base]);
   useOwnerLeaveGuard(dirty);
   function edit(v: Snapshot) {
     setIssues([]);
@@ -241,196 +259,205 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
       )}
       <ValidationIssues issues={issues} />
       {base && working && (
-        <>
-          <FieldIssues.Provider value={issues}>
-            <UploadActivity.Provider value={(delta) => setUploads((n) => Math.max(0, n + delta))}>
-              <fieldset key={generation} className="config-fields" disabled={busy}>
-                {page === 'themes' ? (
-                  <>
-                    <ThemeComparison
-                      catalogVersion={catalogVersion}
-                      onCatalogChange={() => setCatalogVersion((version) => version + 1)}
-                      site={working as SiteSettings}
-                      version={base.version}
-                      applied={(base.snapshot as SiteSettings).public_theme ?? 'classic'}
-                      staged={(working as SiteSettings).public_theme ?? 'classic'}
-                      csrf={csrf}
-                      onStage={(appearance) =>
-                        edit({ ...(working as SiteSettings), ...appearance })
-                      }
-                    />
-                    <PublicThemeSettings
-                      catalogVersion={catalogVersion}
-                      onPacksChange={() => setCatalogVersion((version) => version + 1)}
-                      value={(working as SiteSettings).public_theme}
-                      saved={(base.snapshot as SiteSettings).public_theme}
-                      profile={(working as SiteSettings).theme_profile}
-                      onProfileChange={(theme_profile) =>
-                        edit({ ...(working as SiteSettings), theme_profile })
-                      }
-                      onCSRF={setCSRF}
-                      onChange={(public_theme) =>
-                        edit({ ...(working as SiteSettings), public_theme })
-                      }
-                    />
-                  </>
-                ) : page === 'menus' ? (
-                  <MenuSettings value={working as SiteSettings} onChange={edit} />
-                ) : kind === 'settings' ? (
-                  <SettingsForm value={working as SiteSettings} onChange={edit} csrf={csrf} />
-                ) : kind === 'profile' ? (
-                  <ProfileForm value={working as ProfileSettings} onChange={edit} csrf={csrf} />
-                ) : (
-                  <LabelsForm
-                    value={working as LabelOverrides}
-                    saved={base.snapshot as LabelOverrides}
-                    onChange={edit}
-                    onImport={(v) =>
-                      run(async () => {
-                        const out = await validate(v);
-                        if (out) {
-                          setWorking(out.snapshot);
-                          setPreview(out);
+        <div className={sitePage ? 'config-settings-page' : 'config-page-body'}>
+          {sitePage && <SettingsIndex changed={changed.map((section) => section.id)} />}
+          <div className="config-settings-main">
+            <FieldIssues.Provider value={issues}>
+              <UploadActivity.Provider value={(delta) => setUploads((n) => Math.max(0, n + delta))}>
+                <fieldset key={generation} className="config-fields" disabled={busy}>
+                  {page === 'themes' ? (
+                    <>
+                      <ThemeComparison
+                        catalogVersion={catalogVersion}
+                        onCatalogChange={() => setCatalogVersion((version) => version + 1)}
+                        site={working as SiteSettings}
+                        version={base.version}
+                        applied={(base.snapshot as SiteSettings).public_theme ?? 'classic'}
+                        staged={(working as SiteSettings).public_theme ?? 'classic'}
+                        csrf={csrf}
+                        onStage={(appearance) =>
+                          edit({ ...(working as SiteSettings), ...appearance })
                         }
-                      })
-                    }
-                  />
+                      />
+                      <PublicThemeSettings
+                        catalogVersion={catalogVersion}
+                        onPacksChange={() => setCatalogVersion((version) => version + 1)}
+                        value={(working as SiteSettings).public_theme}
+                        saved={(base.snapshot as SiteSettings).public_theme}
+                        profile={(working as SiteSettings).theme_profile}
+                        onProfileChange={(theme_profile) =>
+                          edit({ ...(working as SiteSettings), theme_profile })
+                        }
+                        onCSRF={setCSRF}
+                        onChange={(public_theme) =>
+                          edit({ ...(working as SiteSettings), public_theme })
+                        }
+                      />
+                    </>
+                  ) : page === 'menus' ? (
+                    <MenuSettings value={working as SiteSettings} onChange={edit} />
+                  ) : kind === 'settings' ? (
+                    <SettingsForm value={working as SiteSettings} onChange={edit} csrf={csrf} />
+                  ) : kind === 'profile' ? (
+                    <ProfileForm value={working as ProfileSettings} onChange={edit} csrf={csrf} />
+                  ) : (
+                    <LabelsForm
+                      value={working as LabelOverrides}
+                      saved={base.snapshot as LabelOverrides}
+                      onChange={edit}
+                      onImport={(v) =>
+                        run(async () => {
+                          const out = await validate(v);
+                          if (out) {
+                            setWorking(out.snapshot);
+                            setPreview(out);
+                          }
+                        })
+                      }
+                    />
+                  )}
+                </fieldset>
+              </UploadActivity.Provider>
+            </FieldIssues.Provider>
+            {page !== 'themes' && page !== 'menus' && (
+              <section className="config-panel config-history-panel" id="settings-history">
+                <h2 tabIndex={-1}>
+                  <Label name="config.history" />
+                </h2>
+                <Button
+                  disabled={busy || uploads > 0}
+                  onClick={() =>
+                    run(async () => {
+                      const d = await call<ConfigDocument>('/' + kind + '/defaults');
+                      edit(d.snapshot);
+                    })
+                  }
+                >
+                  <Label name="config.resetAll" />
+                </Button>
+                <Button onClick={() => run(() => showHistory())}>
+                  <Label name="config.loadHistory" />
+                </Button>
+                {history.map((h) => (
+                  <div className="config-history" key={h.revision_id}>
+                    <time dateTime={h.created_at}>
+                      {date(h.created_at, {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                        hour: 'numeric',
+                        minute: 'numeric',
+                        second: 'numeric',
+                      })}
+                    </time>
+                    <Button
+                      onClick={() =>
+                        run(async () => {
+                          const d = await call<ConfigDocument>(
+                            '/' + kind + '/restore',
+                            'POST',
+                            { expected_version: base.version, revision_id: h.revision_id },
+                            csrf,
+                          );
+                          edit(d.snapshot);
+                        })
+                      }
+                    >
+                      <Label name="config.restore" />
+                    </Button>
+                  </div>
+                ))}
+                {nextHistory && (
+                  <Button onClick={() => run(() => showHistory(nextHistory))}>
+                    <Label name="config.more" />
+                  </Button>
                 )}
-              </fieldset>
-            </UploadActivity.Provider>
-          </FieldIssues.Provider>
-          {page !== 'themes' && page !== 'menus' && (
-            <section className="config-panel config-history-panel">
-              <h2>
-                <Label name="config.history" />
-              </h2>
+              </section>
+            )}
+            {preview && (
+              <section className="config-panel" aria-label={t('config.review')}>
+                <h2>
+                  <Label name="config.review" />
+                </h2>
+                {preview.required_reviews.length || preview.stale_reviews.length ? (
+                  <>
+                    <p>
+                      <Label name="config.reviewHelp" />
+                    </p>
+                    {preview.stale_reviews.length > 0 && (
+                      <p>
+                        <Label name="config.staleHelp" />
+                      </p>
+                    )}
+                    <ul>
+                      {[...preview.required_reviews, ...preview.stale_reviews].map((r) => (
+                        <li key={r.path + r.locale}>
+                          <bdi>{r.path}</bdi> · {t('language.' + r.locale)}
+                          <p lang={r.locale} dir={dirOf(r.locale)}>
+                            {typeof r.value === 'string' ? r.value : JSON.stringify(r.value)}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                    <label className="config-check">
+                      <input
+                        type="checkbox"
+                        checked={confirmed}
+                        onChange={(e) => setConfirmed(e.target.checked)}
+                      />
+                      <Label name="config.confirmReview" />
+                    </label>
+                  </>
+                ) : (
+                  <p>
+                    <Label name="config.noReview" />
+                  </p>
+                )}
+              </section>
+            )}
+            <footer className="config-save" data-dirty={dirty}>
+              <span>
+                {changed.length && !changed.every((section) => section.id === 'history') ? (
+                  t('config.unsavedIn', {
+                    sections: changed.map((section) => t(section.label)).join(', '),
+                  })
+                ) : (
+                  <Label name={dirty ? 'config.unsaved' : 'config.current'} />
+                )}
+              </span>
               <Button
                 disabled={busy || uploads > 0}
                 onClick={() =>
                   run(async () => {
-                    const d = await call<ConfigDocument>('/' + kind + '/defaults');
-                    edit(d.snapshot);
+                    await validate();
                   })
                 }
               >
-                <Label name="config.resetAll" />
+                <Label name="config.preview" />
               </Button>
-              <Button onClick={() => run(() => showHistory())}>
-                <Label name="config.loadHistory" />
+              <Button
+                variant="primary"
+                disabled={busy || uploads > 0 || (!!preview?.required_reviews.length && !confirmed)}
+                onClick={() => run(save)}
+              >
+                <Label name="config.save" />
               </Button>
-              {history.map((h) => (
-                <div className="config-history" key={h.revision_id}>
-                  <time dateTime={h.created_at}>
-                    {date(h.created_at, {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                      hour: 'numeric',
-                      minute: 'numeric',
-                      second: 'numeric',
-                    })}
-                  </time>
-                  <Button
-                    onClick={() =>
-                      run(async () => {
-                        const d = await call<ConfigDocument>(
-                          '/' + kind + '/restore',
-                          'POST',
-                          { expected_version: base.version, revision_id: h.revision_id },
-                          csrf,
-                        );
-                        edit(d.snapshot);
-                      })
-                    }
-                  >
-                    <Label name="config.restore" />
-                  </Button>
-                </div>
-              ))}
-              {nextHistory && (
-                <Button onClick={() => run(() => showHistory(nextHistory))}>
-                  <Label name="config.more" />
-                </Button>
-              )}
-            </section>
-          )}
-          {preview && (
-            <section className="config-panel" aria-label={t('config.review')}>
-              <h2>
-                <Label name="config.review" />
-              </h2>
-              {preview.required_reviews.length || preview.stale_reviews.length ? (
-                <>
-                  <p>
-                    <Label name="config.reviewHelp" />
-                  </p>
-                  {preview.stale_reviews.length > 0 && (
-                    <p>
-                      <Label name="config.staleHelp" />
-                    </p>
-                  )}
-                  <ul>
-                    {[...preview.required_reviews, ...preview.stale_reviews].map((r) => (
-                      <li key={r.path + r.locale}>
-                        <bdi>{r.path}</bdi> · {t('language.' + r.locale)}
-                        <p lang={r.locale} dir={dirOf(r.locale)}>
-                          {typeof r.value === 'string' ? r.value : JSON.stringify(r.value)}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                  <label className="config-check">
-                    <input
-                      type="checkbox"
-                      checked={confirmed}
-                      onChange={(e) => setConfirmed(e.target.checked)}
-                    />
-                    <Label name="config.confirmReview" />
-                  </label>
-                </>
-              ) : (
-                <p>
-                  <Label name="config.noReview" />
-                </p>
-              )}
-            </section>
-          )}
-          <footer className="config-save" data-dirty={dirty}>
-            <span>
-              <Label name={dirty ? 'config.unsaved' : 'config.current'} />
-            </span>
-            <Button
-              disabled={busy || uploads > 0}
-              onClick={() =>
-                run(async () => {
-                  await validate();
-                })
-              }
-            >
-              <Label name="config.preview" />
-            </Button>
-            <Button
-              variant="primary"
-              disabled={busy || uploads > 0 || (!!preview?.required_reviews.length && !confirmed)}
-              onClick={() => run(save)}
-            >
-              <Label name="config.save" />
-            </Button>
-            <Button
-              disabled={busy}
-              onClick={() => {
-                setGeneration((n) => n + 1);
-                setWorking(structuredClone(base.snapshot));
-                setPreview(undefined);
-                setConfirmed(false);
-                setNotice('config.cancelled');
-                setIssues([]);
-              }}
-            >
-              <Label name="config.cancel" />
-            </Button>
-          </footer>
-        </>
+              <Button
+                disabled={busy}
+                onClick={() => {
+                  setGeneration((n) => n + 1);
+                  setWorking(structuredClone(base.snapshot));
+                  setPreview(undefined);
+                  setConfirmed(false);
+                  setNotice('config.cancelled');
+                  setIssues([]);
+                }}
+              >
+                <Label name="config.cancel" />
+              </Button>
+            </footer>
+          </div>
+        </div>
       )}
       {!base && !notice && (
         <p role="status">

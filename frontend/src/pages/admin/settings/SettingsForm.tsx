@@ -37,74 +37,82 @@ export function SettingsForm({
   return (
     <div className={sitePreview ? undefined : 'config-editor-layout config-settings-editor'}>
       <div className="config-edit-controls">
-        <PublicLanguageSettings
-          value={s.public_locales}
-          defaultLocale={s.public_default_locale}
-          onChange={(public_locales, public_default_locale) =>
-            onChange({ ...s, public_locales, public_default_locale })
-          }
-        />
-        <RedirectSettings rules={s.redirects} onChange={(rules) => change('redirects', rules)} />
-        <Section name="config.identity">
-          <label className="config-field">
-            <Label name="config.logoMode" />
-            <select
-              data-config-path="logo_mode"
-              value={s.logo_mode}
-              onChange={(e) => change('logo_mode', e.target.value as SiteSettings['logo_mode'])}
-            >
-              {(['wordmark', 'monogram', 'image'] as const).map((mode) => (
-                <option key={mode} value={mode}>
-                  {t('config.' + mode)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <TextField
-            name="config.wordmark"
-            path="wordmark"
-            value={s.wordmark}
-            max={80}
-            onChange={(v) => change('wordmark', v)}
+        <div className="config-anchor" id="settings-languages">
+          <PublicLanguageSettings
+            value={s.public_locales}
+            defaultLocale={s.public_default_locale}
+            onChange={(public_locales, public_default_locale) =>
+              onChange({ ...s, public_locales, public_default_locale })
+            }
           />
-          <TextField
-            name="config.monogram"
-            path="monogram"
-            value={s.monogram}
-            max={64}
-            onChange={(v) => change('monogram', v)}
-          />
-          <MediaInput
-            name="config.logo"
-            purpose="logo"
-            value={s.logo_media_id}
-            csrf={csrf}
-            onChange={(v) => change('logo_media_id', v)}
-          />
-          <MediaInput
-            name="config.favicon"
-            purpose="favicon"
-            value={s.favicon_media_id}
-            csrf={csrf}
-            onChange={(v) => change('favicon_media_id', v)}
-          />
-        </Section>
-        <Section name="config.colours">
-          {(['primary', 'secondary'] as const).map((k) => (
-            <BrandColourField key={k} role={k} value={s[k]} onChange={(v) => change(k, v)} />
-          ))}
-          <p>
-            <Label name="config.adjusted" />
-          </p>
-          <ul id="contrast" className="config-checks">
-            {checks?.map((c) => (
-              <li key={c.theme + c.check}>
-                {t('config.' + c.theme)} · {t('contrast.' + c.check)}:{' '}
-                <bdi>{c.ratio.toFixed(2)}:1</bdi> — {t(c.pass ? 'config.pass' : 'config.fail')}
-              </li>
+        </div>
+        <div className="config-anchor" id="settings-redirects">
+          <RedirectSettings rules={s.redirects} onChange={(rules) => change('redirects', rules)} />
+        </div>
+        <div className="config-anchor" id="settings-identity">
+          <Section name="config.identity">
+            <label className="config-field">
+              <Label name="config.logoMode" />
+              <select
+                data-config-path="logo_mode"
+                value={s.logo_mode}
+                onChange={(e) => change('logo_mode', e.target.value as SiteSettings['logo_mode'])}
+              >
+                {(['wordmark', 'monogram', 'image'] as const).map((mode) => (
+                  <option key={mode} value={mode}>
+                    {t('config.' + mode)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <TextField
+              name="config.wordmark"
+              path="wordmark"
+              value={s.wordmark}
+              max={80}
+              onChange={(v) => change('wordmark', v)}
+            />
+            <TextField
+              name="config.monogram"
+              path="monogram"
+              value={s.monogram}
+              max={64}
+              onChange={(v) => change('monogram', v)}
+            />
+            <MediaInput
+              name="config.logo"
+              purpose="logo"
+              value={s.logo_media_id}
+              csrf={csrf}
+              onChange={(v) => change('logo_media_id', v)}
+            />
+            <MediaInput
+              name="config.favicon"
+              purpose="favicon"
+              value={s.favicon_media_id}
+              csrf={csrf}
+              onChange={(v) => change('favicon_media_id', v)}
+            />
+          </Section>
+        </div>
+        <div className="config-anchor" id="settings-colours">
+          <Section name="config.colours">
+            {(['primary', 'secondary'] as const).map((k) => (
+              <BrandColourField key={k} role={k} value={s[k]} onChange={(v) => change(k, v)} />
             ))}
-          </ul>
-        </Section>
+            <p>
+              <Label name="config.adjusted" />
+            </p>
+            <ul id="contrast" className="config-checks">
+              {checks?.map((c) => (
+                <li key={c.theme + c.check}>
+                  {t('config.' + c.theme)} · {t('contrast.' + c.check)}:{' '}
+                  <bdi>{c.ratio.toFixed(2)}:1</bdi> — {t(c.pass ? 'config.pass' : 'config.fail')}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        </div>
       </div>
       {!sitePreview && (
         <aside
