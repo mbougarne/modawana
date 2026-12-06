@@ -10,7 +10,7 @@ import { ResourceLinkField } from '../../../features/owner/ResourceLinkField';
 import { useResource } from '../../public/api';
 import { iconNames } from './siteBrand';
 
-const destinations = [
+export const destinations = [
   'home',
   'writing',
   'learning',
@@ -20,8 +20,10 @@ const destinations = [
   'resource',
   'custom',
 ] as const;
-const defaultFooter = ['writing', 'learning', 'docs'] as const;
-const defaultHeader = [...defaultFooter, 'about'] as const;
+
+export const defaultFooter = ['writing', 'learning', 'docs'] as const;
+
+export const defaultHeader = [...defaultFooter, 'about'] as const;
 
 export function MenuSettings({
   value,
@@ -97,7 +99,7 @@ export function MenuSettings({
   );
 }
 
-function HomePageField({
+export function HomePageField({
   locale,
   value,
   visible,
@@ -146,10 +148,11 @@ function HomePageField({
   );
 }
 
+export type MenuRowEntry = Row;
 type Row = { item: MenuItem; parent?: number; index: number; path: string };
 
 // An issue belongs to the row whose own fields it names, not to a parent row.
-const owns = (row: Row, issue: string) =>
+export const owns = (row: Row, issue: string) =>
   issue.startsWith(row.path + '.') && !issue.startsWith(row.path + '.children.');
 
 function rows(items: MenuItem[], path: string): Row[] {
@@ -164,19 +167,12 @@ function rows(items: MenuItem[], path: string): Row[] {
   ]);
 }
 
-function NavigationMenu({
-  path,
-  name,
-  value,
-  onChange,
-}: {
-  path: 'header_menu' | 'footer_menu';
-  name: string;
-  value: MenuItem[] | undefined;
-  onChange: (items: MenuItem[] | undefined) => void;
-}) {
-  const { t } = useI18n();
-  const issue = useFieldIssue(path);
+/** One navigation menu: its rows, selection and two-level editing. */
+export function useNavigationMenu(
+  path: 'header_menu' | 'footer_menu',
+  value: MenuItem[] | undefined,
+  onChange: (items: MenuItem[] | undefined) => void,
+) {
   const issues = useContext(FieldIssues);
   const defaults = path === 'header_menu' ? defaultHeader : defaultFooter;
   const items: MenuItem[] = value ?? defaults.map((target) => ({ id: target, target }));
@@ -275,6 +271,49 @@ function NavigationMenu({
     setSelected(item.id);
   }
 
+  return {
+    items,
+    list,
+    capacity,
+    selected,
+    setSelected,
+    label,
+    issues,
+    update,
+    move,
+    indent,
+    outdent,
+    add,
+  };
+}
+
+function NavigationMenu({
+  path,
+  name,
+  value,
+  onChange,
+}: {
+  path: 'header_menu' | 'footer_menu';
+  name: string;
+  value: MenuItem[] | undefined;
+  onChange: (items: MenuItem[] | undefined) => void;
+}) {
+  const { t } = useI18n();
+  const issue = useFieldIssue(path);
+  const {
+    items,
+    list,
+    capacity,
+    selected,
+    setSelected,
+    label,
+    issues,
+    update,
+    move,
+    indent,
+    outdent,
+    add,
+  } = useNavigationMenu(path, value, onChange);
   return (
     <Section name={name}>
       <div className="config-menu-editor" {...issue}>
@@ -414,7 +453,7 @@ function NavigationMenu({
   );
 }
 
-function useMenuLabel() {
+export function useMenuLabel() {
   const { t, locale } = useI18n();
   return (item: MenuItem) =>
     item.target === 'custom'
@@ -426,7 +465,7 @@ function useMenuLabel() {
           : t('slot.' + item.target);
 }
 
-function destination(item: MenuItem, t: (key: string) => string) {
+export function destination(item: MenuItem, t: (key: string) => string) {
   const kind =
     item.target === 'page'
       ? t('owner.page')

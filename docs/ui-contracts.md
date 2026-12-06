@@ -52,7 +52,14 @@ app); audience with top pages; site health checks; recent drafts and orders.
 **Customize** opens **Dashboard layout**. Meridian's **Content** and **Pages** lists
 use status tabs, a title search and a type filter. Select rows to show a bar with
 **Publish**, **Unpublish** and **Select all matching**; a dialog lists the
-selection before anything changes, and Escape closes it. Expand **Set up
+selection before anything changes, and Escape closes it.
+
+In Meridian, **Menus** shows the header or footer structure with move and nest
+buttons, the selected item's settings (**Links to** a section, page, content or
+link, with a label per language), a preview and the menu icons; **Save menus**
+saves. **Settings** has a section index and Brand, Public languages, Home and
+sections (front pages and empty sections), Public redirects and Saved history;
+changes show a bar naming the edited sections with **Cancel** and **Save**. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus

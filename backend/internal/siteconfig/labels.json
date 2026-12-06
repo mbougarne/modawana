@@ -13113,6 +13113,262 @@
       "ar": "فتح"
     }
   },
+  "meridian.saveMenus": {
+    "section": "meridian",
+    "description": "Interface text: meridian.saveMenus",
+    "placeholders": [],
+    "values": {
+      "en": "Save menus",
+      "fr": "Enregistrer les menus",
+      "ar": "حفظ القوائم"
+    }
+  },
+  "meridian.structure": {
+    "section": "meridian",
+    "description": "Interface text: meridian.structure",
+    "placeholders": [],
+    "values": {
+      "en": "Structure",
+      "fr": "Structure",
+      "ar": "البنية"
+    }
+  },
+  "meridian.whichMenu": {
+    "section": "meridian",
+    "description": "Interface text: meridian.whichMenu",
+    "placeholders": [],
+    "values": {
+      "en": "Menu",
+      "fr": "Menu",
+      "ar": "القائمة"
+    }
+  },
+  "meridian.previewHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.previewHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Hover or focus an item with sub-items to open its submenu. The selected item is outlined.",
+      "fr": "Survolez ou ciblez un élément avec sous-éléments pour ouvrir son sous-menu. L’élément choisi est entouré.",
+      "ar": "مرّر المؤشر أو انتقل إلى عنصر له عناصر فرعية لفتح قائمته الفرعية. العنصر المحدد محاط بإطار."
+    }
+  },
+  "meridian.urlHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.urlHelp",
+    "placeholders": [],
+    "values": {
+      "en": "A path on this site, https:// or mailto:",
+      "fr": "Un chemin de ce site, https:// ou mailto:",
+      "ar": "مسار في هذا الموقع أو https:// أو mailto:"
+    }
+  },
+  "meridian.menuSettings": {
+    "section": "meridian",
+    "description": "Interface text: meridian.menuSettings",
+    "placeholders": [],
+    "values": {
+      "en": "Menu settings",
+      "fr": "Réglages des menus",
+      "ar": "إعدادات القوائم"
+    }
+  },
+  "meridian.set.brand": {
+    "section": "meridian",
+    "description": "Interface text: meridian.set.brand",
+    "placeholders": [],
+    "values": {
+      "en": "Brand",
+      "fr": "Marque",
+      "ar": "الهوية"
+    }
+  },
+  "meridian.set.brandHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.set.brandHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Your name, logo, icon and the two colours the theme builds on. Contrast is checked for light and dark pages.",
+      "fr": "Votre nom, logo, icône et les deux couleurs du thème. Le contraste est vérifié pour les pages claires et sombres.",
+      "ar": "اسمك وشعارك وأيقونتك واللونان اللذان يُبنى عليهما القالب. يُفحص التباين للصفحات الفاتحة والداكنة."
+    }
+  },
+  "meridian.set.home": {
+    "section": "meridian",
+    "description": "Interface text: meridian.set.home",
+    "placeholders": [],
+    "values": {
+      "en": "Home and sections",
+      "fr": "Accueil et sections",
+      "ar": "الرئيسية والأقسام"
+    }
+  },
+  "meridian.set.homeHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.set.homeHelp",
+    "placeholders": [],
+    "values": {
+      "en": "What the home page shows in each language, and whether empty sections stay in the menu.",
+      "fr": "Ce que montre l’accueil dans chaque langue, et si les sections vides restent dans le menu.",
+      "ar": "ما تعرضه الصفحة الرئيسية بكل لغة، وهل تبقى الأقسام الفارغة في القائمة."
+    }
+  },
+  "meridian.set.historyHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.set.historyHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Every save is a revision. Restore one or reset everything to the defaults.",
+      "fr": "Chaque enregistrement est une révision. Restaurez-en une ou revenez aux valeurs par défaut.",
+      "ar": "كل حفظ مراجعة. استعد واحدة أو أعد كل شيء إلى الإعدادات الافتراضية."
+    }
+  },
+  "meridian.adjusted": {
+    "section": "meridian",
+    "description": "Interface text: meridian.adjusted",
+    "placeholders": [],
+    "values": {
+      "en": "Adjusted",
+      "fr": "Ajusté",
+      "ar": "معدّل"
+    }
+  },
+  "meridian.removeRedirect": {
+    "section": "meridian",
+    "description": "Interface text: meridian.removeRedirect",
+    "placeholders": [
+      "from"
+    ],
+    "values": {
+      "en": "Remove redirect {from}",
+      "fr": "Supprimer la redirection {from}",
+      "ar": "إزالة إعادة التوجيه {from}"
+    }
+  },
+  "meridian.redirectCount": {
+    "section": "meridian",
+    "description": "Interface text: meridian.redirectCount",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} of 100 rules",
+      "fr": "{n} règles sur 100",
+      "ar": "{n} من 100 قاعدة"
+    }
+  },
+  "meridian.linksTo": {
+    "section": "meridian",
+    "description": "Interface text: meridian.linksTo",
+    "placeholders": [],
+    "values": {
+      "en": "Links to",
+      "fr": "Mène vers",
+      "ar": "يربط إلى"
+    }
+  },
+  "meridian.linkKind.section": {
+    "section": "meridian",
+    "description": "Interface text: meridian.linkKind.section",
+    "placeholders": [],
+    "values": {
+      "en": "Section",
+      "fr": "Section",
+      "ar": "قسم"
+    }
+  },
+  "meridian.linkKind.page": {
+    "section": "meridian",
+    "description": "Interface text: meridian.linkKind.page",
+    "placeholders": [],
+    "values": {
+      "en": "Page",
+      "fr": "Page",
+      "ar": "صفحة"
+    }
+  },
+  "meridian.linkKind.resource": {
+    "section": "meridian",
+    "description": "Interface text: meridian.linkKind.resource",
+    "placeholders": [],
+    "values": {
+      "en": "Content",
+      "fr": "Contenu",
+      "ar": "محتوى"
+    }
+  },
+  "meridian.linkKind.custom": {
+    "section": "meridian",
+    "description": "Interface text: meridian.linkKind.custom",
+    "placeholders": [],
+    "values": {
+      "en": "Link",
+      "fr": "Lien",
+      "ar": "رابط"
+    }
+  },
+  "meridian.section": {
+    "section": "meridian",
+    "description": "Interface text: meridian.section",
+    "placeholders": [],
+    "values": {
+      "en": "Section",
+      "fr": "Section",
+      "ar": "القسم"
+    }
+  },
+  "meridian.level": {
+    "section": "meridian",
+    "description": "Interface text: meridian.level",
+    "placeholders": [],
+    "values": {
+      "en": "Level",
+      "fr": "Niveau",
+      "ar": "المستوى"
+    }
+  },
+  "meridian.topLevel": {
+    "section": "meridian",
+    "description": "Interface text: meridian.topLevel",
+    "placeholders": [],
+    "values": {
+      "en": "Top level",
+      "fr": "Premier niveau",
+      "ar": "المستوى الأعلى"
+    }
+  },
+  "meridian.subItem": {
+    "section": "meridian",
+    "description": "Interface text: meridian.subItem",
+    "placeholders": [],
+    "values": {
+      "en": "Sub-item",
+      "fr": "Sous-élément",
+      "ar": "عنصر فرعي"
+    }
+  },
+  "meridian.itemCount": {
+    "section": "meridian",
+    "description": "Interface text: meridian.itemCount",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} items",
+      "fr": "{n} éléments",
+      "ar": "{n} عناصر"
+    }
+  },
+  "meridian.menuHomeNote": {
+    "section": "meridian",
+    "description": "Interface text: meridian.menuHomeNote",
+    "placeholders": [],
+    "values": {
+      "en": "Front pages and empty sections are in Settings → Home and sections.",
+      "fr": "Les pages d’accueil et les sections vides sont dans Réglages → Accueil et sections.",
+      "ar": "الصفحات الرئيسية والأقسام الفارغة في الإعدادات ← الرئيسية والأقسام."
+    }
+  },
   "meridian.allTypes": {
     "section": "meridian",
     "description": "Interface text: meridian.allTypes",

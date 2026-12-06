@@ -46,24 +46,9 @@ export function configFieldLabel(path: string) {
   return 'config.' + (fields[path] || path);
 }
 
-export function ValidationIssues({
-  issues,
-  scope,
-}: {
-  issues: FieldIssue[];
-  scope?: RefObject<HTMLElement | null>;
-}) {
+/** Plain-language field names and reasons for settings validation issues. */
+export function useIssueText() {
   const { t } = useI18n();
-  const summary = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (issues.length) {
-      summary.current?.focus();
-      summary.current?.scrollIntoView?.({ block: 'start' });
-    }
-  }, [issues]);
-  if (!issues.length) {
-    return null;
-  }
   function fieldName(path: string) {
     if (path.startsWith('security.')) {
       const key = (
@@ -209,6 +194,41 @@ export function ValidationIssues({
       max: root.startsWith('banner_') ? 100 : 20,
     });
   }
+  return { fieldName, reason };
+}
+
+/** Scrolls to and focuses the control a validation issue names. */
+export function focusIssue(path: string, scope?: HTMLElement | null) {
+  const control = Array.from(
+    (scope || document).querySelectorAll<HTMLElement>('[data-config-path]'),
+  ).find((el) => el.dataset.configPath === path);
+  control?.scrollIntoView({ block: 'center' });
+  if (control?.matches('input, textarea, select, button')) {
+    control.focus();
+  } else {
+    control?.querySelector<HTMLElement>('input, select, button')?.focus();
+  }
+}
+
+export function ValidationIssues({
+  issues,
+  scope,
+}: {
+  issues: FieldIssue[];
+  scope?: RefObject<HTMLElement | null>;
+}) {
+  const { t } = useI18n();
+  const summary = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (issues.length) {
+      summary.current?.focus();
+      summary.current?.scrollIntoView?.({ block: 'start' });
+    }
+  }, [issues]);
+  if (!issues.length) {
+    return null;
+  }
+  const { fieldName, reason } = useIssueText();
   return (
     <section
       ref={summary}
@@ -224,17 +244,7 @@ export function ValidationIssues({
             <button
               type="button"
               className="config-field-link"
-              onClick={() => {
-                const control = Array.from(
-                  (scope?.current || document).querySelectorAll<HTMLElement>('[data-config-path]'),
-                ).find((el) => el.dataset.configPath === issue.path);
-                control?.scrollIntoView({ block: 'center' });
-                if (control?.matches('input, textarea, select, button')) {
-                  control.focus();
-                } else {
-                  control?.querySelector<HTMLElement>('input, select, button')?.focus();
-                }
-              }}
+              onClick={() => focusIssue(issue.path, scope?.current)}
             >
               {fieldName(issue.path)}
             </button>

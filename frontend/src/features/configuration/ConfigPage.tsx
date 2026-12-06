@@ -26,10 +26,13 @@ import { usePublicConfiguration } from './PublicConfiguration';
 import './configuration.css';
 import { UploadActivity } from './controls';
 import { SettingsIndex, changedSections } from './SettingsIndex';
+import { useAdminTheme } from '../owner/OwnerAppearance';
+import { MeridianMenus } from '../../meridian/Menus';
+import { MeridianSettings } from '../../meridian/Settings';
 
 export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) {
   const kind = page === 'themes' || page === 'menus' ? 'settings' : page;
-  const { t, locale, date } = useI18n();
+  const { t, locale } = useI18n();
   const { refresh } = usePublicConfiguration();
   const [query] = useSearchParams();
   const historicalRevision = page === 'menus' ? query.get('revision') : null;
@@ -210,6 +213,53 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
       </OwnerWorkspace>
     );
   }
+  function cancel() {
+    if (!base) {
+      return;
+    }
+    setGeneration((n) => n + 1);
+    setWorking(structuredClone(base.snapshot));
+    setPreview(undefined);
+    setConfirmed(false);
+    setNotice('config.cancelled');
+    setIssues([]);
+  }
+  const config = {
+    cancel,
+    page,
+    kind,
+    base,
+    working,
+    setWorking,
+    csrf,
+    setCSRF,
+    busy,
+    notice,
+    setNotice,
+    issues,
+    setIssues,
+    preview,
+    setPreview,
+    confirmed,
+    setConfirmed,
+    history,
+    nextHistory,
+    generation,
+    setGeneration,
+    uploads,
+    setUploads,
+    catalogVersion,
+    setCatalogVersion,
+    dirty,
+    sitePage,
+    changed,
+    edit,
+    validate,
+    run,
+    save,
+    showHistory,
+    load,
+  };
   return (
     <OwnerWorkspace
       current={page}
@@ -219,6 +269,99 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
       className={`config-page${kind === 'labels' ? ' labels-page' : ''}`}
       languagePath={'/admin/' + page}
     >
+      <ConfigScreen config={config} />
+    </OwnerWorkspace>
+  );
+}
+
+export type ConfigState = {
+  page: ConfigKind | 'themes' | 'menus';
+  kind: ConfigKind;
+  base?: ConfigDocument;
+  working?: Snapshot;
+  setWorking: (value: Snapshot) => void;
+  csrf: string;
+  setCSRF: (value: string) => void;
+  busy: boolean;
+  notice: string;
+  setNotice: (value: string) => void;
+  issues: FieldIssue[];
+  setIssues: (value: FieldIssue[]) => void;
+  preview?: ConfigPreview;
+  setPreview: (value: ConfigPreview | undefined) => void;
+  confirmed: boolean;
+  setConfirmed: (value: boolean) => void;
+  history: { revision_id: string; created_at: string }[];
+  nextHistory: string;
+  generation: number;
+  setGeneration: (update: (n: number) => number) => void;
+  uploads: number;
+  setUploads: (update: (n: number) => number) => void;
+  catalogVersion: number;
+  setCatalogVersion: (update: (n: number) => number) => void;
+  dirty: boolean;
+  sitePage: boolean;
+  changed: ReturnType<typeof changedSections>;
+  edit: (value: Snapshot) => void;
+  validate: (snapshot?: unknown) => Promise<ConfigPreview | undefined>;
+  run: (fn: () => Promise<void>) => Promise<void>;
+  save: () => Promise<void>;
+  showHistory: (cursor?: string) => Promise<void>;
+  load: () => Promise<void>;
+  cancel: () => void;
+};
+
+/** The settings screen for the admin theme; the working copy lives in ConfigPage. */
+function ConfigScreen({ config }: { config: ConfigState }) {
+  const meridian = useAdminTheme() === 'meridian';
+  if (meridian && config.page === 'menus') {
+    return <MeridianMenus config={config} />;
+  }
+  if (meridian && config.page === 'settings') {
+    return <MeridianSettings config={config} />;
+  }
+  return <ClassicConfig config={config} />;
+}
+
+function ClassicConfig({ config }: { config: ConfigState }) {
+  const { t, locale, date } = useI18n();
+  const {
+    page,
+    kind,
+    base,
+    working,
+    setWorking,
+    csrf,
+    setCSRF,
+    busy,
+    notice,
+    setNotice,
+    issues,
+    setIssues,
+    preview,
+    setPreview,
+    confirmed,
+    setConfirmed,
+    history,
+    nextHistory,
+    generation,
+    setGeneration,
+    uploads,
+    setUploads,
+    catalogVersion,
+    setCatalogVersion,
+    dirty,
+    sitePage,
+    changed,
+    edit,
+    validate,
+    run,
+    save,
+    showHistory,
+    load,
+  } = config;
+  return (
+    <>
       <OwnerPageHeading
         title={t(page === 'themes' || page === 'menus' ? 'owner.' + page : 'config.' + kind)}
         description={t(kind === 'labels' ? 'labels.description' : 'workspace.' + page + 'Help')}
@@ -464,6 +607,6 @@ export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) 
           <Label name="auth.busy" />
         </p>
       )}
-    </OwnerWorkspace>
+    </>
   );
 }
