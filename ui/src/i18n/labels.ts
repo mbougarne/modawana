@@ -3640,6 +3640,8 @@ export const DEFAULT_LABELS = {
     'مسار في هذا الموقع أو https:// أو mailto:',
   ),
   'meridian.menuSettings': l('Menu settings', 'Réglages des menus', 'إعدادات القوائم'),
+  'meridian.backups': l('Backups', 'Sauvegardes', 'النسخ الاحتياطية'),
+  'meridian.aiReads': l('What it may read', 'Ce qu’il peut lire', 'ما يمكنه قراءته'),
   'meridian.sameWindow': l('Same period', 'Même période', 'الفترة نفسها'),
   'meridian.daysWithVisits': l('Days with visits', 'Jours avec des visites', 'أيام فيها زيارات'),
   'meridian.on': l('On', 'Activée', 'مفعّلة'),

@@ -3378,3 +3378,37 @@ fieldset.m-fieldset {
 .m-fieldset > .m-btn {
   justify-self: start;
 }
+
+.m-usage {
+  display: grid;
+  gap: 6px;
+  margin-block-end: 12px;
+  font-size: 14px;
+}
+
+.m-usage-bar {
+  inline-size: 100%;
+  block-size: 8px;
+}
+
+.m-usage-track {
+  fill: var(--m-line);
+}
+
+.m-usage-value {
+  fill: var(--m-accent);
+}
+
+[dir='rtl'] .m-usage-bar {
+  scale: -1 1;
+}
+
+.m-transfer {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+
+.m-transfer .m-dropzone {
+  justify-self: stretch;
+}
