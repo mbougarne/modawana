@@ -13203,6 +13203,78 @@
       "ar": "منشور جديد"
     }
   },
+  "meridian.saveLabels": {
+    "section": "meridian",
+    "description": "Interface text: meridian.saveLabels",
+    "placeholders": [],
+    "values": {
+      "en": "Save labels",
+      "fr": "Enregistrer les textes",
+      "ar": "حفظ النصوص"
+    }
+  },
+  "meridian.useEnglishIn": {
+    "section": "meridian",
+    "description": "Interface text: meridian.useEnglishIn",
+    "placeholders": [
+      "language"
+    ],
+    "values": {
+      "en": "Use English for {language}",
+      "fr": "Utiliser l’anglais pour {language}",
+      "ar": "استخدام الإنجليزية في {language}"
+    }
+  },
+  "meridian.labelState.current": {
+    "section": "meridian",
+    "description": "Interface text: meridian.labelState.current",
+    "placeholders": [],
+    "values": {
+      "en": "Default",
+      "fr": "Par défaut",
+      "ar": "افتراضي"
+    }
+  },
+  "meridian.labelState.custom": {
+    "section": "meridian",
+    "description": "Interface text: meridian.labelState.custom",
+    "placeholders": [],
+    "values": {
+      "en": "Custom",
+      "fr": "Personnalisé",
+      "ar": "مخصص"
+    }
+  },
+  "meridian.labelState.changed": {
+    "section": "meridian",
+    "description": "Interface text: meridian.labelState.changed",
+    "placeholders": [],
+    "values": {
+      "en": "Unsaved",
+      "fr": "Non enregistré",
+      "ar": "غير محفوظ"
+    }
+  },
+  "meridian.labelState.missing": {
+    "section": "meridian",
+    "description": "Interface text: meridian.labelState.missing",
+    "placeholders": [],
+    "values": {
+      "en": "Missing",
+      "fr": "Manquant",
+      "ar": "ناقص"
+    }
+  },
+  "meridian.labelState.english": {
+    "section": "meridian",
+    "description": "Interface text: meridian.labelState.english",
+    "placeholders": [],
+    "values": {
+      "en": "English",
+      "fr": "Anglais",
+      "ar": "الإنجليزية"
+    }
+  },
   "meridian.renameItem": {
     "section": "meridian",
     "description": "Interface text: meridian.renameItem",

@@ -1,6 +1,9 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../../../ui/src/i18n/I18nProvider';
+import { Icon } from '../../../ui/src/components/Icon';
+import type { ConfigDocument } from '../api/configuration';
+import { call } from '../features/auth/api';
 import { dirOf } from '../../../ui/src/i18n/locales';
 import type { ConfigState } from '../features/configuration/ConfigPage';
 import { FieldIssues, focusIssue, useIssueText } from '../features/configuration/ValidationIssues';
@@ -16,12 +19,15 @@ export function MConfigFrame({
   description,
   saveLabel,
   bar,
+  preview: sitePreview = true,
   children,
 }: {
   config: ConfigState;
   title: string;
   description: string;
   saveLabel: string;
+  /** Shows the Site preview link; interface labels have no site preview. */
+  preview?: boolean;
   /** With a message, saving moves to a bar that appears while there are changes. */
   bar?: string;
   children: ReactNode;
@@ -40,9 +46,11 @@ export function MConfigFrame({
           <span className="m-save-state" data-saved={!dirty} role="status">
             {t(dirty ? 'config.unsaved' : 'config.current')}
           </span>
-          <Link className="m-btn m-btn-quiet" to={`/${locale}/admin/site-preview`}>
-            {t('sitePreview.title')}
-          </Link>
+          {sitePreview && (
+            <Link className="m-btn m-btn-quiet" to={`/${locale}/admin/site-preview`}>
+              {t('sitePreview.title')}
+            </Link>
+          )}
           {!bar && dirty && (
             <MButton disabled={busy} onClick={() => config.cancel()}>
               {t('config.cancel')}
@@ -179,5 +187,86 @@ function MIssues({ config }: { config: ConfigState }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** Saved revisions with restore, more and reset to defaults. */
+export function MHistory({ config }: { config: ConfigState }) {
+  const { t, date } = useI18n();
+  const { history, nextHistory, run, busy, uploads, base, csrf, kind } = config;
+  return (
+    <>
+      {history.length ? (
+        <ul className="m-list m-list-compact">
+          {history.map((item, index) => (
+            <li key={item.revision_id}>
+              <span className="m-ico" data-tone={index === 0 ? 'accent' : undefined}>
+                <Icon name="layout" size={16} />
+              </span>
+              <div>
+                <strong>
+                  <time dateTime={item.created_at}>
+                    {date(item.created_at, {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                      hour: 'numeric',
+                      minute: 'numeric',
+                    })}
+                  </time>
+                </strong>
+                <small>
+                  <bdi dir="ltr">{item.revision_id}</bdi>
+                </small>
+              </div>
+              <MButton
+                size="sm"
+                onClick={() =>
+                  void run(async () => {
+                    const document = await call<ConfigDocument>(
+                      '/' + kind + '/restore',
+                      'POST',
+                      { expected_version: base!.version, revision_id: item.revision_id },
+                      csrf,
+                    );
+                    config.edit(document.snapshot);
+                  })
+                }
+              >
+                {t('config.restore')}
+              </MButton>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <MButton size="sm" onClick={() => void run(() => config.showHistory())}>
+          {t('config.loadHistory')}
+        </MButton>
+      )}
+      <div className="m-row-actions m-history-actions">
+        {nextHistory && (
+          <MButton
+            size="sm"
+            tone="quiet"
+            onClick={() => void run(() => config.showHistory(nextHistory))}
+          >
+            {t('config.more')}
+          </MButton>
+        )}
+        <MButton
+          size="sm"
+          disabled={busy || uploads > 0}
+          onClick={() =>
+            void run(async () => {
+              const document = await call<ConfigDocument>('/' + kind + '/defaults');
+              config.edit(document.snapshot);
+            })
+          }
+        >
+          {t('config.resetAll')}
+        </MButton>
+      </div>
+      <p className="m-muted-line">{t('meridian.revisionsHelp')}</p>
+    </>
   );
 }

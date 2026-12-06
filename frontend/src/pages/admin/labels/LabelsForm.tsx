@@ -15,18 +15,15 @@ import type { Locale } from '../../../api/content';
 const languages = interfaceLocaleCodes;
 const pageSize = 30;
 
-export function LabelsForm({
-  value,
-  saved = {},
-  onChange,
-  onImport,
-}: {
+export interface LabelsFormProps {
   value: LabelOverrides;
   saved?: LabelOverrides;
   onChange: (v: LabelOverrides) => void;
   onImport: (v: unknown) => Promise<void>;
-}) {
-  const { t } = useI18n();
+}
+
+/** Filters, paging, effective values, edits, custom labels and JSON transfer. */
+export function useLabelsEditor({ value, saved = {}, onChange, onImport }: LabelsFormProps) {
   const [search, setSearch] = useState('');
   const [section, setSection] = useState('');
   const [missing, setMissing] = useState(false);
@@ -88,6 +85,88 @@ export function LabelsForm({
       setError(true);
     }
   }
+  /** Adds a custom label; false when the key or English text is not accepted. */
+  function add() {
+    if (
+      !/^[a-z][a-z0-9-]{0,39}(\.[a-z][a-z0-9-]{0,39}){1,3}$/.test(key) ||
+      keys.includes(key) ||
+      !translations.en.trim()
+    ) {
+      setError(true);
+      return false;
+    }
+    setError(false);
+    onChange({ ...value, [key]: translations });
+    setKey('');
+    setTranslations({ en: '', fr: '', ar: '' });
+    return true;
+  }
+  return {
+    value,
+    saved,
+    base,
+    keys,
+    matches,
+    visible,
+    pages,
+    currentPage,
+    setPage,
+    search,
+    setSearch,
+    section,
+    setSection,
+    missing,
+    setMissing,
+    key,
+    setKey,
+    translations,
+    setTranslations,
+    error,
+    effective,
+    isMissing,
+    set,
+    reset,
+    download,
+    upload,
+    add,
+  };
+}
+
+export const labelLanguages = languages;
+
+export const labelPageSize = pageSize;
+
+export function LabelsForm(props: LabelsFormProps) {
+  const { t } = useI18n();
+  const {
+    value,
+    saved,
+    base,
+    keys,
+    matches,
+    visible,
+    pages,
+    currentPage,
+    setPage,
+    search,
+    setSearch,
+    section,
+    setSection,
+    missing,
+    setMissing,
+    key,
+    setKey,
+    translations,
+    setTranslations,
+    error,
+    effective,
+    isMissing,
+    set,
+    reset,
+    download,
+    upload,
+    add,
+  } = useLabelsEditor(props);
   return (
     <div className="labels-editor">
       <section className="vb-card labels-toolbar" aria-label={t('labels.filters')}>
@@ -320,23 +399,7 @@ export function LabelsForm({
           ))}
         </div>
         <p className="vb-help">{t('labels.customHelp')}</p>
-        <Button
-          size="sm"
-          onClick={() => {
-            if (
-              !/^[a-z][a-z0-9-]{0,39}(\.[a-z][a-z0-9-]{0,39}){1,3}$/.test(key) ||
-              keys.includes(key) ||
-              !translations.en.trim()
-            ) {
-              setError(true);
-              return;
-            }
-            setError(false);
-            onChange({ ...value, [key]: translations });
-            setKey('');
-            setTranslations({ en: '', fr: '', ar: '' });
-          }}
-        >
+        <Button size="sm" onClick={() => add()}>
           <Label name="labels.add" />
         </Button>
       </details>

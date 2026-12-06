@@ -90,7 +90,12 @@ Meridian's **Social publishing** lists each provider as connected or not, with
 **Connect** or **Disconnect**, beside the delivery history with status, reasons
 and **Cancel post**. **New post** opens the composer (destination, language,
 published revision, text with a character count, time) and a preview panel where
-you send the post now or schedule it. Expand **Set up
+you send the post now or schedule it.
+Meridian's **Interface labels** shows a matrix of label keys with each language's
+state (Default, Custom, Unsaved, Missing or English). Search, filter by section or
+show missing translations only; choose a key to edit its text per language beside
+the matrix, with **Use effective English** and **Reset locale override** for each language. Custom labels,
+JSON import and export, and saved history have their own panels. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus

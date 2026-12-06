@@ -31,6 +31,7 @@ import { MeridianMenus } from '../../meridian/Menus';
 import { MeridianSettings } from '../../meridian/Settings';
 import { MeridianThemes } from '../../meridian/Themes';
 import { MeridianProfile } from '../../meridian/Profile';
+import { MeridianLabels } from '../../meridian/Labels';
 
 export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) {
   const kind = page === 'themes' || page === 'menus' ? 'settings' : page;
@@ -327,6 +328,9 @@ function ConfigScreen({ config }: { config: ConfigState }) {
   }
   if (meridian && config.page === 'settings') {
     return <MeridianSettings config={config} />;
+  }
+  if (meridian && config.kind === 'labels') {
+    return <MeridianLabels config={config} />;
   }
   return <ClassicConfig config={config} />;
 }

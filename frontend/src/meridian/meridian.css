@@ -3679,3 +3679,155 @@ fieldset.m-fieldset {
     flex: 1;
   }
 }
+
+/* Interface labels */
+.m-labels-side {
+  display: grid;
+  grid-column: span 4;
+  gap: var(--m-pad);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.m-labels-tools .m-check-row {
+  margin-inline-start: auto;
+}
+
+.m-label-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 12px 16px;
+  border-block-end: 1px solid var(--m-line);
+  list-style: none;
+}
+
+.m-label-stats li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.m-label-stats small {
+  display: block;
+  color: var(--m-ok);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.m-label-stats li[data-missing] small {
+  color: var(--m-warn);
+}
+
+.m-matrix th:not(:first-child),
+.m-matrix td {
+  inline-size: 96px;
+  text-align: start;
+}
+
+.m-matrix tbody th {
+  padding-block: 4px;
+  font-weight: 400;
+}
+
+.m-label-pick {
+  display: grid;
+  gap: 2px;
+  inline-size: 100%;
+  max-inline-size: 360px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.m-label-pick code {
+  overflow: hidden;
+  font: 500 13px/1.3 var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-label-pick small {
+  overflow: hidden;
+  color: var(--m-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-state[data-state='custom']::before {
+  background: var(--m-info);
+}
+
+.m-state[data-state='changed']::before {
+  background: var(--m-accent);
+}
+
+.m-state[data-state='english']::before {
+  background: var(--m-faint);
+}
+
+.m-state[data-state='missing']::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--m-line-strong);
+}
+
+.m-label-editor h2 code,
+#m-label-editor code {
+  overflow: hidden;
+  font: 600 13px/1.3 var(--font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-label-language {
+  padding-block: 12px;
+  border-block-start: 1px solid var(--m-line);
+}
+
+.m-label-language .m-field {
+  margin-block-end: 8px;
+}
+
+.m-label-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.m-switch-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--m-muted);
+  font-size: 13px;
+}
+
+.owner-workspace fieldset.m-plural {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+}
+
+@media (max-width: 1100px) {
+  .m-labels-side {
+    grid-column: span 12;
+  }
+}
+
+.m-matrix tbody tr:hover th {
+  background: var(--m-raised);
+}
+
+.m-matrix tbody tr[data-selected] > * {
+  background: var(--m-accent-soft);
+}
