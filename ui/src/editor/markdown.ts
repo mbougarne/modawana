@@ -6,6 +6,7 @@ export type MarkdownAction =
   | 'h3'
   | 'bold'
   | 'italic'
+  | 'strike'
   | 'code'
   | 'link'
   | 'quote'
@@ -24,6 +25,7 @@ export interface EditResult {
 const PLACEHOLDER: Record<string, string> = {
   bold: 'bold text',
   italic: 'italic text',
+  strike: 'struck text',
   code: 'code',
   link: 'link text',
 };
@@ -84,6 +86,8 @@ export function markdownEdit(
       return wrap('**', PLACEHOLDER.bold);
     case 'italic':
       return wrap('*', PLACEHOLDER.italic);
+    case 'strike':
+      return wrap('~~', PLACEHOLDER.strike);
     case 'code':
       return wrap('`', PLACEHOLDER.code);
     case 'link': {

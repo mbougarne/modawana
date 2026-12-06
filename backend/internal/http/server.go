@@ -21,6 +21,7 @@ import (
 	"github.com/mbougarne/modawana/backend/internal/extension"
 	locales "github.com/mbougarne/modawana/backend/internal/locale"
 	"github.com/mbougarne/modawana/backend/internal/siteconfig"
+	"github.com/mbougarne/modawana/backend/internal/store"
 	"github.com/mbougarne/modawana/backend/internal/theme"
 )
 
@@ -256,6 +257,13 @@ func (s *Server) route(w http.ResponseWriter, r *http.Request, nonce string) {
 		status = http.StatusOK
 	}
 	if private && len(parts) == 5 && (parts[2] == "preview" || parts[2] == "editor") && pageLocale(parts[0]) {
+		locale, status = parts[0], 200
+	}
+	// The owner product editor: /{locale}/admin/store/new and
+	// /{locale}/admin/store/products/{key}/{product locale}.
+	if private && pageLocale(parts[0]) && len(parts) >= 4 && parts[2] == "store" &&
+		((len(parts) == 4 && parts[3] == "new") ||
+			(len(parts) == 6 && parts[3] == "products" && store.ValidKey(parts[4]) && pageLocale(parts[5]))) {
 		locale, status = parts[0], 200
 	}
 	if private && pageLocale(parts[0]) &&

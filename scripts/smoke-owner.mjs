@@ -233,6 +233,11 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       return { separate: paper.right <= sidebar.left || sidebar.right <= paper.left };
     });
     assert.equal(layout.separate, true);
+    // Cover, search and sharing sit under the text; the sidebar holds settings.
+    assert.ok(
+      (await page.locator('.editor-writing-column .editor-cards > .editor-card').count()) >= 3,
+    );
+    assert.equal(await page.locator('.editor-sidebar .editor-card').count(), 0);
     await page.screenshot({
       path: resolve(root, `frontend/test-results/editor-${locale}-desktop.png`),
       fullPage: true,
@@ -823,6 +828,54 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       await item.uncheck();
       await section('settings');
       await page.locator('.config-media .vb-file-drop button').first().waitFor();
+    }
+    // Product editor: create, add a variant, publish and render the Markdown description.
+    {
+      const headers = {
+        Origin: origin,
+        'X-CSRF-Token': (await (await context.request.get(origin + '/api/v1/session')).json()).csrf,
+      };
+      const storeSettings = async (enabled) => {
+        const current = await (
+          await context.request.get(origin + '/api/v1/owner/store?locale=' + locale)
+        ).json();
+        const saved = await context.request.put(origin + '/api/v1/owner/store/settings', {
+          headers,
+          data: { version: current.settings.version, enabled, currency: current.settings.currency },
+        });
+        assert.equal(saved.status(), 200);
+      };
+      await storeSettings(true);
+      await page.setViewportSize({ width: 1280, height: 900 });
+      const productKey = 'smoke-print-' + locale;
+      await page.goto(origin + `/${locale}/admin/store/new?language=${locale}`);
+      await label('owner.title').fill('Smoke print');
+      await label('store.productKey').fill(productKey);
+      await label('store.description').fill('**Signed** print\n\n- A3\n- ~~A2~~');
+      await button('owner.save').click();
+      await page.waitForURL(origin + `/${locale}/admin/store/products/${productKey}/${locale}`);
+      await button('store.newVariant').click();
+      await label('store.variantLabel').fill('A3');
+      await label('store.sku').fill('SMOKE-' + locale);
+      await page.locator('.product-variant input[inputmode="decimal"]').fill('12.50');
+      await button('store.saveVariant').click();
+      await page.locator('.product-variant input[readonly]').waitFor();
+      await button('owner.publish').click();
+      await page
+        .locator('.editor-publish-card .workspace-status')
+        .filter({ hasText: t('owner.published') })
+        .waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await page.screenshot({
+        path: resolve(root, `frontend/test-results/product-editor-${locale}.png`),
+        fullPage: true,
+      });
+      await page.goto(origin + `/${locale}/store/smoke-print`);
+      const description = page.locator('.public-store-description');
+      assert.equal(await description.locator('strong').innerText(), 'Signed');
+      assert.equal(await description.locator('del').innerText(), 'A2');
+      await storeSettings(false);
+      await page.goto(origin + `/${locale}/admin/settings`);
     }
     await section('dashboard');
     await page.setViewportSize({ width: 1280, height: 900 });

@@ -29,6 +29,10 @@ var (
 )
 
 var keyPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,63}$`)
+
+// ValidKey reports whether value can name a product or category.
+func ValidKey(value string) bool { return keyPattern.MatchString(value) }
+
 var slugPattern = regexp.MustCompile(`^[\p{L}\p{N}][\p{L}\p{N}_-]{0,159}$`)
 var skuPattern = regexp.MustCompile(`^[A-Z0-9][A-Z0-9._-]{0,47}$`)
 

@@ -183,11 +183,21 @@ func TestStoreRolesAndPublicRoutesSharePublication(t *testing.T) {
 	if body := get("/en/store/lamp", anon, 200).Body.String(); strings.Contains(body, en.Title) {
 		t.Fatal("new draft replaced published copy")
 	}
-	ar := store.DraftInput{Slug: "مصباح", Title: "مصباح المكتب", Description: "وصف المصباح"}
+	ar := store.DraftInput{Slug: "مصباح", Title: "مصباح المكتب", Description: "**وصف** المصباح\n\n- خشب\n- ~~نحاس~~"}
 	put(staffStore+"/products/lamp/ar", ar, manager, 200)
 	put(staffStore+"/products/lamp/ar/publication", map[string]any{"version": 1, "published": true}, manager, 200)
-	if body := get("/ar/store/"+url.PathEscape(ar.Slug), anon, 200).Body.String(); !strings.Contains(body, ar.Title) || !strings.Contains(body, `dir="rtl"`) {
+	body := get("/ar/store/"+url.PathEscape(ar.Slug), anon, 200).Body.String()
+	if !strings.Contains(body, ar.Title) || !strings.Contains(body, `dir="rtl"`) {
 		t.Fatal("localized product not rendered")
+	}
+	// Descriptions render with the shared Markdown renderer; summaries are plain.
+	for _, text := range []string{"<strong>وصف</strong> المصباح", "<li>خشب</li>", "<del>نحاس</del>", `<meta name="description" content="وصف المصباح">`} {
+		if !strings.Contains(body, text) {
+			t.Fatal("product description not rendered", text)
+		}
+	}
+	if listing := get("/ar/store", anon, 200).Body.String(); !strings.Contains(listing, "وصف المصباح") || strings.Contains(listing, "**") {
+		t.Fatal("product summary is not plain text")
 	}
 	es := store.DraftInput{Slug: "lampara", Title: "Lámpara", Description: "Descripción pública"}
 	put(staffStore+"/products/lamp/es", es, manager, 200)

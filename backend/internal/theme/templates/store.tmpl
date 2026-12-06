@@ -10,7 +10,7 @@
 {{with .Product}}
 <header class="vb-pagehead"><h1 dir="auto">{{.Title}}</h1></header>
 {{if .Images}}<div class="public-store-gallery">{{range .Images}}<img src="{{.URL}}" alt="{{.Alt}}" loading="lazy">{{end}}</div>{{end}}
-<p class="public-store-description" dir="auto">{{.Description}}</p>
+{{if .DescriptionHTML}}<div class="public-store-description vb-prose" dir="auto">{{.DescriptionHTML}}</div>{{else}}<p class="public-store-description" dir="auto">{{.Description}}</p>{{end}}
 <ul class="public-store-variants">{{range .Variants}}<li class="vb-card">
 <strong><bdi>{{.Name}}</bdi></strong>
 {{if ne .Name .SKU}}<span class="vb-meta"><bdi>{{.SKU}}</bdi></span>{{end}}

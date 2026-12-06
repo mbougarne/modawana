@@ -22,35 +22,58 @@ type baseRevision struct {
 	styles     []SourceFile
 }
 
-// Each theme's current base comes first. Use the original digest algorithm
-// for every revision, including retained ones, so pins verify the actual CSS
-// and templates used to render the page.
-var builtinRevisions = sync.OnceValues(func() (map[string][]baseRevision, error) {
+// templateSource concatenates the top-level templates for the digest. With
+// previous set, the retained store template stands in for the current one.
+func templateSource(previous bool) (string, error) {
 	entries, err := files.ReadDir("templates")
 	if err != nil {
-		return nil, err
+		return "", err
 	}
 	var templates strings.Builder
 	for _, entry := range entries {
 		if entry.IsDir() {
 			continue
 		}
-		content, err := files.ReadFile("templates/" + entry.Name())
+		path := "templates/" + entry.Name()
+		if previous && path == "templates/store.tmpl" {
+			path = previousStoreTemplate
+		}
+		content, err := files.ReadFile(path)
 		if err != nil {
-			return nil, err
+			return "", err
 		}
 		templates.WriteString("\x00" + entry.Name() + "\x00")
 		templates.Write(content)
 	}
+	return templates.String(), nil
+}
+
+// Each theme's current base comes first. Use the original digest algorithm
+// for every revision, including retained ones, so pins verify the actual CSS
+// and templates used to render the page. Revisions pinned before the store
+// template changed keep verifying, and rendering, with the retained template.
+var builtinRevisions = sync.OnceValues(func() (map[string][]baseRevision, error) {
 	featuredPosts, err := files.ReadFile(studioHomeTemplate)
 	if err != nil {
 		return nil, err
 	}
 	result := map[string][]baseRevision{}
+	for _, previous := range []bool{false, true} {
+		templates, err := templateSource(previous)
+		if err != nil {
+			return nil, err
+		}
+		addRevisions(result, templates, string(featuredPosts), previous)
+	}
+	return result, nil
+})
+
+func addRevisions(result map[string][]baseRevision, templates, featuredPosts string, previous bool) {
 	add := func(appearance Appearance, styles ...SourceFile) {
-		source := appearance.ForView("article").CSS + templates.String()
+		appearance.previousTemplates = previous
+		source := appearance.ForView("article").CSS + templates
 		if appearance.featuredHome {
-			source += "\x00" + studioHomeTemplate + "\x00" + string(featuredPosts)
+			source += "\x00" + studioHomeTemplate + "\x00" + featuredPosts
 		}
 		hash := sha256.Sum256([]byte(source))
 		result[appearance.ID] = append(result[appearance.ID], baseRevision{
@@ -69,5 +92,4 @@ var builtinRevisions = sync.OnceValues(func() (map[string][]baseRevision, error)
 	add(Appearance{ID: Studio, CSS: studioCSS, featuredHome: true}, studioBase)
 	add(Appearance{ID: Folio, CSS: previousFolioCSS}, SourceFile{Path: "styles/previous/folio.css", Content: previousFolioCSS})
 	add(Appearance{ID: Studio, CSS: previousStudioCSS}, SourceFile{Path: "styles/previous/studio.css", Content: previousStudioCSS})
-	return result, nil
-})
+}

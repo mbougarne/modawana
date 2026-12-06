@@ -25,8 +25,11 @@ A specific admin link retains its destination when it asks you to sign in.
 1. Open **Content** and create an Article, Lesson or Doc. Give it a title and choose
    the content language. New titles suggest slugs; use **Edit permalink** before
    publication. Published slugs stay fixed, even after unpublishing.
-2. Use **Write**, **Preview**, **Media**, **Cover image**, **Quiz** and **Details**
-   to edit the same draft. Docs do not have quizzes. Save an article or page
+2. Use **Write**, **Preview**, **Media**, **Quiz** and **Details** to edit the
+   same draft. Docs do not have quizzes. Below the text, cards hold the **Cover
+   image**, **Search engines**, **Social sharing**, **Translations** and
+   **Revision history**. **Editorial AI** is first in the sidebar, or above the
+   title on phones. Save an article or page
    and open its preview in the active theme from **Preview**. The preview
    shows the saved revision privately and links to its exact language editor.
 3. Choose, paste or drop media, or select an existing library file. Add alternative

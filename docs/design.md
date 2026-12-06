@@ -66,8 +66,9 @@ receive answer keys in reader payloads. See [UI contracts](ui-contracts.md),
 
 ## Editor and reader
 
-The editor uses a separate title and summary card, a permalink control and a
-cover image tab. The dashboard lists recently saved drafts by language. Stable
+The editor uses a separate title and summary card with the address under the
+summary. Cards below the text hold the cover image, search, sharing,
+translations and revisions, and Editorial AI is first in the sidebar. The dashboard lists recently saved drafts by language. Stable
 integration keys are generated during creation and can be copied from saved
 content and organization records. [Writing and managing content](owner-tools.md)
 
