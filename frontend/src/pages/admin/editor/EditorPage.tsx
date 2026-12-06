@@ -1,4 +1,6 @@
 import { EditorialPanel, type Suggestion } from './EditorialPanel';
+import { useAdminTheme } from '../../../features/owner/OwnerAppearance';
+import { MeridianContentEditor } from '../../../meridian/ContentEditor';
 import { SEOFields } from './SEOFields';
 import { isLocale, localeCodes } from '../../../../../ui/src/i18n/locales';
 import { useOwnerLeaveGuard } from '../../../features/owner/useOwnerLeaveGuard';
@@ -74,8 +76,9 @@ function fromDraft(d: Draft): DraftInput {
   };
 }
 
-export function EditorPage({ csrf }: { csrf: string }) {
-  const { t, locale, date } = useI18n();
+/** Content draft state and actions, shared by every admin theme's editor view. */
+export function useContentEditor(csrf: string) {
+  const { t, locale } = useI18n();
   const params = useParams();
   const [query] = useSearchParams();
   const navigate = useNavigate();
@@ -327,6 +330,32 @@ export function EditorPage({ csrf }: { csrf: string }) {
     } finally {
       setBusy(false);
     }
+  }
+  function setTitle(title: string) {
+    setWorking((w) => ({
+      ...w,
+      title,
+      slug: titleSlugChange(w.title, w.slug, title, slugManual.current, !!base?.slug_locked),
+    }));
+    setNotice('config.unsaved');
+  }
+  function setKind(kind: DraftInput['kind']) {
+    if ((kind === 'doc' || kind === 'page') && tab === 'quiz') {
+      setTab('write');
+    }
+    setWorking((w) => ({
+      ...w,
+      kind,
+      page_template: kind === 'page' ? 'standard' : undefined,
+      body_format: kind === 'page' ? w.body_format : undefined,
+      page_blocks: kind === 'page' ? w.page_blocks : undefined,
+      category_key: kind === 'page' ? undefined : w.category_key,
+      tag_keys: kind === 'page' ? [] : w.tag_keys,
+      position:
+        kind === 'article' || kind === 'page' ? undefined : kind === base?.kind ? base.position : 0,
+      expected_collection_version: undefined,
+      collection_key: kind === base?.kind ? base.collection_key || undefined : undefined,
+    }));
   }
   async function refreshSource() {
     if (!params.key || !window.confirm(t('builder.refreshConfirm'))) {
@@ -693,6 +722,178 @@ export function EditorPage({ csrf }: { csrf: string }) {
     setTab('media');
     reveal('panel-media');
   }
+  const stateLabel = busy
+    ? 'auth.busy'
+    : dirty
+      ? 'config.unsaved'
+      : base?.published_revision_id
+        ? base.published_revision_id === base.revision.revision_id
+          ? 'owner.published'
+          : 'owner.changed'
+        : 'owner.draft';
+  const statistics = editorStatistics(working.markdown);
+  return {
+    setTitle,
+    setKind,
+    params,
+    query,
+    navigate,
+    lang,
+    initialKind,
+    key,
+    setKey,
+    base,
+    setBase,
+    working,
+    setWorking,
+    initial,
+    setInitial,
+    blockMode,
+    standalone,
+    canQuiz,
+    pendingFile,
+    setPendingFile,
+    tab,
+    setTab,
+    editingSlug,
+    setEditingSlug,
+    permalinkInput,
+    narrow,
+    setNarrow,
+    busy,
+    setBusy,
+    notice,
+    setNotice,
+    ready,
+    setReady,
+    media,
+    setMedia,
+    selected,
+    setSelected,
+    alt,
+    setAlt,
+    history,
+    setHistory,
+    nextHistory,
+    setNextHistory,
+    slugManual,
+    target,
+    selection,
+    retry,
+    loadGeneration,
+    savedNavigation,
+    terms,
+    createdTerms,
+    setCreatedTerms,
+    allTerms,
+    dirty,
+    replaceSavedRoute,
+    toolbar,
+    addressPrefix,
+    stateLabel,
+    statistics,
+    finishPermalink,
+    report,
+    install,
+    load,
+    change,
+    run,
+    refreshSource,
+    useBlocks,
+    save,
+    action,
+    loadHistory,
+    restore,
+    download,
+    format,
+    insert,
+    pick,
+    presentation,
+    canApplyEditorial,
+    applyEditorial,
+    reveal,
+    chooseMedia,
+  };
+}
+
+export type ContentEditorState = ReturnType<typeof useContentEditor>;
+
+/** Chooses the editor view for the admin theme; the draft survives a theme change. */
+export function EditorPage({ csrf }: { csrf: string }) {
+  const editor = useContentEditor(csrf);
+  return useAdminTheme() === 'meridian' ? (
+    <MeridianContentEditor editor={editor} csrf={csrf} />
+  ) : (
+    <ClassicEditor editor={editor} csrf={csrf} />
+  );
+}
+
+function ClassicEditor({ editor, csrf }: { editor: ContentEditorState; csrf: string }) {
+  const { t, locale, date } = useI18n();
+  const {
+    params,
+    navigate,
+    lang,
+    key,
+    base,
+    working,
+    setWorking,
+    blockMode,
+    standalone,
+    canQuiz,
+    pendingFile,
+    setPendingFile,
+    tab,
+    setTab,
+    editingSlug,
+    setEditingSlug,
+    permalinkInput,
+    narrow,
+    busy,
+    setBusy,
+    notice,
+    setNotice,
+    ready,
+    media,
+    selected,
+    setSelected,
+    alt,
+    setAlt,
+    history,
+    setHistory,
+    nextHistory,
+    setNextHistory,
+    slugManual,
+    target,
+    selection,
+    retry,
+    setCreatedTerms,
+    allTerms,
+    dirty,
+    toolbar,
+    addressPrefix,
+    stateLabel,
+    statistics,
+    finishPermalink,
+    load,
+    change,
+    run,
+    refreshSource,
+    useBlocks,
+    save,
+    action,
+    loadHistory,
+    restore,
+    download,
+    format,
+    insert,
+    pick,
+    presentation,
+    canApplyEditorial,
+    applyEditorial,
+    reveal,
+    chooseMedia,
+  } = editor;
   const editorial = params.key && ready && (
     <EditorialPanel
       key={params.key + ':' + lang + ':' + working.source_locale}
@@ -704,16 +905,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
       apply={applyEditorial}
     />
   );
-  const stateLabel = busy
-    ? 'auth.busy'
-    : dirty
-      ? 'config.unsaved'
-      : base?.published_revision_id
-        ? base.published_revision_id === base.revision.revision_id
-          ? 'owner.published'
-          : 'owner.changed'
-        : 'owner.draft';
-  const statistics = editorStatistics(working.markdown);
   return (
     <>
       <h1 className="vb-visually-hidden">{t('owner.editor')}</h1>

@@ -7420,6 +7420,38 @@
       "ar": "التنسيق"
     }
   },
+  "editor.split": {
+    "section": "editor",
+    "description": "Interface text: editor.split",
+    "placeholders": [],
+    "values": {
+      "en": "Split",
+      "fr": "Côte à côte",
+      "ar": "عرض مقسوم"
+    }
+  },
+  "editor.assist": {
+    "section": "editor",
+    "description": "Interface text: editor.assist",
+    "placeholders": [],
+    "values": {
+      "en": "Assist",
+      "fr": "Assistance",
+      "ar": "مساعدة"
+    }
+  },
+  "editor.backTo": {
+    "section": "editor",
+    "description": "Interface text: editor.backTo",
+    "placeholders": [
+      "page"
+    ],
+    "values": {
+      "en": "Back to {page}",
+      "fr": "Retour à {page}",
+      "ar": "العودة إلى {page}"
+    }
+  },
   "editor.titlePlaceholder": {
     "section": "editor",
     "description": "Interface text: editor.titlePlaceholder",
@@ -13079,6 +13111,166 @@
       "en": "Open",
       "fr": "Ouvrir",
       "ar": "فتح"
+    }
+  },
+  "meridian.lockedAddressHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.lockedAddressHelp",
+    "placeholders": [],
+    "values": {
+      "en": "This address is fixed because the item was published.",
+      "fr": "Cette adresse est fixe, car l’élément a été publié.",
+      "ar": "هذا العنوان ثابت لأن العنصر نُشر."
+    }
+  },
+  "meridian.titleAddressHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.titleAddressHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Made from the title until you edit it.",
+      "fr": "Créée à partir du titre tant que vous ne la modifiez pas.",
+      "ar": "يُنشأ من العنوان إلى أن تعدّله."
+    }
+  },
+  "meridian.bodyPlaceholder": {
+    "section": "meridian",
+    "description": "Interface text: meridian.bodyPlaceholder",
+    "placeholders": [],
+    "values": {
+      "en": "Start writing. Markdown works: ## for a heading, - for a list.",
+      "fr": "Commencez à écrire. Le Markdown fonctionne : ## pour un titre, - pour une liste.",
+      "ar": "ابدأ الكتابة. يعمل Markdown: ‏## لعنوان، و- لقائمة."
+    }
+  },
+  "meridian.chosen": {
+    "section": "meridian",
+    "description": "Interface text: meridian.chosen",
+    "placeholders": [],
+    "values": {
+      "en": "Chosen",
+      "fr": "Choisie",
+      "ar": "مختارة"
+    }
+  },
+  "meridian.replace": {
+    "section": "meridian",
+    "description": "Interface text: meridian.replace",
+    "placeholders": [],
+    "values": {
+      "en": "Replace",
+      "fr": "Remplacer",
+      "ar": "استبدال"
+    }
+  },
+  "meridian.chooseCoverHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.chooseCoverHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Choose a cover from Media · shown in lists, at the top and in link previews",
+      "fr": "Choisissez une couverture dans Médias · affichée dans les listes, en haut et dans les aperçus de lien",
+      "ar": "اختر غلافًا من الوسائط · يظهر في القوائم وأعلى الصفحة وفي معاينات الروابط"
+    }
+  },
+  "meridian.revisionsHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.revisionsHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Revisions never change. Restoring makes a new revision.",
+      "fr": "Les révisions ne changent jamais. Restaurer crée une nouvelle révision.",
+      "ar": "المراجعات لا تتغير أبدًا. الاستعادة تُنشئ مراجعة جديدة."
+    }
+  },
+  "meridian.publishing": {
+    "section": "meridian",
+    "description": "Interface text: meridian.publishing",
+    "placeholders": [],
+    "values": {
+      "en": "Publishing",
+      "fr": "Publication",
+      "ar": "النشر"
+    }
+  },
+  "meridian.key": {
+    "section": "meridian",
+    "description": "Interface text: meridian.key",
+    "placeholders": [],
+    "values": {
+      "en": "Key",
+      "fr": "Clé",
+      "ar": "المفتاح"
+    }
+  },
+  "meridian.type": {
+    "section": "meridian",
+    "description": "Interface text: meridian.type",
+    "placeholders": [],
+    "values": {
+      "en": "Type",
+      "fr": "Type",
+      "ar": "النوع"
+    }
+  },
+  "meridian.newCategory": {
+    "section": "meridian",
+    "description": "Interface text: meridian.newCategory",
+    "placeholders": [],
+    "values": {
+      "en": "New category",
+      "fr": "Nouvelle catégorie",
+      "ar": "تصنيف جديد"
+    }
+  },
+  "meridian.add": {
+    "section": "meridian",
+    "description": "Interface text: meridian.add",
+    "placeholders": [],
+    "values": {
+      "en": "Add",
+      "fr": "Ajouter",
+      "ar": "إضافة"
+    }
+  },
+  "meridian.addTag": {
+    "section": "meridian",
+    "description": "Interface text: meridian.addTag",
+    "placeholders": [],
+    "values": {
+      "en": "Add a tag",
+      "fr": "Ajouter une étiquette",
+      "ar": "أضف وسمًا"
+    }
+  },
+  "meridian.tagHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.tagHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Press Enter to add a tag, or to create it if it is new",
+      "fr": "Appuyez sur Entrée pour ajouter une étiquette, ou la créer si elle est nouvelle",
+      "ar": "اضغط Enter لإضافة وسم، أو لإنشائه إن كان جديدًا"
+    }
+  },
+  "meridian.categoryFailed": {
+    "section": "meridian",
+    "description": "Interface text: meridian.categoryFailed",
+    "placeholders": [],
+    "values": {
+      "en": "The category could not be created.",
+      "fr": "La catégorie n’a pas pu être créée.",
+      "ar": "تعذّر إنشاء التصنيف."
+    }
+  },
+  "meridian.tagFailed": {
+    "section": "meridian",
+    "description": "Interface text: meridian.tagFailed",
+    "placeholders": [],
+    "values": {
+      "en": "The tag could not be created.",
+      "fr": "L’étiquette n’a pas pu être créée.",
+      "ar": "تعذّر إنشاء الوسم."
     }
   },
   "ownerAppearance.colourMode": {
