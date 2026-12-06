@@ -433,6 +433,143 @@
       "ar": "أغلق المصدر"
     }
   },
+  "themeSource.files": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.files",
+    "placeholders": [],
+    "values": {
+      "en": "Theme files",
+      "fr": "Fichiers du thème",
+      "ar": "ملفات السمة"
+    }
+  },
+  "themeSource.readOnly": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.readOnly",
+    "placeholders": [],
+    "values": {
+      "en": "Read only",
+      "fr": "Lecture seule",
+      "ar": "للقراءة فقط"
+    }
+  },
+  "themeSource.lines": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.lines",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} lines",
+      "fr": "{n} lignes",
+      "ar": "{n} سطر"
+    }
+  },
+  "themeSource.find": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.find",
+    "placeholders": [],
+    "values": {
+      "en": "Find in theme files",
+      "fr": "Rechercher dans les fichiers",
+      "ar": "ابحث في ملفات السمة"
+    }
+  },
+  "themeSource.match": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.match",
+    "placeholders": [
+      "n",
+      "total"
+    ],
+    "values": {
+      "en": "{n} of {total}",
+      "fr": "{n} sur {total}",
+      "ar": "{n} من {total}"
+    }
+  },
+  "themeSource.noMatch": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.noMatch",
+    "placeholders": [],
+    "values": {
+      "en": "No matches",
+      "fr": "Aucun résultat",
+      "ar": "لا نتائج"
+    }
+  },
+  "themeSource.previous": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.previous",
+    "placeholders": [],
+    "values": {
+      "en": "Previous match",
+      "fr": "Résultat précédent",
+      "ar": "النتيجة السابقة"
+    }
+  },
+  "themeSource.next": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.next",
+    "placeholders": [],
+    "values": {
+      "en": "Next match",
+      "fr": "Résultat suivant",
+      "ar": "النتيجة التالية"
+    }
+  },
+  "themeSource.copy": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.copy",
+    "placeholders": [],
+    "values": {
+      "en": "Copy file",
+      "fr": "Copier le fichier",
+      "ar": "انسخ الملف"
+    }
+  },
+  "themeSource.copied": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.copied",
+    "placeholders": [],
+    "values": {
+      "en": "Copied",
+      "fr": "Copié",
+      "ar": "تم النسخ"
+    }
+  },
+  "themeSource.livePreview": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.livePreview",
+    "placeholders": [],
+    "values": {
+      "en": "Live preview",
+      "fr": "Aperçu en direct",
+      "ar": "معاينة مباشرة"
+    }
+  },
+  "themeSource.livePreviewOf": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.livePreviewOf",
+    "placeholders": [
+      "theme"
+    ],
+    "values": {
+      "en": "Live preview of {theme}",
+      "fr": "Aperçu en direct de {theme}",
+      "ar": "معاينة مباشرة لسمة {theme}"
+    }
+  },
+  "themeSource.previewHelp": {
+    "section": "themeSource",
+    "description": "Interface text: themeSource.previewHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Include this theme and prepare a comparison preview to see it beside its code.",
+      "fr": "Incluez ce thème et préparez un aperçu comparatif pour le voir à côté de son code.",
+      "ar": "أدرج هذه السمة وجهّز معاينة للمقارنة لتراها بجوار شيفرتها."
+    }
+  },
   "themeSource.view": {
     "section": "themeSource",
     "description": "Interface text: themeSource.view",

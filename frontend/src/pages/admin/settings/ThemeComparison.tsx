@@ -327,6 +327,13 @@ export function ThemeComparison({
             inspection.trigger.focus();
             setInspection(undefined);
           }}
+          previewSrc={
+            framed &&
+            current &&
+            preview.candidate.compare_themes.some((item) => item.id === sourceTheme.id)
+              ? `${framed}${sourceTheme.id}/${current.color}${current.path}`
+              : undefined
+          }
         />
       )}
       <ThemeVariants

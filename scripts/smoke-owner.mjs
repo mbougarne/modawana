@@ -760,6 +760,25 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     });
     assert.ok(themeControls.gap >= 0 && themeControls.bottomDifference <= 1);
     assert.equal(await page.locator('[data-config-path^="menu_icons."]').count(), 0);
+    // Theme code is read only, numbered and searchable.
+    await page
+      .getByRole('button', {
+        name: t('themeSource.inspectNamed', { theme: t('publicTheme.folio') }),
+      })
+      .click();
+    const sourcePanel = page.locator('#theme-source');
+    await sourcePanel.locator('.theme-source-gutter li').first().waitFor();
+    assert.equal(await sourcePanel.locator('textarea, [contenteditable="true"]').count(), 0);
+    await sourcePanel.getByPlaceholder(t('themeSource.find')).fill('main');
+    await sourcePanel.locator('mark').waitFor();
+    assert.ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'theme code viewer overflow',
+    );
+    await sourcePanel.screenshot({
+      path: resolve(root, `frontend/test-results/theme-source-${locale}.png`),
+    });
+    await sourcePanel.getByRole('button', { name: t('themeSource.close'), exact: true }).click();
     await section('menus');
     await page.locator('[data-config-path^="menu_icons."]').first().waitFor();
     assert.equal(await themePicker.count(), 0);

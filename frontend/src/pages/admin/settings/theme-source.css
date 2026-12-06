@@ -114,3 +114,182 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+
+/* Read-only code viewer: files, code with line numbers, and the live preview. */
+.theme-source-workspace {
+  display: grid;
+  grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+.theme-source-workspace[data-preview='true'] {
+  grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr) minmax(18rem, 0.8fr);
+}
+.theme-source-preview-help {
+  grid-column: 2;
+}
+.theme-source-files ul {
+  display: grid;
+  gap: 1px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.theme-source-files > ul {
+  gap: var(--space-2);
+}
+.theme-source-folder {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  color: var(--ink-muted);
+  font: 600 0.75rem/1.4 var(--font-mono);
+}
+.theme-source-files button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: 2.25rem;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: 400 0.8125rem/1.3 var(--font-mono);
+  text-align: start;
+  cursor: pointer;
+}
+.theme-source-files button:hover {
+  background: var(--sunk);
+}
+.theme-source-files button[aria-current='true'] {
+  background: var(--majorelle-soft);
+  font-weight: 600;
+}
+.theme-source-count {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--sun);
+  color: #1b1f2a;
+  font: 600 0.6875rem/1.4 var(--font-sans);
+}
+.theme-source-file {
+  display: grid;
+  min-inline-size: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.theme-source-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--hairline);
+  background: var(--surface);
+}
+.theme-source-toolbar > code {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.theme-source-readonly {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--sunk);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.theme-source-find {
+  margin-inline-start: auto;
+}
+.theme-source-find input {
+  inline-size: 12rem;
+  max-inline-size: 100%;
+}
+.theme-source-code {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  max-block-size: 32rem;
+  overflow: auto;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font: 400 0.8125rem/1.6 var(--font-mono);
+}
+.theme-source-code:focus-visible {
+  outline: 2px solid var(--majorelle);
+  outline-offset: -2px;
+}
+.theme-source .theme-source-code pre {
+  max-block-size: none;
+  overflow: visible;
+  padding: var(--space-3);
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  white-space: pre;
+}
+.theme-source-gutter {
+  margin: 0;
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-3);
+  list-style: none;
+  color: var(--code-muted);
+  text-align: end;
+  user-select: none;
+}
+.theme-source-gutter li[data-hit] {
+  color: var(--sun);
+}
+.theme-source-gutter li[data-current] {
+  color: var(--code-ink);
+  font-weight: 700;
+}
+.theme-source-preview {
+  display: grid;
+  gap: var(--space-2);
+}
+.theme-source-preview iframe {
+  inline-size: 100%;
+  block-size: 32rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+@media (max-width: 1200px) {
+  .theme-source-workspace[data-preview='true'] {
+    grid-template-columns: minmax(10rem, 13rem) minmax(0, 1fr);
+  }
+  .theme-source-preview {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .theme-source-workspace,
+  .theme-source-workspace[data-preview='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .theme-source-preview-help {
+    grid-column: auto;
+  }
+  .theme-source-files > ul,
+  .theme-source-files ul ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .theme-source-folder {
+    display: none;
+  }
+  .theme-source-files button {
+    inline-size: auto;
+    border: 1px solid var(--hairline);
+  }
+  .theme-source-find {
+    margin-inline-start: 0;
+    flex: 1 1 100%;
+  }
+  .theme-source-find input {
+    inline-size: 100%;
+  }
+}
