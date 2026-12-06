@@ -13173,6 +13173,86 @@
       "ar": "إعدادات القوائم"
     }
   },
+  "meridian.saveTheme": {
+    "section": "meridian",
+    "description": "Interface text: meridian.saveTheme",
+    "placeholders": [],
+    "values": {
+      "en": "Save theme",
+      "fr": "Enregistrer le thème",
+      "ar": "حفظ القالب"
+    }
+  },
+  "meridian.staged": {
+    "section": "meridian",
+    "description": "Interface text: meridian.staged",
+    "placeholders": [],
+    "values": {
+      "en": "Chosen",
+      "fr": "Choisi",
+      "ar": "مختار"
+    }
+  },
+  "meridian.useTheme": {
+    "section": "meridian",
+    "description": "Interface text: meridian.useTheme",
+    "placeholders": [],
+    "values": {
+      "en": "Use this theme",
+      "fr": "Utiliser ce thème",
+      "ar": "استخدام هذا القالب"
+    }
+  },
+  "meridian.readCode": {
+    "section": "meridian",
+    "description": "Interface text: meridian.readCode",
+    "placeholders": [],
+    "values": {
+      "en": "Read code",
+      "fr": "Lire le code",
+      "ar": "قراءة الشيفرة"
+    }
+  },
+  "meridian.themeVariant": {
+    "section": "meridian",
+    "description": "Interface text: meridian.themeVariant",
+    "placeholders": [],
+    "values": {
+      "en": "Saved variant",
+      "fr": "Variante enregistrée",
+      "ar": "نسخة محفوظة"
+    }
+  },
+  "meridian.themePack": {
+    "section": "meridian",
+    "description": "Interface text: meridian.themePack",
+    "placeholders": [],
+    "values": {
+      "en": "Theme pack",
+      "fr": "Pack de thème",
+      "ar": "حزمة قالب"
+    }
+  },
+  "meridian.themeBuiltin": {
+    "section": "meridian",
+    "description": "Interface text: meridian.themeBuiltin",
+    "placeholders": [],
+    "values": {
+      "en": "Built-in theme",
+      "fr": "Thème intégré",
+      "ar": "قالب مدمج"
+    }
+  },
+  "meridian.profileModule": {
+    "section": "meridian",
+    "description": "Interface text: meridian.profileModule",
+    "placeholders": [],
+    "values": {
+      "en": "Profile on the site",
+      "fr": "Profil sur le site",
+      "ar": "الملف الشخصي في الموقع"
+    }
+  },
   "meridian.newCollection": {
     "section": "meridian",
     "description": "Interface text: meridian.newCollection",

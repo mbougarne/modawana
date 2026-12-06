@@ -9,7 +9,7 @@ import { useFieldIssue } from '../../../features/configuration/ValidationIssues'
 import { useResource } from '../../public/api';
 import { useThemeVariants } from './ThemeVariants';
 
-const builtinThemes = ['classic', 'folio', 'studio'] as const;
+export const builtinThemes = ['classic', 'folio', 'studio'] as const;
 const packsPath = '/api/v1/settings/theme-packs';
 
 type ThemePack = {
@@ -21,51 +21,13 @@ type ThemePack = {
   candidate_checksum?: string;
 };
 
-export function PublicThemeSettings({
-  value,
-  saved,
-  onChange,
-  onCSRF,
-  sitePreview = false,
-  onPacksChange,
-  catalogVersion = 0,
-  profile,
-  onProfileChange,
-}: {
-  value?: PublicThemeID;
-  saved?: PublicThemeID;
-  onChange: (choice: PublicThemeID) => void;
-  onCSRF: (csrf: string) => void;
-  sitePreview?: boolean;
-  onPacksChange?: () => void;
-  catalogVersion?: number;
-  profile?: SiteSettings['theme_profile'];
-  onProfileChange: (value: SiteSettings['theme_profile']) => void;
-}) {
-  const { t, locale } = useI18n();
+/** Theme packs: the list and approving or removing a pack, shared by admin themes. */
+export function useThemePacks(onCSRF: (csrf: string) => void, onPacksChange?: () => void) {
+  const { t } = useI18n();
   const { refresh } = usePublicConfiguration();
   const resource = useResource<{ items: ThemePack[] }>(packsPath);
-  const variants = useThemeVariants(catalogVersion);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const selected = value ?? 'classic';
-  const themeIssue = useFieldIssue('public_theme');
-  const items = resource.data?.items ?? [];
-  const available = items.filter((pack) => pack.state === 'installed');
-  const availableVariants = variants.data?.items.filter((variant) => variant.available) ?? [];
-  const baseTheme =
-    availableVariants.find((variant) => variant.id === selected)?.base_id ?? selected;
-  const defaultProfile = baseTheme === 'classic';
-  const unavailable =
-    (selected.startsWith('pack-') && !available.some((pack) => pack.id === selected)) ||
-    (selected.startsWith('variant-') &&
-      !availableVariants.some((variant) => variant.id === selected));
-  const usingFallback =
-    (saved?.startsWith('pack-') && resource.data && !available.some((pack) => pack.id === saved)) ||
-    (saved?.startsWith('variant-') &&
-      variants.data &&
-      !availableVariants.some((variant) => variant.id === saved));
-
   async function changeApproval(pack: ThemePack, action: 'approve' | 'remove') {
     if (busy) {
       return;
@@ -112,6 +74,53 @@ export function PublicThemeSettings({
       setBusy(false);
     }
   }
+
+  return { resource, busy, notice, changeApproval };
+}
+
+export type { ThemePack };
+
+export function PublicThemeSettings({
+  value,
+  saved,
+  onChange,
+  onCSRF,
+  sitePreview = false,
+  onPacksChange,
+  catalogVersion = 0,
+  profile,
+  onProfileChange,
+}: {
+  value?: PublicThemeID;
+  saved?: PublicThemeID;
+  onChange: (choice: PublicThemeID) => void;
+  onCSRF: (csrf: string) => void;
+  sitePreview?: boolean;
+  onPacksChange?: () => void;
+  catalogVersion?: number;
+  profile?: SiteSettings['theme_profile'];
+  onProfileChange: (value: SiteSettings['theme_profile']) => void;
+}) {
+  const { t, locale } = useI18n();
+  const { resource, busy, notice, changeApproval } = useThemePacks(onCSRF, onPacksChange);
+  const variants = useThemeVariants(catalogVersion);
+  const selected = value ?? 'classic';
+  const themeIssue = useFieldIssue('public_theme');
+  const items = resource.data?.items ?? [];
+  const available = items.filter((pack) => pack.state === 'installed');
+  const availableVariants = variants.data?.items.filter((variant) => variant.available) ?? [];
+  const baseTheme =
+    availableVariants.find((variant) => variant.id === selected)?.base_id ?? selected;
+  const defaultProfile = baseTheme === 'classic';
+  const unavailable =
+    (selected.startsWith('pack-') && !available.some((pack) => pack.id === selected)) ||
+    (selected.startsWith('variant-') &&
+      !availableVariants.some((variant) => variant.id === selected));
+  const usingFallback =
+    (saved?.startsWith('pack-') && resource.data && !available.some((pack) => pack.id === saved)) ||
+    (saved?.startsWith('variant-') &&
+      variants.data &&
+      !availableVariants.some((variant) => variant.id === saved));
 
   return (
     <Section name="config.publicAppearance">
