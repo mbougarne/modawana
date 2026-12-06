@@ -13173,6 +13173,86 @@
       "ar": "إعدادات القوائم"
     }
   },
+  "meridian.dropMedia": {
+    "section": "meridian",
+    "description": "Interface text: meridian.dropMedia",
+    "placeholders": [],
+    "values": {
+      "en": "Drop files here or browse · JPG, PNG, WebP, MP4, WebM, PDF and VTT",
+      "fr": "Déposez des fichiers ici ou parcourez · JPG, PNG, WebP, MP4, WebM, PDF et VTT",
+      "ar": "أفلت الملفات هنا أو تصفّح · JPG وPNG وWebP وMP4 وWebM وPDF وVTT"
+    }
+  },
+  "meridian.file": {
+    "section": "meridian",
+    "description": "Interface text: meridian.file",
+    "placeholders": [],
+    "values": {
+      "en": "File",
+      "fr": "Fichier",
+      "ar": "الملف"
+    }
+  },
+  "meridian.size": {
+    "section": "meridian",
+    "description": "Interface text: meridian.size",
+    "placeholders": [],
+    "values": {
+      "en": "Size",
+      "fr": "Taille",
+      "ar": "الحجم"
+    }
+  },
+  "meridian.dimensions": {
+    "section": "meridian",
+    "description": "Interface text: meridian.dimensions",
+    "placeholders": [],
+    "values": {
+      "en": "Dimensions",
+      "fr": "Dimensions",
+      "ar": "الأبعاد"
+    }
+  },
+  "meridian.usedOn": {
+    "section": "meridian",
+    "description": "Interface text: meridian.usedOn",
+    "placeholders": [],
+    "values": {
+      "en": "Used on",
+      "fr": "Utilisé sur",
+      "ar": "مستخدم في"
+    }
+  },
+  "meridian.added": {
+    "section": "meridian",
+    "description": "Interface text: meridian.added",
+    "placeholders": [],
+    "values": {
+      "en": "Added",
+      "fr": "Ajouté",
+      "ar": "أُضيف"
+    }
+  },
+  "meridian.copyLink": {
+    "section": "meridian",
+    "description": "Interface text: meridian.copyLink",
+    "placeholders": [],
+    "values": {
+      "en": "Copy link",
+      "fr": "Copier le lien",
+      "ar": "نسخ الرابط"
+    }
+  },
+  "meridian.copied": {
+    "section": "meridian",
+    "description": "Interface text: meridian.copied",
+    "placeholders": [],
+    "values": {
+      "en": "Copied",
+      "fr": "Copié",
+      "ar": "نُسخ"
+    }
+  },
   "meridian.set.brand": {
     "section": "meridian",
     "description": "Interface text: meridian.set.brand",
