@@ -7,6 +7,8 @@ import { Icon, type IconName } from '../../../../ui/src/components/Icon';
 import { OwnerLanguageMenu } from './OwnerLanguageMenu';
 import { OwnerAppearanceMenu } from './OwnerAppearanceMenu';
 import { OwnerAppearanceContext, useOwnerAppearance, usesRail } from './OwnerAppearance';
+import { MeridianSidebar, MeridianTopBar, type MeridianPage } from './MeridianFrame';
+import type { Locale } from '../../../../ui/src/types';
 import { call } from '../auth/api';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
 import { useResource } from '../../pages/public/api';
@@ -27,47 +29,40 @@ import {
 } from './DashboardLayout';
 
 const pages = [
-  ['dashboard', 'page', ''],
-  ['posts', 'ul', 'content'],
+  ['dashboard', 'home', ''],
+  ['posts', 'article', 'content'],
   ['pages', 'page', 'content'],
   ['collections', 'folder', 'content'],
   ['taxonomy', 'tag', 'content'],
   ['media', 'image', 'content'],
-  ['themes', 'split', 'site'],
+  ['themes', 'palette', 'site'],
   ['menus', 'menu', 'site'],
   ['settings', 'settings', 'site'],
   ['profile', 'user', 'site'],
-  ['labels', 'quote', 'site'],
-  ['security', 'lock', 'operations'],
-  ['transfer', 'upload', 'operations'],
+  ['labels', 'translate', 'site'],
+  ['security', 'shield', 'operations'],
+  ['transfer', 'transfer', 'operations'],
   ['plugins', 'plug', 'operations'],
-  ['forms', 'page', 'operations'],
-  ['social', 'link', 'operations'],
-  ['analytics', 'ul', 'operations'],
-  ['editorial', 'quote', 'operations'],
-  ['store', 'folder', 'operations'],
-  ['layout', 'settings', 'operations'],
+  ['forms', 'forms', 'operations'],
+  ['social', 'share', 'operations'],
+  ['analytics', 'chart', 'operations'],
+  ['editorial', 'sparkle', 'operations'],
+  ['store', 'bag', 'operations'],
+  ['layout', 'layout', 'operations'],
 ] as const satisfies readonly (readonly [string, IconName, string])[];
 
-export function OwnerNavigation({
-  current,
-  showIcons = false,
-  contributions = [],
-  layout,
-  profileEnabled = true,
-}: {
-  current?: string;
-  showIcons?: boolean;
-  contributions?: RegisteredContribution[];
-  layout?: DashboardLayout | null;
-  profileEnabled?: boolean;
-} = {}) {
-  const { locale, t } = useI18n();
-  const entries = pages
-    .filter(([id]) => id !== 'profile' || profileEnabled || current === id)
+function ownerPages(
+  locale: Locale,
+  t: (key: string) => string,
+  contributions: RegisteredContribution[],
+  profileEnabled: boolean | undefined,
+  current?: string,
+): MeridianPage[] {
+  const entries: MeridianPage[] = pages
+    .filter(([id]) => id !== 'profile' || profileEnabled !== false || current === id)
     .map(([id, icon, group]) => ({
       group,
-      id: id as string,
+      id,
       icon: icon as IconName,
       label: t('owner.' + id),
       path: `/${locale}/admin/${id}`,
@@ -83,6 +78,24 @@ export function OwnerNavigation({
       });
     }
   }
+  return entries;
+}
+
+export function OwnerNavigation({
+  current,
+  showIcons = false,
+  contributions = [],
+  layout,
+  profileEnabled = true,
+}: {
+  current?: string;
+  showIcons?: boolean;
+  contributions?: RegisteredContribution[];
+  layout?: DashboardLayout | null;
+  profileEnabled?: boolean;
+} = {}) {
+  const { locale, t } = useI18n();
+  const entries = ownerPages(locale, t, contributions, profileEnabled, current);
   const pinned = ['profile', 'security', 'layout', 'dashboard'];
   const renderEntry = (target: (typeof entries)[number], label = target.label) => (
     <Link
@@ -234,6 +247,43 @@ export function OwnerWorkspace({
       setSigningOut(false);
     }
   }
+  const content = (
+    <div className="workspace-content">
+      {failed && (
+        <p role="alert" className="owner-notice">
+          {t('auth.network')}
+        </p>
+      )}
+      <main id={mainId} className="workspace-main config-main" aria-busy={busy}>
+        <ExtensionCatalog.Provider
+          value={{ items: catalog.data?.items || [], refresh: catalog.retry }}
+        >
+          <DashboardLayoutContext.Provider
+            value={{ state: dashboard.data, error: dashboard.error, reload: dashboard.retry }}
+          >
+            {children}
+          </DashboardLayoutContext.Provider>
+        </ExtensionCatalog.Provider>
+      </main>
+    </div>
+  );
+  const navigation = (
+    <OwnerNavigation
+      current={current}
+      showIcons={rail}
+      contributions={catalog.data?.items}
+      profileEnabled={configuration?.profile_enabled}
+      layout={layout}
+    />
+  );
+  const meridian = appearance.theme === 'meridian';
+  const entries = ownerPages(
+    locale,
+    t,
+    catalog.data?.items ?? [],
+    configuration?.profile_enabled,
+    current,
+  );
   return (
     <OwnerAppearanceContext.Provider value={appearance}>
       <div
@@ -249,7 +299,8 @@ export function OwnerWorkspace({
           {t('nav.skip')}
         </a>
         <div
-          className="workspace-shell"
+          className={meridian ? 'm-shell' : 'workspace-shell'}
+          data-nav-open={meridian ? menuOpen : undefined}
           onKeyDown={(event) => {
             if (menuOpen && event.key === 'Escape' && !event.defaultPrevented) {
               setMenuOpen(false);
@@ -257,88 +308,99 @@ export function OwnerWorkspace({
             }
           }}
         >
-          <header className="workspace-header">
-            <Link className="vb-brand" to={postsHref}>
-              {t('config.owner')}
-            </Link>
-            {rail && (
-              <nav className="workspace-quick-links" aria-label={t('ownerAppearance.quickActions')}>
-                <Link to={`/${locale}/admin/new`}>
-                  <Icon name="plus" size={16} />
-                  <span>{t('owner.new')}</span>
-                </Link>
-                <a href={siteHref}>
-                  <Icon name="eye" size={18} />
-                  {t('auth.viewSite')}
-                </a>
-              </nav>
-            )}
-            <button
-              type="button"
-              className="vb-icon workspace-menu-trigger"
-              ref={menuTrigger}
-              aria-label={t('nav.menu')}
-              aria-expanded={menuOpen}
-              aria-controls={menuID}
-              onClick={() => setMenuOpen(!menuOpen)}
-            >
-              <Icon name="menu" size={20} />
-            </button>
-            <div className="config-actions workspace-actions">
-              <OwnerLanguageMenu path={path} />
-              <Button
-                href={siteHref}
-                size="sm"
-                className={rail ? 'workspace-mobile-view' : undefined}
-              >
-                {t('auth.viewSite')}
-              </Button>
-              <OwnerAppearanceMenu />
-              <Button
-                variant="quiet"
-                size="sm"
-                disabled={busy || signingOut || !csrf}
-                onClick={() => void signOut()}
-              >
-                {t('auth.signout')}
-              </Button>
-            </div>
-          </header>
-          <div className="workspace-navigation" ref={menu} id={menuID} data-menu-open={menuOpen}>
-            {rail && (
-              <Link className="vb-brand workspace-rail-brand" to={postsHref}>
-                <Icon name="split" size={22} />
+          {meridian ? (
+            <MeridianSidebar
+              id={menuID}
+              asideRef={menu}
+              open={menuOpen}
+              onClose={() => setMenuOpen(false)}
+              pages={entries}
+              navigation={navigation}
+              siteHref={siteHref}
+              signOutDisabled={busy || signingOut || !csrf}
+              onSignOut={() => void signOut()}
+            />
+          ) : (
+            <header className="workspace-header">
+              <Link className="vb-brand" to={postsHref}>
                 {t('config.owner')}
               </Link>
-            )}
-            <Link className="workspace-menu-new vb-link" to={`/${locale}/admin/new`}>
-              {t('owner.new')}
-            </Link>
-            <OwnerNavigation
-              current={current}
-              showIcons={rail}
-              contributions={catalog.data?.items}
-              profileEnabled={configuration?.profile_enabled}
-              layout={layout}
-            />
-          </div>
-          <div className="workspace-content">
-            {failed && (
-              <p role="alert" className="owner-notice">
-                {t('auth.network')}
-              </p>
-            )}
-            <main id={mainId} className="workspace-main config-main" aria-busy={busy}>
-              <ExtensionCatalog.Provider
-                value={{ items: catalog.data?.items || [], refresh: catalog.retry }}
-              >
-                <DashboardLayoutContext.Provider
-                  value={{ state: dashboard.data, error: dashboard.error, reload: dashboard.retry }}
+              {rail && (
+                <nav
+                  className="workspace-quick-links"
+                  aria-label={t('ownerAppearance.quickActions')}
                 >
-                  {children}
-                </DashboardLayoutContext.Provider>
-              </ExtensionCatalog.Provider>
-            </main>
+                  <Link to={`/${locale}/admin/new`}>
+                    <Icon name="plus" size={16} />
+                    <span>{t('owner.new')}</span>
+                  </Link>
+                  <a href={siteHref}>
+                    <Icon name="eye" size={18} />
+                    {t('auth.viewSite')}
+                  </a>
+                </nav>
+              )}
+              <button
+                type="button"
+                className="vb-icon workspace-menu-trigger"
+                ref={menuTrigger}
+                aria-label={t('nav.menu')}
+                aria-expanded={menuOpen}
+                aria-controls={menuID}
+                onClick={() => setMenuOpen(!menuOpen)}
+              >
+                <Icon name="menu" size={20} />
+              </button>
+              <div className="config-actions workspace-actions">
+                <OwnerLanguageMenu path={path} />
+                <Button
+                  href={siteHref}
+                  size="sm"
+                  className={rail ? 'workspace-mobile-view' : undefined}
+                >
+                  {t('auth.viewSite')}
+                </Button>
+                <OwnerAppearanceMenu />
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  disabled={busy || signingOut || !csrf}
+                  onClick={() => void signOut()}
+                >
+                  {t('auth.signout')}
+                </Button>
+              </div>
+            </header>
+          )}
+          {meridian ? null : (
+            <div className="workspace-navigation" ref={menu} id={menuID} data-menu-open={menuOpen}>
+              {rail && (
+                <Link className="vb-brand workspace-rail-brand" to={postsHref}>
+                  <Icon name="split" size={22} />
+                  {t('config.owner')}
+                </Link>
+              )}
+              <Link className="workspace-menu-new vb-link" to={`/${locale}/admin/new`}>
+                {t('owner.new')}
+              </Link>
+              {navigation}
+            </div>
+          )}
+          {/* The page keeps its place in the tree when the theme changes, so unsaved edits survive. */}
+          <div className={meridian ? 'm-main' : 'workspace-body'}>
+            {meridian && (
+              <MeridianTopBar
+                current={current}
+                pages={entries}
+                menuId={menuID}
+                menuOpen={menuOpen}
+                menuButtonRef={menuTrigger}
+                onToggleMenu={() => setMenuOpen(!menuOpen)}
+                siteHref={siteHref}
+                languagePath={path}
+              />
+            )}
+            {content}
           </div>
         </div>
       </div>

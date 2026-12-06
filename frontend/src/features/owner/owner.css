@@ -1842,3 +1842,9 @@
   margin: 0;
   font-size: 0.9375rem;
 }
+.owner-appearance-mini {
+  display: none;
+}
+.workspace-body {
+  display: contents;
+}

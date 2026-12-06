@@ -921,7 +921,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     await page.screenshot({
       path: resolve(root, `frontend/test-results/theme-slate-${locale}-1280.png`),
     });
-    // Meridian shares the rail layout; switch through the header Appearance menu.
+    // Meridian has its own frame; switch through the header Appearance menu.
     const appearance = page.getByRole('button', { name: t('ownerAppearance.menu'), exact: true });
     const pick = async (value) => {
       if ((await appearance.getAttribute('aria-expanded')) !== 'true') {
@@ -937,7 +937,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 900 });
       const meridian = await page.locator('.owner-workspace').evaluate((shell) => {
-        const rail = shell.querySelector('.workspace-navigation').getBoundingClientRect();
+        const rail = shell.querySelector('.m-side').getBoundingClientRect();
         return {
           overflow: document.documentElement.scrollWidth - innerWidth,
           rail: { top: rail.top, width: rail.width },
@@ -948,7 +948,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       assert.ok(meridian.overflow <= 1, `Meridian dashboard overflow at ${width}`);
       if (width === 1280) {
         assert.equal(meridian.rail.top, 0);
-        assert.equal(meridian.rail.width, 248);
+        assert.equal(meridian.rail.width, 256);
       }
     }
     await pick('dark');

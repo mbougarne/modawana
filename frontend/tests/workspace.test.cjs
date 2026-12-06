@@ -271,6 +271,7 @@ test('The admin theme switches in place, persists between pages and stays indepe
   const select = settings.el.querySelector('.owner-appearance select');
   const choose = async (choice) => {
     await act(async () => {
+      assert.ok(select.isConnected, 'the page keeps its place when the theme changes');
       select.value = choice;
       select.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     });
@@ -315,6 +316,12 @@ test('The admin theme switches in place, persists between pages and stays indepe
       workspace.querySelector('.owner-navigation').querySelectorAll('svg').length,
       pages.length,
     );
+    assert.ok(workspace.querySelector('.m-side .m-side-search'));
+    assert.equal(
+      workspace.querySelector('.m-crumbs [aria-current="page"]').textContent,
+      'Settings',
+    );
+    assert.equal(workspace.querySelectorAll('.workspace-header, .workspace-navigation').length, 0);
     await choose('classic');
     assert.equal(workspace.dataset.adminTheme, 'classic');
     assert.equal(workspace.dataset.adminLayout, 'classic');
@@ -458,5 +465,83 @@ test('The compact admin menu expands, closes with Escape and returns focus', asy
     assert.equal(document.activeElement, button);
   } finally {
     await m.cleanup();
+  }
+});
+
+test('Meridian jumps to pages from the palette and offers things to create', async () => {
+  const key = 'modawana.adminTheme';
+  localStorage.setItem(key, 'meridian');
+  const view = await mount('posts');
+  try {
+    const workspace = view.el.querySelector('.owner-workspace');
+    assert.equal(workspace.dataset.adminTheme, 'meridian');
+    const more = workspace.querySelector('.m-split button');
+    await act(async () => more.click());
+    assert.deepEqual(
+      [...workspace.querySelectorAll('.m-split .m-menu a')].map((a) => a.pathname + a.search),
+      [
+        '/en/admin/new',
+        '/en/admin/new?kind=page',
+        '/en/admin/collections',
+        '/en/admin/store/new?language=en',
+      ],
+    );
+    await act(async () =>
+      document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape' })),
+    );
+    assert.equal(workspace.querySelector('.m-split .m-menu'), null);
+    await act(async () =>
+      document.dispatchEvent(
+        new dom.window.KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }),
+      ),
+    );
+    const input = workspace.querySelector('.m-palette input');
+    assert.ok(input, 'Ctrl+K opens the palette');
+    assert.equal(input.getAttribute('role'), 'combobox');
+    const setter = Object.getOwnPropertyDescriptor(
+      dom.window.HTMLInputElement.prototype,
+      'value',
+    ).set;
+    await act(async () => {
+      setter.call(input, 'menu');
+      input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    });
+    const options = [...workspace.querySelectorAll('.m-palette [role="option"]')];
+    assert.deepEqual(
+      options.map((option) => option.textContent),
+      ['Menus'],
+    );
+    assert.equal(input.getAttribute('aria-activedescendant'), options[0].id);
+    await act(async () =>
+      input.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true })),
+    );
+    assert.equal(view.router.state.location.pathname, '/en/admin/menus');
+    assert.equal(workspace.querySelector('.m-palette'), null);
+  } finally {
+    await view.cleanup();
+    localStorage.removeItem(key);
+  }
+});
+
+test('The Appearance menu stays open when a theme with another frame is chosen', async () => {
+  const key = 'modawana.adminTheme';
+  localStorage.setItem(key, 'classic');
+  const view = await mount('posts');
+  try {
+    const workspace = view.el.querySelector('.owner-workspace');
+    await act(async () => workspace.querySelector('.owner-appearance-menu > button').click());
+    await act(async () =>
+      workspace.querySelector('.owner-appearance-popover input[value="meridian"]').click(),
+    );
+    assert.equal(workspace.dataset.adminTheme, 'meridian');
+    const moved = workspace.querySelector('.m-top .owner-appearance-popover');
+    assert.ok(moved, 'the menu reopens in the Meridian top bar');
+    const choice = moved.querySelector('input[value="meridian"]');
+    assert.ok(choice.checked);
+    assert.ok(document.activeElement === choice, 'focus stays on the chosen theme');
+    await act(async () => workspace.querySelector('.owner-appearance-menu > button').click());
+  } finally {
+    await view.cleanup();
+    localStorage.removeItem(key);
   }
 });

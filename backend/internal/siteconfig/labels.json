@@ -12778,6 +12778,158 @@
       "ar": "المظهر"
     }
   },
+  "meridian.workspace": {
+    "section": "meridian",
+    "description": "Interface text: meridian.workspace",
+    "placeholders": [],
+    "values": {
+      "en": "Workspace",
+      "fr": "Espace de travail",
+      "ar": "مساحة العمل"
+    }
+  },
+  "meridian.search": {
+    "section": "meridian",
+    "description": "Interface text: meridian.search",
+    "placeholders": [],
+    "values": {
+      "en": "Search or jump to…",
+      "fr": "Rechercher ou aller à…",
+      "ar": "ابحث أو انتقل إلى…"
+    }
+  },
+  "meridian.searchLabel": {
+    "section": "meridian",
+    "description": "Interface text: meridian.searchLabel",
+    "placeholders": [],
+    "values": {
+      "en": "Search pages and actions",
+      "fr": "Rechercher des pages et des actions",
+      "ar": "ابحث في الصفحات والإجراءات"
+    }
+  },
+  "meridian.goTo": {
+    "section": "meridian",
+    "description": "Interface text: meridian.goTo",
+    "placeholders": [],
+    "values": {
+      "en": "Go to",
+      "fr": "Aller à",
+      "ar": "انتقل إلى"
+    }
+  },
+  "meridian.create": {
+    "section": "meridian",
+    "description": "Interface text: meridian.create",
+    "placeholders": [],
+    "values": {
+      "en": "Create",
+      "fr": "Créer",
+      "ar": "إنشاء"
+    }
+  },
+  "meridian.noResults": {
+    "section": "meridian",
+    "description": "Interface text: meridian.noResults",
+    "placeholders": [],
+    "values": {
+      "en": "No matches",
+      "fr": "Aucun résultat",
+      "ar": "لا توجد نتائج"
+    }
+  },
+  "meridian.move": {
+    "section": "meridian",
+    "description": "Interface text: meridian.move",
+    "placeholders": [],
+    "values": {
+      "en": "move",
+      "fr": "déplacer",
+      "ar": "تنقّل"
+    }
+  },
+  "meridian.open": {
+    "section": "meridian",
+    "description": "Interface text: meridian.open",
+    "placeholders": [],
+    "values": {
+      "en": "open",
+      "fr": "ouvrir",
+      "ar": "فتح"
+    }
+  },
+  "meridian.close": {
+    "section": "meridian",
+    "description": "Interface text: meridian.close",
+    "placeholders": [],
+    "values": {
+      "en": "close",
+      "fr": "fermer",
+      "ar": "إغلاق"
+    }
+  },
+  "meridian.new": {
+    "section": "meridian",
+    "description": "Interface text: meridian.new",
+    "placeholders": [],
+    "values": {
+      "en": "New",
+      "fr": "Nouveau",
+      "ar": "جديد"
+    }
+  },
+  "meridian.moreNew": {
+    "section": "meridian",
+    "description": "Interface text: meridian.moreNew",
+    "placeholders": [],
+    "values": {
+      "en": "More things to create",
+      "fr": "Autres éléments à créer",
+      "ar": "عناصر أخرى للإنشاء"
+    }
+  },
+  "meridian.live": {
+    "section": "meridian",
+    "description": "Interface text: meridian.live",
+    "placeholders": [],
+    "values": {
+      "en": "Live",
+      "fr": "En ligne",
+      "ar": "منشور"
+    }
+  },
+  "meridian.liveTheme": {
+    "section": "meridian",
+    "description": "Interface text: meridian.liveTheme",
+    "placeholders": [
+      "theme"
+    ],
+    "values": {
+      "en": "Live · {theme}",
+      "fr": "En ligne · {theme}",
+      "ar": "منشور · {theme}"
+    }
+  },
+  "meridian.owner": {
+    "section": "meridian",
+    "description": "Interface text: meridian.owner",
+    "placeholders": [],
+    "values": {
+      "en": "Owner",
+      "fr": "Propriétaire",
+      "ar": "المالك"
+    }
+  },
+  "meridian.breadcrumb": {
+    "section": "meridian",
+    "description": "Interface text: meridian.breadcrumb",
+    "placeholders": [],
+    "values": {
+      "en": "Breadcrumb",
+      "fr": "Fil d’Ariane",
+      "ar": "مسار التنقل"
+    }
+  },
   "ownerAppearance.colourMode": {
     "section": "ownerAppearance",
     "description": "Interface text: ownerAppearance.colourMode",
