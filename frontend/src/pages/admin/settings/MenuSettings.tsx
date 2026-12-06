@@ -1,9 +1,10 @@
+import { useContext, useEffect, useState } from 'react';
 import { localeCodes, publicLocaleDefaults } from '../../../../../ui/src/i18n/locales';
 import { Button, Icon, Label, useI18n, type IconName } from '@ui';
 import type { Locale } from '../../../api/content';
 import type { MenuItem, SiteSettings } from '../../../api/configuration';
 import { LocalizedField, Section, TextField } from '../../../features/configuration/controls';
-import { useFieldIssue } from '../../../features/configuration/ValidationIssues';
+import { FieldIssues, useFieldIssue } from '../../../features/configuration/ValidationIssues';
 import { ReferencePicker } from '../../../features/owner/ReferencePicker';
 import { ResourceLinkField } from '../../../features/owner/ResourceLinkField';
 import { useResource } from '../../public/api';
@@ -145,6 +146,24 @@ function HomePageField({
   );
 }
 
+type Row = { item: MenuItem; parent?: number; index: number; path: string };
+
+// An issue belongs to the row whose own fields it names, not to a parent row.
+const owns = (row: Row, issue: string) =>
+  issue.startsWith(row.path + '.') && !issue.startsWith(row.path + '.children.');
+
+function rows(items: MenuItem[], path: string): Row[] {
+  return items.flatMap((item, index) => [
+    { item, index, path: `${path}.${index}` },
+    ...(item.children ?? []).map((child, childIndex) => ({
+      item: child,
+      parent: index,
+      index: childIndex,
+      path: `${path}.${index}.children.${childIndex}`,
+    })),
+  ]);
+}
+
 function NavigationMenu({
   path,
   name,
@@ -158,130 +177,293 @@ function NavigationMenu({
 }) {
   const { t } = useI18n();
   const issue = useFieldIssue(path);
+  const issues = useContext(FieldIssues);
   const defaults = path === 'header_menu' ? defaultHeader : defaultFooter;
-  const items = value ?? defaults.map((target) => ({ id: target, target }));
-  const capacity =
-    12 - items.reduce((total, item: MenuItem) => total + 1 + (item.children?.length ?? 0), 0);
+  const items: MenuItem[] = value ?? defaults.map((target) => ({ id: target, target }));
+  const list = rows(items, path);
+  const capacity = 12 - list.length;
+  const [selectedID, setSelected] = useState<string>();
+  const selected = list.find((row) => row.item.id === selectedID) ?? list[0];
+  const label = useMenuLabel();
+
+  // An error summary links to a field path; show the item that holds it.
+  useEffect(() => {
+    const found = issues.find((entry) => entry.path.startsWith(path + '.'));
+    const row = found && list.find((entry) => owns(entry, found.path));
+    if (row) {
+      setSelected(row.item.id);
+    }
+    // Only a new set of issues moves the selection, not every edit.
+  }, [issues, path]);
+
+  function update(row: Row, next: MenuItem | undefined) {
+    if (row.parent === undefined) {
+      onChange(
+        next
+          ? items.map((item, i) => (i === row.index ? next : item))
+          : items.filter((_, i) => i !== row.index),
+      );
+      return;
+    }
+    const parent = items[row.parent];
+    const children = parent.children ?? [];
+    onChange(
+      items.map((item, i) =>
+        i === row.parent
+          ? {
+              ...parent,
+              children: next
+                ? children.map((child, c) => (c === row.index ? next : child))
+                : children.filter((_, c) => c !== row.index),
+            }
+          : item,
+      ),
+    );
+  }
+  function move(row: Row, step: -1 | 1) {
+    const swap = <T,>(list: T[]) => {
+      const next = [...list];
+      [next[row.index], next[row.index + step]] = [next[row.index + step], next[row.index]];
+      return next;
+    };
+    if (row.parent === undefined) {
+      onChange(swap(items));
+    } else {
+      const parent = items[row.parent];
+      onChange(
+        items.map((item, i) =>
+          i === row.parent ? { ...parent, children: swap(parent.children ?? []) } : item,
+        ),
+      );
+    }
+  }
+  // Menus have two levels: a top-level item without sub-items can join the one above it.
+  function indent(row: Row) {
+    const above = items[row.index - 1];
+    onChange(
+      items
+        .map((item, i) =>
+          i === row.index - 1
+            ? { ...above, children: [...(above.children ?? []), row.item] }
+            : item,
+        )
+        .filter((_, i) => i !== row.index),
+    );
+  }
+  function outdent(row: Row) {
+    const parent = row.parent as number;
+    const next = items.map((item, i) =>
+      i === parent
+        ? { ...item, children: (item.children ?? []).filter((_, c) => c !== row.index) }
+        : item,
+    );
+    next.splice(parent + 1, 0, row.item);
+    onChange(next);
+  }
+  function add(parent?: number) {
+    const item: MenuItem = { id: crypto.randomUUID(), target: 'custom' };
+    if (parent === undefined) {
+      onChange([...items, item]);
+    } else {
+      const above = items[parent];
+      onChange(
+        items.map((row, i) =>
+          i === parent ? { ...above, children: [...(above.children ?? []), item] } : row,
+        ),
+      );
+    }
+    setSelected(item.id);
+  }
 
   return (
     <Section name={name}>
       <div className="config-menu-editor" {...issue}>
         <p>{t(path === 'header_menu' ? 'config.headerMenuHelp' : 'config.footerMenuHelp')}</p>
         {items.length === 0 && <p>{t('config.menuEmpty')}</p>}
-        <MenuItems items={items} onChange={onChange} path={path} capacity={capacity} />
-        <div className="config-actions">
-          <Button
-            type="button"
-            disabled={capacity <= 0}
-            onClick={() => onChange([...items, { id: crypto.randomUUID(), target: 'custom' }])}
-          >
-            <Label name="config.addLink" />
-          </Button>
-          <Button
-            type="button"
-            variant="quiet"
-            disabled={!value}
-            onClick={() => onChange(undefined)}
-          >
-            <Label name="config.useDefaultMenu" />
-          </Button>
+        <div className="config-menu-layout">
+          <div className="config-menu-structure">
+            <ol className="config-menu-rows" aria-label={t('config.menuStructure')}>
+              {list.map((row) => {
+                const siblings =
+                  row.parent === undefined ? items : (items[row.parent].children ?? []);
+                const name = label(row.item);
+                const invalid = issues.some((entry) => owns(row, entry.path));
+                return (
+                  <li
+                    key={row.item.id}
+                    className="config-menu-row"
+                    data-depth={row.parent === undefined ? 0 : 1}
+                    data-selected={row.item.id === selected?.item.id || undefined}
+                    data-invalid={invalid || undefined}
+                  >
+                    <button
+                      type="button"
+                      className="config-menu-pick"
+                      aria-pressed={row.item.id === selected?.item.id}
+                      onClick={() => setSelected(row.item.id)}
+                    >
+                      <strong dir="auto">{name}</strong>
+                      <small>{destination(row.item, t)}</small>
+                    </button>
+                    <span className="config-menu-moves">
+                      <Button
+                        type="button"
+                        variant="quiet"
+                        disabled={row.index === 0}
+                        aria-label={t('config.moveItemUp', { item: name })}
+                        onClick={() => move(row, -1)}
+                      >
+                        ↑
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="quiet"
+                        disabled={row.index === siblings.length - 1}
+                        aria-label={t('config.moveItemDown', { item: name })}
+                        onClick={() => move(row, 1)}
+                      >
+                        ↓
+                      </Button>
+                      {row.parent === undefined ? (
+                        <Button
+                          type="button"
+                          variant="quiet"
+                          disabled={row.index === 0 || !!row.item.children?.length}
+                          aria-label={t('config.nestItem', { item: name })}
+                          onClick={() => indent(row)}
+                        >
+                          →
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="quiet"
+                          aria-label={t('config.unnestItem', { item: name })}
+                          onClick={() => outdent(row)}
+                        >
+                          ←
+                        </Button>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+            <p className="vb-meta">{t('config.menuCapacity', { n: list.length })}</p>
+            <div className="config-actions">
+              <Button type="button" disabled={capacity <= 0} onClick={() => add()}>
+                <Label name="config.addLink" />
+              </Button>
+              <Button
+                type="button"
+                variant="quiet"
+                disabled={!value}
+                onClick={() => onChange(undefined)}
+              >
+                <Label name="config.useDefaultMenu" />
+              </Button>
+            </div>
+          </div>
+          {selected && (
+            <MenuRow
+              key={selected.item.id}
+              item={selected.item}
+              path={selected.path}
+              items={
+                selected.parent === undefined ? items : (items[selected.parent].children ?? [])
+              }
+              onChange={(next) => update(selected, next)}
+              onRemove={() => {
+                update(selected, undefined);
+                setSelected(undefined);
+              }}
+              onAddChild={
+                selected.parent === undefined && capacity > 0
+                  ? () => add(selected.index)
+                  : undefined
+              }
+            />
+          )}
+        </div>
+        <div className="config-menu-preview">
+          <h3>{t('config.menuPreview')}</h3>
+          <nav aria-label={t('config.menuPreview')}>
+            <ul>
+              {items.map((item) => (
+                <li key={item.id} data-selected={item.id === selected?.item.id || undefined}>
+                  <span dir="auto">{label(item)}</span>
+                  {!!item.children?.length && (
+                    <ul>
+                      {item.children.map((child) => (
+                        <li
+                          key={child.id}
+                          data-selected={child.id === selected?.item.id || undefined}
+                        >
+                          <span dir="auto">{label(child)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </div>
     </Section>
   );
 }
 
-function MenuItems({
-  items,
-  path,
-  onChange,
-  capacity,
-  nested = false,
-}: {
-  items: MenuItem[];
-  path: string;
-  onChange: (items: MenuItem[]) => void;
-  capacity: number;
-  nested?: boolean;
-}) {
-  const { t } = useI18n();
-  if (items.length === 0) {
-    return null;
-  }
-  return (
-    <ol className="config-menu-items">
-      {items.map((item, index) => {
-        const update = (next: MenuItem) =>
-          onChange(items.map((row, i) => (i === index ? next : row)));
-        const children = item.children || [];
-        return (
-          <li key={item.id}>
-            <MenuRow
-              item={item}
-              path={`${path}.${index}`}
-              items={items}
-              index={index}
-              onChange={update}
-              onMove={(to) => {
-                const next = [...items];
-                [next[to], next[index]] = [next[index], next[to]];
-                onChange(next);
-              }}
-              onRemove={() => onChange(items.filter((_, i) => i !== index))}
-            />
-            {!nested && (
-              <div className="config-menu-children">
-                <MenuItems
-                  items={children}
-                  path={`${path}.${index}.children`}
-                  onChange={(children) => update({ ...item, children })}
-                  capacity={capacity}
-                  nested
-                />
-                <Button
-                  type="button"
-                  variant="quiet"
-                  disabled={capacity <= 0}
-                  onClick={() =>
-                    update({
-                      ...item,
-                      children: [...children, { id: crypto.randomUUID(), target: 'custom' }],
-                    })
-                  }
-                >
-                  {t('config.addSubmenuLink')}
-                </Button>
-              </div>
-            )}
-          </li>
-        );
-      })}
-    </ol>
-  );
+function useMenuLabel() {
+  const { t, locale } = useI18n();
+  return (item: MenuItem) =>
+    item.target === 'custom'
+      ? item.label?.[locale] || item.label?.en || item.url || t('config.customMenuLink')
+      : item.target === 'page'
+        ? item.page_key || t('owner.page')
+        : item.target === 'resource'
+          ? item.resource?.key || t('resource.destination')
+          : t('slot.' + item.target);
+}
+
+function destination(item: MenuItem, t: (key: string) => string) {
+  const kind =
+    item.target === 'page'
+      ? t('owner.page')
+      : item.target === 'resource'
+        ? t('resource.destination')
+        : item.target === 'custom'
+          ? t('config.customMenuLink')
+          : t('config.menuSection');
+  const where =
+    item.target === 'custom'
+      ? item.url
+      : item.target === 'resource' && item.resource
+        ? item.resource.kind + ' · ' + item.resource.key
+        : undefined;
+  return where ? kind + ' · ' + where : kind;
 }
 
 function MenuRow({
   item,
   path,
   items,
-  index,
   onChange,
-  onMove,
   onRemove,
+  onAddChild,
 }: {
   item: MenuItem;
   path: string;
   items: MenuItem[];
-  index: number;
   onChange: (item: MenuItem) => void;
-  onMove: (index: number) => void;
   onRemove: () => void;
+  onAddChild?: () => void;
 }) {
   const { t, locale } = useI18n();
   const issue = useFieldIssue(path + '.target');
   return (
     <fieldset className="config-menu-item">
-      <legend>{t('config.row', { n: index + 1 })}</legend>
+      <legend>{t('config.menuItemSettings')}</legend>
       <label className="config-field">
         <Label name="config.menuTarget" />
         <select
@@ -358,16 +540,11 @@ function MenuRow({
         </>
       )}
       <div className="config-actions">
-        <Button type="button" disabled={index === 0} onClick={() => onMove(index - 1)}>
-          <Label name="config.up" />
-        </Button>
-        <Button
-          type="button"
-          disabled={index === items.length - 1}
-          onClick={() => onMove(index + 1)}
-        >
-          <Label name="config.down" />
-        </Button>
+        {onAddChild && (
+          <Button type="button" variant="quiet" onClick={onAddChild}>
+            {t('config.addSubmenuLink')}
+          </Button>
+        )}
         <Button type="button" variant="quiet" onClick={onRemove}>
           <Label name="config.remove" />
         </Button>
