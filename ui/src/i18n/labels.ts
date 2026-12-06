@@ -4010,6 +4010,7 @@ export const DEFAULT_LABELS = {
   'publicTheme.folio': l('Folio', 'Folio', 'فوليو'),
   'publicTheme.studio': l('Studio', 'Studio', 'استوديو'),
   'publicTheme.harbor': l('Harbor', 'Harbor', 'هاربر'),
+  'publicTheme.mercer': l('Mercer', 'Mercer', 'ميرسر'),
   'config.colours': l('Brand colours', 'Couleurs de la marque', 'ألوان الهوية'),
   'config.favicon': l('Website icon', 'Icône du site', 'أيقونة الموقع'),
   'config.logo': l('Logo image', 'Image du logo', 'صورة الشعار'),

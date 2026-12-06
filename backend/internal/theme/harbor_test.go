@@ -19,7 +19,7 @@ func TestHarborIsAPinnedBuiltinTheme(t *testing.T) {
 	for _, entry := range gallery {
 		ids = append(ids, entry.ID)
 	}
-	if strings.Join(ids, ",") != "classic,folio,studio,harbor" {
+	if strings.Join(ids, ",") != "classic,folio,studio,harbor,mercer" {
 		t.Fatal("unexpected built-in gallery order", ids)
 	}
 	bases, err := builtinRevisions()
