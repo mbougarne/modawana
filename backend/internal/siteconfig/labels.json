@@ -13113,6 +13113,414 @@
       "ar": "فتح"
     }
   },
+  "meridian.greeting.morning": {
+    "section": "meridian",
+    "description": "Interface text: meridian.greeting.morning",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Good morning, {name}",
+      "fr": "Bonjour, {name}",
+      "ar": "صباح الخير، {name}"
+    }
+  },
+  "meridian.greeting.afternoon": {
+    "section": "meridian",
+    "description": "Interface text: meridian.greeting.afternoon",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Good afternoon, {name}",
+      "fr": "Bon après-midi, {name}",
+      "ar": "مساء الخير، {name}"
+    }
+  },
+  "meridian.greeting.evening": {
+    "section": "meridian",
+    "description": "Interface text: meridian.greeting.evening",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Good evening, {name}",
+      "fr": "Bonsoir, {name}",
+      "ar": "مساء الخير، {name}"
+    }
+  },
+  "meridian.liveWith": {
+    "section": "meridian",
+    "description": "Interface text: meridian.liveWith",
+    "placeholders": [
+      "site",
+      "theme"
+    ],
+    "values": {
+      "en": "{site} is live with the {theme} theme",
+      "fr": "{site} est en ligne avec le thème {theme}",
+      "ar": "{site} منشور بقالب {theme}"
+    }
+  },
+  "meridian.newArticle": {
+    "section": "meridian",
+    "description": "Interface text: meridian.newArticle",
+    "placeholders": [],
+    "values": {
+      "en": "New article",
+      "fr": "Nouvel article",
+      "ar": "مقال جديد"
+    }
+  },
+  "meridian.uploadMedia": {
+    "section": "meridian",
+    "description": "Interface text: meridian.uploadMedia",
+    "placeholders": [],
+    "values": {
+      "en": "Upload media",
+      "fr": "Importer des médias",
+      "ar": "رفع وسائط"
+    }
+  },
+  "meridian.customize": {
+    "section": "meridian",
+    "description": "Interface text: meridian.customize",
+    "placeholders": [],
+    "values": {
+      "en": "Customize",
+      "fr": "Personnaliser",
+      "ar": "تخصيص"
+    }
+  },
+  "meridian.pageViews": {
+    "section": "meridian",
+    "description": "Interface text: meridian.pageViews",
+    "placeholders": [],
+    "values": {
+      "en": "Page views",
+      "fr": "Pages vues",
+      "ar": "مشاهدات الصفحات"
+    }
+  },
+  "meridian.pageViewsNote": {
+    "section": "meridian",
+    "description": "Interface text: meridian.pageViewsNote",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "Last {n} days · consenting visitors",
+      "fr": "{n} derniers jours · visiteurs consentants",
+      "ar": "آخر {n} يومًا · زوار موافقون"
+    }
+  },
+  "meridian.analyticsOff": {
+    "section": "meridian",
+    "description": "Interface text: meridian.analyticsOff",
+    "placeholders": [],
+    "values": {
+      "en": "Analytics is off",
+      "fr": "L’analyse est désactivée",
+      "ar": "التحليلات متوقفة"
+    }
+  },
+  "meridian.publishedNote": {
+    "section": "meridian",
+    "description": "Interface text: meridian.publishedNote",
+    "placeholders": [
+      "changed",
+      "drafts"
+    ],
+    "values": {
+      "en": "{drafts} drafts · {changed} with changes",
+      "fr": "{drafts} brouillons · {changed} modifiés",
+      "ar": "{drafts} مسودة · {changed} بتغييرات"
+    }
+  },
+  "meridian.newLeads": {
+    "section": "meridian",
+    "description": "Interface text: meridian.newLeads",
+    "placeholders": [],
+    "values": {
+      "en": "New leads",
+      "fr": "Nouveaux contacts",
+      "ar": "عملاء جدد"
+    }
+  },
+  "meridian.leadsNote": {
+    "section": "meridian",
+    "description": "Interface text: meridian.leadsNote",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} form submissions in this period",
+      "fr": "{n} envois de formulaire sur la période",
+      "ar": "{n} إرسالًا للنماذج في هذه الفترة"
+    }
+  },
+  "meridian.leadsInbox": {
+    "section": "meridian",
+    "description": "Interface text: meridian.leadsInbox",
+    "placeholders": [],
+    "values": {
+      "en": "Waiting in the inbox",
+      "fr": "En attente dans la boîte",
+      "ar": "في انتظار الرد"
+    }
+  },
+  "meridian.lastOrder": {
+    "section": "meridian",
+    "description": "Interface text: meridian.lastOrder",
+    "placeholders": [
+      "date"
+    ],
+    "values": {
+      "en": "Last order {date}",
+      "fr": "Dernière commande le {date}",
+      "ar": "آخر طلب {date}"
+    }
+  },
+  "meridian.noOrders": {
+    "section": "meridian",
+    "description": "Interface text: meridian.noOrders",
+    "placeholders": [],
+    "values": {
+      "en": "No orders yet",
+      "fr": "Aucune commande pour l’instant",
+      "ar": "لا طلبات بعد"
+    }
+  },
+  "meridian.pipeline": {
+    "section": "meridian",
+    "description": "Interface text: meridian.pipeline",
+    "placeholders": [],
+    "values": {
+      "en": "Content pipeline",
+      "fr": "Flux de contenu",
+      "ar": "مسار المحتوى"
+    }
+  },
+  "meridian.openLibrary": {
+    "section": "meridian",
+    "description": "Interface text: meridian.openLibrary",
+    "placeholders": [],
+    "values": {
+      "en": "Open library",
+      "fr": "Ouvrir la bibliothèque",
+      "ar": "فتح المكتبة"
+    }
+  },
+  "meridian.emptyLane": {
+    "section": "meridian",
+    "description": "Interface text: meridian.emptyLane",
+    "placeholders": [],
+    "values": {
+      "en": "Nothing here",
+      "fr": "Rien ici",
+      "ar": "لا شيء هنا"
+    }
+  },
+  "meridian.attention": {
+    "section": "meridian",
+    "description": "Interface text: meridian.attention",
+    "placeholders": [],
+    "values": {
+      "en": "Needs attention",
+      "fr": "À traiter",
+      "ar": "يحتاج إلى انتباه"
+    }
+  },
+  "meridian.allClear": {
+    "section": "meridian",
+    "description": "Interface text: meridian.allClear",
+    "placeholders": [],
+    "values": {
+      "en": "Nothing needs your attention.",
+      "fr": "Rien ne nécessite votre attention.",
+      "ar": "لا شيء يحتاج إلى انتباهك."
+    }
+  },
+  "meridian.attnLeads": {
+    "section": "meridian",
+    "description": "Interface text: meridian.attnLeads",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} new leads",
+      "fr": "{n} nouveaux contacts",
+      "ar": "{n} عملاء جدد"
+    }
+  },
+  "meridian.attnPlugins": {
+    "section": "meridian",
+    "description": "Interface text: meridian.attnPlugins",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} plugin requests to review",
+      "fr": "{n} demandes d’extension à examiner",
+      "ar": "{n} طلبات إضافات للمراجعة"
+    }
+  },
+  "meridian.attnCodes": {
+    "section": "meridian",
+    "description": "Interface text: meridian.attnCodes",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "Only {n} recovery codes left",
+      "fr": "Plus que {n} codes de récupération",
+      "ar": "بقي {n} من رموز الاسترداد فقط"
+    }
+  },
+  "meridian.attnCodesNote": {
+    "section": "meridian",
+    "description": "Interface text: meridian.attnCodesNote",
+    "placeholders": [],
+    "values": {
+      "en": "Generate a new set in Security",
+      "fr": "Générez-en de nouveaux dans Sécurité",
+      "ar": "أنشئ مجموعة جديدة من الأمان"
+    }
+  },
+  "meridian.attnTotp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.attnTotp",
+    "placeholders": [],
+    "values": {
+      "en": "Add an authenticator app",
+      "fr": "Ajoutez une application d’authentification",
+      "ar": "أضف تطبيق مصادقة"
+    }
+  },
+  "meridian.attnTotpNote": {
+    "section": "meridian",
+    "description": "Interface text: meridian.attnTotpNote",
+    "placeholders": [],
+    "values": {
+      "en": "A second, independent way to sign in",
+      "fr": "Un second moyen de connexion indépendant",
+      "ar": "طريقة ثانية مستقلة لتسجيل الدخول"
+    }
+  },
+  "meridian.audience": {
+    "section": "meridian",
+    "description": "Interface text: meridian.audience",
+    "placeholders": [],
+    "values": {
+      "en": "Audience",
+      "fr": "Audience",
+      "ar": "الجمهور"
+    }
+  },
+  "meridian.fullReport": {
+    "section": "meridian",
+    "description": "Interface text: meridian.fullReport",
+    "placeholders": [],
+    "values": {
+      "en": "Full report",
+      "fr": "Rapport complet",
+      "ar": "التقرير الكامل"
+    }
+  },
+  "meridian.topPages": {
+    "section": "meridian",
+    "description": "Interface text: meridian.topPages",
+    "placeholders": [],
+    "values": {
+      "en": "Top pages",
+      "fr": "Pages les plus vues",
+      "ar": "الصفحات الأكثر زيارة"
+    }
+  },
+  "meridian.siteHealth": {
+    "section": "meridian",
+    "description": "Interface text: meridian.siteHealth",
+    "placeholders": [],
+    "values": {
+      "en": "Site health",
+      "fr": "Santé du site",
+      "ar": "صحة الموقع"
+    }
+  },
+  "meridian.scoreTitle": {
+    "section": "meridian",
+    "description": "Interface text: meridian.scoreTitle",
+    "placeholders": [],
+    "values": {
+      "en": "Security and privacy",
+      "fr": "Sécurité et confidentialité",
+      "ar": "الأمان والخصوصية"
+    }
+  },
+  "meridian.score": {
+    "section": "meridian",
+    "description": "Interface text: meridian.score",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n}% of checks pass",
+      "fr": "{n} % des vérifications réussies",
+      "ar": "نجاح {n}% من الفحوص"
+    }
+  },
+  "meridian.checkTotp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.checkTotp",
+    "placeholders": [],
+    "values": {
+      "en": "Authenticator app on",
+      "fr": "Application d’authentification activée",
+      "ar": "تطبيق المصادقة مفعّل"
+    }
+  },
+  "meridian.checkCodes": {
+    "section": "meridian",
+    "description": "Interface text: meridian.checkCodes",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} recovery codes left",
+      "fr": "{n} codes de récupération restants",
+      "ar": "تبقّى {n} من رموز الاسترداد"
+    }
+  },
+  "meridian.checkConsent": {
+    "section": "meridian",
+    "description": "Interface text: meridian.checkConsent",
+    "placeholders": [],
+    "values": {
+      "en": "Analytics waits for consent",
+      "fr": "L’analyse attend le consentement",
+      "ar": "التحليلات تنتظر الموافقة"
+    }
+  },
+  "meridian.checkNoAnalytics": {
+    "section": "meridian",
+    "description": "Interface text: meridian.checkNoAnalytics",
+    "placeholders": [],
+    "values": {
+      "en": "No visitor analytics",
+      "fr": "Aucune analyse des visiteurs",
+      "ar": "لا تحليلات للزوار"
+    }
+  },
+  "meridian.checkName": {
+    "section": "meridian",
+    "description": "Interface text: meridian.checkName",
+    "placeholders": [],
+    "values": {
+      "en": "The site has a name",
+      "fr": "Le site a un nom",
+      "ar": "للموقع اسم"
+    }
+  },
   "meridian.lockedAddressHelp": {
     "section": "meridian",
     "description": "Interface text: meridian.lockedAddressHelp",

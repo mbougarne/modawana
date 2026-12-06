@@ -44,7 +44,12 @@ theme keeps the open page and its unsaved edits. On phones every theme uses a
 **Dark** or **Match system**, which follows the device setting. Escape closes it
 and returns focus to its button. Every admin theme follows the chosen mode.
 
-In Slate, **New content** is in the header on desktop and mobile; Meridian uses **New**. Expand **Set up
+In Slate, **New content** is in the header on desktop and mobile; Meridian uses **New**.
+Meridian's **Dashboard** greets you and shows page views (when analytics is on),
+published items, new leads and orders; the content pipeline by status; what needs
+attention (new leads, plugin requests, recovery codes, a missing authenticator
+app); audience with top pages; site health checks; recent drafts and orders.
+**Customize** opens **Dashboard layout**. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus
