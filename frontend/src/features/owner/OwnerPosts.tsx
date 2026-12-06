@@ -5,8 +5,11 @@ import { useResource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
 
 import { BulkPublication, type OwnerEntry } from './BulkPublication';
+import { useAdminTheme } from './OwnerAppearance';
+import { MeridianContentList } from '../../meridian/ContentList';
 
-export function OwnerPosts({ csrf, pagesOnly = false }: { csrf: string; pagesOnly?: boolean }) {
+/** The filtered content list from the address bar, shared by admin themes. */
+export function useContentList(pagesOnly: boolean) {
   const { locale, t } = useI18n();
   const [params, setParams] = useSearchParams();
   const q = new URLSearchParams(params);
@@ -28,6 +31,35 @@ export function OwnerPosts({ csrf, pagesOnly = false }: { csrf: string; pagesOnl
     }
     setParams(next);
   }
+  function more() {
+    if (r.data?.next_cursor) {
+      const next = new URLSearchParams(params);
+      next.set('cursor', r.data.next_cursor);
+      setParams(next);
+    }
+  }
+  return {
+    params,
+    setParams,
+    filter,
+    more,
+    title,
+    list: r,
+    selectionQuery: selectionQuery.toString(),
+  };
+}
+
+export function OwnerPosts({ csrf, pagesOnly = false }: { csrf: string; pagesOnly?: boolean }) {
+  return useAdminTheme() === 'meridian' ? (
+    <MeridianContentList csrf={csrf} pagesOnly={pagesOnly} />
+  ) : (
+    <ClassicPosts csrf={csrf} pagesOnly={pagesOnly} />
+  );
+}
+
+function ClassicPosts({ csrf, pagesOnly }: { csrf: string; pagesOnly: boolean }) {
+  const { locale, t } = useI18n();
+  const { params, setParams, filter, title, list: r, selectionQuery } = useContentList(pagesOnly);
   return (
     <>
       <OwnerPageHeading
@@ -101,8 +133,8 @@ export function OwnerPosts({ csrf, pagesOnly = false }: { csrf: string; pagesOnl
       </form>
       <ResourceState resource={r} />
       <BulkPublication
-        key={selectionQuery.toString()}
-        query={selectionQuery.toString()}
+        key={selectionQuery}
+        query={selectionQuery}
         csrf={csrf}
         items={r.data?.items ?? []}
         loading={r.loading}

@@ -3626,6 +3626,8 @@ export const DEFAULT_LABELS = {
   'meridian.labelIn': l('Label · {language}', 'Libellé · {language}', 'التسمية · {language}'),
   'meridian.actions': l('Actions', 'Actions', 'الإجراءات'),
   'meridian.openLanguage': l('Open', 'Ouvrir', 'فتح'),
+  'meridian.allTypes': l('All types', 'Tous les types', 'كل الأنواع'),
+  'meridian.language': l('Language', 'Langue', 'اللغة'),
   'meridian.greeting.morning': l('Good morning, {name}', 'Bonjour, {name}', 'صباح الخير، {name}'),
   'meridian.greeting.afternoon': l(
     'Good afternoon, {name}',

@@ -13113,6 +13113,26 @@
       "ar": "فتح"
     }
   },
+  "meridian.allTypes": {
+    "section": "meridian",
+    "description": "Interface text: meridian.allTypes",
+    "placeholders": [],
+    "values": {
+      "en": "All types",
+      "fr": "Tous les types",
+      "ar": "كل الأنواع"
+    }
+  },
+  "meridian.language": {
+    "section": "meridian",
+    "description": "Interface text: meridian.language",
+    "placeholders": [],
+    "values": {
+      "en": "Language",
+      "fr": "Langue",
+      "ar": "اللغة"
+    }
+  },
   "meridian.greeting.morning": {
     "section": "meridian",
     "description": "Interface text: meridian.greeting.morning",

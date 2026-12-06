@@ -19,28 +19,13 @@ type Selection = Record<string, OwnerEntry>;
 const id = (item: OwnerEntry) => item.key + '/' + item.locale;
 const limit = 500;
 
-export function BulkPublication({
-  items,
-  query,
-  csrf,
-  loading,
-  onApplied,
-  children,
-}: {
-  items: OwnerEntry[];
-  query: string;
-  csrf: string;
-  loading: boolean;
-  onApplied: () => void;
-  children: (selected: Selection, toggle: (item: OwnerEntry) => void) => ReactNode;
-}) {
-  const { t } = useI18n();
-  const statusLabel = useId();
-  const reviewHeading = useId();
-  const modal = useRef<HTMLDialogElement>(null);
-  const resultNotice = useRef<HTMLParagraphElement>(null);
-  const theme = useContext(OwnerAppearanceContext)?.theme;
-  const rail = theme ? usesRail(theme) : false;
+/** Selection and bulk publish/unpublish for a content list, shared by admin themes. */
+export function useBulkPublication(
+  items: OwnerEntry[],
+  query: string,
+  csrf: string,
+  onApplied: () => void,
+) {
   const [selected, setSelected] = useState<Selection>({});
   const [operation, setOperation] = useState('publish');
   const [confirm, setConfirm] = useState(false);
@@ -48,15 +33,6 @@ export function BulkPublication({
   const [notice, setNotice] = useState('');
   const [result, setResult] = useState<{ changed: number; unchanged: number }>();
   const count = Object.keys(selected).length;
-  useEffect(() => {
-    const dialog = modal.current;
-    if (confirm && dialog && !dialog.open) {
-      dialog.showModal();
-    } else if (!confirm && dialog?.open) {
-      dialog.close();
-      resultNotice.current?.focus();
-    }
-  }, [confirm, rail]);
   function change(next: Selection) {
     if (Object.keys(next).length > limit) {
       setNotice('bulk.limit');
@@ -149,6 +125,87 @@ export function BulkPublication({
       setConfirm(false);
     }
   }
+  const pageSelected = items.length > 0 && items.every((item) => !!selected[id(item)]);
+  function togglePage() {
+    const next = { ...selected };
+    for (const item of items) {
+      if (pageSelected) {
+        delete next[id(item)];
+      } else {
+        next[id(item)] = item;
+      }
+    }
+    change(next);
+  }
+  return {
+    selected,
+    count,
+    operation,
+    setOperation,
+    confirm,
+    setConfirm,
+    busy,
+    notice,
+    result,
+    change,
+    toggle,
+    togglePage,
+    pageSelected,
+    selectAll,
+    apply,
+  };
+}
+
+export const entryID = id;
+
+export function BulkPublication({
+  items,
+  query,
+  csrf,
+  loading,
+  onApplied,
+  children,
+}: {
+  items: OwnerEntry[];
+  query: string;
+  csrf: string;
+  loading: boolean;
+  onApplied: () => void;
+  children: (selected: Selection, toggle: (item: OwnerEntry) => void) => ReactNode;
+}) {
+  const { t } = useI18n();
+  const statusLabel = useId();
+  const reviewHeading = useId();
+  const modal = useRef<HTMLDialogElement>(null);
+  const resultNotice = useRef<HTMLParagraphElement>(null);
+  const theme = useContext(OwnerAppearanceContext)?.theme;
+  const rail = theme ? usesRail(theme) : false;
+  const {
+    selected,
+    count,
+    operation,
+    setOperation,
+    confirm,
+    setConfirm,
+    busy,
+    notice,
+    result,
+    change,
+    toggle,
+    togglePage,
+    pageSelected,
+    selectAll,
+    apply,
+  } = useBulkPublication(items, query, csrf, onApplied);
+  useEffect(() => {
+    const dialog = modal.current;
+    if (confirm && dialog && !dialog.open) {
+      dialog.showModal();
+    } else if (!confirm && dialog?.open) {
+      dialog.close();
+      resultNotice.current?.focus();
+    }
+  }, [confirm, rail]);
   const review = confirm && (
     <>
       <h2 id={reviewHeading}>{t('bulk.confirm')}</h2>
@@ -177,7 +234,6 @@ export function BulkPublication({
       </div>
     </>
   );
-  const pageSelected = items.length > 0 && items.every((item) => !!selected[id(item)]);
   return (
     <fieldset className="owner-fields posts-content" disabled={busy} aria-busy={busy}>
       <section className="posts-bulk" aria-label={t('bulk.actions')}>
@@ -188,17 +244,7 @@ export function BulkPublication({
                 type="checkbox"
                 disabled={loading || !items.length}
                 checked={pageSelected}
-                onChange={() => {
-                  const next = { ...selected };
-                  for (const item of items) {
-                    if (pageSelected) {
-                      delete next[id(item)];
-                    } else {
-                      next[id(item)] = item;
-                    }
-                  }
-                  change(next);
-                }}
+                onChange={togglePage}
               />
               {t('bulk.selectPage')}
             </label>
