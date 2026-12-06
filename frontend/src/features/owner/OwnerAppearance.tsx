@@ -66,6 +66,11 @@ export function useOwnerAppearance(preferred?: AdminTheme) {
   };
 }
 
+/** The admin theme in use, or Classic outside the owner workspace. */
+export function useAdminTheme(): AdminTheme {
+  return useContext(OwnerAppearanceContext)?.theme ?? 'classic';
+}
+
 export function useOwnerAppearanceContext() {
   const appearance = useContext(OwnerAppearanceContext);
   if (!appearance) {

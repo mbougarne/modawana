@@ -922,7 +922,8 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       path: resolve(root, `frontend/test-results/theme-slate-${locale}-1280.png`),
     });
     // Meridian has its own frame; switch through the header Appearance menu.
-    const appearance = page.getByRole('button', { name: t('ownerAppearance.menu'), exact: true });
+    // Meridian names the button after the colour mode, so find it by its place.
+    const appearance = page.locator('.owner-appearance-menu > button');
     const pick = async (value) => {
       if ((await appearance.getAttribute('aria-expanded')) !== 'true') {
         await appearance.click();

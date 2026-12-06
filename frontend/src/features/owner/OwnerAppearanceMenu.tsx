@@ -11,7 +11,7 @@ const modes: ThemeChoice[] = ['light', 'dark', 'system'];
 // browser preference as the Admin appearance settings.
 export function OwnerAppearanceMenu() {
   const { t } = useI18n();
-  const { choice, setChoice, resolved } = useTheme();
+  const { choice, setChoice } = useTheme();
   const appearance = useOwnerAppearanceContext();
   const { menuOpen: open, setMenuOpen: setOpen } = appearance;
   // Mounting already open means a theme choice moved the menu to another frame.
@@ -55,12 +55,26 @@ export function OwnerAppearanceMenu() {
         type="button"
         className="vb-icon"
         ref={trigger}
-        aria-label={t('ownerAppearance.menu')}
+        aria-label={
+          appearance.theme === 'meridian'
+            ? t('ownerAppearance.menuMode', { mode: t('ownerAppearance.' + choice) })
+            : t('ownerAppearance.menu')
+        }
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}
       >
-        <Icon name={appearance.theme === 'meridian' && resolved === 'light' ? 'sun' : 'moon'} />
+        <Icon
+          name={
+            appearance.theme !== 'meridian'
+              ? 'moon'
+              : choice === 'light'
+                ? 'modeLight'
+                : choice === 'dark'
+                  ? 'modeDark'
+                  : 'modeSystem'
+          }
+        />
       </button>
       {open && (
         <div id={id} ref={menu} className="owner-appearance-popover">
