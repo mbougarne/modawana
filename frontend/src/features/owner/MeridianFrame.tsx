@@ -1,10 +1,33 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useI18n } from '../../../../ui/src/i18n/I18nProvider';
 import { Icon, type IconName } from '../../../../ui/src/components/Icon';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
 import { OwnerAppearanceMenu } from './OwnerAppearanceMenu';
 import { OwnerLanguageMenu } from './OwnerLanguageMenu';
+
+export type MeridianCrumb = { label: string; href?: string };
+
+/** Lets a Meridian screen replace the top bar's breadcrumb trail. */
+export const MeridianCrumbs = createContext<(trail: MeridianCrumb[] | undefined) => void>(() => {});
+
+export function useMeridianCrumbs(trail: MeridianCrumb[]) {
+  const set = useContext(MeridianCrumbs);
+  const signature = JSON.stringify(trail);
+  useEffect(() => {
+    set(trail);
+    return () => set(undefined);
+  }, [signature]);
+}
 
 export type MeridianPage = {
   id: string;
@@ -373,9 +396,11 @@ export function MeridianTopBar({
   onToggleMenu,
   siteHref,
   languagePath,
+  trail,
 }: {
   current: string;
   pages: MeridianPage[];
+  trail?: MeridianCrumb[];
   menuId: string;
   menuOpen: boolean;
   menuButtonRef: RefObject<HTMLButtonElement | null>;
@@ -400,15 +425,34 @@ export function MeridianTopBar({
         <Icon name="menu" size={18} />
       </button>
       <nav className="m-crumbs" aria-label={t('meridian.breadcrumb')}>
-        <Link to={`/${locale}/admin/dashboard`} dir="auto">
-          {siteName}
-        </Link>
-        {page && current !== 'dashboard' && (
+        {trail ? (
+          trail.map((crumb, index) => (
+            <span className="m-crumb" key={index}>
+              {index > 0 && <span aria-hidden="true">/</span>}
+              {crumb.href ? (
+                <Link to={crumb.href} dir="auto">
+                  {crumb.label}
+                </Link>
+              ) : (
+                <b aria-current="page" dir="auto">
+                  {crumb.label}
+                </b>
+              )}
+            </span>
+          ))
+        ) : (
           <>
-            <span aria-hidden="true">/</span>
-            <b aria-current="page" dir="auto">
-              {page.label}
-            </b>
+            <Link to={`/${locale}/admin/dashboard`} dir="auto">
+              {siteName}
+            </Link>
+            {page && current !== 'dashboard' && (
+              <>
+                <span aria-hidden="true">/</span>
+                <b aria-current="page" dir="auto">
+                  {page.label}
+                </b>
+              </>
+            )}
           </>
         )}
       </nav>

@@ -18,6 +18,8 @@ import { ResourceState } from '../../pages/public/ResourceState';
 import { MarkdownReader } from '../markdown/MarkdownReader';
 import { slugFromTitle } from '../content/slug';
 import { useOwnerLeaveGuard } from './useOwnerLeaveGuard';
+import { useAdminTheme } from './OwnerAppearance';
+import { MeridianProductEditor } from '../../meridian/ProductEditor';
 
 const root = '/owner/store';
 const productKey = /^[a-z0-9][a-z0-9_-]{0,63}$/;
@@ -56,8 +58,9 @@ function fromMinor(minor: number, digits: number) {
   return (minor / 10 ** digits).toFixed(digits);
 }
 
-export function ProductEditor({ csrf }: { csrf: string }) {
-  const { t, locale } = useI18n();
+/** Product draft state and actions, shared by every admin theme's product view. */
+export function useProductEditor(csrf: string) {
+  const { locale } = useI18n();
   const params = useParams();
   const navigate = useNavigate();
   const [query] = useSearchParams();
@@ -77,9 +80,7 @@ export function ProductEditor({ csrf }: { csrf: string }) {
   const [draft, setDraft] = useState<StoreDraftInput>(() => fields(blank('', lang)));
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
-  const [preview, setPreview] = useState(false);
   const slugManual = useRef(false);
-  const description = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     if (loaded.data) {
       setServer(loaded.data);
@@ -90,11 +91,8 @@ export function ProductEditor({ csrf }: { csrf: string }) {
   const dirty = !!server && JSON.stringify(fields(server)) !== JSON.stringify(draft);
   const replaceSavedRoute = useOwnerLeaveGuard(dirty);
   const settings = workspace.data?.settings;
-  if (!server) {
-    return <ResourceState resource={loaded} />;
-  }
   const product = server;
-  const live = product.published && product.published_version === product.version;
+  const live = !!product && product.published && product.published_version === product.version;
   const canSave =
     !busy && !!draft.title.trim() && !!draft.slug.trim() && (!!params.key || productKey.test(key));
 
@@ -102,8 +100,18 @@ export function ProductEditor({ csrf }: { csrf: string }) {
     setDraft((old) => ({ ...old, [field]: value }));
     setNotice('');
   }
-  function format(action: MarkdownAction) {
-    const el = description.current;
+  function setTitle(title: string) {
+    setDraft((old) => ({
+      ...old,
+      title,
+      slug: slugManual.current ? old.slug : slugFromTitle(title),
+    }));
+  }
+  function setSlug(slug: string) {
+    slugManual.current = true;
+    change('slug', slug);
+  }
+  function format(el: HTMLTextAreaElement | null, action: MarkdownAction) {
     if (!el) {
       return;
     }
@@ -146,18 +154,98 @@ export function ProductEditor({ csrf }: { csrf: string }) {
     const next = await call<StoreDraft>(
       path + '/publication',
       'PUT',
-      { version: product.version, published },
+      { version: product?.version ?? 0, published },
       csrf,
     );
     setServer(next);
     setDraft(fields(next));
   }
+  function variantSaved(variant: StoreVariant) {
+    setServer(
+      (old) =>
+        old && {
+          ...old,
+          variants: old.variants.some((item) => item.sku === variant.sku)
+            ? old.variants.map((item) => (item.sku === variant.sku ? variant : item))
+            : [...old.variants, variant],
+        },
+    );
+  }
+  return {
+    isNew: !params.key,
+    lang,
+    key,
+    newKey,
+    setNewKey,
+    validKey: productKey.test(key),
+    workspace,
+    loaded,
+    settings,
+    product,
+    draft,
+    notice,
+    setNotice,
+    busy,
+    dirty,
+    live,
+    canSave,
+    change,
+    setTitle,
+    setSlug,
+    format,
+    run,
+    save,
+    publish,
+    variantSaved,
+  };
+}
+
+export type ProductEditorState = ReturnType<typeof useProductEditor>;
+
+/** Chooses the product view for the admin theme; the draft survives a theme change. */
+export function ProductEditor({ csrf }: { csrf: string }) {
+  const editor = useProductEditor(csrf);
+  const meridian = useAdminTheme() === 'meridian';
+  if (!editor.product) {
+    return <ResourceState resource={editor.loaded} />;
+  }
+  return meridian ? (
+    <MeridianProductEditor editor={editor} csrf={csrf} />
+  ) : (
+    <ClassicProductEditor editor={editor} csrf={csrf} />
+  );
+}
+
+function ClassicProductEditor({ editor, csrf }: { editor: ProductEditorState; csrf: string }) {
+  const { t, locale } = useI18n();
+  const {
+    isNew,
+    lang,
+    key,
+    newKey,
+    setNewKey,
+    workspace,
+    settings,
+    draft,
+    notice,
+    setNotice,
+    busy,
+    dirty,
+    live,
+    canSave,
+    change,
+    run,
+    save,
+    publish,
+  } = editor;
+  const product = editor.product!;
+  const [preview, setPreview] = useState(false);
+  const description = useRef<HTMLTextAreaElement>(null);
+  const format = (action: MarkdownAction) => editor.format(description.current, action);
 
   return (
     <div className="content-editor product-editor" data-dirty={dirty}>
-      <h1 className="vb-visually-hidden">
-        {t(params.key ? 'store.editProduct' : 'store.newProduct')}
-      </h1>
+      <h1 className="vb-visually-hidden">{t(!isNew ? 'store.editProduct' : 'store.newProduct')}</h1>
       <Link className="vb-link product-editor-back" to={`/${locale}/admin/store`}>
         {t('store.allProducts')}
       </Link>
@@ -182,14 +270,7 @@ export function ProductEditor({ csrf }: { csrf: string }) {
               dir="auto"
               maxLength={160}
               value={draft.title}
-              onChange={(event) => {
-                const title = event.target.value;
-                setDraft((old) => ({
-                  ...old,
-                  title,
-                  slug: slugManual.current ? old.slug : slugFromTitle(title),
-                }));
-              }}
+              onChange={(event) => editor.setTitle(event.target.value)}
             />
             <div className="product-description">
               <div className="product-description-bar">
@@ -255,10 +336,7 @@ export function ProductEditor({ csrf }: { csrf: string }) {
                 dir="auto"
                 maxLength={160}
                 value={draft.slug}
-                onChange={(event) => {
-                  slugManual.current = true;
-                  change('slug', event.target.value);
-                }}
+                onChange={(event) => editor.setSlug(event.target.value)}
               />
             </span>
           </div>
@@ -277,17 +355,7 @@ export function ProductEditor({ csrf }: { csrf: string }) {
                 lang={lang}
                 csrf={csrf}
                 settings={settings}
-                onSaved={(variant) =>
-                  setServer(
-                    (old) =>
-                      old && {
-                        ...old,
-                        variants: old.variants.some((item) => item.sku === variant.sku)
-                          ? old.variants.map((item) => (item.sku === variant.sku ? variant : item))
-                          : [...old.variants, variant],
-                      },
-                  )
-                }
+                onSaved={editor.variantSaved}
               />
             ) : (
               <section
@@ -298,7 +366,7 @@ export function ProductEditor({ csrf }: { csrf: string }) {
                 <p className="vb-help">{t('store.saveForVariants')}</p>
               </section>
             )}
-            {params.key && (
+            {!isNew && (
               <section
                 className="owner-panel editor-card editor-translations"
                 aria-labelledby="product-translations-heading"
@@ -368,7 +436,7 @@ export function ProductEditor({ csrf }: { csrf: string }) {
           </section>
           <section className="owner-panel">
             <h2>{t('owner.details')}</h2>
-            {params.key ? (
+            {!isNew ? (
               <p className="vb-meta">
                 {t('store.productKey')}: <bdi dir="ltr">{key}</bdi>
               </p>
@@ -385,7 +453,7 @@ export function ProductEditor({ csrf }: { csrf: string }) {
                 />
               </Field>
             )}
-            {!params.key && <p className="vb-help">{t('store.productKeyHelp')}</p>}
+            {isNew && <p className="vb-help">{t('store.productKeyHelp')}</p>}
             <Field label={t('public.category')}>
               <select
                 value={draft.category}
@@ -411,24 +479,16 @@ export function ProductEditor({ csrf }: { csrf: string }) {
   );
 }
 
-function Photos({
-  draft,
-  lang,
-  csrf,
-  onChange,
-  onFailed,
-}: {
-  draft: StoreDraftInput;
-  lang: Locale;
-  csrf: string;
-  onChange: (images: StoreDraftInput['images']) => void;
-  onFailed: () => void;
-}) {
-  const { t } = useI18n();
+/** The product's photo list: selection, order, alternative text and uploads. */
+export function useProductPhotos(
+  images: StoreDraftInput['images'],
+  csrf: string,
+  onChange: (images: StoreDraftInput['images']) => void,
+  onFailed: () => void,
+  onUploaded?: () => void,
+) {
   const [selected, setSelected] = useState(0);
   const [uploading, setUploading] = useState(false);
-  const file = useRef<HTMLInputElement>(null);
-  const images = draft.images;
   const current = images[Math.min(selected, images.length - 1)];
   const index = current ? images.indexOf(current) : -1;
   function move(to: number) {
@@ -437,6 +497,18 @@ function Photos({
     next.splice(to, 0, item);
     onChange(next);
     setSelected(to);
+  }
+  function remove() {
+    if (!current) {
+      return;
+    }
+    onChange(images.filter((item) => item.id !== current.id));
+    setSelected(Math.max(0, index - 1));
+  }
+  function setAlt(alt: string) {
+    if (current) {
+      onChange(images.map((item) => (item.id === current.id ? { ...item, alt } : item)));
+    }
   }
   async function upload(chosen: File) {
     setUploading(true);
@@ -462,11 +534,36 @@ function Photos({
       onFailed();
     } finally {
       setUploading(false);
+      onUploaded?.();
+    }
+  }
+  return { images, current, index, select: setSelected, move, remove, setAlt, upload, uploading };
+}
+
+export const productImageURL = (id: string) => '/api/v1' + root + '/images/' + id;
+
+function Photos({
+  draft,
+  lang,
+  csrf,
+  onChange,
+  onFailed,
+}: {
+  draft: StoreDraftInput;
+  lang: Locale;
+  csrf: string;
+  onChange: (images: StoreDraftInput['images']) => void;
+  onFailed: () => void;
+}) {
+  const { t } = useI18n();
+  const file = useRef<HTMLInputElement>(null);
+  const { images, current, index, select, move, remove, setAlt, upload, uploading } =
+    useProductPhotos(draft.images, csrf, onChange, onFailed, () => {
       if (file.current) {
         file.current.value = '';
       }
-    }
-  }
+    });
+
   return (
     <section
       className="owner-panel editor-card product-photos"
@@ -485,9 +582,9 @@ function Photos({
               type="button"
               aria-pressed={i === index}
               aria-label={t('store.photoNumber', { n: i + 1 })}
-              onClick={() => setSelected(i)}
+              onClick={() => select(i)}
             >
-              <img src={'/api/v1' + root + '/images/' + image.id} alt="" />
+              <img src={productImageURL(image.id)} alt="" />
             </button>
             {i === 0 && <span className="product-photo-main">{t('store.mainPhoto')}</span>}
           </li>
@@ -522,13 +619,7 @@ function Photos({
               dir="auto"
               lang={lang}
               value={current.alt}
-              onChange={(event) =>
-                onChange(
-                  images.map((item) =>
-                    item.id === current.id ? { ...item, alt: event.target.value } : item,
-                  ),
-                )
-              }
+              onChange={(event) => setAlt(event.target.value)}
             />
           </Field>
           <div className="owner-row">
@@ -551,14 +642,7 @@ function Photos({
             >
               {t('store.moveLater')}
             </Button>
-            <Button
-              type="button"
-              variant="quiet"
-              onClick={() => {
-                onChange(images.filter((item) => item.id !== current.id));
-                setSelected(Math.max(0, index - 1));
-              }}
-            >
+            <Button type="button" variant="quiet" onClick={remove}>
               {t('store.removeImage')}
             </Button>
           </div>
@@ -630,29 +714,21 @@ function Variants({
   );
 }
 
-function VariantRow({
-  item,
-  product,
-  lang,
-  csrf,
-  settings,
-  onSaved,
-}: {
-  item?: StoreVariant;
-  product: StoreDraft;
-  lang: Locale;
-  csrf: string;
-  settings: StoreSettings;
-  onSaved: (variant: StoreVariant) => void;
-}) {
-  const { t } = useI18n();
+/** One variant's editable label, price and sale state, saved on its own. */
+export function useVariantDraft(
+  item: StoreVariant | undefined,
+  product: StoreDraft,
+  lang: Locale,
+  csrf: string,
+  settings: StoreSettings,
+  onSaved: (variant: StoreVariant) => void,
+) {
   const [code, setCode] = useState(item?.sku ?? '');
   const [label, setLabel] = useState(item?.labels[lang] ?? '');
   const [price, setPrice] = useState(item ? fromMinor(item.price_minor, settings.digits) : '');
   const [active, setActive] = useState(item?.active ?? true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
-  const [stock, setStock] = useState(false);
   const minor = toMinor(price, settings.digits);
   const issue = !sku.test(code) ? 'store.skuInvalid' : !(minor >= 1) ? 'store.priceInvalid' : '';
   const dirty =
@@ -694,6 +770,62 @@ function VariantRow({
       setBusy(false);
     }
   }
+  function settle() {
+    if (Number.isFinite(minor) && minor >= 1) {
+      setPrice(fromMinor(minor, settings.digits));
+    }
+  }
+  return {
+    code,
+    setCode,
+    label,
+    setLabel,
+    price,
+    setPrice,
+    active,
+    setActive,
+    busy,
+    notice,
+    issue,
+    dirty,
+    save,
+    settle,
+  };
+}
+
+function VariantRow({
+  item,
+  product,
+  lang,
+  csrf,
+  settings,
+  onSaved,
+}: {
+  item?: StoreVariant;
+  product: StoreDraft;
+  lang: Locale;
+  csrf: string;
+  settings: StoreSettings;
+  onSaved: (variant: StoreVariant) => void;
+}) {
+  const { t } = useI18n();
+  const {
+    code,
+    setCode,
+    label,
+    setLabel,
+    price,
+    setPrice,
+    active,
+    setActive,
+    busy,
+    notice,
+    issue,
+    dirty,
+    save,
+    settle,
+  } = useVariantDraft(item, product, lang, csrf, settings, onSaved);
+  const [stock, setStock] = useState(false);
   const id = 'variant-' + (item?.sku ?? 'new');
   return (
     <div
@@ -730,9 +862,7 @@ function VariantRow({
             required
             value={price}
             onChange={(event) => setPrice(event.target.value)}
-            onBlur={() =>
-              Number.isFinite(minor) && minor >= 1 && setPrice(fromMinor(minor, settings.digits))
-            }
+            onBlur={settle}
           />
         </Field>
         <label className="config-check">
@@ -795,18 +925,8 @@ function VariantRow({
   );
 }
 
-function StockAdjust({
-  id,
-  item,
-  csrf,
-  applied,
-}: {
-  id: string;
-  item: StoreVariant;
-  csrf: string;
-  applied: (stock: number) => void;
-}) {
-  const { t, date } = useI18n();
+/** A stock change with a reason, retried with the same key until it succeeds. */
+export function useStockAdjust(item: StoreVariant, csrf: string, applied: (stock: number) => void) {
   const path = root + '/inventory/' + encodeURIComponent(item.sku);
   const history = useResource<StockAdjustment[]>('/api/v1' + path);
   const [delta, setDelta] = useState('');
@@ -841,6 +961,23 @@ function StockAdjust({
       setBusy(false);
     }
   }
+  return { history, delta, setDelta, reason, setReason, busy, notice, after, valid, apply };
+}
+
+function StockAdjust({
+  id,
+  item,
+  csrf,
+  applied,
+}: {
+  id: string;
+  item: StoreVariant;
+  csrf: string;
+  applied: (stock: number) => void;
+}) {
+  const { t, date } = useI18n();
+  const { history, delta, setDelta, reason, setReason, busy, notice, after, valid, apply } =
+    useStockAdjust(item, csrf, applied);
   return (
     <div className="product-stock" id={id}>
       <div className="product-variant-fields">

@@ -1143,3 +1143,10 @@
     display: none;
   }
 }
+
+.m-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}

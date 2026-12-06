@@ -151,6 +151,11 @@ const PATHS = {
     <path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
   ),
   updown: <path d="m7 10 5-5 5 5M7 14l5 5 5-5" />,
+  modeLight: (
+    <path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" />
+  ),
+  modeDark: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />,
+  modeSystem: <path d="M4 5h16v11H4zM9 20h6M12 16v4" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;
