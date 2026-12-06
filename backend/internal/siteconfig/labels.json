@@ -14965,6 +14965,16 @@
       "ar": "هاربر"
     }
   },
+  "publicTheme.mercer": {
+    "section": "publicTheme",
+    "description": "Interface text: publicTheme.mercer",
+    "placeholders": [],
+    "values": {
+      "en": "Mercer",
+      "fr": "Mercer",
+      "ar": "ميرسر"
+    }
+  },
   "config.colours": {
     "section": "config",
     "description": "Interface text: config.colours",

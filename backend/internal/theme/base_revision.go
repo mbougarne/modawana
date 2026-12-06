@@ -92,10 +92,12 @@ func addRevisions(result map[string][]baseRevision, templates, featuredPosts str
 	add(Appearance{ID: Studio, CSS: studioCSS, featuredHome: true}, studioBase)
 	add(Appearance{ID: Folio, CSS: previousFolioCSS}, SourceFile{Path: "styles/previous/folio.css", Content: previousFolioCSS})
 	add(Appearance{ID: Studio, CSS: previousStudioCSS}, SourceFile{Path: "styles/previous/studio.css", Content: previousStudioCSS})
-	// Harbor was added after the store template changed, so it has no
-	// revision on the retained templates.
+	// Harbor and Mercer were added after the store template changed, so they
+	// have no revision on the retained templates.
 	if !previous {
 		harbor, _ := Lookup(Harbor)
+		mercer, _ := Lookup(Mercer)
 		add(harbor, SourceFile{Path: "styles/harbor.css", Content: harborCSS})
+		add(mercer, SourceFile{Path: "styles/mercer.css", Content: mercerCSS})
 	}
 }

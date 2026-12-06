@@ -3124,6 +3124,17 @@ fieldset.m-fieldset {
   font-weight: 500;
 }
 
+.m-theme-art[data-theme='mercer'] {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sunk) 80%, var(--paper)),
+    color-mix(in srgb, var(--ink) 12%, var(--m-panel))
+  );
+  color: var(--ink);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
 .m-tile .m-row-actions {
   justify-content: flex-start;
 }

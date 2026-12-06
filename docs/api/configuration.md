@@ -23,7 +23,7 @@ Changed nonempty Arabic/French values require explicit confirmation of each `{pa
 
 ## Field rules
 
-The optional `public_theme` field accepts `classic`, `folio`, `studio`, `harbor`, or an
+The optional `public_theme` field accepts `classic`, `folio`, `studio`, `harbor`, `mercer`, or an
 approved pack ID. Historical snapshots without the field use Classic. Applying
 a site revision sets the theme for every public locale. The public settings
 projection reports the effective theme, including Classic during fallback.
