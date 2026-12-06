@@ -81,7 +81,7 @@ func validText(s string) bool {
 }
 
 func validAppearance(a Appearance) bool {
-	return slices.Contains([]string{"", "classic", "slate"}, a.Theme) &&
+	return slices.Contains([]string{"", "classic", "slate", "meridian"}, a.Theme) &&
 		slices.Contains([]string{"", "comfortable", "compact"}, a.Density)
 }
 

@@ -4,7 +4,7 @@ import type { Localized } from '../../api/configuration';
 export type DashboardItem = { id: string; rename?: Localized; group?: string; hidden?: boolean };
 
 export type DashboardAppearance = {
-  theme?: 'classic' | 'slate';
+  theme?: 'classic' | 'slate' | 'meridian';
   density?: 'comfortable' | 'compact';
 };
 

@@ -1,5 +1,5 @@
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { OwnerAppearanceContext } from './OwnerAppearance';
+import { OwnerAppearanceContext, usesRail } from './OwnerAppearance';
 import { useI18n } from '../../../../ui/src/i18n/I18nProvider';
 import { call, AuthError } from '../auth/api';
 
@@ -39,7 +39,8 @@ export function BulkPublication({
   const reviewHeading = useId();
   const modal = useRef<HTMLDialogElement>(null);
   const resultNotice = useRef<HTMLParagraphElement>(null);
-  const slate = useContext(OwnerAppearanceContext)?.theme === 'slate';
+  const theme = useContext(OwnerAppearanceContext)?.theme;
+  const rail = theme ? usesRail(theme) : false;
   const [selected, setSelected] = useState<Selection>({});
   const [operation, setOperation] = useState('publish');
   const [confirm, setConfirm] = useState(false);
@@ -55,7 +56,7 @@ export function BulkPublication({
       dialog.close();
       resultNotice.current?.focus();
     }
-  }, [confirm, slate]);
+  }, [confirm, rail]);
   function change(next: Selection) {
     if (Object.keys(next).length > limit) {
       setNotice('bulk.limit');
@@ -248,10 +249,10 @@ export function BulkPublication({
           <summary>{t('workspace.bulkHelp')}</summary>
           <p className="vb-help">{t('bulk.help')}</p>
         </details>
-        {slate ? (
+        {rail ? (
           <dialog
             ref={modal}
-            className="slate-review"
+            className="rail-review"
             aria-labelledby={reviewHeading}
             onCancel={(event) => {
               event.preventDefault();

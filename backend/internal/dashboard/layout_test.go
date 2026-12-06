@@ -76,6 +76,12 @@ func TestDashboardLayoutCannotHideSecurityOrNavigateOutsideRegistry(t *testing.T
 			t.Fatal("invalid layout was accepted", layout)
 		}
 	}
+	for _, theme := range []string{"", "classic", "slate", "meridian"} {
+		layout := Layout{Appearance: Appearance{Theme: theme, Density: "compact"}}
+		if err := Validate(&layout); err != nil {
+			t.Fatal("workspace theme was rejected", theme, err)
+		}
+	}
 	host := extension.NewHost(nil)
 	if err := host.Install(dashboardFixture{}); err != nil {
 		t.Fatal(err)
