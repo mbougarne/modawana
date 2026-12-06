@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
+import type { FieldIssue } from '../features/auth/api';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../../../ui/src/i18n/I18nProvider';
 import { Icon } from '../../../ui/src/components/Icon';
@@ -162,24 +163,35 @@ export function MConfigFrame({
 }
 
 function MIssues({ config }: { config: ConfigState }) {
+  return <MIssueList issues={config.issues} />;
+}
+
+/** Field issues with links that focus each field, within an optional scope. */
+export function MIssueList({
+  issues,
+  scope,
+}: {
+  issues: FieldIssue[];
+  scope?: RefObject<HTMLElement | null>;
+}) {
   const { t } = useI18n();
   const { fieldName, reason } = useIssueText();
   const summary = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (config.issues.length) {
+    if (issues.length) {
       summary.current?.focus();
     }
-  }, [config.issues]);
-  if (!config.issues.length) {
+  }, [issues]);
+  if (!issues.length) {
     return null;
   }
   return (
     <section className="m-issues" ref={summary} tabIndex={-1} role="alert">
       <h2>{t('validation.title')}</h2>
       <ul>
-        {config.issues.map((issue, index) => (
+        {issues.map((issue, index) => (
           <li id={'config-error-' + issue.path} key={issue.path + index}>
-            <button type="button" onClick={() => focusIssue(issue.path)}>
+            <button type="button" onClick={() => focusIssue(issue.path, scope?.current)}>
               {fieldName(issue.path)}
             </button>{' '}
             {reason(issue)}

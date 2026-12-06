@@ -101,7 +101,12 @@ enable switch (turning one off opens the disable review first), beside install
 requests waiting for an operator. **Manage** opens the plugin's details:
 capabilities, hosts, events, contributions, routes and hooks, jobs, settings and
 secrets, affected pages, and the update, disable or remove review with its recovery
-note. The directory and event deliveries (filter, retry, paging) follow. Expand **Set up
+note. The directory and event deliveries (filter, retry, paging) follow.
+Meridian's **Security** shows **Your passkeys** as a table (status, added, last
+used) with **Test passkey**, **Rename** and **Revoke** (revoking asks to confirm)
+and a field to add a passkey, beside **Offline recovery codes**. Active sessions,
+recent security events, **Prepare for lost access** and the optional password +
+TOTP follow. The actions are the same as in Classic and Slate. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus
