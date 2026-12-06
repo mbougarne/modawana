@@ -23,7 +23,8 @@ The limit controls request count. OpenAI billing applies separately.
 
 ## Choose public context
 
-Open a content item in the editor and expand **Editorial AI**. Choose a
+Open a content item in the editor and expand **Editorial AI**, first in the
+sidebar or above the title on phones. Choose a
 suggestion type and check the exact fields to send to OpenAI. The panel
 previews the fields from the current published revision. Modawana rechecks
 the revision and anonymous access before contacting the provider.

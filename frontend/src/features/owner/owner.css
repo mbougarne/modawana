@@ -1492,3 +1492,157 @@
   border-radius: var(--radius-md);
   margin-block-end: var(--space-4);
 }
+
+/* Editor main column: the address, then cards for what readers and search see. */
+.editor-address {
+  display: flex;
+  flex: 1 1 18rem;
+  align-items: center;
+  min-inline-size: 0;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+.editor-address-prefix {
+  color: var(--ink-muted);
+}
+.editor-address input {
+  flex: 1;
+  min-inline-size: 6rem;
+  font-family: var(--font-mono);
+}
+.editor-cards {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-4);
+}
+.owner-workspace .editor-card {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-5);
+  scroll-margin-block: var(--space-6);
+}
+.editor-card:focus {
+  outline: none;
+}
+.editor-card:focus-visible {
+  outline: 2px solid var(--majorelle);
+  outline-offset: 2px;
+}
+.editor-card > h2 {
+  margin: 0;
+  font: 650 1.125rem/1.3 var(--font-display);
+}
+.editor-card-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-5);
+  align-items: start;
+}
+.editor-card .editor-cover-image {
+  max-block-size: 22rem;
+  margin: 0;
+}
+.editor-count {
+  align-self: flex-end;
+  justify-self: end;
+  margin-block-start: calc(-1 * var(--space-2));
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.editor-count[data-over='true'] {
+  color: var(--rose);
+}
+.editor-preview-block h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 0.875rem;
+}
+.editor-serp,
+.editor-social-card {
+  display: grid;
+  gap: var(--space-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+.editor-serp {
+  padding: var(--space-3) var(--space-4);
+}
+.editor-serp strong {
+  color: var(--majorelle);
+  font-weight: 500;
+}
+.editor-serp p,
+.editor-social-card p {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+.editor-serp-url {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+.editor-social-card {
+  overflow: hidden;
+}
+.editor-social-card img,
+.editor-social-empty {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  aspect-ratio: 1.91 / 1;
+  object-fit: cover;
+  background: var(--sunk);
+  color: var(--ink-muted);
+}
+.editor-social-card > div {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-block-start: 1px solid var(--hairline);
+}
+.editor-translations ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.editor-translations li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: var(--target);
+  border-block-end: 1px solid var(--hairline);
+}
+.editor-translations li:last-child {
+  border-block-end: 0;
+}
+.editor-translations a[aria-current='page'] {
+  font-weight: 650;
+}
+.owner-workspace .editor-card.editor-history {
+  gap: var(--space-3);
+}
+.editor-card.editor-history > .vb-btn {
+  justify-self: start;
+}
+/* Editorial AI is the first thing in the sidebar, or above the title on phones. */
+.owner-workspace .content-editor .editorial-panel {
+  margin: 0;
+  border-color: color-mix(in srgb, var(--majorelle) 40%, var(--hairline));
+  background: linear-gradient(160deg, var(--majorelle-soft), var(--surface) 70%);
+}
+.owner-workspace .content-editor .editorial-panel > summary {
+  min-block-size: var(--target);
+  align-content: center;
+  color: var(--ink);
+}
+.owner-workspace .content-editor .editorial-panel > summary::marker {
+  color: var(--majorelle);
+}
+.owner-workspace .content-editor .editor-writing-column > .editorial-panel {
+  margin-block-end: var(--space-4);
+}

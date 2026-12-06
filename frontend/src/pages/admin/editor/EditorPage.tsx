@@ -671,6 +671,39 @@ export function EditorPage({ csrf }: { csrf: string }) {
       'video',
     ].map((k) => [k, t('toolbar.' + k)]),
   ) as Record<MarkdownAction | 'image' | 'video' | 'split', string>;
+  const addressPrefix =
+    '/' +
+    lang +
+    (working.kind === 'article'
+      ? '/articles/'
+      : working.kind === 'page'
+        ? '/pages/'
+        : working.kind === 'doc'
+          ? '/doc/'
+          : '/learn/…/');
+  // Cards in the main column are reached from the media tab and the AI panel.
+  function reveal(id: string) {
+    requestAnimationFrame(() => {
+      const element = document.getElementById(id);
+      element?.scrollIntoView({ block: 'center' });
+      element?.focus({ preventScroll: true });
+    });
+  }
+  function chooseMedia() {
+    setTab('media');
+    reveal('panel-media');
+  }
+  const editorial = params.key && ready && (
+    <EditorialPanel
+      key={params.key + ':' + lang + ':' + working.source_locale}
+      itemKey={params.key}
+      locale={lang}
+      sourceLocale={working.source_locale}
+      csrf={csrf}
+      canApply={canApplyEditorial}
+      apply={applyEditorial}
+    />
+  );
   const stateLabel = busy
     ? 'auth.busy'
     : dirty
@@ -733,6 +766,7 @@ export function EditorPage({ csrf }: { csrf: string }) {
           >
             <div className="vb-editor editor-layout" data-tab={tab}>
               <div className="editor-writing-column">
+                {narrow && editorial}
                 <div className="vb-paper editor-heading">
                   <textarea
                     rows={2}
@@ -772,9 +806,13 @@ export function EditorPage({ csrf }: { csrf: string }) {
                 </div>
                 <div className="editor-permalink">
                   {editingSlug && !base?.slug_locked ? (
-                    <Field label={t('owner.slug')}>
+                    <span className="editor-address">
+                      <bdi className="editor-address-prefix" dir="ltr">
+                        {addressPrefix}
+                      </bdi>
                       <input
                         ref={permalinkInput}
+                        aria-label={t('owner.slug')}
                         dir="auto"
                         value={working.slug}
                         onKeyDown={(event) => {
@@ -788,11 +826,14 @@ export function EditorPage({ csrf }: { csrf: string }) {
                           change('slug', event.target.value);
                         }}
                       />
-                    </Field>
+                    </span>
                   ) : (
-                    <span className="editor-slug">
-                      <span>{t('owner.slug')}</span>
-                      <bdi>{working.slug ? '/' + working.slug : '—'}</bdi>
+                    <span className="editor-slug editor-address">
+                      <span className="vb-visually-hidden">{t('owner.slug')}</span>
+                      <bdi dir="ltr">
+                        <span className="editor-address-prefix">{addressPrefix}</span>
+                        {working.slug || '—'}
+                      </bdi>
                     </span>
                   )}
                   {!base?.slug_locked && (
@@ -806,17 +847,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                   )}
                 </div>
                 <div className="vb-paper editor-paper">
-                  {params.key && ready && (
-                    <EditorialPanel
-                      key={params.key + ':' + lang + ':' + working.source_locale}
-                      itemKey={params.key}
-                      locale={lang}
-                      sourceLocale={working.source_locale}
-                      csrf={csrf}
-                      canApply={canApplyEditorial}
-                      apply={applyEditorial}
-                    />
-                  )}
                   <EditorTabs
                     current={tab}
                     onChange={setTab}
@@ -824,7 +854,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                       { key: 'write', label: t('owner.write') },
                       { key: 'preview', label: t('owner.preview') },
                       { key: 'media', label: t('owner.media'), count: media.length },
-                      { key: 'cover', label: t('owner.coverImage') },
                       ...(!canQuiz
                         ? []
                         : [
@@ -990,10 +1019,20 @@ export function EditorPage({ csrf }: { csrf: string }) {
                             <Button
                               onClick={() => {
                                 change('cover_media_id', selected.id);
-                                setTab('cover');
+                                reveal('editor-cover');
                               }}
                             >
                               {t('owner.cover')}
+                            </Button>
+                          )}
+                          {selected.kind === 'image' && working.kind !== 'lesson' && (
+                            <Button
+                              onClick={() => {
+                                change('seo', { ...working.seo, social_image_id: selected.id });
+                                reveal('editor-social');
+                              }}
+                            >
+                              {t('seo.useAsShare')}
                             </Button>
                           )}
                         </div>
@@ -1049,36 +1088,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                         ))}
                     </section>
                     <section
-                      id="panel-cover"
-                      role="tabpanel"
-                      aria-labelledby="tab-cover"
-                      hidden={tab !== 'cover'}
-                    >
-                      {working.cover_media_id ? (
-                        <img
-                          className="editor-cover-image"
-                          src={`/media/${encodeURIComponent(working.cover_media_id)}`}
-                          alt=""
-                        />
-                      ) : (
-                        <p>{t('editor.noCover')}</p>
-                      )}
-                      <div className="owner-fields">
-                        <Button type="button" onClick={() => setTab('media')}>
-                          {t('editor.chooseCover')}
-                        </Button>
-                        {working.cover_media_id && (
-                          <Button
-                            type="button"
-                            variant="quiet"
-                            onClick={() => change('cover_media_id', undefined)}
-                          >
-                            {t('editor.removeCover')}
-                          </Button>
-                        )}
-                      </div>
-                    </section>
-                    <section
                       id="panel-quiz"
                       role="tabpanel"
                       aria-labelledby="tab-quiz"
@@ -1123,8 +1132,119 @@ export function EditorPage({ csrf }: { csrf: string }) {
                     </span>
                   </div>
                 </div>
+                <div className="editor-cards">
+                  <section
+                    className="owner-panel editor-card editor-cover"
+                    id="editor-cover"
+                    tabIndex={-1}
+                    aria-labelledby="editor-cover-heading"
+                  >
+                    <h2 id="editor-cover-heading">{t('owner.coverImage')}</h2>
+                    {working.cover_media_id ? (
+                      <img
+                        className="editor-cover-image"
+                        src={`/media/${encodeURIComponent(working.cover_media_id)}`}
+                        alt=""
+                      />
+                    ) : (
+                      <p className="vb-help">{t('editor.noCover')}</p>
+                    )}
+                    <div className="owner-row">
+                      <Button type="button" onClick={chooseMedia}>
+                        {t('editor.chooseCover')}
+                      </Button>
+                      {working.cover_media_id && (
+                        <Button
+                          type="button"
+                          variant="quiet"
+                          onClick={() => change('cover_media_id', undefined)}
+                        >
+                          {t('editor.removeCover')}
+                        </Button>
+                      )}
+                    </div>
+                  </section>
+                  {working.kind !== 'lesson' && (
+                    <SEOFields
+                      draft={working}
+                      address={
+                        window.location.host +
+                        addressPrefix +
+                        (working.slug || slugFromTitle(working.title))
+                      }
+                      onChange={(seo) => change('seo', seo)}
+                      onChooseImage={chooseMedia}
+                    />
+                  )}
+                  {base && (
+                    <section
+                      className="owner-panel editor-card editor-translations"
+                      aria-labelledby="editor-translations-heading"
+                    >
+                      <h2 id="editor-translations-heading">{t('editor.translations')}</h2>
+                      <nav aria-label={t('public.translations')}>
+                        <ul>
+                          {localeCodes.map((l) => (
+                            <li key={l}>
+                              <a
+                                href={`/${locale}/admin/editor/${key}/${l}?source=${base.source_locale}`}
+                                aria-current={l === lang ? 'page' : undefined}
+                                lang={l}
+                              >
+                                {t('language.' + l)}
+                              </a>
+                              <span className="vb-meta">
+                                {l === base.source_locale
+                                  ? t('editor.sourceLanguage')
+                                  : l === lang
+                                    ? t('editor.editingLanguage')
+                                    : ''}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </nav>
+                      <p className="vb-help">{t('editor.translationsHelp')}</p>
+                    </section>
+                  )}
+                  {base && (
+                    <section
+                      className="owner-panel editor-card editor-history"
+                      aria-labelledby="editor-history-heading"
+                    >
+                      <h2 id="editor-history-heading">{t('owner.history')}</h2>
+                      {history.length ? (
+                        <ol>
+                          {history.map((h) => (
+                            <li key={h.revision_id}>
+                              <span>
+                                {h.title} · {date(h.created_at, { dateStyle: 'medium' })}
+                              </span>
+                              <Button
+                                disabled={busy}
+                                onClick={() => void run(() => restore(h.revision_id))}
+                              >
+                                {t('owner.restore')}
+                              </Button>
+                            </li>
+                          ))}
+                        </ol>
+                      ) : (
+                        <Button disabled={busy} onClick={() => void run(() => loadHistory())}>
+                          {t('editor.showRevisions')}
+                        </Button>
+                      )}
+                      {nextHistory && (
+                        <Button onClick={() => void run(() => loadHistory(nextHistory))}>
+                          {t('public.more')}
+                        </Button>
+                      )}
+                    </section>
+                  )}
+                </div>
               </div>
               <aside className="editor-sidebar" aria-label={t('owner.details')}>
+                {!narrow && editorial}
                 <section className="owner-panel editor-publish-card">
                   <h2>{t('owner.publish')}</h2>
                   <span className="workspace-status">{t(stateLabel)}</span>
@@ -1348,9 +1468,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                         </section>
                       </>
                     )}
-                    {working.kind !== 'lesson' && (
-                      <SEOFields draft={working} onChange={(seo) => change('seo', seo)} />
-                    )}
                     {(working.kind === 'doc' || working.kind === 'lesson') && (
                       <>
                         <ReferencePicker
@@ -1394,18 +1511,6 @@ export function EditorPage({ csrf }: { csrf: string }) {
                         />
                       </Field>
                     )}
-                    {base && (
-                      <nav aria-label={t('public.translations')}>
-                        {localeCodes.map((l) => (
-                          <a
-                            key={l}
-                            href={`/${locale}/admin/editor/${key}/${l}?source=${base.source_locale}`}
-                          >
-                            {t('language.' + l)}
-                          </a>
-                        ))}
-                      </nav>
-                    )}
                   </section>
                 </div>
                 <section className="owner-panel editor-utilities">
@@ -1421,37 +1526,10 @@ export function EditorPage({ csrf }: { csrf: string }) {
                   >
                     {t('config.reload')}
                   </Button>
-                  {base && (
-                    <Button disabled={busy} onClick={() => void run(() => loadHistory())}>
-                      {t('owner.history')}
-                    </Button>
-                  )}
                 </section>
               </aside>
             </div>
           </fieldset>
-          {!!history.length && (
-            <section className="owner-panel editor-history">
-              <h2>{t('owner.history')}</h2>
-              <ol>
-                {history.map((h) => (
-                  <li key={h.revision_id}>
-                    <span>
-                      {h.title} · {date(h.created_at, { dateStyle: 'medium' })}
-                    </span>
-                    <Button disabled={busy} onClick={() => void run(() => restore(h.revision_id))}>
-                      {t('owner.restore')}
-                    </Button>
-                  </li>
-                ))}
-              </ol>
-              {nextHistory && (
-                <Button onClick={() => void run(() => loadHistory(nextHistory))}>
-                  {t('public.more')}
-                </Button>
-              )}
-            </section>
-          )}
         </>
       )}
     </>

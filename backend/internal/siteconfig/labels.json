@@ -5374,6 +5374,166 @@
       "ar": "معاينة مقتطف نتائج البحث"
     }
   },
+  "seo.search": {
+    "section": "seo",
+    "description": "Interface text: seo.search",
+    "placeholders": [],
+    "values": {
+      "en": "Search engines",
+      "fr": "Moteurs de recherche",
+      "ar": "محركات البحث"
+    }
+  },
+  "seo.social": {
+    "section": "seo",
+    "description": "Interface text: seo.social",
+    "placeholders": [],
+    "values": {
+      "en": "Social sharing",
+      "fr": "Partage sur les réseaux",
+      "ar": "المشاركة على الشبكات"
+    }
+  },
+  "seo.socialHelp": {
+    "section": "seo",
+    "description": "Interface text: seo.socialHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Links shared on social networks and messaging apps show this card.",
+      "fr": "Les liens partagés sur les réseaux et les messageries affichent cette carte.",
+      "ar": "تظهر هذه البطاقة عند مشاركة الرابط على الشبكات وتطبيقات المراسلة."
+    }
+  },
+  "seo.coverImage": {
+    "section": "seo",
+    "description": "Interface text: seo.coverImage",
+    "placeholders": [],
+    "values": {
+      "en": "The card uses the cover image.",
+      "fr": "La carte utilise l’image de couverture.",
+      "ar": "تستخدم البطاقة صورة الغلاف."
+    }
+  },
+  "seo.customImage": {
+    "section": "seo",
+    "description": "Interface text: seo.customImage",
+    "placeholders": [],
+    "values": {
+      "en": "The card uses its own share image.",
+      "fr": "La carte utilise sa propre image de partage.",
+      "ar": "تستخدم البطاقة صورة مشاركة خاصة بها."
+    }
+  },
+  "seo.noShareImage": {
+    "section": "seo",
+    "description": "Interface text: seo.noShareImage",
+    "placeholders": [],
+    "values": {
+      "en": "Choose a cover or a share image for the card.",
+      "fr": "Choisissez une couverture ou une image de partage pour la carte.",
+      "ar": "اختر صورة غلاف أو صورة مشاركة للبطاقة."
+    }
+  },
+  "seo.chooseImage": {
+    "section": "seo",
+    "description": "Interface text: seo.chooseImage",
+    "placeholders": [],
+    "values": {
+      "en": "Choose share image",
+      "fr": "Choisir l’image de partage",
+      "ar": "اختر صورة المشاركة"
+    }
+  },
+  "seo.useCover": {
+    "section": "seo",
+    "description": "Interface text: seo.useCover",
+    "placeholders": [],
+    "values": {
+      "en": "Use the cover image",
+      "fr": "Utiliser l’image de couverture",
+      "ar": "استخدم صورة الغلاف"
+    }
+  },
+  "seo.useAsShare": {
+    "section": "seo",
+    "description": "Interface text: seo.useAsShare",
+    "placeholders": [],
+    "values": {
+      "en": "Share image",
+      "fr": "Image de partage",
+      "ar": "صورة المشاركة"
+    }
+  },
+  "seo.socialPreview": {
+    "section": "seo",
+    "description": "Interface text: seo.socialPreview",
+    "placeholders": [],
+    "values": {
+      "en": "Link preview",
+      "fr": "Aperçu du lien",
+      "ar": "معاينة الرابط"
+    }
+  },
+  "seo.noImage": {
+    "section": "seo",
+    "description": "Interface text: seo.noImage",
+    "placeholders": [],
+    "values": {
+      "en": "No image",
+      "fr": "Aucune image",
+      "ar": "بلا صورة"
+    }
+  },
+  "editor.translations": {
+    "section": "editor",
+    "description": "Interface text: editor.translations",
+    "placeholders": [],
+    "values": {
+      "en": "Translations",
+      "fr": "Traductions",
+      "ar": "الترجمات"
+    }
+  },
+  "editor.sourceLanguage": {
+    "section": "editor",
+    "description": "Interface text: editor.sourceLanguage",
+    "placeholders": [],
+    "values": {
+      "en": "Source",
+      "fr": "Source",
+      "ar": "المصدر"
+    }
+  },
+  "editor.editingLanguage": {
+    "section": "editor",
+    "description": "Interface text: editor.editingLanguage",
+    "placeholders": [],
+    "values": {
+      "en": "Editing",
+      "fr": "En cours de modification",
+      "ar": "قيد التحرير"
+    }
+  },
+  "editor.translationsHelp": {
+    "section": "editor",
+    "description": "Interface text: editor.translationsHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Each language has its own title, address and search details.",
+      "fr": "Chaque langue a son propre titre, sa propre adresse et ses propres informations de recherche.",
+      "ar": "لكل لغة عنوانها ورابطها وبيانات البحث الخاصة بها."
+    }
+  },
+  "editor.showRevisions": {
+    "section": "editor",
+    "description": "Interface text: editor.showRevisions",
+    "placeholders": [],
+    "values": {
+      "en": "Show revisions",
+      "fr": "Afficher les révisions",
+      "ar": "اعرض المراجعات"
+    }
+  },
   "seo.redirects": {
     "section": "seo",
     "description": "Interface text: seo.redirects",

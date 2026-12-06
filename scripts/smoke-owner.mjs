@@ -233,6 +233,11 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
       return { separate: paper.right <= sidebar.left || sidebar.right <= paper.left };
     });
     assert.equal(layout.separate, true);
+    // Cover, search and sharing sit under the text; the sidebar holds settings.
+    assert.ok(
+      (await page.locator('.editor-writing-column .editor-cards > .editor-card').count()) >= 3,
+    );
+    assert.equal(await page.locator('.editor-sidebar .editor-card').count(), 0);
     await page.screenshot({
       path: resolve(root, `frontend/test-results/editor-${locale}-desktop.png`),
       fullPage: true,

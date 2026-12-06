@@ -61,9 +61,11 @@ retain the page block reference alone.
 
 ## Search and sharing
 
-Use **Search and sharing** in a draft to edit its search title, description,
-managed social image, indexing preference and structured data. The form provides
-a snippet preview. Publishing the saved revision updates the public metadata.
+Below a draft's text, **Search engines** edits its search title, description,
+indexing preference and structured data, with counters and a search result
+preview. **Social sharing** previews the link card. It uses the cover image
+unless you pick **Share image** for an image in **Media**; **Use the cover image**
+returns to the cover. Publishing the saved revision updates the public metadata.
 Empty overrides use the metadata derived from the content. Pages can emit WebPage
 structured data and articles can emit Article structured data. Standalone product
 pages support Product markup with a SKU and an optional brand. Index exclusion

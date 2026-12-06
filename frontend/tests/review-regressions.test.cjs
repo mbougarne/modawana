@@ -395,3 +395,92 @@ test('standalone page builder converts Markdown, reorders with the keyboard and 
     global.fetch = originalFetch;
   }
 });
+
+test('Editor keeps cover, search, sharing, translations and revisions in the main column', async () => {
+  const originalFetch = global.fetch;
+  const requests = [];
+  global.fetch = async (url, options = {}) => {
+    requests.push([url, options.method || 'GET']);
+    if (url === '/api/v1/content/winter/en') {
+      return response({
+        key: 'winter',
+        kind: 'article',
+        source_locale: 'en',
+        locale: 'en',
+        version: 4,
+        revision: {
+          revision_id: 'rev-4',
+          title: 'Winter edition',
+          slug: 'winter-edition',
+          summary: 'How the prints were made.',
+          markdown: 'Body',
+          cover_media_id: 'cover-image',
+          seo: { description: 'Thirty signed prints.' },
+          media: [],
+          media_presentations: [],
+          tag_keys: [],
+        },
+      });
+    }
+    if (url.startsWith('/api/v1/content/winter/en/revisions')) {
+      return response({
+        items: [{ revision_id: 'rev-3', title: 'Winter edition', created_at: '2026-12-01' }],
+        next_cursor: '',
+      });
+    }
+    return response({ items: [], next_cursor: '' });
+  };
+  const router = createMemoryRouter(
+    [
+      {
+        path: '/en/admin/editor/:key/:contentLocale',
+        element: React.createElement(EditorPage, { csrf: 'test' }),
+      },
+    ],
+    { initialEntries: ['/en/admin/editor/winter/en'] },
+  );
+  const m = await mount(React.createElement(RouterProvider, { router }));
+  const button = (label, scope = m.el) =>
+    [...scope.querySelectorAll('button')].find((item) => item.textContent.trim() === label);
+  try {
+    const column = m.el.querySelector('.editor-writing-column');
+    assert.deepEqual(
+      [...column.querySelectorAll('.editor-cards > .editor-card')].map(
+        (card) => card.id || card.className,
+      ),
+      [
+        'editor-cover',
+        'editor-search',
+        'editor-social',
+        'owner-panel editor-card editor-translations',
+        'owner-panel editor-card editor-history',
+      ],
+    );
+    assert.equal(m.el.querySelector('#tab-cover'), null);
+    assert.equal(m.el.querySelector('.editor-sidebar #editor-search'), null);
+    const slug = m.el.querySelector('.editor-slug');
+    assert.equal(slug.querySelector('bdi').textContent, '/en/articles/winter-edition');
+    assert.equal(
+      slug.querySelector('.vb-visually-hidden').textContent,
+      DEFAULT_LABELS['owner.slug'].en,
+    );
+    const search = m.el.querySelector('#editor-search .editor-serp');
+    assert.ok(search.textContent.includes('Winter edition'));
+    assert.ok(search.textContent.includes('Thirty signed prints.'));
+    const social = m.el.querySelector('#editor-social');
+    assert.equal(social.querySelector('img').getAttribute('src'), '/media/cover-image');
+    assert.ok(social.textContent.includes(DEFAULT_LABELS['seo.coverImage'].en));
+    const translations = m.el.querySelector('.editor-translations');
+    assert.equal(
+      translations.querySelector('[aria-current="page"]').getAttribute('href'),
+      '/en/admin/editor/winter/en?source=en',
+    );
+    const history = m.el.querySelector('.editor-cards .editor-history');
+    await act(async () => button(DEFAULT_LABELS['editor.showRevisions'].en, history).click());
+    assert.ok(requests.some(([url]) => url.startsWith('/api/v1/content/winter/en/revisions')));
+    assert.ok(button(DEFAULT_LABELS['owner.restore'].en, history));
+  } finally {
+    await m.cleanup();
+    global.fetch = originalFetch;
+  }
+});
