@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { useI18n } from '../../../../ui/src/i18n/I18nProvider';
 import { useTheme, type ThemeChoice } from '../../../../ui/src/theme/ThemeProvider';
 import { Icon } from '../../../../ui/src/components/Icon';
@@ -13,7 +13,9 @@ export function OwnerAppearanceMenu() {
   const { t } = useI18n();
   const { choice, setChoice, resolved } = useTheme();
   const appearance = useOwnerAppearanceContext();
-  const [open, setOpen] = useState(false);
+  const { menuOpen: open, setMenuOpen: setOpen } = appearance;
+  // Mounting already open means a theme choice moved the menu to another frame.
+  const moved = useRef(open);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -22,7 +24,9 @@ export function OwnerAppearanceMenu() {
     if (!open) {
       return;
     }
-    menu.current?.querySelector<HTMLInputElement>('input:checked')?.focus();
+    const choice = moved.current ? `input[value="${appearance.theme}"]` : 'input:checked';
+    moved.current = false;
+    menu.current?.querySelector<HTMLInputElement>(choice)?.focus();
     const key = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setOpen(false);
@@ -54,7 +58,7 @@ export function OwnerAppearanceMenu() {
         aria-label={t('ownerAppearance.menu')}
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen(!open)}
       >
         <Icon name={appearance.theme === 'meridian' && resolved === 'light' ? 'sun' : 'moon'} />
       </button>

@@ -24,9 +24,13 @@ export const OwnerAppearanceContext = createContext<{
   theme: AdminTheme;
   selectTheme: (theme: AdminTheme) => void;
   clearTheme: () => void;
+  menuOpen: boolean;
+  setMenuOpen: (open: boolean) => void;
 } | null>(null);
 
 export function useOwnerAppearance(preferred?: AdminTheme) {
+  // The header menu moves when the theme changes its frame; keep it open across the move.
+  const [menuOpen, setMenuOpen] = useState(false);
   const [override, setTheme] = useState<AdminTheme | undefined>(() => {
     try {
       return readTheme(localStorage.getItem(ownerThemeStorageKey));
@@ -53,7 +57,13 @@ export function useOwnerAppearance(preferred?: AdminTheme) {
     }
   }
 
-  return { theme: override ?? preferred ?? 'classic', selectTheme, clearTheme };
+  return {
+    theme: override ?? preferred ?? 'classic',
+    selectTheme,
+    clearTheme,
+    menuOpen,
+    setMenuOpen,
+  };
 }
 
 export function useOwnerAppearanceContext() {

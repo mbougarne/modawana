@@ -522,3 +522,26 @@ test('Meridian jumps to pages from the palette and offers things to create', asy
     localStorage.removeItem(key);
   }
 });
+
+test('The Appearance menu stays open when a theme with another frame is chosen', async () => {
+  const key = 'modawana.adminTheme';
+  localStorage.setItem(key, 'classic');
+  const view = await mount('posts');
+  try {
+    const workspace = view.el.querySelector('.owner-workspace');
+    await act(async () => workspace.querySelector('.owner-appearance-menu > button').click());
+    await act(async () =>
+      workspace.querySelector('.owner-appearance-popover input[value="meridian"]').click(),
+    );
+    assert.equal(workspace.dataset.adminTheme, 'meridian');
+    const moved = workspace.querySelector('.m-top .owner-appearance-popover');
+    assert.ok(moved, 'the menu reopens in the Meridian top bar');
+    const choice = moved.querySelector('input[value="meridian"]');
+    assert.ok(choice.checked);
+    assert.ok(document.activeElement === choice, 'focus stays on the chosen theme');
+    await act(async () => workspace.querySelector('.owner-appearance-menu > button').click());
+  } finally {
+    await view.cleanup();
+    localStorage.removeItem(key);
+  }
+});
