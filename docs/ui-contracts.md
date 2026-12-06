@@ -67,7 +67,10 @@ Meridian's **Collections** lists collections as cards; **Manage** or **New
 collection** opens an editor with the type, title, address, summary, visibility,
 ordered contents with per-language announcements, and the ordering plan.
 **Categories and tags** lists categories and a tag cloud; choose one, or **New
-category** or **New tag**, to edit its label and address in the chosen language. Expand **Set up
+category** or **New tag**, to edit its label and address in the chosen language.
+Meridian's **Themes** shows each public theme as a card marked **Live** or
+**Chosen**, with **Use this theme**, **Preview** and **Read code**; the profile
+option for the chosen theme; and theme pack approvals. **Save theme** applies it. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus

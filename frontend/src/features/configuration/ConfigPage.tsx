@@ -29,6 +29,7 @@ import { SettingsIndex, changedSections } from './SettingsIndex';
 import { useAdminTheme } from '../owner/OwnerAppearance';
 import { MeridianMenus } from '../../meridian/Menus';
 import { MeridianSettings } from '../../meridian/Settings';
+import { MeridianThemes } from '../../meridian/Themes';
 
 export function ConfigPage({ page }: { page: ConfigKind | 'themes' | 'menus' }) {
   const kind = page === 'themes' || page === 'menus' ? 'settings' : page;
@@ -316,6 +317,9 @@ function ConfigScreen({ config }: { config: ConfigState }) {
   const meridian = useAdminTheme() === 'meridian';
   if (meridian && config.page === 'menus') {
     return <MeridianMenus config={config} />;
+  }
+  if (meridian && config.page === 'themes') {
+    return <MeridianThemes config={config} />;
   }
   if (meridian && config.page === 'settings') {
     return <MeridianSettings config={config} />;
