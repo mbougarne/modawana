@@ -11,6 +11,7 @@ const GROUPS: (MarkdownAction | 'image' | 'video')[][] = [
 const ICON: Partial<Record<string, IconName>> = {
   bold: 'bold',
   italic: 'italic',
+  strike: 'strike',
   code: 'code',
   link: 'link',
   quote: 'quote',
@@ -35,14 +36,17 @@ export function MarkdownToolbar({
   onToggleSplit,
   onEdit,
   label = 'Markdown',
+  actions,
 }: {
   target: RefObject<HTMLTextAreaElement | null>;
-  labels: Record<MarkdownAction | 'image' | 'video' | 'split', string>;
-  onUpload: (kind: 'image' | 'video') => void;
+  labels: Partial<Record<MarkdownAction | 'image' | 'video' | 'split', string>>;
+  onUpload?: (kind: 'image' | 'video') => void;
   split?: boolean;
   onToggleSplit?: () => void;
   onEdit?: (action: MarkdownAction) => void;
   label?: string;
+  /** A compact single group, such as bold, italic, strikethrough and list. */
+  actions?: MarkdownAction[];
 }) {
   const run = (a: MarkdownAction) => {
     if (onEdit) {
@@ -57,7 +61,7 @@ export function MarkdownToolbar({
   };
   return (
     <div className="vb-toolbar" role="toolbar" aria-label={label}>
-      {GROUPS.map((g, gi) => (
+      {(actions ? [actions] : GROUPS).map((g, gi) => (
         <span key={gi} className="vb-toolbar-group">
           {gi > 0 && <span className="vb-sep" aria-hidden="true" />}
           {g.map((a) => (
@@ -68,7 +72,7 @@ export function MarkdownToolbar({
               aria-label={labels[a]}
               title={labels[a]}
               onMouseDown={(e) => e.preventDefault()}
-              onClick={() => (a === 'image' || a === 'video' ? onUpload(a) : run(a))}
+              onClick={() => (a === 'image' || a === 'video' ? onUpload?.(a) : run(a))}
             >
               {ICON[a] ? <Icon name={ICON[a]!} /> : a.toUpperCase()}
             </button>

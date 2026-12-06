@@ -1494,7 +1494,9 @@
 }
 
 /* Editor main column: the address, then cards for what readers and search see. */
+/* A path reads left to right in every interface language. */
 .editor-address {
+  direction: ltr;
   display: flex;
   flex: 1 1 18rem;
   align-items: center;
@@ -1645,4 +1647,159 @@
 }
 .owner-workspace .content-editor .editor-writing-column > .editorial-panel {
   margin-block-end: var(--space-4);
+}
+
+/* Product editor: same columns and cards as the post editor. */
+.product-editor-back {
+  display: inline-block;
+  margin-block: var(--space-3) 0;
+}
+.product-description {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0 var(--space-5) var(--space-5);
+}
+.product-description-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.owner-workspace .product-description-input,
+.product-description-preview {
+  inline-size: 100%;
+  min-block-size: 10rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font: 400 1rem/1.6 var(--font-sans);
+}
+.product-description .vb-toolbar {
+  justify-self: start;
+}
+.product-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.product-photo-grid li {
+  position: relative;
+}
+.product-photo-grid button {
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: none;
+  overflow: hidden;
+}
+.product-photo-grid img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.product-photo-grid [data-selected='true'] button {
+  border-color: var(--majorelle);
+  box-shadow: 0 0 0 3px var(--majorelle-soft);
+}
+.product-photo-grid [data-missing-alt='true'] button::after {
+  content: '!';
+  position: absolute;
+  inset-block-end: var(--space-2);
+  inset-inline-end: var(--space-2);
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 700;
+}
+.product-photo-main {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+.product-photo-add {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.product-photo-add:focus-within {
+  outline: 2px solid var(--majorelle);
+  outline-offset: 2px;
+}
+.product-photo-detail {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--hairline);
+}
+.product-variant-list {
+  display: grid;
+  gap: var(--space-3);
+}
+.product-variant {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+.product-variant[data-invalid='true'] {
+  border-color: color-mix(in srgb, var(--rose) 60%, var(--hairline));
+}
+.product-variant[data-inactive='true'] .product-variant-fields > :not(.config-check) {
+  opacity: 0.6;
+}
+.product-variant-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+}
+.product-variant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.product-variant-stock {
+  margin-inline-end: auto;
+}
+.product-variant-issue {
+  margin: 0;
+  color: var(--rose);
+  font-size: 0.875rem;
+}
+.product-stock {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--hairline);
+}
+.product-stock h3 {
+  margin: 0;
+  font-size: 0.9375rem;
 }

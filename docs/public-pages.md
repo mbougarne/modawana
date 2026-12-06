@@ -262,6 +262,8 @@ fallback. Variant files contain the selected options and the base digest.
 Sites using Folio or Studio directly pick up the current theme on upgrade.
 Variants pinned to retained Folio or Studio revisions keep their original
 stylesheets, home templates and overrides in previews and on the live site.
+Variants pinned to a Classic, Folio or Studio revision from before product
+descriptions became Markdown keep the product template they were pinned with.
 You can also import an export pinned to a retained revision. To adopt the new design with
 the same options, inspect the current Folio or Studio base, create a new
 variant, compare it with the saved variant, and apply your choice. Prepare a

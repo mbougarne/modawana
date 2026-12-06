@@ -78,6 +78,7 @@ function LocaleRoot({
     | 'analytics'
     | 'editorial'
     | 'store'
+    | 'product'
     | 'dashboard'
     | 'layout';
 }) {
@@ -135,6 +136,11 @@ const router = createBrowserRouter(
       <Route path="/:locale/admin/analytics" element={<LocaleRoot owner="analytics" />} />
       <Route path="/:locale/admin/editorial" element={<LocaleRoot owner="editorial" />} />
       <Route path="/:locale/admin/store" element={<LocaleRoot owner="store" />} />
+      <Route path="/:locale/admin/store/new" element={<LocaleRoot owner="product" />} />
+      <Route
+        path="/:locale/admin/store/products/:key/:productLocale"
+        element={<LocaleRoot owner="product" />}
+      />
       <Route path="/:locale/admin/forms" element={<LocaleRoot owner="forms" />} />
       <Route path="/:locale/admin/plugins" element={<LocaleRoot owner="plugins" />} />
       <Route

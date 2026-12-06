@@ -16,6 +16,7 @@
     "src/pages/admin/labels/LabelsForm.tsx",
     "src/pages/admin/editor/QuizBuilder.tsx",
     "src/pages/admin/editor/EditorPage.tsx",
+    "src/features/owner/ProductEditor.tsx",
     "src/features/configuration/ValidationIssues.tsx",
     "src/features/configuration/controls.tsx",
     "src/features/owner/ReferencePicker.tsx",

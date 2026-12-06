@@ -5,14 +5,27 @@
 Store is an optional first-party module for one merchant selling physical
 goods per installation. The catalog is disabled by default. The owner can
 enable it in **Store** and select a three-letter currency before adding
-the first SKU. Prices are integer minor units. For example, enter `12345`
-for MAD 123.45, or `12345` for JPY 12345.
+the first SKU. Prices are stored as integer minor units. The owner product
+editor takes the usual form, such as `123.45` for MAD 123.45, and staff enter
+minor units, such as `12345`. For JPY, both are `12345`.
 
 ## Catalog and storefront
 
-Use the catalog language selector to edit localizations. A stable product key
-connects translations. Each localization has its own slug, title, description,
+Use the catalog language selector to choose a language, then open a product or
+**New product**. The owner product editor is a full page:
+
+- Name and description, with the address under the description.
+- **Photos** and **Variants and stock** cards, and **Translations** links.
+- In the sidebar, **In the shop** (save, publish, unpublish) and **Details**
+  (product key, category and currency).
+
+Staff edit products below the list. A stable product key connects
+translations. Each localization has its own slug, title, description,
 optional category, and up to eight uploaded images with localized alt text.
+The first image is the main one. Descriptions are Markdown: the editor offers
+bold, italic, strikethrough and lists, and the product page renders them with
+the shared Markdown renderer. Lists, search and meta descriptions use plain
+text. A description that contains raw HTML stays plain text.
 Use the same stable category key to connect category labels across languages.
 
 Create the first active variant before publishing. Each SKU is unique across
