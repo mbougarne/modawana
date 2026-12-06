@@ -86,8 +86,10 @@ select any section you want to keep visible when empty. Direct addresses and
 custom links continue to work.
 
 Open **Themes → Public appearance** to choose **Classic** (the original layout),
-**Folio** (serif headings and editorial lists), or **Studio** (a centered hero
-and cards). **Preview theme** opens the homepage in a private tab using
+**Folio** (serif headings and editorial lists), **Studio** (a centered hero
+and cards), **Harbor** (serif headlines, rounded cards and a featured lead
+for studios, writers and small organisations), or **Mercer** (a shop-first
+layout with product tiles and a two-column product page). **Preview theme** opens the homepage in a private tab using
 published content and applied branding. Apply the settings revision to make
 the theme active in all public languages. Restoring a revision and applying it
 also restores its theme. Revisions that predate the picker use Classic.
@@ -204,8 +206,8 @@ so publication and access changes appear on subsequent requests.
 
 ## Profile by theme
 
-Classic enables the built-in Profile module by default. Folio and Studio use
-their own home layouts and start with Profile off. In **Themes → Public
+Classic enables the built-in Profile module by default. Folio, Studio, Harbor
+and Mercer use their own home layouts and start with Profile off. In **Themes → Public
 appearance**, enable or disable Profile for the selected theme, then use the
 existing preview and apply workflow. The preference is saved with site settings
 for that theme. When Profile is off, its public About route, profile-only media

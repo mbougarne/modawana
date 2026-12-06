@@ -58,7 +58,7 @@ func TestThemeComparisonUsesOnePrivateCandidateAcrossThemes(t *testing.T) {
 	var rows struct {
 		Items []theme.GalleryEntry
 	}
-	if err := json.Unmarshal(gallery.Body.Bytes(), &rows); err != nil || len(rows.Items) != 3 || rows.Items[0].Layouts["article"] != "host" {
+	if err := json.Unmarshal(gallery.Body.Bytes(), &rows); err != nil || len(rows.Items) != len(theme.Builtins) || rows.Items[0].Layouts["article"] != "host" {
 		t.Fatal("built-in gallery compatibility was invalid", gallery.Body.String(), err)
 	}
 	zero := int64(0)

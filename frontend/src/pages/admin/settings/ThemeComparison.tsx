@@ -44,7 +44,7 @@ type Preview = {
 };
 
 const candidateAPI = '/owner/site-candidates';
-const initialThemes: PublicThemeID[] = ['classic', 'folio', 'studio'];
+const initialThemes: PublicThemeID[] = ['classic', 'folio', 'studio', 'harbor', 'mercer'];
 const maxComparisonThemes = 8;
 
 function candidatePath(candidate: Candidate, locale: Locale, view: View) {

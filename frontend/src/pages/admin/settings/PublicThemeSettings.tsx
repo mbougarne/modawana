@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Label, useI18n } from '@ui';
-import type { PublicThemeID, SiteSettings } from '../../../api/configuration';
+import { builtinThemes, type PublicThemeID, type SiteSettings } from '../../../api/configuration';
 import { authenticatedTransfer } from '../../../features/auth/reauthenticate';
 import { usePublicConfiguration } from '../../../features/configuration/PublicConfiguration';
 import { Section } from '../../../features/configuration/controls';
@@ -9,7 +9,8 @@ import { useFieldIssue } from '../../../features/configuration/ValidationIssues'
 import { useResource } from '../../public/api';
 import { useThemeVariants } from './ThemeVariants';
 
-export const builtinThemes = ['classic', 'folio', 'studio'] as const;
+export { builtinThemes };
+
 const packsPath = '/api/v1/settings/theme-packs';
 
 type ThemePack = {
