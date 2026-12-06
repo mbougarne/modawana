@@ -11,7 +11,7 @@ import type { PublisherToken } from './PublishingAccess';
 import { StaffManagement } from './StaffManagement';
 import { RecoveryChecklist } from './RecoveryChecklist';
 import { OwnerWorkspace, OwnerPageHeading } from '../owner/OwnerWorkspace';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
 import { Label, Button, Field, TextInput, useI18n, type LabelKey, DEFAULT_LABELS } from '@ui';
 import {
   call,
@@ -31,11 +31,62 @@ import {
   type CreationJSON,
   type RequestJSON,
 } from './webauthn';
-import { useResource } from '../../pages/public/api';
+import { useResource, type Resource } from '../../pages/public/api';
+import { useAdminTheme } from '../owner/OwnerAppearance';
+import { MeridianSecurity } from '../../meridian/Security';
 import { dashboardURL, ownerStartScreen, type DashboardState } from '../owner/DashboardLayout';
 import styles from './auth.module.css';
 
 type Mode = 'passkey' | 'password' | 'otp' | 'recovery' | 'grant' | 'enroll';
+
+/** The signed-in owner's security state and actions, shared by every admin theme. */
+export interface OwnerSecurity {
+  state: State;
+  busy: boolean;
+  ceremonyPending: boolean;
+  cancelCeremony: () => void;
+  notice: string | null;
+  issues: FieldIssue[];
+  validationScope: RefObject<HTMLElement | null>;
+  message: RefObject<HTMLDivElement | null>;
+  heading: RefObject<HTMLHeadingElement | null>;
+  keys: Key[];
+  sessions: Session[];
+  factors: Factors | null;
+  events: Audit[];
+  codes: string[];
+  hideCodes: () => void;
+  seed: string;
+  code: string;
+  setCode: (code: string) => void;
+  password: string;
+  setPassword: (password: string) => void;
+  visible: boolean;
+  setVisible: (visible: boolean) => void;
+  label: string;
+  setLabel: (label: string) => void;
+  confirm: string;
+  setConfirm: (id: string) => void;
+  reauthenticate: () => void;
+  addPasskey: () => void;
+  testPasskey: (id: string) => void;
+  renamePasskey: (id: string, value: FormDataEntryValue | null) => Promise<void>;
+  revokePasskey: (id: string) => Promise<void>;
+  passwordOption: () => void;
+  startTotp: () => Promise<void>;
+  verifyTotp: () => Promise<void>;
+  disableTotp: () => Promise<void>;
+  generateCodes: () => Promise<void>;
+  revokeSession: (id?: string) => Promise<void>;
+  publishingTokens: Resource<PublisherToken[]>;
+  oauthConnections: Resource<OAuthConnection[]>;
+  refreshPublishingAccess: () => void;
+  setState: (state: State) => void;
+}
+
+function SecurityView({ classic, security }: { classic: ReactNode; security: OwnerSecurity }) {
+  return useAdminTheme() === 'meridian' ? <MeridianSecurity security={security} /> : classic;
+}
 
 export function AuthPage() {
   const { t, locale, dir, date } = useI18n();
@@ -319,6 +370,67 @@ export function AuthPage() {
     await refresh();
     setNotice('auth.saved');
   }
+  function passwordOption() {
+    setState({ state: 'anonymous' });
+    setMode('password');
+    setCodes([]);
+    setSeed('');
+  }
+  function renamePasskey(id: string, value: FormDataEntryValue | null) {
+    return run(() => mutate('/security/passkeys', 'PATCH', { id, label: value }));
+  }
+  function revokePasskey(id: string) {
+    return run(async () => {
+      await mutate('/security/passkeys', 'DELETE', { id });
+      setConfirm('');
+      setMode('passkey');
+    });
+  }
+  function verifyTotp() {
+    return run(async () => {
+      await call('/security/totp/verify', 'POST', { code }, state.csrf);
+      setSeed('');
+      setCode('');
+      setMode('passkey');
+      await refresh();
+      setNotice('auth.saved');
+    });
+  }
+  function startTotp() {
+    return run(async () => {
+      const result = await call<{ secret: string }>(
+        '/security/totp/options',
+        'POST',
+        { password },
+        state.csrf,
+      );
+      setPassword('');
+      setSeed(result.secret);
+      setCode('');
+    });
+  }
+  function disableTotp() {
+    return run(async () => {
+      await mutate('/security/totp', 'DELETE', {});
+      setMode('passkey');
+    });
+  }
+  function generateCodes() {
+    return run(async () => {
+      const result = await call<{ codes: string[] }>(
+        '/security/recovery-codes',
+        'POST',
+        {},
+        state.csrf,
+      );
+      setCodes(result.codes);
+      await refresh();
+      setNotice('auth.saved');
+    });
+  }
+  function revokeSession(id?: string) {
+    return run(() => mutate('/security/sessions', 'DELETE', id ? { id } : {}));
+  }
   const passwordField = (
     <>
       <Field label={t(owner ? 'auth.newPassword' : 'auth.password')}>
@@ -429,15 +541,7 @@ export function AuthPage() {
                 <Button disabled={busy} onClick={() => run(() => passkey())}>
                   <Label name="auth.reauth" />
                 </Button>
-                <Button
-                  disabled={busy}
-                  onClick={() => {
-                    setState({ state: 'anonymous' });
-                    setMode('password');
-                    setCodes([]);
-                    setSeed('');
-                  }}
-                >
+                <Button disabled={busy} onClick={passwordOption}>
                   <Label name="auth.passwordOption" />
                 </Button>
               </div>
@@ -458,10 +562,7 @@ export function AuthPage() {
                       className={styles.form}
                       onSubmit={(e) => {
                         e.preventDefault();
-                        const value = new FormData(e.currentTarget).get('label');
-                        run(() =>
-                          mutate('/security/passkeys', 'PATCH', { id: key.id, label: value }),
-                        );
+                        void renamePasskey(key.id, new FormData(e.currentTarget).get('label'));
                       }}
                     >
                       <Field label={t('auth.keyLabel')}>
@@ -498,16 +599,7 @@ export function AuthPage() {
                     </form>
                     {confirm === key.id && (
                       <div className={styles.actions}>
-                        <Button
-                          disabled={busy}
-                          onClick={() =>
-                            run(async () => {
-                              await mutate('/security/passkeys', 'DELETE', { id: key.id });
-                              setConfirm('');
-                              setMode('passkey');
-                            })
-                          }
-                        >
+                        <Button disabled={busy} onClick={() => revokePasskey(key.id)}>
                           <Label name="auth.confirmRevoke" />
                         </Button>
                         <Button onClick={() => setConfirm('')}>
@@ -559,14 +651,7 @@ export function AuthPage() {
                   className={styles.form}
                   onSubmit={(e) => {
                     e.preventDefault();
-                    run(async () => {
-                      await call('/security/totp/verify', 'POST', { code }, state.csrf);
-                      setSeed('');
-                      setCode('');
-                      setMode('passkey');
-                      await refresh();
-                      setNotice('auth.saved');
-                    });
+                    void verifyTotp();
                   }}
                 >
                   <p>
@@ -585,17 +670,7 @@ export function AuthPage() {
                   className={styles.form}
                   onSubmit={(e) => {
                     e.preventDefault();
-                    run(async () => {
-                      const result = await call<{ secret: string }>(
-                        '/security/totp/options',
-                        'POST',
-                        { password },
-                        state.csrf,
-                      );
-                      setPassword('');
-                      setSeed(result.secret);
-                      setCode('');
-                    });
+                    void startTotp();
                   }}
                 >
                   {passwordField}
@@ -605,15 +680,7 @@ export function AuthPage() {
                 </form>
               )}
               {factors?.totp_enabled && (
-                <Button
-                  disabled={busy}
-                  onClick={() =>
-                    run(async () => {
-                      await mutate('/security/totp', 'DELETE', {});
-                      setMode('passkey');
-                    })
-                  }
-                >
+                <Button disabled={busy} onClick={() => disableTotp()}>
                   <Label name="auth.disable" />
                 </Button>
               )}
@@ -631,22 +698,7 @@ export function AuthPage() {
                 />
               </p>
               <p>{t('auth.remaining', { n: factors?.recovery_codes_remaining || 0 })}</p>
-              <Button
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    const result = await call<{ codes: string[] }>(
-                      '/security/recovery-codes',
-                      'POST',
-                      {},
-                      state.csrf,
-                    );
-                    setCodes(result.codes);
-                    await refresh();
-                    setNotice('auth.saved');
-                  })
-                }
-              >
+              <Button disabled={busy} onClick={() => generateCodes()}>
                 <Label name="auth.generate" />
               </Button>
               {codes.length > 0 && (
@@ -674,21 +726,13 @@ export function AuthPage() {
                         ? t('auth.current')
                         : t('auth.created', { date: date(session.created_at) })}
                     </span>
-                    <Button
-                      disabled={busy}
-                      onClick={() =>
-                        run(() => mutate('/security/sessions', 'DELETE', { id: session.id }))
-                      }
-                    >
+                    <Button disabled={busy} onClick={() => revokeSession(session.id)}>
                       <Label name="auth.revoke" />
                     </Button>
                   </li>
                 ))}
               </ul>
-              <Button
-                disabled={busy}
-                onClick={() => run(() => mutate('/security/sessions', 'DELETE', {}))}
-              >
+              <Button disabled={busy} onClick={() => revokeSession()}>
                 <Label name="auth.revokeAll" />
               </Button>
             </section>
@@ -850,7 +894,52 @@ export function AuthPage() {
       languagePath="/admin/security"
       onSignOut={() => run(signout)}
     >
-      {content}
+      <SecurityView
+        classic={content}
+        security={{
+          state,
+          busy,
+          ceremonyPending,
+          cancelCeremony: () => controller.current?.abort(),
+          notice,
+          issues,
+          validationScope,
+          message,
+          heading,
+          keys,
+          sessions,
+          factors,
+          events,
+          codes,
+          hideCodes: () => setCodes([]),
+          seed,
+          code,
+          setCode,
+          password,
+          setPassword,
+          visible,
+          setVisible,
+          label,
+          setLabel,
+          confirm,
+          setConfirm,
+          reauthenticate: () => void run(() => passkey()),
+          addPasskey: () => void run(() => passkey(true)),
+          testPasskey: (id) => void run(() => passkey(false, id)),
+          renamePasskey,
+          revokePasskey,
+          passwordOption,
+          startTotp,
+          verifyTotp,
+          disableTotp,
+          generateCodes,
+          revokeSession,
+          publishingTokens,
+          oauthConnections,
+          refreshPublishingAccess,
+          setState,
+        }}
+      />
     </OwnerWorkspace>
   ) : (
     <div className={`vb vb-login ${styles.page} ${styles.login}`} lang={locale} dir={dir}>

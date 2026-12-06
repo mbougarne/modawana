@@ -2,7 +2,7 @@ import { Button, useI18n } from '@ui';
 import { useResource } from '../../pages/public/api';
 import styles from './auth.module.css';
 
-interface RecoveryState {
+export interface RecoveryState {
   maintenance: boolean;
   staff: boolean;
   publisher: boolean;
@@ -14,11 +14,31 @@ interface RecoveryState {
   checkout_enabled: boolean;
 }
 
+/** The services that need attention after a restore, shared by every admin theme. */
+export function useRecoveryChecklist() {
+  return useResource<RecoveryState | null>('/api/v1/owner/recovery-checklist');
+}
+
+/** Label keys for the restored services that still need the owner. */
+export function recoveryServiceKeys(data: RecoveryState) {
+  return [
+    data.staff && 'backupReceipt.service.staff',
+    data.publisher && 'maintenance.publisher',
+    data.social && 'maintenance.social',
+    data.editorial && 'backupReceipt.service.editorial',
+    data.plugins && 'maintenance.plugins',
+    data.store &&
+      (data.payment_review
+        ? 'maintenance.paymentReview'
+        : data.checkout_enabled
+          ? 'maintenance.checkoutActive'
+          : 'maintenance.checkoutEnable'),
+  ].filter((key): key is string => !!key);
+}
+
 export function RecoveryChecklist() {
   const { t } = useI18n();
-  const { data, error, retry } = useResource<RecoveryState | null>(
-    '/api/v1/owner/recovery-checklist',
-  );
+  const { data, error, retry } = useRecoveryChecklist();
   if (error) {
     return (
       <section className={styles.panel} aria-labelledby="recovery-checklist">

@@ -14139,14 +14139,14 @@
         "properties": {
           "public_theme": {
             "type": "string",
-            "pattern": "^(classic|folio|studio|pack-[a-z][a-z0-9-]{0,30}|variant-[a-f0-9]{32})$",
+            "pattern": "^(classic|folio|studio|harbor|mercer|pack-[a-z][a-z0-9-]{0,30}|variant-[a-f0-9]{32})$",
             "default": "classic",
             "description": "Built-in public theme, approved pack, or saved variant. / سمة عامة مدمجة أو حزمة معتمدة أو متغيّر محفوظ."
           },
           "theme_profile": {
             "type": "object",
             "propertyNames": {
-              "pattern": "^(classic|folio|studio|pack-[a-z][a-z0-9-]{0,30}|variant-[a-f0-9]{32})$"
+              "pattern": "^(classic|folio|studio|harbor|mercer|pack-[a-z][a-z0-9-]{0,30}|variant-[a-f0-9]{32})$"
             },
             "additionalProperties": {
               "type": "boolean"

@@ -4,7 +4,11 @@ import type { LabelOverrides } from '../../../ui/src/i18n/labels';
 
 export type Localized = Partial<Record<Locale, string>>;
 
-export type PublicThemeID = 'classic' | 'folio' | 'studio' | `pack-${string}` | `variant-${string}`;
+/** Built-in public themes, in the order owners see them. */
+export const builtinThemes = ['classic', 'folio', 'studio', 'harbor', 'mercer'] as const;
+
+export type PublicThemeID =
+  'classic' | 'folio' | 'studio' | 'harbor' | 'mercer' | `pack-${string}` | `variant-${string}`;
 
 export type ThemeVariantDefinition = {
   format: 1;

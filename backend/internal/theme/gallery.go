@@ -33,8 +33,8 @@ func galleryEntry(a Appearance, name string, version int) GalleryEntry {
 }
 
 func (s *Service) Gallery(ctx context.Context, q Query) ([]GalleryEntry, error) {
-	out := make([]GalleryEntry, 0, 3)
-	for _, id := range []string{Classic, Folio, Studio} {
+	out := make([]GalleryEntry, 0, len(Builtins))
+	for _, id := range Builtins {
 		appearance, _ := Lookup(id)
 		out = append(out, galleryEntry(appearance, "", 0))
 	}

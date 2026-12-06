@@ -9,6 +9,8 @@ const (
 	Classic = "classic"
 	Folio   = "folio"
 	Studio  = "studio"
+	Harbor  = "harbor"
+	Mercer  = "mercer"
 )
 
 //go:embed styles/classic.css
@@ -20,11 +22,20 @@ var folioCSS string
 //go:embed styles/studio.css
 var studioCSS string
 
+//go:embed styles/harbor.css
+var harborCSS string
+
+//go:embed styles/mercer.css
+var mercerCSS string
+
 //go:embed styles/folio-editorial.css
 var folioEditorialCSS string
 
 //go:embed styles/studio-portfolio.css
 var studioPortfolioCSS string
+
+// Builtins lists the built-in themes in the order owners see them.
+var Builtins = []string{Classic, Folio, Studio, Harbor, Mercer}
 
 // Appearance is the validated presentation applied to host-rendered pages.
 type Appearance struct {
@@ -47,6 +58,10 @@ func Lookup(id string) (Appearance, bool) {
 		return Appearance{ID: Folio, CSS: folioCSS + "\n" + folioEditorialCSS, featuredHome: true, compactHome: true}, true
 	case Studio:
 		return Appearance{ID: Studio, CSS: studioCSS + "\n" + studioPortfolioCSS, featuredHome: true, compactHome: true}, true
+	case Harbor:
+		return Appearance{ID: Harbor, CSS: harborCSS, featuredHome: true, compactHome: true}, true
+	case Mercer:
+		return Appearance{ID: Mercer, CSS: mercerCSS, featuredHome: true, compactHome: true}, true
 	default:
 		return Appearance{ID: Classic}, false
 	}

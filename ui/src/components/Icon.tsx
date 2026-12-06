@@ -136,6 +136,7 @@ const PATHS = {
     <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" />
   ),
   shield: <path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z" />,
+  key: <path d="M14 10a4 4 0 1 1-1.2-2.9L21 15v3h-3v-2h-2v-2l-2.2-2.2" />,
   transfer: <path d="M7 7h12l-3-3M17 17H5l3 3" />,
   layout: <path d="M4 4h16v16H4zM4 10h16M10 10v10" />,
   chevron: <path d="m9 6 6 6-6 6" />,

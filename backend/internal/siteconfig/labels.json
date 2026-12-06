@@ -13213,6 +13213,88 @@
       "ar": "المثبّتة"
     }
   },
+  "meridian.noTokens": {
+    "section": "meridian",
+    "description": "Interface text: meridian.noTokens",
+    "placeholders": [],
+    "values": {
+      "en": "No publishing tokens yet.",
+      "fr": "Aucun jeton de publication pour l’instant.",
+      "ar": "لا توجد رموز نشر بعد."
+    }
+  },
+  "meridian.lastUsed": {
+    "section": "meridian",
+    "description": "Interface text: meridian.lastUsed",
+    "placeholders": [],
+    "values": {
+      "en": "Last used",
+      "fr": "Dernière utilisation",
+      "ar": "آخر استخدام"
+    }
+  },
+  "meridian.revokeNamed": {
+    "section": "meridian",
+    "description": "Interface text: meridian.revokeNamed",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Revoke {name}",
+      "fr": "Révoquer {name}",
+      "ar": "إلغاء {name}"
+    }
+  },
+  "meridian.passkeyNote": {
+    "section": "meridian",
+    "description": "Interface text: meridian.passkeyNote",
+    "placeholders": [],
+    "values": {
+      "en": "Synced copies of one passkey count as one factor. Keep an independent backup, such as a security key, and test it.",
+      "fr": "Les copies synchronisées d’une clé d’accès comptent comme un seul facteur. Gardez une sauvegarde indépendante, comme une clé de sécurité, et testez-la.",
+      "ar": "النسخ المتزامنة من مفتاح مرور واحد تُحسب عاملًا واحدًا. احتفظ بنسخة احتياطية مستقلة، مثل مفتاح أمان، وجرّبها."
+    }
+  },
+  "meridian.otherSession": {
+    "section": "meridian",
+    "description": "Interface text: meridian.otherSession",
+    "placeholders": [],
+    "values": {
+      "en": "Another session",
+      "fr": "Autre session",
+      "ar": "جلسة أخرى"
+    }
+  },
+  "meridian.signInMethod.passkey": {
+    "section": "meridian",
+    "description": "Interface text: meridian.signInMethod.passkey",
+    "placeholders": [],
+    "values": {
+      "en": "passkey",
+      "fr": "clé d’accès",
+      "ar": "مفتاح مرور"
+    }
+  },
+  "meridian.signInMethod.password_totp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.signInMethod.password_totp",
+    "placeholders": [],
+    "values": {
+      "en": "password and code",
+      "fr": "mot de passe et code",
+      "ar": "كلمة مرور ورمز"
+    }
+  },
+  "meridian.signInMethod.other": {
+    "section": "meridian",
+    "description": "Interface text: meridian.signInMethod.other",
+    "placeholders": [],
+    "values": {
+      "en": "other method",
+      "fr": "autre méthode",
+      "ar": "طريقة أخرى"
+    }
+  },
   "meridian.closeDetails": {
     "section": "meridian",
     "description": "Interface text: meridian.closeDetails",
@@ -14871,6 +14953,26 @@
       "en": "Studio",
       "fr": "Studio",
       "ar": "استوديو"
+    }
+  },
+  "publicTheme.harbor": {
+    "section": "publicTheme",
+    "description": "Interface text: publicTheme.harbor",
+    "placeholders": [],
+    "values": {
+      "en": "Harbor",
+      "fr": "Harbor",
+      "ar": "هاربر"
+    }
+  },
+  "publicTheme.mercer": {
+    "section": "publicTheme",
+    "description": "Interface text: publicTheme.mercer",
+    "placeholders": [],
+    "values": {
+      "en": "Mercer",
+      "fr": "Mercer",
+      "ar": "ميرسر"
     }
   },
   "config.colours": {
