@@ -77,7 +77,7 @@ section outline. Published articles show links to available languages and a
 citation. An owner can preview a saved article in the active theme and return
 to its language editor from the preview. [Public pages](public-pages.md)
 
-Folio and Studio have their own home layouts. Each theme can enable the
+Folio, Studio and Harbor have their own home layouts. Each theme can enable the
 built-in Profile module independently. [Profile by theme](public-pages.md#profile-by-theme)
 
 Slate groups the default owner navigation by task on a dark rail. The dashboard
@@ -104,5 +104,9 @@ Folio sets dates, tags and section labels in small mono capitals, gives
 summaries an italic serif and opens Latin-script articles with a drop cap and
 centered pull quotes. Studio places covers and store images on a warm wall tone
 with a soft shadow, uses the mono face for dates and prices, and rounds actions.
+Harbor sets headlines in the editorial serif on warm paper, uses pill-shaped
+navigation and buttons, and shows posts, courses and products as rounded cards
+with a soft shadow. On wide screens its lead story places the cover beside the
+headline; on narrow screens the cover sits above it.
 Block layouts and backgrounds come from the host stylesheet, so they behave the
 same in every theme and in right-to-left pages.

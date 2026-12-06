@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { builtinThemes } from '../api/configuration';
 import { useI18n } from '../../../ui/src/i18n/I18nProvider';
 import { Icon, type IconName } from '../../../ui/src/components/Icon';
 import { useResource } from '../pages/public/api';
@@ -44,7 +45,7 @@ export function MeridianOverview() {
   const greeting = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
   const site = configuration?.site.wordmark?.trim() || t('config.owner');
   const theme = configuration?.site.public_theme ?? 'classic';
-  const themeName = ['classic', 'folio', 'studio'].includes(theme)
+  const themeName = (builtinThemes as readonly string[]).includes(theme)
     ? t('publicTheme.' + theme)
     : theme;
   const count = (list?: List) =>

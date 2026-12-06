@@ -4009,6 +4009,7 @@ export const DEFAULT_LABELS = {
   'publicTheme.classic': l('Classic', 'Classique', 'الكلاسيكية'),
   'publicTheme.folio': l('Folio', 'Folio', 'فوليو'),
   'publicTheme.studio': l('Studio', 'Studio', 'استوديو'),
+  'publicTheme.harbor': l('Harbor', 'Harbor', 'هاربر'),
   'config.colours': l('Brand colours', 'Couleurs de la marque', 'ألوان الهوية'),
   'config.favicon': l('Website icon', 'Icône du site', 'أيقونة الموقع'),
   'config.logo': l('Logo image', 'Image du logo', 'صورة الشعار'),

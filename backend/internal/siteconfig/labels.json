@@ -14955,6 +14955,16 @@
       "ar": "استوديو"
     }
   },
+  "publicTheme.harbor": {
+    "section": "publicTheme",
+    "description": "Interface text: publicTheme.harbor",
+    "placeholders": [],
+    "values": {
+      "en": "Harbor",
+      "fr": "Harbor",
+      "ar": "هاربر"
+    }
+  },
   "config.colours": {
     "section": "config",
     "description": "Interface text: config.colours",

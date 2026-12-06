@@ -3113,6 +3113,17 @@ fieldset.m-fieldset {
   color: var(--m-panel);
 }
 
+.m-theme-art[data-theme='harbor'] {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--paper) 70%, var(--sunk)),
+    color-mix(in srgb, var(--majorelle) 18%, var(--m-panel))
+  );
+  color: var(--majorelle-strong);
+  font-family: Georgia, serif;
+  font-weight: 500;
+}
+
 .m-tile .m-row-actions {
   justify-content: flex-start;
 }
