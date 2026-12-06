@@ -3430,6 +3430,12 @@ export const DEFAULT_LABELS = {
   'ownerAppearance.theme': l('Dashboard theme', 'Thème du tableau de bord', 'سمة لوحة التحكم'),
   'ownerAppearance.classic': l('Classic', 'Classique', 'كلاسيكي'),
   'ownerAppearance.slate': l('Slate', 'Ardoise', 'أردواز'),
+  'ownerAppearance.meridian': l('Meridian', 'Méridien', 'ميريديان'),
+  'ownerAppearance.menu': l('Appearance', 'Apparence', 'المظهر'),
+  'ownerAppearance.colourMode': l('Colour mode', 'Mode de couleur', 'وضع الألوان'),
+  'ownerAppearance.light': l('Light', 'Clair', 'فاتح'),
+  'ownerAppearance.dark': l('Dark', 'Sombre', 'داكن'),
+  'ownerAppearance.system': l('Match system', 'Suivre le système', 'حسب النظام'),
   'ownerAppearance.quickActions': l('Quick actions', 'Actions rapides', 'إجراءات سريعة'),
   'ownerAppearance.help': l(
     'Your dashboard theme is saved in this browser.',

@@ -15,7 +15,7 @@ publish an article or page in a public language. The checklist follows applied
 settings and published content. **Finish setup and view site** opens the site in
 its default public language and records completion.
 
-Both admin appearances offer **Themes** for the public site theme, **Menus** for
+Every admin appearance offers **Themes** for the public site theme, **Menus** for
 public navigation, and **Dashboard layout** for your workspace. In **Dashboard
 layout**, save a start screen in **My layout** or set a **Site default**.
 A specific admin link retains its destination when it asks you to sign in.
@@ -161,7 +161,7 @@ controls the primary Home/About button; choosing an icon only changes its symbol
 Visible configured GitHub, LinkedIn and RSS links also populate the footer. Footer
 contact text can replace the default email-linked call to action.
 
-Use **Menus** in Slate or **Settings** in Classic to edit the public **Header
+Use **Menus** in Slate or Meridian, or **Settings** in Classic to edit the public **Header
 menu** and **Footer menu**. Add a built-in destination, page or custom link, then
 move or remove entries. Header entries are shared with the mobile menu. Footer
 entries appear alongside configured profile and feed links. Use **Use default

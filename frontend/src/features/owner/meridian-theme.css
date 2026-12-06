@@ -1,0 +1,71 @@
+/* Meridian: a light rail, roomy panels and soft depth on the shared rail layout
+   (rail-layout.css). Every colour comes from the design tokens, so light, dark
+   and system colour modes follow the rest of Modawana. */
+.owner-workspace[data-admin-theme='meridian'] {
+  --ws-canvas: color-mix(in srgb, var(--paper) 78%, var(--sunk));
+  --ws-sheet: var(--surface);
+  --ws-subtle: color-mix(in srgb, var(--surface) 55%, var(--paper));
+  --ws-border: var(--hairline);
+  --ws-control: color-mix(in srgb, var(--hairline) 65%, var(--border-strong));
+  --ws-text: var(--ink);
+  --ws-muted: var(--ink-muted);
+  --ws-accent: var(--majorelle);
+  --ws-on-accent: var(--on-majorelle);
+  --ws-accent-soft: var(--majorelle-soft);
+  --rail-bg: color-mix(in srgb, var(--surface) 45%, var(--paper));
+  --rail-ink: var(--ink);
+  --rail-ink-muted: var(--ink-muted);
+  --rail-hover: var(--surface);
+  --rail-line: var(--hairline);
+  --rail-active: var(--ink);
+  --ws-radius: var(--radius-md);
+  --ws-shadow:
+    0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent),
+    0 10px 30px -18px color-mix(in srgb, var(--ink) 25%, transparent);
+  --ws-content-padding: clamp(var(--space-4), 3vw, var(--space-6));
+}
+
+.owner-workspace[data-admin-theme='meridian'] .owner-navigation a {
+  color: var(--rail-ink-muted);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .owner-navigation a:hover {
+  background: var(--rail-hover);
+  box-shadow: inset 0 0 0 1px var(--rail-line);
+  color: var(--rail-ink);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .owner-navigation a[aria-current='page'] {
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--rail-line),
+    0 1px 2px color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--rail-active);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .owner-navigation a[aria-current='page'] > svg {
+  color: var(--ws-accent);
+}
+
+.owner-workspace[data-admin-theme='meridian']
+  .owner-navigation
+  a[aria-current='page']:focus-visible {
+  outline-color: var(--ws-accent);
+}
+
+.owner-workspace[data-admin-theme='meridian'] .owner-page-heading {
+  border-block-end: 0;
+}
+
+.owner-workspace[data-admin-theme='meridian'] .owner-page-heading h1 {
+  font: 600 1.625rem/1.2 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.owner-workspace[data-admin-theme='meridian'] :is(.owner-panel, .config-panel) > :is(h2, h3) {
+  font: 650 1rem/1.3 var(--font-display);
+}
+
+.owner-workspace[data-admin-theme='meridian'][data-admin-color-mode='dark'] {
+  --ws-shadow: 0 1px 2px color-mix(in srgb, black 50%, transparent), 0 12px 32px -18px black;
+}

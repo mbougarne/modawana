@@ -4,7 +4,7 @@ import { Button, Icon, useI18n } from '@ui';
 import { call } from '../auth/api';
 import { localizedContribution, contributionKey, useExtensionCatalog } from './ExtensionCatalog';
 import { OwnerPageHeading } from './OwnerWorkspace';
-import { OwnerAppearanceSettings, useOwnerAppearanceContext } from './OwnerAppearance';
+import { OwnerAppearanceSettings, useOwnerAppearanceContext, usesRail } from './OwnerAppearance';
 import { FirstSiteSetup } from './FirstSiteSetup';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
 import { useResource } from '../../pages/public/api';
@@ -63,7 +63,7 @@ function RecentDrafts({ locale }: { locale: string }) {
 export function OwnerDashboard({ csrf }: { csrf: string }) {
   const { t, locale } = useI18n();
   const { state } = useDashboardLayout();
-  const slate = useOwnerAppearanceContext().theme === 'slate';
+  const rail = usesRail(useOwnerAppearanceContext().theme);
   const { items } = useExtensionCatalog();
   const { data: configuration } = usePublicConfiguration();
   const site = configuration?.site;
@@ -94,15 +94,15 @@ export function OwnerDashboard({ csrf }: { csrf: string }) {
               <>
                 <div className="owner-fields dashboard-shortcuts">
                   <Link to={`/${locale}/admin/new`}>
-                    {slate && <Icon name="plus" size={18} />}
+                    {rail && <Icon name="plus" size={18} />}
                     {t('owner.new')}
                   </Link>
                   <Link to={`/${locale}/admin/new?kind=page`}>
-                    {slate && <Icon name="page" size={18} />}
+                    {rail && <Icon name="page" size={18} />}
                     {t('owner.newPage')}
                   </Link>
                   <Link to={`/${locale}/admin/posts`}>
-                    {slate && <Icon name="ul" size={18} />}
+                    {rail && <Icon name="ul" size={18} />}
                     {t('owner.posts')}
                   </Link>
                 </div>
@@ -112,24 +112,24 @@ export function OwnerDashboard({ csrf }: { csrf: string }) {
             {target.id === 'site' && (
               <div className="owner-fields dashboard-shortcuts">
                 <a href={siteHref}>
-                  {slate && <Icon name="eye" size={18} />}
+                  {rail && <Icon name="eye" size={18} />}
                   {t('auth.viewSite')}
                 </a>
                 <Link to={`/${locale}/admin/settings`}>
-                  {slate && <Icon name="settings" size={18} />}
+                  {rail && <Icon name="settings" size={18} />}
                   {t('owner.settings')}
                 </Link>
                 <Link to={`/${locale}/admin/themes`}>
-                  {slate && <Icon name="split" size={18} />}
+                  {rail && <Icon name="split" size={18} />}
                   {t('owner.themes')}
                 </Link>
                 <Link to={`/${locale}/admin/menus`}>
-                  {slate && <Icon name="menu" size={18} />}
+                  {rail && <Icon name="menu" size={18} />}
                   {t('owner.menus')}
                 </Link>
               </div>
             )}
-            {target.id === 'plugins' && <PluginDashboardLinks showIcons={slate} />}
+            {target.id === 'plugins' && <PluginDashboardLinks showIcons={rail} />}
             {target.text && <p dir="auto">{target.text}</p>}
           </section>
         ))}
@@ -241,13 +241,17 @@ export function DashboardLayoutSettings({ csrf }: { csrf: string }) {
                   const theme = e.target.value;
                   changeAppearance({
                     ...layout.appearance,
-                    theme: theme === 'slate' || theme === 'classic' ? theme : undefined,
+                    theme:
+                      theme === 'slate' || theme === 'classic' || theme === 'meridian'
+                        ? theme
+                        : undefined,
                   });
                 }}
               >
                 <option value="">{t('ownerLayout.default')}</option>
                 <option value="classic">{t('ownerAppearance.classic')}</option>
                 <option value="slate">{t('ownerAppearance.slate')}</option>
+                <option value="meridian">{t('ownerAppearance.meridian')}</option>
               </select>
             </label>
             <label>

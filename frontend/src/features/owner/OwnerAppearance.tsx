@@ -1,8 +1,22 @@
 import { createContext, useContext, useState } from 'react';
 import { useI18n } from '../../../../ui/src/i18n/I18nProvider';
 
-const themes = ['classic', 'slate'] as const;
-type AdminTheme = (typeof themes)[number];
+export const adminThemes = ['classic', 'slate', 'meridian'] as const;
+const themes = adminThemes;
+
+export type AdminTheme = (typeof themes)[number];
+
+// Slate and Meridian share the rail layout; Classic keeps the top navigation.
+export function usesRail(theme: AdminTheme) {
+  return theme !== 'classic';
+}
+
+function readTheme(value: string | null): AdminTheme | undefined {
+  if (value === 'sidebar') {
+    return 'slate';
+  }
+  return themes.find((theme) => theme === value);
+}
 
 const ownerThemeStorageKey = 'modawana.adminTheme';
 
@@ -15,12 +29,7 @@ export const OwnerAppearanceContext = createContext<{
 export function useOwnerAppearance(preferred?: AdminTheme) {
   const [override, setTheme] = useState<AdminTheme | undefined>(() => {
     try {
-      const stored = localStorage.getItem(ownerThemeStorageKey);
-      return stored === 'slate' || stored === 'sidebar'
-        ? 'slate'
-        : stored === 'classic'
-          ? 'classic'
-          : undefined;
+      return readTheme(localStorage.getItem(ownerThemeStorageKey));
     } catch {
       return undefined;
     }
@@ -65,9 +74,7 @@ export function OwnerAppearanceSettings() {
         <span>{t('ownerAppearance.theme')}</span>
         <select
           value={appearance.theme}
-          onChange={(event) =>
-            appearance.selectTheme(event.target.value === 'slate' ? 'slate' : 'classic')
-          }
+          onChange={(event) => appearance.selectTheme(readTheme(event.target.value) ?? 'classic')}
         >
           {themes.map((theme) => (
             <option key={theme} value={theme}>

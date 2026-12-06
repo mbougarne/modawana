@@ -836,6 +836,51 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     await page.screenshot({
       path: resolve(root, `frontend/test-results/theme-slate-${locale}-1280.png`),
     });
+    // Meridian shares the rail layout; switch through the header Appearance menu.
+    const appearance = page.getByRole('button', { name: t('ownerAppearance.menu'), exact: true });
+    const pick = async (value) => {
+      if ((await appearance.getAttribute('aria-expanded')) !== 'true') {
+        await appearance.click();
+      }
+      await page.locator(`.owner-appearance-popover input[value="${value}"]`).check();
+    };
+    const savedMode = await page.evaluate(() => localStorage.getItem('theme') || 'system');
+    await pick('meridian');
+    await page
+      .locator('.owner-workspace[data-admin-theme="meridian"][data-admin-layout="rail"]')
+      .waitFor();
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      const meridian = await page.locator('.owner-workspace').evaluate((shell) => {
+        const rail = shell.querySelector('.workspace-navigation').getBoundingClientRect();
+        return {
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          rail: { top: rail.top, width: rail.width },
+          active: getComputedStyle(shell.querySelector('.owner-navigation [aria-current="page"]'))
+            .backgroundColor,
+        };
+      });
+      assert.ok(meridian.overflow <= 1, `Meridian dashboard overflow at ${width}`);
+      if (width === 1280) {
+        assert.equal(meridian.rail.top, 0);
+        assert.equal(meridian.rail.width, 248);
+      }
+    }
+    await pick('dark');
+    await page.locator('.owner-workspace[data-admin-color-mode="dark"]').waitFor();
+    await page.keyboard.press('Escape');
+    await page.screenshot({
+      path: resolve(root, `frontend/test-results/theme-meridian-dark-${locale}-1280.png`),
+    });
+    await pick('light');
+    await page.keyboard.press('Escape');
+    await page.screenshot({
+      path: resolve(root, `frontend/test-results/theme-meridian-${locale}-1280.png`),
+    });
+    await pick(savedMode);
+    await pick('slate');
+    await page.keyboard.press('Escape');
+    await page.locator('.owner-workspace[data-admin-theme="slate"]').waitFor();
     await pluginWidget.getByRole('link', { name: t('plugins.manage'), exact: true }).click();
     const workflows = page.getByRole('region', { name: t('plugins.builtinWorkflows') });
     const forms = workflows.getByRole('listitem').filter({ hasText: t('owner.forms') });

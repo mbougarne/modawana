@@ -12185,6 +12185,66 @@
       "ar": "أردواز"
     }
   },
+  "ownerAppearance.meridian": {
+    "section": "ownerAppearance",
+    "description": "Interface text: ownerAppearance.meridian",
+    "placeholders": [],
+    "values": {
+      "en": "Meridian",
+      "fr": "Méridien",
+      "ar": "ميريديان"
+    }
+  },
+  "ownerAppearance.menu": {
+    "section": "ownerAppearance",
+    "description": "Interface text: ownerAppearance.menu",
+    "placeholders": [],
+    "values": {
+      "en": "Appearance",
+      "fr": "Apparence",
+      "ar": "المظهر"
+    }
+  },
+  "ownerAppearance.colourMode": {
+    "section": "ownerAppearance",
+    "description": "Interface text: ownerAppearance.colourMode",
+    "placeholders": [],
+    "values": {
+      "en": "Colour mode",
+      "fr": "Mode de couleur",
+      "ar": "وضع الألوان"
+    }
+  },
+  "ownerAppearance.light": {
+    "section": "ownerAppearance",
+    "description": "Interface text: ownerAppearance.light",
+    "placeholders": [],
+    "values": {
+      "en": "Light",
+      "fr": "Clair",
+      "ar": "فاتح"
+    }
+  },
+  "ownerAppearance.dark": {
+    "section": "ownerAppearance",
+    "description": "Interface text: ownerAppearance.dark",
+    "placeholders": [],
+    "values": {
+      "en": "Dark",
+      "fr": "Sombre",
+      "ar": "داكن"
+    }
+  },
+  "ownerAppearance.system": {
+    "section": "ownerAppearance",
+    "description": "Interface text: ownerAppearance.system",
+    "placeholders": [],
+    "values": {
+      "en": "Match system",
+      "fr": "Suivre le système",
+      "ar": "حسب النظام"
+    }
+  },
   "ownerAppearance.quickActions": {
     "section": "ownerAppearance",
     "description": "Interface text: ownerAppearance.quickActions",

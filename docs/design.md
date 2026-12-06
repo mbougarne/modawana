@@ -84,6 +84,11 @@ Slate groups the default owner navigation by task on a dark rail. The dashboard
 places recent drafts alongside site and plugin shortcuts. The setup checklist
 expands on demand. Saved navigation and widget order take precedence over these defaults.
 
+Meridian uses the same layout with a light rail, roomier panels with soft depth,
+and the display face for page titles. All three admin themes take every colour
+from the design tokens, so light, dark and system colour modes apply without a
+separate palette.
+
 Folio uses a ruled masthead, serif story titles and a single reading column.
 Its lead story pairs a published cover with the headline and summary. Studio
 uses a navigation rail on wide screens and gives the lead image a gallery-style

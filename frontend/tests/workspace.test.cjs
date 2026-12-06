@@ -210,10 +210,26 @@ test('Arabic workspace language menu preserves the editor content locale, focuse
       document.body.dispatchEvent(new dom.window.Event('pointerdown', { bubbles: true })),
     );
     assert.equal(trigger.getAttribute('aria-expanded'), 'false');
-    await act(async () =>
-      m.el.querySelector('[aria-label="' + DEFAULT_LABELS['nav.theme'].ar + '"]').click(),
+    const appearance = m.el.querySelector(
+      '[aria-label="' + DEFAULT_LABELS['ownerAppearance.menu'].ar + '"]',
     );
+    await act(async () => appearance.click());
+    const popover = m.el.querySelector('.owner-appearance-popover');
+    assert.equal(appearance.getAttribute('aria-expanded'), 'true');
+    assert.equal(document.activeElement, popover.querySelector('input:checked'));
+    await act(async () => popover.querySelector('input[value="dark"]').click());
     assert.equal(document.documentElement.dataset.theme, 'dark');
+    assert.equal(localStorage.getItem('theme'), 'dark');
+    await act(async () => popover.querySelector('input[value="system"]').click());
+    assert.equal(document.documentElement.dataset.theme, undefined);
+    assert.equal(localStorage.getItem('theme'), null);
+    await act(async () =>
+      document.dispatchEvent(
+        new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      ),
+    );
+    assert.equal(m.el.querySelector('.owner-appearance-popover'), null);
+    assert.equal(document.activeElement, appearance);
   } finally {
     await m.cleanup();
     window.history.replaceState({}, '', '/en/admin/posts');
@@ -291,8 +307,17 @@ test('The admin theme switches in place, persists between pages and stays indepe
     } finally {
       await posts.cleanup();
     }
+    await choose('meridian');
+    assert.equal(workspace.dataset.adminTheme, 'meridian');
+    assert.equal(workspace.dataset.adminLayout, 'rail');
+    assert.equal(localStorage.getItem(key), 'meridian');
+    assert.equal(
+      workspace.querySelector('.owner-navigation').querySelectorAll('svg').length,
+      pages.length,
+    );
     await choose('classic');
     assert.equal(workspace.dataset.adminTheme, 'classic');
+    assert.equal(workspace.dataset.adminLayout, 'classic');
     assert.equal(localStorage.getItem(key), 'classic');
   } finally {
     await settings.cleanup();

@@ -24,15 +24,21 @@ The visual check requires Playwright Chromium (`cd frontend && npx playwright in
 
 ## Admin appearance
 
-Choose Classic or Slate in **Dashboard layout → Admin appearance**. This browser
-choice applies immediately. Use the **Site default** and **My layout** selectors
+Choose Classic, Slate or Meridian in **Dashboard layout → Admin appearance**, or
+from **Appearance** in the workspace header. This browser choice applies
+immediately. Use the **Site default** and **My layout** selectors
 to save a shared default and a personal preference. Both admin themes expose
 **Themes** for public site appearance and **Menus** for public navigation.
-Slate groups its default desktop sidebar into Content, Site, and Operations. On phones both themes use a **Menu**
-button, and Escape closes the menu and returns focus to its button. Both
-admin themes follow the light or dark appearance preference.
+Slate and Meridian share the sidebar layout and group its default desktop links
+into Content, Site, and Operations. Slate uses a dark rail; Meridian uses a light
+rail with roomier panels. On phones every theme uses a **Menu** button, and Escape
+closes the menu and returns focus to its button.
 
-In Slate, **New content** is in the header on desktop and mobile. Expand **Set up
+**Appearance** in the workspace header also sets the colour mode: **Light**,
+**Dark** or **Match system**, which follows the device setting. Escape closes it
+and returns focus to its button. Every admin theme follows the chosen mode.
+
+In Slate and Meridian, **New content** is in the header on desktop and mobile. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus
@@ -53,8 +59,8 @@ language and can be set independently in English, Arabic, and French.
 
 The site default and personal layout have independent revisions. A saved
 personal layout takes precedence as a whole. Resetting it returns to the site
-default, or to the built-in layout when a site layout is absent. Classic and
-Slate browser selections continue to apply until a personal layout is saved
+default, or to the built-in layout when a site layout is absent. Classic, Slate
+and Meridian browser selections continue to apply until a personal layout is saved
 or reset. Account, security, dashboard, and layout controls stay available.
 
 Only registered screens and widgets can appear. Extensions contribute through
