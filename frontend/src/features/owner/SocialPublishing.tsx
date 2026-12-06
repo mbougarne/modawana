@@ -5,6 +5,8 @@ import { isLocale, localeCodes } from '../../../../ui/src/i18n/locales';
 import { useResource } from '../../pages/public/api';
 import { AuthError, call } from '../auth/api';
 import { authenticatedTransfer } from '../auth/reauthenticate';
+import { MeridianSocial } from '../../meridian/Social';
+import { useAdminTheme } from './OwnerAppearance';
 import { OwnerPageHeading } from './OwnerWorkspace';
 
 const api = '/api/v1/owner/social';
@@ -24,9 +26,9 @@ interface Destination {
   requires_image: boolean;
 }
 
-type Connected = Destination & { connection: Connection };
+export type Connected = Destination & { connection: Connection };
 
-function accountName(destination: Connected) {
+export function accountName(destination: Connected) {
   const { provider, connection } = destination;
   return provider === 'mastodon'
     ? connection.account + '@' + connection.instance.slice(8)
@@ -39,7 +41,7 @@ interface Candidate {
   title: string;
 }
 
-interface ScheduledPost {
+export interface ScheduledPost {
   id: string;
   provider: string;
   destination: string;
@@ -72,7 +74,7 @@ interface Draft {
 
 type ReviewedPost = Preview & Draft & { id: string; scheduled_at?: string };
 
-const failureReasons = new Set([
+export const failureReasons = new Set([
   'access_revoked',
   'connection_changed',
   'delivery_unconfirmed',
@@ -87,8 +89,9 @@ const failureReasons = new Set([
   'unexpected_receipt',
 ]);
 
-export function SocialPublishing({ csrf }: { csrf: string }) {
-  const { t, locale, date } = useI18n();
+/** Accounts, history and account actions, shared by every admin theme. */
+export function useSocialPublishing(csrf: string) {
+  const { locale } = useI18n();
   const location = useLocation();
   const handoff = location.state?.editorialCopy;
   const initialText = typeof handoff === 'string' ? handoff.slice(0, 500) : '';
@@ -150,6 +153,60 @@ export function SocialPublishing({ csrf }: { csrf: string }) {
     }, 'social.connectionFailed');
   }
 
+  function cancel(id: string) {
+    return mutate(async () => {
+      await call('/owner/social/cancel/' + id, 'POST', {}, activeCSRF || csrf);
+      refresh();
+    });
+  }
+
+  return {
+    account,
+    history,
+    destinations,
+    connected,
+    busy,
+    notice,
+    oauth,
+    cursor,
+    setCursor,
+    refresh,
+    accountAction,
+    cancel,
+    initialText,
+    csrf: activeCSRF || csrf,
+  };
+}
+
+export type SocialPublishingState = ReturnType<typeof useSocialPublishing>;
+
+export function SocialPublishing({ csrf }: { csrf: string }) {
+  const theme = useAdminTheme();
+  const social = useSocialPublishing(csrf);
+  return theme === 'meridian' ? (
+    <MeridianSocial social={social} />
+  ) : (
+    <ClassicSocial social={social} />
+  );
+}
+
+function ClassicSocial({ social }: { social: SocialPublishingState }) {
+  const { t, date } = useI18n();
+  const {
+    account,
+    history,
+    destinations,
+    connected,
+    busy,
+    notice,
+    oauth,
+    cursor,
+    setCursor,
+    refresh,
+    accountAction,
+    cancel,
+    initialText,
+  } = social;
   return (
     <>
       <OwnerPageHeading title={t('owner.social')} description={t('social.help')} />
@@ -191,7 +248,7 @@ export function SocialPublishing({ csrf }: { csrf: string }) {
       {connected.length > 0 && (
         <Composer
           destinations={connected}
-          csrf={activeCSRF || csrf}
+          csrf={social.csrf}
           refresh={refresh}
           initialText={initialText}
         />
@@ -232,16 +289,7 @@ export function SocialPublishing({ csrf }: { csrf: string }) {
               </p>
             ) : null}
             {post.can_cancel && (
-              <Button
-                disabled={busy}
-                variant="quiet"
-                onClick={() =>
-                  void mutate(async () => {
-                    await call('/owner/social/cancel/' + post.id, 'POST', {}, activeCSRF || csrf);
-                    refresh();
-                  })
-                }
-              >
+              <Button disabled={busy} variant="quiet" onClick={() => void cancel(post.id)}>
                 {t('social.cancel')}
               </Button>
             )}
@@ -256,18 +304,16 @@ export function SocialPublishing({ csrf }: { csrf: string }) {
   );
 }
 
-function Composer({
-  destinations,
-  csrf,
-  refresh,
-  initialText,
-}: {
+export interface ComposerProps {
   destinations: Connected[];
   initialText: string;
   csrf: string;
   refresh: () => void;
-}) {
-  const { t, locale, date } = useI18n();
+}
+
+/** The post composer: content choice, text, time, preview and scheduling. */
+export function useSocialComposer({ destinations, csrf, refresh, initialText }: ComposerProps) {
+  const { locale } = useI18n();
   const [language, setLanguage] = useState(locale);
   const [connectionID, selectConnection] = useState('');
   const destination =
@@ -347,6 +393,55 @@ function Composer({
     }
   }
 
+  return {
+    language,
+    setLanguage,
+    destination,
+    selectConnection,
+    cursor,
+    setCursor,
+    candidates,
+    selected,
+    select,
+    text,
+    setText,
+    when,
+    setWhen,
+    review,
+    setReview,
+    busy,
+    notice,
+    content,
+    preview,
+    schedule,
+  };
+}
+
+function Composer(props: ComposerProps) {
+  const { t, date } = useI18n();
+  const { destinations } = props;
+  const {
+    language,
+    setLanguage,
+    destination,
+    selectConnection,
+    cursor,
+    setCursor,
+    candidates,
+    selected,
+    select,
+    text,
+    setText,
+    when,
+    setWhen,
+    review,
+    setReview,
+    busy,
+    notice,
+    content,
+    preview,
+    schedule,
+  } = useSocialComposer(props);
   return (
     <section className="vb-card">
       <h2>{t('social.compose')}</h2>

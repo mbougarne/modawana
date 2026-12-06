@@ -19,6 +19,8 @@
     "src/pages/admin/settings/MenuSettings.tsx",
     "src/features/owner/ProductEditor.tsx",
     "src/meridian/Overview.tsx",
+    "src/features/owner/SocialPublishing.tsx",
+    "src/meridian/Social.tsx",
     "src/meridian/Portability.tsx",
     "src/meridian/Editorial.tsx",
     "src/meridian/Analytics.tsx",

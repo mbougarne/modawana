@@ -85,7 +85,12 @@ Meridian's **Editorial AI** shows the provider connection with a usage bar for
 today, the key status, the daily limit and switches to enable suggestions or
 remove the key, beside **What it may read**. **Import and export** downloads the
 content bundle, imports an archive as drafts into an empty installation, and
-keeps the backup receipt and blog export archives in their own panels. Expand **Set up
+keeps the backup receipt and blog export archives in their own panels.
+Meridian's **Social publishing** lists each provider as connected or not, with
+**Connect** or **Disconnect**, beside the delivery history with status, reasons
+and **Cancel post**. **New post** opens the composer (destination, language,
+published revision, text with a character count, time) and a preview panel where
+you send the post now or schedule it. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus
