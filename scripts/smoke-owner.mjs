@@ -806,7 +806,7 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     const metrics = () =>
       page.locator('.owner-workspace[data-admin-theme="slate"]').evaluate((shell) => {
         const workspace = shell.getBoundingClientRect();
-        const rail = shell.querySelector('.m-side').getBoundingClientRect();
+        const rail = shell.querySelector('.workspace-navigation').getBoundingClientRect();
         const header = shell.querySelector('.workspace-header').getBoundingClientRect();
         const content = shell.querySelector('.workspace-content').getBoundingClientRect();
         const save = shell.querySelector('.config-save')?.getBoundingClientRect();
