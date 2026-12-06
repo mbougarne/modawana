@@ -3434,6 +3434,27 @@ export const DEFAULT_LABELS = {
     'Ajouter un lien au sous-menu',
     'إضافة رابط إلى القائمة الفرعية',
   ),
+  'config.menuStructure': l('Menu items', 'Éléments du menu', 'عناصر القائمة'),
+  'config.menuItemSettings': l('Item settings', 'Réglages de l’élément', 'إعدادات العنصر'),
+  'config.menuSection': l('Section', 'Section', 'قسم'),
+  'config.menuPreview': l('Menu preview', 'Aperçu du menu', 'معاينة القائمة'),
+  'config.menuCapacity': l(
+    '{n} of 12 items · two levels',
+    '{n} éléments sur 12 · deux niveaux',
+    '{n} من 12 عنصراً · مستويان',
+  ),
+  'config.moveItemUp': l('Move {item} up', 'Monter {item}', 'انقل {item} للأعلى'),
+  'config.moveItemDown': l('Move {item} down', 'Descendre {item}', 'انقل {item} للأسفل'),
+  'config.nestItem': l(
+    'Put {item} under the item above',
+    'Placer {item} sous l’élément au-dessus',
+    'ضع {item} تحت العنصر الذي فوقه',
+  ),
+  'config.unnestItem': l(
+    'Move {item} to the top level',
+    'Remonter {item} au premier niveau',
+    'انقل {item} إلى المستوى الأول',
+  ),
   'config.headerMenu': l('Header menu', 'Menu d’en-tête', 'قائمة الترويسة'),
   'config.publicLanguages': l('Public languages', 'Langues du site public', 'لغات الموقع العام'),
   'config.publicLanguagesHelp': l(

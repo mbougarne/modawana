@@ -781,6 +781,15 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     await sourcePanel.getByRole('button', { name: t('themeSource.close'), exact: true }).click();
     await section('menus');
     await page.locator('[data-config-path^="menu_icons."]').first().waitFor();
+    // Each menu shows a compact structure, the selected item's settings and a preview.
+    assert.ok((await page.locator('.config-menu-row').count()) >= 2);
+    assert.equal(await page.locator('.config-menu-row[data-selected]').count(), 2);
+    assert.equal(await page.locator('.config-menu-preview nav').count(), 2);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.screenshot({
+      path: resolve(root, `frontend/test-results/menus-${locale}.png`),
+      fullPage: true,
+    });
     assert.equal(await themePicker.count(), 0);
     assert.equal(await page.locator('select[data-config-path="public_theme"]').count(), 0);
     await section('settings');

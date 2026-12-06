@@ -12284,6 +12284,106 @@
       "ar": "إضافة رابط إلى القائمة الفرعية"
     }
   },
+  "config.menuStructure": {
+    "section": "config",
+    "description": "Interface text: config.menuStructure",
+    "placeholders": [],
+    "values": {
+      "en": "Menu items",
+      "fr": "Éléments du menu",
+      "ar": "عناصر القائمة"
+    }
+  },
+  "config.menuItemSettings": {
+    "section": "config",
+    "description": "Interface text: config.menuItemSettings",
+    "placeholders": [],
+    "values": {
+      "en": "Item settings",
+      "fr": "Réglages de l’élément",
+      "ar": "إعدادات العنصر"
+    }
+  },
+  "config.menuSection": {
+    "section": "config",
+    "description": "Interface text: config.menuSection",
+    "placeholders": [],
+    "values": {
+      "en": "Section",
+      "fr": "Section",
+      "ar": "قسم"
+    }
+  },
+  "config.menuPreview": {
+    "section": "config",
+    "description": "Interface text: config.menuPreview",
+    "placeholders": [],
+    "values": {
+      "en": "Menu preview",
+      "fr": "Aperçu du menu",
+      "ar": "معاينة القائمة"
+    }
+  },
+  "config.menuCapacity": {
+    "section": "config",
+    "description": "Interface text: config.menuCapacity",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} of 12 items · two levels",
+      "fr": "{n} éléments sur 12 · deux niveaux",
+      "ar": "{n} من 12 عنصراً · مستويان"
+    }
+  },
+  "config.moveItemUp": {
+    "section": "config",
+    "description": "Interface text: config.moveItemUp",
+    "placeholders": [
+      "item"
+    ],
+    "values": {
+      "en": "Move {item} up",
+      "fr": "Monter {item}",
+      "ar": "انقل {item} للأعلى"
+    }
+  },
+  "config.moveItemDown": {
+    "section": "config",
+    "description": "Interface text: config.moveItemDown",
+    "placeholders": [
+      "item"
+    ],
+    "values": {
+      "en": "Move {item} down",
+      "fr": "Descendre {item}",
+      "ar": "انقل {item} للأسفل"
+    }
+  },
+  "config.nestItem": {
+    "section": "config",
+    "description": "Interface text: config.nestItem",
+    "placeholders": [
+      "item"
+    ],
+    "values": {
+      "en": "Put {item} under the item above",
+      "fr": "Placer {item} sous l’élément au-dessus",
+      "ar": "ضع {item} تحت العنصر الذي فوقه"
+    }
+  },
+  "config.unnestItem": {
+    "section": "config",
+    "description": "Interface text: config.unnestItem",
+    "placeholders": [
+      "item"
+    ],
+    "values": {
+      "en": "Move {item} to the top level",
+      "fr": "Remonter {item} au premier niveau",
+      "ar": "انقل {item} إلى المستوى الأول"
+    }
+  },
   "config.headerMenu": {
     "section": "config",
     "description": "Interface text: config.headerMenu",
