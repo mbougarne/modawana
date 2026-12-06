@@ -13193,6 +13193,36 @@
       "ar": "ما يمكنه قراءته"
     }
   },
+  "meridian.newPost": {
+    "section": "meridian",
+    "description": "Interface text: meridian.newPost",
+    "placeholders": [],
+    "values": {
+      "en": "New post",
+      "fr": "Nouvelle publication",
+      "ar": "منشور جديد"
+    }
+  },
+  "meridian.notConnected": {
+    "section": "meridian",
+    "description": "Interface text: meridian.notConnected",
+    "placeholders": [],
+    "values": {
+      "en": "Not connected",
+      "fr": "Non connecté",
+      "ar": "غير مرتبط"
+    }
+  },
+  "meridian.socialPreviewHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.socialPreviewHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Choose a published revision and write the post, then preview it here before sending or scheduling.",
+      "fr": "Choisissez une révision publiée et rédigez le message, puis prévisualisez-le ici avant de l’envoyer ou de le programmer.",
+      "ar": "اختر مراجعة منشورة واكتب المنشور، ثم عاينه هنا قبل إرساله أو جدولته."
+    }
+  },
   "meridian.sameWindow": {
     "section": "meridian",
     "description": "Interface text: meridian.sameWindow",

@@ -3412,3 +3412,35 @@ fieldset.m-fieldset {
 .m-transfer .m-dropzone {
   justify-self: stretch;
 }
+
+.m-social-post > div {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.m-social-body {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: pre-line;
+}
+
+.m-list .m-social-reason {
+  color: var(--m-warn);
+  white-space: normal;
+}
+
+.m-social-id {
+  color: var(--m-muted);
+  font: 12px/1 var(--font-mono);
+}
+
+.m-social .m-social-card > div {
+  border-block-start: 0;
+}
+
+.m-social .m-social-card img + div {
+  border-block-start: 1px solid var(--m-line);
+}

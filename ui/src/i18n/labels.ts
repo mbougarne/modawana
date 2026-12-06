@@ -3642,6 +3642,13 @@ export const DEFAULT_LABELS = {
   'meridian.menuSettings': l('Menu settings', 'Réglages des menus', 'إعدادات القوائم'),
   'meridian.backups': l('Backups', 'Sauvegardes', 'النسخ الاحتياطية'),
   'meridian.aiReads': l('What it may read', 'Ce qu’il peut lire', 'ما يمكنه قراءته'),
+  'meridian.newPost': l('New post', 'Nouvelle publication', 'منشور جديد'),
+  'meridian.notConnected': l('Not connected', 'Non connecté', 'غير مرتبط'),
+  'meridian.socialPreviewHelp': l(
+    'Choose a published revision and write the post, then preview it here before sending or scheduling.',
+    'Choisissez une révision publiée et rédigez le message, puis prévisualisez-le ici avant de l’envoyer ou de le programmer.',
+    'اختر مراجعة منشورة واكتب المنشور، ثم عاينه هنا قبل إرساله أو جدولته.',
+  ),
   'meridian.sameWindow': l('Same period', 'Même période', 'الفترة نفسها'),
   'meridian.daysWithVisits': l('Days with visits', 'Jours avec des visites', 'أيام فيها زيارات'),
   'meridian.on': l('On', 'Activée', 'مفعّلة'),
