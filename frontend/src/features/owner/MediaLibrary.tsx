@@ -6,25 +6,31 @@ import { call, AuthError } from '../auth/api';
 import { redirectOwnerToLogin } from '../auth/navigation';
 import { useResource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
+import { useAdminTheme } from './OwnerAppearance';
+import { MeridianMediaLibrary, MeridianMediaPage } from '../../meridian/MediaLibrary';
+import { OwnerPageHeading } from './OwnerWorkspace';
 
 export interface UsedMedia extends MediaRecord {
   retained_references?: number;
   public_reuse?: boolean;
 }
 
-export function MediaLibrary({
-  csrf,
-  onSelect,
-  pendingFile,
-  imageOnly = false,
-  onPendingFileHandled,
-}: {
+export type MediaLibraryProps = {
   csrf: string;
   onSelect?: (m: UsedMedia) => void;
   pendingFile?: File;
   imageOnly?: boolean;
   onPendingFileHandled?: () => void;
-}) {
+};
+
+/** Media list, filter, upload with progress and deletion, shared by admin themes. */
+export function useMediaLibrary({
+  csrf,
+  onSelect,
+  pendingFile,
+  imageOnly = false,
+  onPendingFileHandled,
+}: MediaLibraryProps) {
   const { t } = useI18n();
   const [kind, setKind] = useState(imageOnly ? 'image' : '');
   const imageTypes = 'image/jpeg,image/png,image/webp';
@@ -130,6 +136,61 @@ export function MediaLibrary({
       );
     }
   }
+  return {
+    kind,
+    setKind,
+    setCursor,
+    notice,
+    busy,
+    percent,
+    file,
+    list,
+    send,
+    remove,
+    abort: () => upload.current?.abort(),
+    imageTypes,
+    imageOnly,
+  };
+}
+
+export function MediaLibrary(props: MediaLibraryProps) {
+  return useAdminTheme() === 'meridian' ? (
+    <MeridianMediaLibrary {...props} />
+  ) : (
+    <ClassicMediaLibrary {...props} />
+  );
+}
+
+/** The Media page for the admin theme. */
+export function MediaScreen({ csrf }: { csrf: string }) {
+  const { t } = useI18n();
+  return useAdminTheme() === 'meridian' ? (
+    <MeridianMediaPage csrf={csrf} />
+  ) : (
+    <>
+      <OwnerPageHeading title={t('owner.media')} description={t('workspace.mediaHelp')} />
+      <ClassicMediaLibrary csrf={csrf} />
+    </>
+  );
+}
+
+function ClassicMediaLibrary(props: MediaLibraryProps) {
+  const { onSelect, imageOnly = false } = props;
+  const { t } = useI18n();
+  const {
+    kind,
+    setKind,
+    setCursor,
+    notice,
+    busy,
+    percent,
+    file,
+    list,
+    send,
+    remove,
+    abort,
+    imageTypes,
+  } = useMediaLibrary(props);
   return (
     <section
       className="owner-panel media-library"
@@ -181,7 +242,7 @@ export function MediaLibrary({
       {busy && (
         <div className="owner-row">
           <progress value={percent} max={100} aria-label={t('owner.upload')} />
-          <button className="vb-btn vb-btn-secondary" onClick={() => upload.current?.abort()}>
+          <button className="vb-btn vb-btn-secondary" onClick={abort}>
             {t('config.cancel')}
           </button>
         </div>

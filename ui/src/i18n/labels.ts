@@ -3640,6 +3640,18 @@ export const DEFAULT_LABELS = {
     'مسار في هذا الموقع أو https:// أو mailto:',
   ),
   'meridian.menuSettings': l('Menu settings', 'Réglages des menus', 'إعدادات القوائم'),
+  'meridian.dropMedia': l(
+    'Drop files here or browse · JPG, PNG, WebP, MP4, WebM, PDF and VTT',
+    'Déposez des fichiers ici ou parcourez · JPG, PNG, WebP, MP4, WebM, PDF et VTT',
+    'أفلت الملفات هنا أو تصفّح · JPG وPNG وWebP وMP4 وWebM وPDF وVTT',
+  ),
+  'meridian.file': l('File', 'Fichier', 'الملف'),
+  'meridian.size': l('Size', 'Taille', 'الحجم'),
+  'meridian.dimensions': l('Dimensions', 'Dimensions', 'الأبعاد'),
+  'meridian.usedOn': l('Used on', 'Utilisé sur', 'مستخدم في'),
+  'meridian.added': l('Added', 'Ajouté', 'أُضيف'),
+  'meridian.copyLink': l('Copy link', 'Copier le lien', 'نسخ الرابط'),
+  'meridian.copied': l('Copied', 'Copié', 'نُسخ'),
   'meridian.set.brand': l('Brand', 'Marque', 'الهوية'),
   'meridian.set.brandHelp': l(
     'Your name, logo, icon and the two colours the theme builds on. Contrast is checked for light and dark pages.',

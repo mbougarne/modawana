@@ -11,13 +11,11 @@ import { PluginWorkspace } from './PluginWorkspace';
 import { LessonDeliveries } from './LessonDeliveries';
 import { DashboardLayoutSettings, OwnerDashboard } from './DashboardScreens';
 import { Organization } from './Organization';
-import { OwnerPageHeading } from './OwnerWorkspace';
-import { useI18n } from '@ui';
 import { useLocation } from 'react-router-dom';
 import { OwnerFrame } from './OwnerFrame';
 import { OwnerPosts } from './OwnerPosts';
 import { EditorPage } from '../../pages/admin/editor/EditorPage';
-import { MediaLibrary } from './MediaLibrary';
+import { MediaScreen } from './MediaLibrary';
 
 export function OwnerArea({
   page,
@@ -43,7 +41,6 @@ export function OwnerArea({
     | 'dashboard'
     | 'layout';
 }) {
-  const { t } = useI18n();
   const location = useLocation();
   return (
     <OwnerFrame
@@ -89,10 +86,7 @@ export function OwnerArea({
         ) : page === 'plugin-lesson-deliveries' ? (
           <LessonDeliveries />
         ) : page === 'media' ? (
-          <>
-            <OwnerPageHeading title={t('owner.media')} description={t('workspace.mediaHelp')} />
-            <MediaLibrary csrf={csrf} />
-          </>
+          <MediaScreen csrf={csrf} />
         ) : (
           <Organization page={page} csrf={csrf} />
         )

@@ -59,7 +59,10 @@ buttons, the selected item's settings (**Links to** a section, page, content or
 link, with a label per language), a preview and the menu icons; **Save menus**
 saves. **Settings** has a section index and Brand, Public languages, Home and
 sections (front pages and empty sections), Public redirects and Saved history;
-changes show a bar naming the edited sections with **Cancel** and **Save**. Expand **Set up
+changes show a bar naming the edited sections with **Cancel** and **Save**.
+Meridian's **Media** filters by kind, accepts dropped or chosen files, shows a
+grid and the selected file's details (size, dimensions, uses, date) with **Open
+file**, **Copy link** and **Remove**; the editor's media tab uses the same view. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus
