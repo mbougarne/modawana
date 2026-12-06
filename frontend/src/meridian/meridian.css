@@ -3146,3 +3146,66 @@ fieldset.m-fieldset {
   padding-block-start: 0;
   border-block-start: 0;
 }
+
+/* Profile */
+.m-profile-body {
+  display: grid;
+  gap: 8px;
+}
+
+.m-profile-help {
+  margin: 0 0 4px;
+}
+
+.m-group {
+  display: grid;
+  gap: 8px;
+  padding-block: 14px;
+  border-block-start: 1px solid var(--m-line);
+}
+
+.m-group:first-of-type {
+  border-block-start: 0;
+}
+
+.m-group > h3 {
+  margin: 0 0 4px;
+  font: 650 15px/1.3 var(--font-display);
+}
+
+.m-group > .m-btn {
+  justify-self: start;
+}
+
+.m-row-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--m-line);
+  border-radius: 10px;
+  background: var(--m-raised);
+}
+
+.m-row-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.m-row-card-head strong {
+  font-size: 13px;
+}
+
+.m-profile-preview {
+  position: sticky;
+  inset-block-start: 84px;
+}
+
+.m-profile-preview .m-w-body {
+  overflow: hidden;
+}
+
+.m-form-grid {
+  align-items: start;
+}

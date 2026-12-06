@@ -70,7 +70,10 @@ ordered contents with per-language announcements, and the ordering plan.
 category** or **New tag**, to edit its label and address in the chosen language.
 Meridian's **Themes** shows each public theme as a card marked **Live** or
 **Chosen**, with **Use this theme**, **Preview** and **Read code**; the profile
-option for the chosen theme; and theme pack approvals. **Save theme** applies it. Expand **Set up
+option for the chosen theme; and theme pack approvals. **Save theme** applies it.
+Meridian's **Profile** edits one language at a time (choose it in the panel
+heading) across the introduction, portrait and banner, Now, links and main
+action, experience, contact and home sections, with a live preview beside it. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus

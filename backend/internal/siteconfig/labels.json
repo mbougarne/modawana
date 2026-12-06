@@ -13173,6 +13173,36 @@
       "ar": "إعدادات القوائم"
     }
   },
+  "meridian.saveProfile": {
+    "section": "meridian",
+    "description": "Interface text: meridian.saveProfile",
+    "placeholders": [],
+    "values": {
+      "en": "Save profile",
+      "fr": "Enregistrer le profil",
+      "ar": "حفظ الملف الشخصي"
+    }
+  },
+  "meridian.publicProfile": {
+    "section": "meridian",
+    "description": "Interface text: meridian.publicProfile",
+    "placeholders": [],
+    "values": {
+      "en": "Public profile",
+      "fr": "Profil public",
+      "ar": "الملف الشخصي العام"
+    }
+  },
+  "meridian.editLanguage": {
+    "section": "meridian",
+    "description": "Interface text: meridian.editLanguage",
+    "placeholders": [],
+    "values": {
+      "en": "Language to edit",
+      "fr": "Langue à modifier",
+      "ar": "اللغة المراد تعديلها"
+    }
+  },
   "meridian.saveTheme": {
     "section": "meridian",
     "description": "Interface text: meridian.saveTheme",
