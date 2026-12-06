@@ -33,7 +33,7 @@ export interface Suggestion extends Output {
   coverID?: string;
 }
 
-interface Props {
+export interface EditorialProps {
   itemKey: string;
   locale: Locale;
   sourceLocale: Locale;
@@ -42,7 +42,7 @@ interface Props {
   csrf: string;
 }
 
-export function EditorialPanel(props: Props) {
+export function EditorialPanel(props: EditorialProps) {
   const settings = useResource<EditorialConfig>(editorialAPI);
   if (!settings.data?.enabled) {
     return null;
@@ -50,8 +50,14 @@ export function EditorialPanel(props: Props) {
   return <SuggestionForm {...props} />;
 }
 
-function SuggestionForm({ itemKey, locale, sourceLocale, canApply, apply, csrf }: Props) {
-  const { t } = useI18n();
+/** Editorial AI state: the task, the chosen source fields and the suggestion. */
+export function useEditorialSuggestion({
+  itemKey,
+  locale,
+  sourceLocale,
+  csrf,
+}: Pick<EditorialProps, 'itemKey' | 'locale' | 'sourceLocale' | 'csrf'>) {
+  const settings = useResource<EditorialConfig>(editorialAPI);
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<Kind>('summary');
   const [fields, setFields] = useState<SourceField[]>([]);
@@ -126,6 +132,52 @@ function SuggestionForm({ itemKey, locale, sourceLocale, canApply, apply, csrf }
     }
   }
 
+  const tasks = options.filter((option) => option !== 'translation' || sourceLocale !== locale);
+  function choose(next: Kind) {
+    setKind(next);
+    setFields([]);
+    setSuggestion(undefined);
+    setNotice('');
+  }
+  return {
+    enabled: !!settings.data?.enabled,
+    open,
+    setOpen,
+    kind,
+    choose,
+    tasks,
+    fields,
+    pick,
+    busy,
+    notice,
+    suggestion,
+    setSuggestion,
+    source,
+    sourceData,
+    sourceFields,
+    canSuggest,
+    generate,
+    language,
+  };
+}
+
+function SuggestionForm({ itemKey, locale, sourceLocale, canApply, apply, csrf }: EditorialProps) {
+  const { t } = useI18n();
+  const {
+    setOpen,
+    kind,
+    choose,
+    fields,
+    pick,
+    busy,
+    notice,
+    suggestion,
+    setSuggestion,
+    source,
+    sourceData,
+    canSuggest,
+    generate,
+  } = useEditorialSuggestion({ itemKey, locale, sourceLocale, csrf });
   return (
     <details
       className="owner-panel editorial-panel"
@@ -140,10 +192,7 @@ function SuggestionForm({ itemKey, locale, sourceLocale, canApply, apply, csrf }
             onChange={(event) => {
               const value = options.find((option) => option === event.target.value);
               if (value) {
-                setKind(value);
-                setFields([]);
-                setSuggestion(undefined);
-                setNotice('');
+                choose(value);
               }
             }}
           >

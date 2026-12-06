@@ -5,6 +5,22 @@ import { slugFromTitle } from '../content/slug';
 import { call, requestErrorKey } from '../auth/api';
 import type { Locale, TaxonomyTerm } from '../../api/content';
 
+/** Creates a category or tag with a new stable key in one language. */
+export function createTaxonomyTerm(
+  kind: 'category' | 'tag',
+  locale: Locale,
+  label: string,
+  slug: string,
+  csrf: string,
+) {
+  return call<TaxonomyTerm>(
+    `/taxonomy/${kind}/${generateStableKey()}/${locale}`,
+    'PUT',
+    { expected_version: 0, label: label.trim(), slug },
+    csrf,
+  );
+}
+
 export function TaxonomyCreate({
   kind,
   locale,
@@ -32,13 +48,7 @@ export function TaxonomyCreate({
     setBusy(true);
     setError('');
     try {
-      const key = generateStableKey();
-      const result = await call<TaxonomyTerm>(
-        `/taxonomy/${kind}/${key}/${locale}`,
-        'PUT',
-        { expected_version: 0, label: label.trim(), slug },
-        csrf,
-      );
+      const result = await createTaxonomyTerm(kind, locale, label, slug, csrf);
       onCreated(result);
       setLabel('');
       setSlug('');
