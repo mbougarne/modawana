@@ -13203,6 +13203,62 @@
       "ar": "منشور جديد"
     }
   },
+  "meridian.renameItem": {
+    "section": "meridian",
+    "description": "Interface text: meridian.renameItem",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Rename {name}",
+      "fr": "Renommer {name}",
+      "ar": "إعادة تسمية {name}"
+    }
+  },
+  "meridian.groupOf": {
+    "section": "meridian",
+    "description": "Interface text: meridian.groupOf",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Group for {name}",
+      "fr": "Groupe de {name}",
+      "ar": "مجموعة {name}"
+    }
+  },
+  "meridian.showItem": {
+    "section": "meridian",
+    "description": "Interface text: meridian.showItem",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Show {name}",
+      "fr": "Afficher {name}",
+      "ar": "إظهار {name}"
+    }
+  },
+  "meridian.colourMode": {
+    "section": "meridian",
+    "description": "Interface text: meridian.colourMode",
+    "placeholders": [],
+    "values": {
+      "en": "Colour mode",
+      "fr": "Mode de couleur",
+      "ar": "وضع الألوان"
+    }
+  },
+  "meridian.layoutHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.layoutHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Density, the saved theme, the start page and presets are part of the saved layout. Security stays reachable even when hidden.",
+      "fr": "La densité, le thème enregistré, la page de départ et les préréglages font partie de la disposition enregistrée. La sécurité reste accessible même masquée.",
+      "ar": "الكثافة والسمة المحفوظة وصفحة البداية والإعدادات المسبقة جزء من التخطيط المحفوظ. يبقى الأمان متاحًا حتى عند إخفائه."
+    }
+  },
   "meridian.notConnected": {
     "section": "meridian",
     "description": "Interface text: meridian.notConnected",
