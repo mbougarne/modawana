@@ -17,6 +17,8 @@ import { AuthError, call } from '../auth/api';
 import { useResource } from '../../pages/public/api';
 import { ResourceState } from '../../pages/public/ResourceState';
 import { OwnerPageHeading } from './OwnerWorkspace';
+import { useAdminTheme } from './OwnerAppearance';
+import { MeridianStore } from '../../meridian/Store';
 import { CheckoutAdmin, StoreOrders } from '../store/CheckoutAdmin';
 
 interface Access {
@@ -73,6 +75,15 @@ function SubmissionForm({ submit, title, children }: SaveForm) {
 }
 
 export function StoreWorkspace({ csrf, staff = false }: { csrf: string; staff?: boolean }) {
+  const theme = useAdminTheme();
+  return !staff && theme === 'meridian' ? (
+    <MeridianStore csrf={csrf} />
+  ) : (
+    <ClassicStore csrf={csrf} staff={staff} />
+  );
+}
+
+function ClassicStore({ csrf, staff }: { csrf: string; staff: boolean }) {
   const { locale, t } = useI18n();
   const access = { csrf, root: staff ? '/staff/store' : '/owner/store' };
   const [params, setParams] = useSearchParams();
@@ -314,7 +325,7 @@ export function StoreWorkspace({ csrf, staff = false }: { csrf: string; staff?: 
   );
 }
 
-function SettingsEditor({
+export function SettingsEditor({
   access,
   data,
   refresh,
@@ -367,7 +378,7 @@ function SettingsEditor({
   );
 }
 
-function CategoryEditor({
+export function CategoryEditor({
   access,
   language,
   categories,

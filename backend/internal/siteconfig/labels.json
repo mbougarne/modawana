@@ -13173,6 +13173,68 @@
       "ar": "إعدادات القوائم"
     }
   },
+  "meridian.storePublished": {
+    "section": "meridian",
+    "description": "Interface text: meridian.storePublished",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} in the shop",
+      "fr": "{n} en boutique",
+      "ar": "{n} في المتجر"
+    }
+  },
+  "meridian.recentOrders": {
+    "section": "meridian",
+    "description": "Interface text: meridian.recentOrders",
+    "placeholders": [],
+    "values": {
+      "en": "Latest page of orders",
+      "fr": "Dernière page de commandes",
+      "ar": "أحدث صفحة من الطلبات"
+    }
+  },
+  "meridian.storeSettingsNote": {
+    "section": "meridian",
+    "description": "Interface text: meridian.storeSettingsNote",
+    "placeholders": [],
+    "values": {
+      "en": "Set in store settings",
+      "fr": "Défini dans les réglages",
+      "ar": "تُضبط في إعدادات المتجر"
+    }
+  },
+  "meridian.product": {
+    "section": "meridian",
+    "description": "Interface text: meridian.product",
+    "placeholders": [],
+    "values": {
+      "en": "Product",
+      "fr": "Produit",
+      "ar": "المنتج"
+    }
+  },
+  "meridian.order": {
+    "section": "meridian",
+    "description": "Interface text: meridian.order",
+    "placeholders": [],
+    "values": {
+      "en": "Order",
+      "fr": "Commande",
+      "ar": "الطلب"
+    }
+  },
+  "meridian.placed": {
+    "section": "meridian",
+    "description": "Interface text: meridian.placed",
+    "placeholders": [],
+    "values": {
+      "en": "Placed",
+      "fr": "Passée le",
+      "ar": "تاريخ الطلب"
+    }
+  },
   "meridian.saveProfile": {
     "section": "meridian",
     "description": "Interface text: meridian.saveProfile",
