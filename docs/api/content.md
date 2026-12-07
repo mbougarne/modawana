@@ -105,6 +105,12 @@ and null values are rejected.
 | `core.hero` | `heading` up to 200 characters, optional `text` up to 1000, optional image `media_id` with `alt` up to 400 |
 | `core.call_to_action` | `heading` up to 200 characters, optional `text` up to 1000 and the same link fields as `core.button` |
 | `core.content_list` | `section` of `writing`, `pages`, `learning` or `docs`, and `limit` from 1 to 12 |
+| `core.quote` | `text` up to 1000 characters and optional `cite` up to 200 |
+| `core.media_text` | `heading` up to 200 characters, optional `text` up to 2000, image `media_id` with `alt` up to 400, and optional `label` with the same link fields as `core.button` |
+| `core.features` | Optional `heading` up to 200 characters and 1 to 12 `items`, each with `title` up to 120 and optional `text` up to 500 |
+| `core.products` | Optional `heading` up to 200 characters, optional store `category` key, and `limit` from 1 to 12. Shows published products with an active price, newest first, and nothing while the store is off |
+| `core.faq` | Optional `heading` up to 200 characters and 1 to 30 `items`, each with `question` up to 200 and `answer` up to 2000 |
+| `core.divider` | No properties besides the presentation ones |
 
 Every core block, including `core.form`, also accepts two optional
 presentation properties. `variant` selects one of the host layouts for that
@@ -125,6 +131,12 @@ every theme.
 | `core.content_list` | `numbered`, `cards`, `two-column`, `headlines` |
 | `core.columns` | `framed`, `tinted`, `ruled`, `wide-start`, `wide-end` |
 | `core.form` | `centered`, `band`, `card`, `ticket` |
+| `core.quote` | `centered`, `large`, `card`, `pull` |
+| `core.media_text` | `media-end`, `card`, `wide-media` |
+| `core.features` | `cards`, `numbered`, `compact` |
+| `core.products` | `cards`, `compact`, `featured` |
+| `core.faq` | `boxed`, `ruled` |
+| `core.divider` | `line`, `ornament`, `space` |
 
 Owner draft and history responses return the stored document in `page_blocks`.
 Block revisions use the same version, review and publication endpoints.

@@ -170,9 +170,10 @@ CSS or layout is copied from one theme to another.
 3. **Pro plugin (separate repository):** pro blocks and the section and
    template library on the v2 contract. Acceptance: no host changes needed
    beyond the contract.
-4. **Later, separate decisions:** a visual canvas (needs a decision on
-   framing admin previews, which the admin CSP now forbids), embeds, and
-   Wasm-derived block data.
+4. **Later, separate decisions:** a visual canvas, embeds, and Wasm-derived
+   block data. Admin pages already allow same-origin frames (`frame-src
+   'self'`), as the editor's page preview uses, so a canvas can build on
+   embedded previews; its editing model still needs its own decision.
 
 ## Alternatives considered
 

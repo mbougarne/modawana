@@ -8,6 +8,7 @@ import (
 	"github.com/mbougarne/modawana/backend/internal/content"
 	"github.com/mbougarne/modawana/backend/internal/forms"
 	"github.com/mbougarne/modawana/backend/internal/resource"
+	"github.com/mbougarne/modawana/backend/internal/store"
 )
 
 func (s *Server) themePageBlocks(ctx context.Context, c *content.PublicContent, head *headData, label func(string) string) (template.HTML, error) {
@@ -45,6 +46,9 @@ func (s *Server) themePageBlocks(ctx context.Context, c *content.PublicContent, 
 			projection := *c
 			projection.Markdown = markdown
 			return s.themeMarkdown(&projection, c.Locale, head, label)
+		},
+		Products: func(category string, limit int) ([]content.PageBlockProduct, error) {
+			return s.pageBlockProducts(listContext, c.Locale, category, limit)
 		},
 		Links: func(section string, limit int) ([]content.PageBlockLink, error) {
 			if hiddenLocale(ctx, c.Locale) {
@@ -102,4 +106,29 @@ func (s *Server) pageBlockLinks(ctx context.Context, c *content.PublicContent, s
 		}
 	}
 	return links, nil
+}
+
+// pageBlockProducts lists published products with an active variant. A
+// disabled store, a hidden locale or a missing category shows the empty notice.
+func (s *Server) pageBlockProducts(ctx context.Context, locale, category string, limit int) ([]content.PageBlockProduct, error) {
+	resolver, ok := s.options.Domain.(catalogResolver)
+	if !ok || hiddenLocale(ctx, locale) || !resolver.StoreEnabled(ctx) {
+		return nil, nil
+	}
+	page, err := resolver.StoreCatalog(ctx, store.Filter{Locale: locale, Category: category, Limit: limit})
+	if err != nil {
+		return nil, err
+	}
+	out := make([]content.PageBlockProduct, 0, len(page.Products))
+	for _, item := range page.Products {
+		product := content.PageBlockProduct{Title: item.Title, URL: item.URL, Price: displayPrice(item.PriceMinor, page.Currency, page.Digits)}
+		if len(item.Images) > 0 {
+			product.Image, product.Alt = "/media/"+item.Images[0].ID, item.Images[0].Alt
+		}
+		out = append(out, product)
+		if len(out) == limit {
+			break
+		}
+	}
+	return out, nil
 }

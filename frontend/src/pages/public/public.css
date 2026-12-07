@@ -1056,12 +1056,221 @@
   grid-auto-flow: row;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
 }
+
+/* Basic builder blocks: quote, media and text, features, products, questions
+   and answers, and divider. Themes add their own looks on these hooks. */
+.page-block-quote figure {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 3px solid var(--majorelle);
+}
+.page-block-quote blockquote {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+.page-block-quote blockquote p,
+.page-block-media_text p,
+.page-block-features p,
+.page-block-faq p {
+  margin: 0;
+  white-space: pre-line;
+}
+.page-block-quote figcaption {
+  color: var(--ink-muted);
+}
+.page-block-quote figcaption::before {
+  content: '— ';
+}
+.page-block-quote[data-variant='centered'] figure {
+  justify-items: center;
+  padding-inline-start: 0;
+  border-inline-start: 0;
+  text-align: center;
+}
+.page-block-quote[data-variant='large'] blockquote {
+  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+  line-height: 1.25;
+}
+.page-block-quote[data-variant='card'] figure {
+  padding: var(--space-5);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.page-block-quote[data-variant='pull'] figure {
+  padding: var(--space-4) 0;
+  border-block: 2px solid var(--ink);
+  border-inline-start: 0;
+}
+.page-block-quote[data-variant='pull'] blockquote {
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+.page-block-media_text > section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 3rem);
+  align-items: center;
+}
+.page-block-body {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+.page-block-media_text[data-variant='media-end'] .page-block-media {
+  order: 1;
+}
+.page-block-media_text[data-variant='card'] > section {
+  padding: var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.page-block-media_text[data-variant='wide-media'] > section {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+.page-block-items,
+.page-block-product-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.page-block-items h3 {
+  margin: 0 0 var(--space-1);
+  font-size: 1.1rem;
+}
+.page-block-features[data-variant='cards'] .page-block-items li {
+  padding: var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.page-block-features[data-variant='numbered'] .page-block-items {
+  counter-reset: page-block-feature;
+  grid-template-columns: minmax(0, 1fr);
+}
+.page-block-features[data-variant='numbered'] .page-block-items li {
+  counter-increment: page-block-feature;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+}
+.page-block-features[data-variant='numbered'] .page-block-items li::before {
+  content: counter(page-block-feature, decimal-leading-zero);
+  grid-row: span 2;
+  color: var(--majorelle);
+  font-size: 1.5rem;
+}
+.page-block-features[data-variant='compact'] .page-block-items {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.page-block-features[data-variant='compact'] .page-block-items h3 {
+  display: inline;
+  margin-inline-end: var(--space-2);
+  font-size: 1rem;
+}
+.page-block-features[data-variant='compact'] .page-block-items p {
+  display: inline;
+}
+.page-block-products a {
+  display: grid;
+  gap: var(--space-1);
+  color: inherit;
+  text-decoration: none;
+}
+.page-block-products img {
+  inline-size: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.page-block-product-title {
+  font-weight: 600;
+}
+.page-block-product-price {
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+.page-block-products a:hover .page-block-product-title {
+  text-decoration: underline;
+}
+.page-block-products[data-variant='cards'] a {
+  padding: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.page-block-products[data-variant='compact'] .page-block-product-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.page-block-products[data-variant='compact'] .page-block-product-list a {
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+.page-block-products[data-variant='featured'] .page-block-product-list li:first-child {
+  grid-column: 1 / -1;
+}
+.page-block-products[data-variant='featured'] .page-block-product-list li:first-child img {
+  aspect-ratio: 16 / 9;
+}
+.page-block-faq details {
+  padding-block: var(--space-3);
+  border-block-end: 1px solid var(--hairline);
+}
+.page-block-faq summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.page-block-faq details[open] summary {
+  margin-block-end: var(--space-2);
+}
+.page-block-faq[data-variant='boxed'] details {
+  margin-block-end: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+.page-block-faq[data-variant='ruled'] details:first-of-type {
+  border-block-start: 1px solid var(--hairline);
+}
+.page-block-divider hr {
+  margin: var(--space-2) 0;
+  border: 0;
+  border-block-start: 1px solid var(--hairline);
+}
+.page-block-divider[data-variant='line'] hr {
+  border-block-start: 2px solid var(--ink);
+}
+.page-block-divider[data-variant='ornament'] hr {
+  overflow: visible;
+  border-block-start-color: transparent;
+  text-align: center;
+}
+.page-block-divider[data-variant='ornament'] hr::after {
+  content: '\2022\2003\2022\2003\2022';
+  color: var(--majorelle);
+}
+.page-block-divider[data-variant='space'] hr {
+  margin-block: var(--space-6);
+  border-block-start-color: transparent;
+}
 @media (max-width: 640px) {
   .page-block-hero[data-variant='editorial'] > section,
   .page-block-image[data-variant='caption-side'] figure,
   .page-block-call_to_action:is([data-variant='ticket'], [data-variant='split']) > section,
-  .page-block-columns:is([data-variant='wide-start'], [data-variant='wide-end']) {
+  .page-block-columns:is([data-variant='wide-start'], [data-variant='wide-end']),
+  .page-block-media_text > section {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .page-block-media_text[data-variant='media-end'] .page-block-media {
+    order: 0;
   }
   .page-block-hero[data-variant='editorial'] :is(img, p),
   .page-block-call_to_action:is([data-variant='ticket'], [data-variant='split']) .vb-btn {

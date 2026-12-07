@@ -16,6 +16,11 @@ type PageBlockLink struct {
 	URL   string
 }
 
+// PageBlockProduct is a published store product shown by a products block.
+type PageBlockProduct struct {
+	Title, URL, Price, Image, Alt string
+}
+
 type PageBlockRenderOptions struct {
 	Form                 func(string, forms.Reference) (template.HTML, error)
 	Media                []PublicMedia
@@ -24,6 +29,7 @@ type PageBlockRenderOptions struct {
 	Empty                string
 	Markdown             func(string) (template.HTML, error)
 	Links                func(section string, limit int) ([]PageBlockLink, error)
+	Products             func(category string, limit int) ([]PageBlockProduct, error)
 	Resource             func(resource.Reference) (resource.Destination, error)
 	ExtensionBlock       func(string, int, json.RawMessage) (extension.TextPanel, bool)
 }
@@ -36,7 +42,14 @@ type renderedBlock struct {
 	HTML                                               template.HTML
 	Columns                                            [][]renderedBlock
 	Links                                              []PageBlockLink
+	Items                                              []renderedItem
+	Products                                           []PageBlockProduct
+	Cite                                               string
 	Fallback                                           string
+}
+
+type renderedItem struct {
+	Title, Text string
 }
 
 var pageBlockHTML = template.Must(template.New("page-blocks").Parse(`
@@ -55,6 +68,12 @@ var pageBlockHTML = template.Must(template.New("page-blocks").Parse(`
 {{else if eq .Kind "call_to_action"}}<section><h2 dir="auto">{{.Heading}}</h2>{{if .Text}}<p dir="auto">{{.Text}}</p>{{end}}{{template "button" .}}</section>
 {{else if eq .Kind "extension_text"}}<section>{{if .Heading}}<h2 dir="auto">{{.Heading}}</h2>{{end}}<p dir="auto">{{.Text}}</p></section>
 {{else if eq .Kind "content_list"}}<ul>{{range .Links}}<li><a href="{{.URL}}"><bdi>{{.Title}}</bdi></a></li>{{end}}</ul>
+{{else if eq .Kind "quote"}}<figure><blockquote dir="auto"><p>{{.Text}}</p></blockquote>{{if .Cite}}<figcaption dir="auto">{{.Cite}}</figcaption>{{end}}</figure>
+{{else if eq .Kind "media_text"}}<section><div class="page-block-media">{{template "image" .}}</div><div class="page-block-body"><h2 dir="auto">{{.Heading}}</h2>{{if .Text}}<p dir="auto">{{.Text}}</p>{{end}}{{template "button" .}}</div></section>
+{{else if eq .Kind "features"}}<section>{{if .Heading}}<h2 dir="auto">{{.Heading}}</h2>{{end}}<ul class="page-block-items">{{range .Items}}<li><h3 dir="auto">{{.Title}}</h3>{{if .Text}}<p dir="auto">{{.Text}}</p>{{end}}</li>{{end}}</ul></section>
+{{else if eq .Kind "products"}}<section>{{if .Heading}}<h2 dir="auto">{{.Heading}}</h2>{{end}}<ul class="page-block-product-list">{{range .Products}}<li><a href="{{.URL}}">{{if .Image}}<img src="{{.Image}}" alt="{{.Alt}}" loading="lazy" decoding="async">{{end}}<span class="page-block-product-title" dir="auto">{{.Title}}</span><bdi class="page-block-product-price">{{.Price}}</bdi></a></li>{{end}}</ul></section>
+{{else if eq .Kind "faq"}}<section>{{if .Heading}}<h2 dir="auto">{{.Heading}}</h2>{{end}}{{range .Items}}<details><summary dir="auto">{{.Title}}</summary><p dir="auto">{{.Text}}</p></details>{{end}}</section>
+{{else if eq .Kind "divider"}}<hr>
 {{end}}</div>{{end}}{{end}}
 {{define "image"}}<img src="{{.Media.URL}}" alt="{{.Alt}}" width="{{.Media.Width}}" height="{{.Media.Height}}" loading="lazy" decoding="async">{{end}}
 {{define "button"}}{{if .Href}}<a class="vb-btn" href="{{.Href}}" dir="auto"{{if .HrefLocale}} hreflang="{{.HrefLocale}}"{{end}}>{{.Label}}</a>{{end}}{{end}}
@@ -193,6 +212,46 @@ func (r pageBlockRenderer) block(v *renderedBlock, props json.RawMessage) error 
 		v.Links = links
 		if len(links) == 0 {
 			v.Fallback = r.Empty
+		}
+	case "quote":
+		var p quoteBlock
+		_ = json.Unmarshal(props, &p)
+		v.Text, v.Cite = p.Text, p.Cite
+	case "media_text":
+		var p mediaTextBlock
+		_ = json.Unmarshal(props, &p)
+		v.Heading, v.Text = p.Heading, p.Text
+		r.image(v, p.MediaID, p.Alt)
+		if v.Fallback == "" && p.Label != "" {
+			return r.button(v, buttonBlock{Label: p.Label, Href: p.Href, Resource: p.Resource})
+		}
+	case "features":
+		var p featuresBlock
+		_ = json.Unmarshal(props, &p)
+		v.Heading = p.Heading
+		for _, item := range p.Items {
+			v.Items = append(v.Items, renderedItem{item.Title, item.Text})
+		}
+	case "products":
+		var p productsBlock
+		_ = json.Unmarshal(props, &p)
+		v.Heading = p.Heading
+		if r.Products != nil {
+			products, err := r.Products(p.Category, p.Limit)
+			if err != nil {
+				return err
+			}
+			v.Products = products
+		}
+		if len(v.Products) == 0 {
+			v.Fallback = r.Empty
+		}
+	case "faq":
+		var p faqBlock
+		_ = json.Unmarshal(props, &p)
+		v.Heading = p.Heading
+		for _, item := range p.Items {
+			v.Items = append(v.Items, renderedItem{item.Question, item.Answer})
 		}
 	}
 	return nil
