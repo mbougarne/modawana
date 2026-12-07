@@ -18338,6 +18338,168 @@
       "ar": "قائمة محتوى"
     }
   },
+  "pageBlocks.quote": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.quote",
+    "placeholders": [],
+    "values": {
+      "en": "Quote",
+      "fr": "Citation",
+      "ar": "اقتباس"
+    }
+  },
+  "pageBlocks.media_text": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.media_text",
+    "placeholders": [],
+    "values": {
+      "en": "Media and text",
+      "fr": "Média et texte",
+      "ar": "وسائط ونص"
+    }
+  },
+  "pageBlocks.features": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.features",
+    "placeholders": [],
+    "values": {
+      "en": "Features",
+      "fr": "Points forts",
+      "ar": "المزايا"
+    }
+  },
+  "pageBlocks.products": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.products",
+    "placeholders": [],
+    "values": {
+      "en": "Products",
+      "fr": "Produits",
+      "ar": "المنتجات"
+    }
+  },
+  "pageBlocks.faq": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.faq",
+    "placeholders": [],
+    "values": {
+      "en": "Questions and answers",
+      "fr": "Questions et réponses",
+      "ar": "أسئلة وأجوبة"
+    }
+  },
+  "pageBlocks.divider": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.divider",
+    "placeholders": [],
+    "values": {
+      "en": "Divider",
+      "fr": "Séparateur",
+      "ar": "فاصل"
+    }
+  },
+  "pageBlocks.field.cite": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.field.cite",
+    "placeholders": [],
+    "values": {
+      "en": "Who said it",
+      "fr": "Auteur de la citation",
+      "ar": "قائل الاقتباس"
+    }
+  },
+  "pageBlocks.field.title": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.field.title",
+    "placeholders": [],
+    "values": {
+      "en": "Title",
+      "fr": "Titre",
+      "ar": "العنوان"
+    }
+  },
+  "pageBlocks.field.question": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.field.question",
+    "placeholders": [],
+    "values": {
+      "en": "Question",
+      "fr": "Question",
+      "ar": "السؤال"
+    }
+  },
+  "pageBlocks.field.answer": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.field.answer",
+    "placeholders": [],
+    "values": {
+      "en": "Answer",
+      "fr": "Réponse",
+      "ar": "الجواب"
+    }
+  },
+  "pageBlocks.field.category": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.field.category",
+    "placeholders": [],
+    "values": {
+      "en": "Store category",
+      "fr": "Catégorie de la boutique",
+      "ar": "تصنيف المتجر"
+    }
+  },
+  "pageBlocks.item": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.item",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "Item {n}",
+      "fr": "Élément {n}",
+      "ar": "العنصر {n}"
+    }
+  },
+  "pageBlocks.addItem": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.addItem",
+    "placeholders": [],
+    "values": {
+      "en": "Add item",
+      "fr": "Ajouter un élément",
+      "ar": "إضافة عنصر"
+    }
+  },
+  "pageBlocks.removeItem": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.removeItem",
+    "placeholders": [],
+    "values": {
+      "en": "Remove item",
+      "fr": "Retirer l’élément",
+      "ar": "إزالة العنصر"
+    }
+  },
+  "pageBlocks.allProducts": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.allProducts",
+    "placeholders": [],
+    "values": {
+      "en": "All products",
+      "fr": "Tous les produits",
+      "ar": "كل المنتجات"
+    }
+  },
+  "pageBlocks.productsHelp": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.productsHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Shows published products with a price, newest first. Nothing shows while the store is off.",
+      "fr": "Affiche les produits publiés avec un prix, les plus récents d’abord. Rien ne s’affiche tant que la boutique est désactivée.",
+      "ar": "يعرض المنتجات المنشورة التي لها سعر، الأحدث أولًا. لا يظهر شيء ما دام المتجر معطّلًا."
+    }
+  },
   "pageBlocks.chooseImage": {
     "section": "pageBlocks",
     "description": "Interface text: pageBlocks.chooseImage",
@@ -18798,6 +18960,106 @@
       "en": "Cards",
       "fr": "Cartes",
       "ar": "بطاقات"
+    }
+  },
+  "pageBlocks.variant.large": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.large",
+    "placeholders": [],
+    "values": {
+      "en": "Large",
+      "fr": "Grande",
+      "ar": "كبير"
+    }
+  },
+  "pageBlocks.variant.pull": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.pull",
+    "placeholders": [],
+    "values": {
+      "en": "Pull quote",
+      "fr": "Exergue",
+      "ar": "اقتباس بارز"
+    }
+  },
+  "pageBlocks.variant.media-end": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.media-end",
+    "placeholders": [],
+    "values": {
+      "en": "Media after text",
+      "fr": "Média après le texte",
+      "ar": "الوسائط بعد النص"
+    }
+  },
+  "pageBlocks.variant.wide-media": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.wide-media",
+    "placeholders": [],
+    "values": {
+      "en": "Wide media",
+      "fr": "Média large",
+      "ar": "وسائط عريضة"
+    }
+  },
+  "pageBlocks.variant.compact": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.compact",
+    "placeholders": [],
+    "values": {
+      "en": "Compact",
+      "fr": "Compacte",
+      "ar": "مضغوط"
+    }
+  },
+  "pageBlocks.variant.featured": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.featured",
+    "placeholders": [],
+    "values": {
+      "en": "Featured first",
+      "fr": "Premier en vedette",
+      "ar": "الأول مميَّز"
+    }
+  },
+  "pageBlocks.variant.boxed": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.boxed",
+    "placeholders": [],
+    "values": {
+      "en": "Boxed",
+      "fr": "Encadrée",
+      "ar": "داخل إطار"
+    }
+  },
+  "pageBlocks.variant.line": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.line",
+    "placeholders": [],
+    "values": {
+      "en": "Line",
+      "fr": "Ligne",
+      "ar": "خط"
+    }
+  },
+  "pageBlocks.variant.ornament": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.ornament",
+    "placeholders": [],
+    "values": {
+      "en": "Ornament",
+      "fr": "Ornement",
+      "ar": "زخرفة"
+    }
+  },
+  "pageBlocks.variant.space": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.variant.space",
+    "placeholders": [],
+    "values": {
+      "en": "Space only",
+      "fr": "Espace seul",
+      "ar": "مسافة فقط"
     }
   },
   "pageBlocks.variant.two-column": {

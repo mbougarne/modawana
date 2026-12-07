@@ -67,6 +67,12 @@ Markdown بصيغة الطلب الحالية. أرسل `body_format: "markdown"
 | `core.hero` | عنوان `heading` حتى 200 محرف ونص اختياري `text` حتى 1000 وصورة اختيارية `media_id` مع نص بديل `alt` حتى 400 |
 | `core.call_to_action` | عنوان `heading` حتى 200 محرف ونص اختياري `text` حتى 1000 وحقول الربط نفسها في `core.button` |
 | `core.content_list` | قسم `section` بقيمة `writing` أو `pages` أو `learning` أو `docs` وحد `limit` من 1 إلى 12 |
+| `core.quote` | نص `text` حتى 1000 حرف، و`cite` اختياري حتى 200 |
+| `core.media_text` | عنوان `heading` حتى 200 حرف، و`text` اختياري حتى 2000، وصورة `media_id` مع `alt` حتى 400، و`label` اختياري مع حقول الرابط نفسها في `core.button` |
+| `core.features` | عنوان `heading` اختياري حتى 200 حرف، ومن 1 إلى 12 عنصراً في `items`، لكل منها `title` حتى 120 و`text` اختياري حتى 500 |
+| `core.products` | عنوان `heading` اختياري حتى 200 حرف، ومفتاح تصنيف المتجر `category` اختياري، وحد `limit` من 1 إلى 12. تعرض المنتجات المنشورة ذات السعر النشط، الأحدث أولاً، ولا تعرض شيئاً ما دام المتجر معطّلاً |
+| `core.faq` | عنوان `heading` اختياري حتى 200 حرف، ومن 1 إلى 30 عنصراً في `items`، لكل منها `question` حتى 200 و`answer` حتى 2000 |
+| `core.divider` | لا خصائص سوى خاصيتي العرض |
 
 تقبل كل كتلة أساسية، بما فيها `core.form`، خاصيتين اختياريتين للعرض.
 تختار الخاصية `variant` أحد تخطيطات المضيف لنوع الكتلة، وتختار الخاصية
@@ -86,6 +92,12 @@ Markdown بصيغة الطلب الحالية. أرسل `body_format: "markdown"
 | `core.content_list` | `numbered`، `cards`، `two-column`، `headlines` |
 | `core.columns` | `framed`، `tinted`، `ruled`، `wide-start`، `wide-end` |
 | `core.form` | `centered`، `band`، `card`، `ticket` |
+| `core.quote` | `centered`، `large`، `card`، `pull` |
+| `core.media_text` | `media-end`، `card`، `wide-media` |
+| `core.features` | `cards`، `numbered`، `compact` |
+| `core.products` | `cards`، `compact`، `featured` |
+| `core.faq` | `boxed`، `ruled` |
+| `core.divider` | `line`، `ornament`، `space` |
 
 تُرجع استجابات مسودات المالك والسجل الوثيقة المخزنة في `page_blocks`.
 تستخدم مراجعات الكتل مسارات الإصدارات والمراجعة والنشر نفسها. يعرض المسار

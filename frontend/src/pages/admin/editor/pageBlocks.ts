@@ -10,7 +10,19 @@ const properties = {
   call_to_action: { heading: '', label: '', href: '' },
   content_list: { section: 'writing', limit: 6 },
   form: { form_key: '', form_version: 0 },
+  quote: { text: '' },
+  media_text: { heading: '', media_id: '', alt: '' },
+  features: { items: [{ title: '' }] },
+  products: { limit: 3 },
+  faq: { items: [{ question: '', answer: '' }] },
+  divider: {},
 };
+
+/** Repeatable rows in features and FAQ blocks, with the most each block allows. */
+export const blockItems = {
+  features: { max: 12, fields: ['title', 'text'] },
+  faq: { max: 30, fields: ['question', 'answer'] },
+} as const;
 
 export type BlockKind = keyof typeof properties;
 
@@ -80,6 +92,12 @@ export const blockVariants: Record<BlockKind, readonly string[]> = {
   content_list: ['numbered', 'cards', 'two-column', 'headlines'],
   columns: ['framed', 'tinted', 'ruled', 'wide-start', 'wide-end'],
   form: ['centered', 'band', 'card', 'ticket'],
+  quote: ['centered', 'large', 'card', 'pull'],
+  media_text: ['media-end', 'card', 'wide-media'],
+  features: ['cards', 'numbered', 'compact'],
+  products: ['cards', 'compact', 'featured'],
+  faq: ['boxed', 'ruled'],
+  divider: ['line', 'ornament', 'space'],
 };
 
 export const blockSurfaces = ['tinted', 'outlined', 'accent', 'inverted'] as const;

@@ -222,3 +222,69 @@ func TestPageBlockStylesAreLimitedToHostPresentations(t *testing.T) {
 		t.Fatalf("styles were not rendered as host attributes:\n%s", html)
 	}
 }
+
+func TestBasicBuilderBlocksValidateAndRender(t *testing.T) {
+	wrap := func(blocks string) []byte { return []byte(`{"version":1,"blocks":[` + blocks + `]}`) }
+	const image = "0123456789abcdef0123456789abcdef"
+	doc := wrap(`{"id":"said","type":"core.quote","version":1,"properties":{"text":"Write it <down>","cite":"A reader","variant":"pull"}},` +
+		`{"id":"story","type":"core.media_text","version":1,"properties":{"heading":"Studio","text":"Made by hand","media_id":"` + image + `","alt":"Desk","label":"Visit","href":"/en/pages/about","variant":"media-end"}},` +
+		`{"id":"why","type":"core.features","version":1,"properties":{"heading":"Why","items":[{"title":"Fast","text":"No waiting"},{"title":"Small"}],"variant":"numbered"}},` +
+		`{"id":"shop","type":"core.products","version":1,"properties":{"heading":"Best sellers","category":"prints","limit":2,"variant":"featured"}},` +
+		`{"id":"help","type":"core.faq","version":1,"properties":{"items":[{"question":"Shipping?","answer":"Two days."}],"variant":"ruled"}},` +
+		`{"id":"rule","type":"core.divider","version":1,"properties":{"variant":"ornament","surface":"accent"}}`)
+	if err := ValidatePageBlocks(doc); err != nil {
+		t.Fatal(err)
+	}
+	var asked string
+	html, err := RenderPageBlocks(doc, PageBlockRenderOptions{
+		Media: []PublicMedia{{ID: image, Kind: "image", URL: "/media/" + image, Width: 10, Height: 10}},
+		Products: func(category string, limit int) ([]PageBlockProduct, error) {
+			asked = category + "/" + strconv.Itoa(limit)
+			return []PageBlockProduct{{Title: "Atlas <print>", URL: "/en/store/atlas", Price: "USD 24.00", Image: "/media/x", Alt: "Print"}}, nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := string(html)
+	for _, want := range []string{
+		`<blockquote dir="auto"><p>Write it &lt;down&gt;</p></blockquote><figcaption dir="auto">A reader</figcaption>`,
+		`class="page-block page-block-media_text" data-block-id="story" data-variant="media-end"`,
+		`<img src="/media/` + image + `" alt="Desk"`,
+		`<a class="vb-btn" href="/en/pages/about" dir="auto">Visit</a>`,
+		`<li><h3 dir="auto">Fast</h3><p dir="auto">No waiting</p></li><li><h3 dir="auto">Small</h3></li>`,
+		`<a href="/en/store/atlas"><img src="/media/x" alt="Print"`, `Atlas &lt;print&gt;`, `USD 24.00`,
+		`<details><summary dir="auto">Shipping?</summary><p dir="auto">Two days.</p></details>`,
+		`data-variant="ornament" data-surface="accent">`, `<hr>`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("missing %q in:\n%s", want, out)
+		}
+	}
+	if asked != "prints/2" {
+		t.Fatal("products source got", asked)
+	}
+	empty, err := RenderPageBlocks(wrap(`{"id":"shop","type":"core.products","version":1,"properties":{"limit":3}}`), PageBlockRenderOptions{Empty: "Nothing yet"})
+	if err != nil || !strings.Contains(string(empty), "Nothing yet") {
+		t.Fatal("a products block without a store should show the empty notice", empty, err)
+	}
+	for name, payload := range map[string][]byte{
+		"quote without text":       wrap(`{"id":"q","type":"core.quote","version":1,"properties":{"text":" "}}`),
+		"media text without image": wrap(`{"id":"m","type":"core.media_text","version":1,"properties":{"heading":"Hi","media_id":"","alt":"x"}}`),
+		"media text unsafe link":   wrap(`{"id":"m","type":"core.media_text","version":1,"properties":{"heading":"Hi","media_id":"` + image + `","alt":"x","label":"Go","href":"javascript:x"}}`),
+		"media text link no label": wrap(`{"id":"m","type":"core.media_text","version":1,"properties":{"heading":"Hi","media_id":"` + image + `","alt":"x","href":"/en"}}`),
+		"features empty":           wrap(`{"id":"f","type":"core.features","version":1,"properties":{"items":[]}}`),
+		"feature without title":    wrap(`{"id":"f","type":"core.features","version":1,"properties":{"items":[{"title":""}]}}`),
+		"products over limit":      wrap(`{"id":"p","type":"core.products","version":1,"properties":{"limit":13}}`),
+		"products bad category":    wrap(`{"id":"p","type":"core.products","version":1,"properties":{"limit":3,"category":"../x"}}`),
+		"faq without answer":       wrap(`{"id":"a","type":"core.faq","version":1,"properties":{"items":[{"question":"Why?","answer":""}]}}`),
+		"divider with markup":      wrap(`{"id":"d","type":"core.divider","version":1,"properties":{"html":"<hr>"}}`),
+		"divider foreign variant":  wrap(`{"id":"d","type":"core.divider","version":1,"properties":{"variant":"cards"}}`),
+	} {
+		t.Run(name, func(t *testing.T) {
+			if err := ValidatePageBlocks(payload); !errors.Is(err, ErrInvalid) {
+				t.Fatal("invalid block accepted", err)
+			}
+		})
+	}
+}

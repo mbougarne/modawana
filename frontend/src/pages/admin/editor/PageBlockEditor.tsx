@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Button, Field, useI18n } from '@ui';
 import type { Locale, PageBlock, PageBlockDocument } from '../../../api/content';
 import type { ResourceReference } from '../../../api/resources';
+import type { StoreWorkspace } from '../../../api/store';
 import { MediaLibrary, type UsedMedia } from '../../../features/owner/MediaLibrary';
 import { ResourceLinkField } from '../../../features/owner/ResourceLinkField';
 import {
@@ -14,6 +15,7 @@ import {
 } from '../../../features/owner/ExtensionCatalog';
 import {
   blockColumns,
+  blockItems,
   blockKind,
   blockKinds,
   countBlocks,
@@ -432,6 +434,18 @@ function BlockFields({
       />
     </Field>
   );
+  const area = (key: string, maxLength: number, rows = 3) => (
+    <Field label={t('pageBlocks.field.' + key)}>
+      <textarea
+        dir="auto"
+        lang={locale}
+        rows={rows}
+        maxLength={maxLength}
+        value={value(key)}
+        onChange={(e) => change(key, e.target.value)}
+      />
+    </Field>
+  );
   return (
     <>
       {kind === 'markdown' && (
@@ -468,7 +482,24 @@ function BlockFields({
           {text('text', 1000)}
         </>
       )}
-      {(kind === 'button' || kind === 'call_to_action') && (
+      {kind === 'quote' && (
+        <>
+          {area('text', 1000)}
+          {text('cite', 200)}
+        </>
+      )}
+      {kind === 'media_text' && (
+        <>
+          {text('heading', 200)}
+          {area('text', 2000, 4)}
+        </>
+      )}
+      {(kind === 'features' || kind === 'faq' || kind === 'products') && text('heading', 200)}
+      {(kind === 'features' || kind === 'faq') && (
+        <BlockItems block={block} kind={kind} locale={locale} change={change} />
+      )}
+      {kind === 'products' && <ProductFields block={block} locale={locale} change={change} />}
+      {(kind === 'button' || kind === 'call_to_action' || kind === 'media_text') && (
         <>
           {text('label', 80)}
           <BlockDestination
@@ -479,7 +510,7 @@ function BlockFields({
           />
         </>
       )}
-      {(kind === 'image' || kind === 'hero') && (
+      {(kind === 'image' || kind === 'hero' || kind === 'media_text') && (
         <>
           <div className="block-editor-actions">
             {value('media_id') && (
@@ -494,7 +525,7 @@ function BlockFields({
               </Button>
             )}
           </div>
-          {(kind === 'image' || value('media_id')) && text('alt', 400)}
+          {(kind === 'image' || kind === 'media_text' || value('media_id')) && text('alt', 400)}
           {kind === 'image' && text('caption', 500)}
         </>
       )}
@@ -520,6 +551,125 @@ function BlockFields({
           </Field>
         </>
       )}
+    </>
+  );
+}
+
+function BlockItems({
+  block,
+  kind,
+  locale,
+  change,
+}: {
+  block: PageBlock;
+  kind: keyof typeof blockItems;
+  locale: Locale;
+  change: (field: string, value: unknown) => void;
+}) {
+  const { t } = useI18n();
+  const { max, fields } = blockItems[kind];
+  const items = Array.isArray(block.properties.items)
+    ? (block.properties.items as Record<string, string>[])
+    : [];
+  const set = (next: Record<string, string>[]) => change('items', next);
+  return (
+    <div className="block-editor-items-list">
+      {items.map((item, index) => (
+        <fieldset key={index} className="block-editor-item">
+          <legend>{t('pageBlocks.item', { n: index + 1 })}</legend>
+          {fields.map((field) => {
+            const long = field === 'text' || field === 'answer';
+            const update = (next: string) =>
+              set(items.map((row, i) => (i === index ? { ...row, [field]: next } : row)));
+            return (
+              <Field key={field} label={t('pageBlocks.field.' + field)}>
+                {long ? (
+                  <textarea
+                    dir="auto"
+                    lang={locale}
+                    rows={2}
+                    maxLength={field === 'answer' ? 2000 : 500}
+                    value={item[field] ?? ''}
+                    onChange={(e) => update(e.target.value)}
+                  />
+                ) : (
+                  <input
+                    dir="auto"
+                    lang={locale}
+                    maxLength={field === 'question' ? 200 : 120}
+                    value={item[field] ?? ''}
+                    onChange={(e) => update(e.target.value)}
+                  />
+                )}
+              </Field>
+            );
+          })}
+          <Button
+            type="button"
+            variant="quiet"
+            disabled={items.length === 1}
+            onClick={() => set(items.filter((_, i) => i !== index))}
+          >
+            {t('pageBlocks.removeItem')}
+          </Button>
+        </fieldset>
+      ))}
+      <Button
+        type="button"
+        disabled={items.length >= max}
+        onClick={() =>
+          set([
+            ...items,
+            Object.fromEntries(fields.map((field) => [field, ''])) as Record<string, string>,
+          ])
+        }
+      >
+        {t('pageBlocks.addItem')}
+      </Button>
+    </div>
+  );
+}
+
+function ProductFields({
+  block,
+  locale,
+  change,
+}: {
+  block: PageBlock;
+  locale: Locale;
+  change: (field: string, value: unknown) => void;
+}) {
+  const { t } = useI18n();
+  const store = useResource<StoreWorkspace>(
+    '/api/v1/owner/store?' + new URLSearchParams({ locale }),
+  );
+  const category = typeof block.properties.category === 'string' ? block.properties.category : '';
+  const categories = store.data?.categories ?? [];
+  return (
+    <>
+      <Field label={t('pageBlocks.field.category')}>
+        <select value={category} onChange={(e) => change('category', e.target.value || undefined)}>
+          <option value="">{t('pageBlocks.allProducts')}</option>
+          {category && !categories.some((item) => item.key === category) && (
+            <option value={category}>{category}</option>
+          )}
+          {categories.map((item) => (
+            <option key={item.key} value={item.key}>
+              {item.title}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label={t('pageBlocks.limit')}>
+        <input
+          type="number"
+          min={1}
+          max={12}
+          value={Number(block.properties.limit)}
+          onChange={(e) => change('limit', Number(e.target.value))}
+        />
+      </Field>
+      <p className="vb-help">{t('pageBlocks.productsHelp')}</p>
     </>
   );
 }

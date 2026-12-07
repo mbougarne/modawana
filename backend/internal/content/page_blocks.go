@@ -72,6 +72,12 @@ var blockVariants = map[string][]string{
 	"core.content_list":   {"numbered", "cards", "two-column", "headlines"},
 	"core.columns":        {"framed", "tinted", "ruled", "wide-start", "wide-end"},
 	"core.form":           {"centered", "band", "card", "ticket"},
+	"core.quote":          {"centered", "large", "card", "pull"},
+	"core.media_text":     {"media-end", "card", "wide-media"},
+	"core.features":       {"cards", "numbered", "compact"},
+	"core.products":       {"cards", "compact", "featured"},
+	"core.faq":            {"boxed", "ruled"},
+	"core.divider":        {"line", "ornament", "space"},
 }
 
 var blockSurfaces = []string{"tinted", "outlined", "accent", "inverted"}
@@ -127,6 +133,50 @@ type contentListBlock struct {
 	Limit   int    `json:"limit"`
 	blockStyle
 }
+type quoteBlock struct {
+	Text string `json:"text"`
+	Cite string `json:"cite,omitempty"`
+	blockStyle
+}
+type mediaTextBlock struct {
+	Heading  string              `json:"heading"`
+	Text     string              `json:"text,omitempty"`
+	MediaID  string              `json:"media_id"`
+	Alt      string              `json:"alt"`
+	Label    string              `json:"label,omitempty"`
+	Href     string              `json:"href,omitempty"`
+	Resource *resource.Reference `json:"resource,omitempty"`
+	blockStyle
+}
+type featureItem struct {
+	Title string `json:"title"`
+	Text  string `json:"text,omitempty"`
+}
+type featuresBlock struct {
+	Heading string        `json:"heading,omitempty"`
+	Items   []featureItem `json:"items"`
+	blockStyle
+}
+type productsBlock struct {
+	Heading  string `json:"heading,omitempty"`
+	Category string `json:"category,omitempty"`
+	Limit    int    `json:"limit"`
+	blockStyle
+}
+type faqItem struct {
+	Question string `json:"question"`
+	Answer   string `json:"answer"`
+}
+type faqBlock struct {
+	Heading string    `json:"heading,omitempty"`
+	Items   []faqItem `json:"items"`
+	blockStyle
+}
+type dividerBlock struct {
+	blockStyle
+}
+
+var storeCategory = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,63}$`)
 
 func draftBlockReferences(in DraftInput) (blockReferences, error) {
 	switch in.BodyFormat {
@@ -271,7 +321,8 @@ func (w *blockValidation) walk(blocks []pageBlock, depth int) error {
 
 func knownPageBlock(kind string) bool {
 	switch kind {
-	case "core.form", "core.markdown", "core.heading", "core.image", "core.button", "core.columns", "core.hero", "core.call_to_action", "core.content_list":
+	case "core.form", "core.markdown", "core.heading", "core.image", "core.button", "core.columns", "core.hero", "core.call_to_action", "core.content_list",
+		"core.quote", "core.media_text", "core.features", "core.products", "core.faq", "core.divider":
 		return true
 	}
 	return false
@@ -360,8 +411,77 @@ func (w *blockValidation) properties(kind, id string, raw []byte, depth int) (js
 		case "writing", "pages", "learning", "docs":
 			return nil, nil
 		}
+	case "core.quote":
+		var p quoteBlock
+		if bundle.Decode(raw, &p) != nil || !strOK(p.Text, 1000, false) || !strOK(p.Cite, 200, true) {
+			return nil, ErrInvalid
+		}
+		return nil, nil
+	case "core.media_text":
+		var p mediaTextBlock
+		if bundle.Decode(raw, &p) != nil || !strOK(p.Heading, 200, false) || !strOK(p.Text, 2000, true) || !strOK(p.Alt, 400, false) {
+			return nil, ErrInvalid
+		}
+		updated, err := w.optionalButton(id, raw, buttonBlock{Label: p.Label, Href: p.Href, Resource: p.Resource})
+		if err != nil {
+			return nil, err
+		}
+		if updated != nil {
+			raw = updated
+		}
+		media, err := w.reference(p.MediaID, true)
+		if err != nil {
+			return nil, err
+		}
+		if out, err := replaceBlockString(raw, "media_id", p.MediaID, media); out != nil || err != nil {
+			return out, err
+		}
+		return updated, nil
+	case "core.features":
+		var p featuresBlock
+		if bundle.Decode(raw, &p) != nil || !strOK(p.Heading, 200, true) || len(p.Items) < 1 || len(p.Items) > 12 {
+			return nil, ErrInvalid
+		}
+		for _, item := range p.Items {
+			if !strOK(item.Title, 120, false) || !strOK(item.Text, 500, true) {
+				return nil, ErrInvalid
+			}
+		}
+		return nil, nil
+	case "core.products":
+		var p productsBlock
+		if bundle.Decode(raw, &p) != nil || !strOK(p.Heading, 200, true) || p.Limit < 1 || p.Limit > 12 ||
+			(p.Category != "" && !storeCategory.MatchString(p.Category)) {
+			return nil, ErrInvalid
+		}
+		return nil, nil
+	case "core.faq":
+		var p faqBlock
+		if bundle.Decode(raw, &p) != nil || !strOK(p.Heading, 200, true) || len(p.Items) < 1 || len(p.Items) > 30 {
+			return nil, ErrInvalid
+		}
+		for _, item := range p.Items {
+			if !strOK(item.Question, 200, false) || !strOK(item.Answer, 2000, false) {
+				return nil, ErrInvalid
+			}
+		}
+		return nil, nil
+	case "core.divider":
+		var p dividerBlock
+		if bundle.Decode(raw, &p) != nil {
+			return nil, ErrInvalid
+		}
+		return nil, nil
 	}
 	return nil, ErrInvalid
+}
+
+// optionalButton accepts a block without a link, or a complete button link.
+func (w *blockValidation) optionalButton(id string, raw []byte, p buttonBlock) (json.RawMessage, error) {
+	if p.Label == "" && p.Href == "" && p.Resource == nil {
+		return nil, nil
+	}
+	return w.button(id, raw, p)
 }
 
 func (w *blockValidation) markdown(body string) (string, error) {
