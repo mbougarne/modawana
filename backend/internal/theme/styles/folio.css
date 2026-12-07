@@ -369,3 +369,51 @@
     }
   }
 }
+
+/* Page blocks: an editorial page with double rules, serif headings and
+   quiet ruled lists. */
+[data-public-theme='folio'] {
+  .page-block :is(h2, h3) {
+    font-family: var(--folio-type);
+    font-weight: 700;
+  }
+  .page-block-quote:not([data-variant]) figure {
+    justify-items: center;
+    padding-block: var(--space-4);
+    padding-inline: 0;
+    border-block: 4px double var(--ink);
+    border-inline-start: 0;
+    text-align: center;
+  }
+  .page-block-quote:not([data-variant]) blockquote {
+    font: italic 400 clamp(1.3rem, 2.6vw, 1.75rem) / 1.4 var(--folio-type);
+  }
+  .page-block-features .page-block-items {
+    gap: 0 var(--space-5);
+  }
+  .page-block-features:not([data-variant='cards']) .page-block-items li {
+    padding-block: var(--space-3);
+    border-block-start: 1px solid var(--ink);
+  }
+  .page-block-features[data-variant='cards'] .page-block-items li,
+  .page-block-products[data-variant='cards'] a {
+    border: 1px solid var(--ink);
+    border-radius: 0;
+    background: transparent;
+  }
+  .page-block-product-title {
+    font: 700 1.0625rem / 1.3 var(--folio-type);
+  }
+  .page-block-product-list img {
+    border-radius: 0;
+  }
+  .page-block-faq details {
+    border-block-end-color: var(--ink);
+  }
+  .page-block-faq summary {
+    font-family: var(--folio-type);
+  }
+  .page-block-divider hr {
+    border-block-start: 4px double var(--ink);
+  }
+}

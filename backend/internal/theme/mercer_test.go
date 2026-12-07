@@ -16,9 +16,9 @@ func TestMercerIsAPinnedStoreTheme(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(bases[Mercer]) != 1 || bases[Mercer][0].appearance.previousTemplates ||
+	if len(bases[Mercer]) != 2 || bases[Mercer][0].appearance.previousTemplates ||
 		len(bases[Mercer][0].styles) != 1 || bases[Mercer][0].styles[0].Path != "styles/mercer.css" {
-		t.Fatal("mercer must have exactly one current revision pinned to its stylesheet")
+		t.Fatal("mercer must have its current revision first, pinned to its stylesheet")
 	}
 	product := Page{Store: &StoreView{Product: &StoreProduct{Title: "Print",
 		Images:          []StoreImage{{URL: "/media/print", Alt: "Print"}},

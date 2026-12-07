@@ -585,3 +585,93 @@
     }
   }
 }
+
+/* Page blocks: warm tiles, display headings, mono prices and dark solid
+   buttons, as in Mercer's store sections. */
+[data-public-theme='mercer'] {
+  .page-blocks {
+    gap: clamp(2rem, 5vw, 3.5rem);
+  }
+  .page-block :is(h2, h3) {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .page-block h2 {
+    font-size: clamp(1.5rem, 3vw, 2.125rem);
+    line-height: 1.15;
+  }
+  .page-block img {
+    border-radius: var(--mercer-radius);
+  }
+  .page-block .vb-btn {
+    border-color: var(--ink);
+    border-radius: var(--mercer-radius);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+  }
+  :is(.page-block-hero, .page-block-call_to_action):not([data-surface]):is(
+      :not([data-variant]),
+      [data-variant='centered'],
+      [data-variant='cover'],
+      [data-variant='card']
+    )
+    > section {
+    border: 0;
+    border-radius: calc(var(--mercer-radius) * 1.5);
+    background: var(--mercer-tile);
+  }
+  .page-block-quote:not([data-variant]) figure {
+    padding: var(--space-5);
+    border: 0;
+    border-radius: var(--mercer-radius);
+    background: var(--mercer-tile);
+  }
+  .page-block-quote:not([data-variant]) blockquote {
+    font-weight: 500;
+  }
+  .page-block-quote figcaption {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+  .page-block-media_text > section {
+    padding: var(--space-4);
+    border-radius: calc(var(--mercer-radius) * 1.5);
+    background: var(--mercer-tile);
+  }
+  .page-block-features .page-block-items li,
+  .page-block-product-list a,
+  .page-block-faq details {
+    border: 0;
+    border-radius: var(--mercer-radius);
+    background: var(--mercer-tile);
+  }
+  .page-block-features .page-block-items li {
+    padding: var(--space-4);
+  }
+  .page-block-features[data-variant='compact'] .page-block-items li {
+    padding: var(--space-2) var(--space-3);
+  }
+  .page-block-product-list a {
+    padding: var(--space-3);
+  }
+  .page-block-product-list a > :is(.page-block-product-title, .page-block-product-price) {
+    display: flex;
+    justify-content: space-between;
+  }
+  .page-block-product-title {
+    font-weight: 600;
+  }
+  .page-block-product-price {
+    color: var(--ink);
+    font: 500 0.9375rem / 1.35 var(--font-mono);
+  }
+  .page-block-faq details {
+    margin-block-end: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+  .page-block-divider hr {
+    border-block-start: 1px solid var(--ink);
+  }
+}

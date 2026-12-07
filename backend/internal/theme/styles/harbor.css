@@ -493,3 +493,107 @@
     }
   }
 }
+
+/* Page blocks: rounded cards with a soft shadow, pill buttons and editorial
+   headings, as in Harbor's sections. */
+[data-public-theme='harbor'] {
+  .page-blocks {
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+  .page-block :is(h2, h3) {
+    font-family: var(--harbor-type);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .page-block h2 {
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+    line-height: 1.15;
+  }
+  .page-block img {
+    border-radius: var(--harbor-radius);
+  }
+  :is(.page-block-hero, .page-block-call_to_action):not([data-surface]):is(
+      :not([data-variant]),
+      [data-variant='centered'],
+      [data-variant='cover'],
+      [data-variant='card']
+    )
+    > section {
+    border: 0;
+    border-radius: var(--harbor-radius);
+    background: var(--surface);
+    box-shadow: var(--harbor-shadow);
+  }
+  .page-block-hero:not([data-variant]) > section:has(img) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 4rem);
+  }
+  .page-block-hero:not([data-variant]) > section:has(img) img {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    margin: 0;
+    aspect-ratio: 4 / 4.4;
+    object-fit: cover;
+  }
+  .page-block-quote:not([data-variant]) figure {
+    justify-items: center;
+    padding: 0;
+    border: 0;
+    text-align: center;
+  }
+  .page-block-quote:not([data-variant]) blockquote {
+    max-inline-size: 30em;
+    font: 400 clamp(1.4rem, 2.6vw, 1.75rem) / 1.45 var(--harbor-type);
+    text-wrap: balance;
+  }
+  .page-block-media_text > section {
+    gap: clamp(1.5rem, 5vw, 4rem);
+  }
+  .page-block-media_text img {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .page-block-media_text[data-variant='card'] > section,
+  .page-block-features[data-variant='cards'] .page-block-items li,
+  .page-block-products[data-variant='cards'] a,
+  .page-block-faq[data-variant='boxed'] details {
+    border: 0;
+    border-radius: var(--harbor-radius);
+    background: var(--surface);
+    box-shadow: var(--harbor-shadow);
+  }
+  .page-block-features[data-variant='cards'] .page-block-items li {
+    padding: var(--space-5);
+  }
+  .page-block-items h3 {
+    font-size: 1.25rem;
+  }
+  .page-block-product-list img {
+    transition: scale 0.5s;
+  }
+  .page-block-product-list li {
+    overflow: hidden;
+  }
+  .page-block-product-list a:hover img {
+    scale: 1.03;
+  }
+  .page-block-product-title {
+    font: 500 1.125rem / 1.3 var(--harbor-type);
+  }
+  .page-block-product-price {
+    font-family: inherit;
+  }
+  .page-block-faq summary {
+    font-family: var(--harbor-type);
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  .page-block-divider hr {
+    border-block-start-color: var(--hairline);
+  }
+  .page-block[data-surface] {
+    border-radius: var(--harbor-radius);
+  }
+}
