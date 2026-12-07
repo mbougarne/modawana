@@ -80,6 +80,11 @@ Meridian's **Themes** shows each public theme as a card marked **Live** or
 **Chosen**, with **Use this theme** (**Selected** on the chosen card, so the cards
 keep their layout), **Preview** and **Read code**; the profile
 option for the chosen theme; and theme pack approvals. **Save theme** applies it.
+Meridian's **Full site preview** (under **Themes**) lists the proposal's parts
+beside it: public theme and profile option, brand, languages, home, redirects,
+profile, menus, saved drafts to include, and saved history. **Prepare site
+preview** shows the changes, a preview language, **Desktop preview** and **Phone
+preview** in a new tab, any translations to review, and **Apply to public site**.
 Meridian's **Profile** edits one language at a time (choose it in the panel
 heading) across the introduction, portrait and banner, Now, links and main
 action, experience, contact and home sections, with a live preview beside it.
