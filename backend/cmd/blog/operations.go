@@ -6,9 +6,14 @@ import (
 	"encoding/json"
 	"errors"
 	"flag"
+	"github.com/mbougarne/modawana/backend/internal/access"
+	"github.com/mbougarne/modawana/backend/internal/content"
+	"github.com/mbougarne/modawana/backend/internal/devseed"
+	"github.com/mbougarne/modawana/backend/internal/media"
 	"github.com/mbougarne/modawana/backend/internal/operations"
 	"github.com/mbougarne/modawana/backend/internal/portability"
 	"github.com/mbougarne/modawana/backend/internal/storage"
+	"github.com/mbougarne/modawana/backend/internal/store"
 	"io"
 	"net"
 	"net/http"
@@ -24,7 +29,7 @@ func operationArgs(args []string) (string, string, error) {
 	}
 	command := args[0]
 	switch command {
-	case "bootstrap", "recover", "cleanup-learning", "maintenance", "resume", "ready":
+	case "bootstrap", "recover", "cleanup-learning", "maintenance", "resume", "ready", "seed":
 		if len(args) != 1 {
 			return "", "", errors.New("unexpected command arguments")
 		}
@@ -38,7 +43,7 @@ func operationArgs(args []string) (string, string, error) {
 		}
 		return command, *file, nil
 	default:
-		return "", "", errors.New("usage: blog [bootstrap|recover|cleanup-learning|maintenance|resume|export|import|backup|restore|backup-receipt|extension]")
+		return "", "", errors.New("usage: blog [bootstrap|recover|cleanup-learning|maintenance|resume|seed|export|import|backup|restore|backup-receipt|extension]")
 	}
 }
 func operate(ctx context.Context, command, archive, root string, d *sql.DB) error {
@@ -63,6 +68,23 @@ func operate(ctx context.Context, command, archive, root string, d *sql.DB) erro
 			}
 			return (&portability.Service{DB: d, Files: files}).Export(ctx, out)
 		})
+	case "seed":
+		// The seed writes through the services; refuse while a server owns the data.
+		lease, e := files.Lease()
+		if e != nil {
+			return errors.New("stop the development server before seeding sample content")
+		}
+		defer lease.Close()
+		policy := &access.Live{DB: d}
+		contents := &content.Service{DB: d, Files: files, Access: policy}
+		contents.Membership = contents.AttachMember
+		contents.PublicationHook = contents.CheckPublicationPlan
+		policy.Gates = contents.LessonAccess
+		out, e := devseed.Run(ctx, devseed.Services{DB: d, Content: contents, Media: media.New(d, files, policy), Store: &store.Service{DB: d}})
+		if e != nil {
+			return e
+		}
+		return json.NewEncoder(os.Stdout).Encode(out)
 	case "import":
 		var owner string
 		if e = d.QueryRowContext(ctx, "SELECT id FROM owner").Scan(&owner); e != nil {

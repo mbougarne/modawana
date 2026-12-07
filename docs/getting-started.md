@@ -45,6 +45,17 @@ keys and user verification. Keep user verification and automatic presence enable
 and keep DevTools open during enrollment and sign-in. This is a simulated factor;
 it does not prove real phone/provider/security-key compatibility.
 
+## Sample content for theme previews
+
+To see how each public theme shows articles, pages, a course and products, stop the
+development server and run `node scripts/project.mjs seed`, then start it again.
+It writes, through the normal services, four articles (two translated into French
+and Arabic and reviewed), two pages, a three-lesson course, categories, tags and
+three store products with generated images, and enables the store. Every key starts
+with `sample-`. The command needs the owner, runs only with `BLOG_ENV=development`,
+refuses while a server uses the data directory, and stops if the samples already
+exist. To start over, use a fresh development data directory.
+
 ## Trusted local HTTPS
 
 Stop HTTP development first. With `mkcert` installed, create a trusted localhost
