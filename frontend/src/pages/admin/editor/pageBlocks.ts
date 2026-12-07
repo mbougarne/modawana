@@ -1,4 +1,5 @@
 import type { PageBlock, PageBlockDocument } from '../../../api/content';
+import type { LeadForm } from '../../../api/forms';
 
 const properties = {
   markdown: { markdown: '' },
@@ -114,4 +115,115 @@ export function withBlockStyle(
     delete properties[field];
   }
   return { ...block, properties };
+}
+
+export const pageTemplates = ['landing', 'about', 'shop'] as const;
+
+export type PageTemplate = (typeof pageTemplates)[number];
+
+/**
+ * Starting blocks for a page. `text` resolves a label in the content language,
+ * so a French page starts with French headings.
+ */
+export function templateBlocks(
+  template: PageTemplate,
+  {
+    title,
+    summary,
+    form,
+    text,
+  }: {
+    title: string;
+    summary: string;
+    form?: LeadForm;
+    text: (key: string) => string;
+  },
+): PageBlock[] {
+  const heading = title.trim() || text('pageBlocks.welcome');
+  const contact = form
+    ? [createBlock('form', { form_key: form.key, form_version: form.version })]
+    : [];
+  switch (template) {
+    case 'landing':
+      return [
+        createBlock('hero', { heading, text: summary, variant: 'centered' }),
+        createBlock('features', {
+          heading: text('pageBlocks.tpl.find'),
+          items: [
+            { title: text('page.writing') },
+            { title: text('page.learn') },
+            { title: text('page.store') },
+          ],
+          variant: 'cards',
+        }),
+        createBlock('content_list', { section: 'writing', limit: 3, variant: 'cards' }),
+        ...contact,
+      ];
+    case 'about':
+      return [
+        createBlock('hero', { heading, text: summary, variant: 'text' }),
+        createBlock('markdown', { markdown: text('pageBlocks.tpl.story') }),
+        createBlock('quote', { text: text('pageBlocks.tpl.quote'), variant: 'pull' }),
+        createBlock('faq', {
+          items: [
+            { question: text('pageBlocks.tpl.question'), answer: text('pageBlocks.tpl.answer') },
+          ],
+        }),
+        ...contact,
+      ];
+    case 'shop':
+      return [
+        createBlock('hero', { heading, text: summary, variant: 'band' }),
+        createBlock('products', {
+          heading: text('pageBlocks.tpl.bestSellers'),
+          limit: 6,
+          variant: 'featured',
+        }),
+        createBlock('features', {
+          items: [
+            { title: text('pageBlocks.tpl.shipping'), text: text('pageBlocks.tpl.shippingText') },
+            { title: text('pageBlocks.tpl.returns'), text: text('pageBlocks.tpl.returnsText') },
+            { title: text('pageBlocks.tpl.help'), text: text('pageBlocks.tpl.helpText') },
+          ],
+          variant: 'compact',
+        }),
+        createBlock('faq', {
+          items: [
+            {
+              question: text('pageBlocks.tpl.orderQuestion'),
+              answer: text('pageBlocks.tpl.orderAnswer'),
+            },
+          ],
+          variant: 'boxed',
+        }),
+      ];
+  }
+}
+
+/** Library groups for the insert panel, following the builder design. */
+export const blockGroups: { id: string; kinds: BlockKind[] }[] = [
+  { id: 'showcase', kinds: ['hero', 'media_text', 'features'] },
+  { id: 'text', kinds: ['heading', 'markdown', 'quote'] },
+  { id: 'media', kinds: ['image'] },
+  { id: 'content', kinds: ['content_list', 'products'] },
+  { id: 'engage', kinds: ['call_to_action', 'button', 'form', 'faq'] },
+  { id: 'structure', kinds: ['columns', 'divider'] },
+];
+
+/** A short line describing a block in the outline. */
+export function blockSummary(block: PageBlock): string {
+  const p = block.properties;
+  for (const key of ['heading', 'text', 'label', 'markdown', 'alt', 'caption']) {
+    const value = p[key];
+    if (typeof value === 'string' && value.trim()) {
+      return value.trim().split('\n')[0].slice(0, 80);
+    }
+  }
+  const items = p.items;
+  if (Array.isArray(items) && items.length) {
+    const first = items[0] as Record<string, unknown>;
+    const value = first.title ?? first.question;
+    return typeof value === 'string' ? value : '';
+  }
+  return '';
 }

@@ -7,7 +7,7 @@ import { blockSurfaces, blockVariants, type BlockKind } from './pageBlocks';
 // W/f heading on dark, T text, U text on dark, K accent bar, B button, R tint, P card,
 // O outline, D dark area, S shade, G wall, L rule, J vertical rule, Y dashed rule,
 // N number, Q quotation mark.
-const sketches: Record<string, string> = {
+export const sketches: Record<string, string> = {
   'hero:': 'K 4 7 8;H 4 10 22;T 4 15 20;T 4 18.5 15;I 30 4 26 30',
   'hero:cover': 'H 4 4 30;T 4 9 24;I 4 14 52 20',
   'hero:centered': 'H 12 4 36;T 16 9.5 28;I 4 16 52 18',
@@ -96,7 +96,7 @@ const sketches: Record<string, string> = {
   'divider:space': 'T 4 8 52;T 4 11.5 40;T 4 27 52;T 4 30.5 44',
 };
 
-function Sketch({ spec }: { spec: string }) {
+export function Sketch({ spec }: { spec: string }) {
   return (
     <svg className="block-style-sketch" viewBox="0 0 60 38" aria-hidden="true" focusable="false">
       <rect className="bs-bg" x="0.5" y="0.5" width="59" height="37" rx="3" />

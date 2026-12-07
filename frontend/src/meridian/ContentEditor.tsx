@@ -8,7 +8,7 @@ import { useResource } from '../pages/public/api';
 import { validQuiz } from '../api/learning';
 import type { ContentEditorState } from '../pages/admin/editor/EditorPage';
 import { useEditorialSuggestion, type EditorialProps } from '../pages/admin/editor/EditorialPanel';
-import { PageBlockEditor } from '../pages/admin/editor/PageBlockEditor';
+import { MeridianBlockEditor } from './BlockEditor';
 import { PageRevisionPreview } from '../pages/admin/editor/PageRevisionPreview';
 import { QuizBuilder } from '../pages/admin/editor/QuizBuilder';
 import { MarkdownReader } from '../features/markdown/MarkdownReader';
@@ -296,7 +296,7 @@ export function MeridianContentEditor({
                 </div>
               )}
               {blockMode && working.page_blocks ? (
-                <PageBlockEditor
+                <MeridianBlockEditor
                   value={working.page_blocks}
                   title={working.title}
                   summary={working.summary ?? ''}

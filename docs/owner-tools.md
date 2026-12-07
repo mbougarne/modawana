@@ -84,6 +84,19 @@ choices, and **Theme default** or **None** removes the choice. Save the draft, t
 theme. **Open saved page preview** opens that revision in its own tab.
 Translations still need review against their published source revision.
 
+Blocks include hero, media and text, features, heading, Markdown, quote, image,
+content list, products, call to action, button, lead form, questions and
+answers, columns and divider. **Section library** also offers three templates:
+**Landing page**, **About page** and **Shop home**. Their starting text is in
+the page's language; edit it before publishing.
+
+In the Meridian dashboard the builder lists blocks as an outline. Choose a block
+to open its fields, layout and background; one block is open at a time. **Add
+block** opens the block library, grouped as in the design (showcase, text,
+media, content, engage, structure, and blocks from plugins). **Templates** opens
+the page templates, and an empty page starts there. Each block has **Move block
+up**, **Move block down**, **Duplicate** and **Remove**.
+
 **View published page** opens the localized URL. In **Menus**, choose **Add
 link** in the header or footer, set the destination to **Page**, and search by
 title or key. Choose the page and select **Save and apply**. You can select a
