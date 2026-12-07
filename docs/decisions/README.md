@@ -13,4 +13,4 @@ records, not rewritten, so the history of a decision stays readable.
 | --- | --- |
 | [0001](0001-wasm-plugin-host.md) | WebAssembly plugin host API on a pure-Go runtime |
 | [0002](0002-server-rendered-themes.md) | Server-rendered public pages and theme packs |
-| [0003](0003-page-builder.md) | Page builder in core, pro builder as a plugin (proposed) |
+| [0003](0003-page-builder.md) | Page builder in core, pro builder as a plugin |

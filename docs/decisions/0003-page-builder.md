@@ -2,7 +2,7 @@
 
 [العربية](0003-page-builder.ar.md) · [Decisions](README.md) · [Architecture](../architecture.md)
 
-- Status: proposed
+- Status: accepted
 - Date: 2026-12-07
 - Decider: owner (Mourad Bougarne)
 
