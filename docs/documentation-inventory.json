@@ -241,6 +241,16 @@
       "companion": "docs/decisions/0002-server-rendered-themes.ar.md"
     },
     {
+      "path": "docs/decisions/0003-page-builder.ar.md",
+      "coverage": "ar",
+      "companion": "docs/decisions/0003-page-builder.md"
+    },
+    {
+      "path": "docs/decisions/0003-page-builder.md",
+      "coverage": "en",
+      "companion": "docs/decisions/0003-page-builder.ar.md"
+    },
+    {
       "path": "docs/decisions/README.ar.md",
       "coverage": "ar",
       "companion": "docs/decisions/README.md"
