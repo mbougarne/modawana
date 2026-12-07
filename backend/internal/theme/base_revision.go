@@ -16,6 +16,20 @@ var previousFolioCSS string
 //go:embed styles/previous/studio.css
 var previousStudioCSS string
 
+// The stylesheets before page block styles, retained for pins made with them.
+//
+//go:embed styles/previous/folio-2026-12.css
+var folioBeforeBlocksCSS string
+
+//go:embed styles/previous/studio-2026-12.css
+var studioBeforeBlocksCSS string
+
+//go:embed styles/previous/harbor-2026-12.css
+var harborBeforeBlocksCSS string
+
+//go:embed styles/previous/mercer-2026-12.css
+var mercerBeforeBlocksCSS string
+
 type baseRevision struct {
 	appearance Appearance
 	digest     string
@@ -92,6 +106,15 @@ func addRevisions(result map[string][]baseRevision, templates, featuredPosts str
 	add(Appearance{ID: Studio, CSS: studioCSS, featuredHome: true}, studioBase)
 	add(Appearance{ID: Folio, CSS: previousFolioCSS}, SourceFile{Path: "styles/previous/folio.css", Content: previousFolioCSS})
 	add(Appearance{ID: Studio, CSS: previousStudioCSS}, SourceFile{Path: "styles/previous/studio.css", Content: previousStudioCSS})
+	// Pins made before page block styles keep verifying with those stylesheets.
+	folioBefore := SourceFile{Path: "styles/previous/folio-2026-12.css", Content: folioBeforeBlocksCSS}
+	studioBefore := SourceFile{Path: "styles/previous/studio-2026-12.css", Content: studioBeforeBlocksCSS}
+	add(Appearance{ID: Folio, CSS: folioBeforeBlocksCSS + "\n" + folioEditorialCSS, featuredHome: true, compactHome: true},
+		folioBefore, SourceFile{Path: "styles/folio-editorial.css", Content: folioEditorialCSS})
+	add(Appearance{ID: Studio, CSS: studioBeforeBlocksCSS + "\n" + studioPortfolioCSS, featuredHome: true, compactHome: true},
+		studioBefore, SourceFile{Path: "styles/studio-portfolio.css", Content: studioPortfolioCSS})
+	add(Appearance{ID: Folio, CSS: folioBeforeBlocksCSS}, folioBefore)
+	add(Appearance{ID: Studio, CSS: studioBeforeBlocksCSS, featuredHome: true}, studioBefore)
 	// Harbor and Mercer were added after the store template changed, so they
 	// have no revision on the retained templates.
 	if !previous {
@@ -99,5 +122,9 @@ func addRevisions(result map[string][]baseRevision, templates, featuredPosts str
 		mercer, _ := Lookup(Mercer)
 		add(harbor, SourceFile{Path: "styles/harbor.css", Content: harborCSS})
 		add(mercer, SourceFile{Path: "styles/mercer.css", Content: mercerCSS})
+		add(Appearance{ID: Harbor, CSS: harborBeforeBlocksCSS, featuredHome: true, compactHome: true},
+			SourceFile{Path: "styles/previous/harbor-2026-12.css", Content: harborBeforeBlocksCSS})
+		add(Appearance{ID: Mercer, CSS: mercerBeforeBlocksCSS, featuredHome: true, compactHome: true},
+			SourceFile{Path: "styles/previous/mercer-2026-12.css", Content: mercerBeforeBlocksCSS})
 	}
 }

@@ -282,6 +282,15 @@ variant, compare it with the saved variant, and apply your choice. Prepare a
 fresh preview when upgrading with a pending Folio or Studio preview prepared
 against the previous built-in theme.
 
+Folio, Studio, Harbor and Mercer style page blocks in their own look: Harbor
+with rounded shadowed cards and editorial headings, Mercer with warm tiles, dark
+buttons and mono prices, Folio with double rules and ruled lists, and Studio
+with accent bars and sunk panels. Classic uses the shared block styles. Variants
+pinned to Folio, Studio, Harbor or Mercer before these styles keep the
+stylesheets they recorded. To build a home page from blocks, publish a block
+page and choose it as the home page for each language in **Settings → Home and
+sections**.
+
 ## Installable theme packs
 
 Stage a pack as `themes/pack-editorial/theme.json` under the external data root.

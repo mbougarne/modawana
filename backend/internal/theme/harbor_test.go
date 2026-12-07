@@ -26,9 +26,9 @@ func TestHarborIsAPinnedBuiltinTheme(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(bases[Harbor]) != 1 || bases[Harbor][0].appearance.previousTemplates ||
+	if len(bases[Harbor]) != 2 || bases[Harbor][0].appearance.previousTemplates ||
 		len(bases[Harbor][0].styles) != 1 || bases[Harbor][0].styles[0].Path != "styles/harbor.css" {
-		t.Fatal("harbor must have exactly one current revision pinned to its stylesheet")
+		t.Fatal("harbor must have its current revision first, pinned to its stylesheet")
 	}
 	posts := []Year{{Posts: []Post{{Title: "First post", URL: "/en/articles/test", CoverURL: "/media/cover"}}}}
 	var out bytes.Buffer
