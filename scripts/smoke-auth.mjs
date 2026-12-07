@@ -225,6 +225,13 @@ try {
       viewport: { width: 390, height: 844 },
       colorScheme: 'light',
     });
+    // These stages target Classic markup. Meridian is the default dashboard theme and
+    // is covered by its own tests, so start on Classic unless a stage picks a theme.
+    await context.addInitScript(() => {
+      if (!localStorage.getItem('modawana.adminTheme')) {
+        localStorage.setItem('modawana.adminTheme', 'classic');
+      }
+    });
     activeStage = `${locale}/authentication`;
     context.on('response', (response) => {
       const pathname = new URL(response.url()).pathname;
@@ -360,7 +367,8 @@ try {
     // Losing the owner cookie while Security is open must reach the full login
     // form (including password/TOTP), rather than retaining a broken owner page.
     await stage(locale, 'lost-session-redirect', async () => {
-      assert.equal(new URL(page.url()).pathname, `/${locale}/admin/security`);
+      // Sign-in renders Security before the router replaces /login, so wait for the URL.
+      await page.waitForURL((url) => url.pathname === `/${locale}/admin/security`);
       await context.clearCookies();
       assert.equal(
         (await context.cookies()).some((cookie) => cookie.name === '__Host-owner'),

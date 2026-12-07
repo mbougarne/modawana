@@ -6,6 +6,9 @@ const themes = adminThemes;
 
 export type AdminTheme = (typeof themes)[number];
 
+/** The dashboard theme for an owner who has not chosen one. */
+export const defaultAdminTheme: AdminTheme = 'meridian';
+
 // Slate and Meridian share the rail layout; Classic keeps the top navigation.
 export function usesRail(theme: AdminTheme) {
   return theme !== 'classic';
@@ -58,7 +61,7 @@ export function useOwnerAppearance(preferred?: AdminTheme) {
   }
 
   return {
-    theme: override ?? preferred ?? 'classic',
+    theme: override ?? preferred ?? defaultAdminTheme,
     selectTheme,
     clearTheme,
     menuOpen,
