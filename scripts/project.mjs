@@ -167,13 +167,22 @@ try {
         developmentEnv(command.endsWith(':https')),
       );
       break;
+    case 'seed':
+      // Development only: the Go command refuses any other environment.
+      await run(
+        'go',
+        ['run', './cmd/blog', 'seed'],
+        resolve(root, 'backend'),
+        developmentEnv(false),
+      );
+      break;
     case 'dev':
     case 'dev:https':
       await startDevelopment(command === 'dev:https');
       break;
     default:
       throw new Error(
-        'Usage: node scripts/project.mjs install|build|check|dev|dev:https|bootstrap|bootstrap:https|recover|recover:https|lint|format',
+        'Usage: node scripts/project.mjs install|build|check|dev|dev:https|bootstrap|bootstrap:https|recover|recover:https|seed|lint|format',
       );
   }
 } catch (error) {

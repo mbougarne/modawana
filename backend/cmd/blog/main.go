@@ -100,6 +100,10 @@ func run() int {
 		}
 		return 0
 	}
+	if command == "seed" && cfg.Environment != "development" {
+		logger.Error("sample content is only for development; set BLOG_ENV=development or use node scripts/project.mjs seed")
+		return 1
+	}
 	local := command != ""
 	if command == "restore" {
 		if err = operations.Restore(context.Background(), archive, cfg.DataRoot); err != nil {

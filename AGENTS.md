@@ -35,7 +35,8 @@ Follow [design](docs/design.md) and [UI contracts](docs/ui-contracts.md).
 `node design-system/scripts/build-tokens.mjs` and `node ui/scripts/build-tokens.mjs`;
 do not hand-edit generated tokens. Keep both component CSS copies identical.
 Use shared providers, `t()` for interface labels in EN/AR/FR, and logical CSS for RTL.
-Do not seed demonstration identities or content.
+Do not seed demonstration identities or content; the only exception is
+the development-only `node scripts/project.mjs seed`, which refuses other environments.
 
 Write new or materially changed documentation in English and Arabic together,
 using linked pairs or complete bilingual sections. Keep commands and contracts
