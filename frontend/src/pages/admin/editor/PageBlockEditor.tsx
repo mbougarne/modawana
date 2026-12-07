@@ -26,6 +26,7 @@ import {
 } from './pageBlocks';
 import { PageBlockStyle } from './PageBlockStyle';
 import { PageSectionLibrary } from './PageSectionLibrary';
+import { createPluginBlock, PluginBlockFields } from './PluginBlockFields';
 
 type ListProps = {
   blocks: PageBlock[];
@@ -34,6 +35,7 @@ type ListProps = {
   level: number;
   full: boolean;
   locale: Locale;
+  csrf: string;
   focus: (id: string) => void;
   pickImage: (id: string) => void;
 };
@@ -120,6 +122,7 @@ export function PageBlockEditor({
             onChange={(blocks) => onChange({ ...value, blocks })}
             level={1}
             locale={locale}
+            csrf={csrf}
             full={remaining <= 0}
             focus={(id) => {
               nextFocus.current = id;
@@ -132,12 +135,23 @@ export function PageBlockEditor({
   );
 }
 
-function BlockList({ blocks, forms, onChange, level, full, locale, focus, pickImage }: ListProps) {
+function BlockList({
+  blocks,
+  forms,
+  onChange,
+  level,
+  full,
+  locale,
+  csrf,
+  focus,
+  pickImage,
+}: ListProps) {
   const { t, locale: interfaceLocale } = useI18n();
   const { items } = useExtensionCatalog();
   const extensionBlocks = items.filter((item) => item.kind === 'builder_block');
+  const offered = extensionBlocks.filter((item) => !item.retained);
   const [kind, setKind] = useState<string>('markdown');
-  const selected = extensionBlocks.find((item) => contributionKey(item) === kind);
+  const selected = offered.find((item) => contributionKey(item) === kind);
   const selectedCore = blockKinds.find((item) => item === kind) || 'markdown';
   const update = (index: number, block: PageBlock) =>
     onChange(blocks.map((item, i) => (i === index ? block : item)));
@@ -227,6 +241,7 @@ function BlockList({ blocks, forms, onChange, level, full, locale, focus, pickIm
                           }
                           level={level + 1}
                           locale={locale}
+                          csrf={csrf}
                           full={full}
                           focus={focus}
                           pickImage={pickImage}
@@ -307,6 +322,13 @@ function BlockList({ blocks, forms, onChange, level, full, locale, focus, pickIm
                     }
                     pickImage={pickImage}
                   />
+                ) : extension?.schema ? (
+                  <PluginBlockFields
+                    fields={extension.schema.fields}
+                    values={block.properties}
+                    editor={{ locale, csrf, forms }}
+                    change={(properties) => update(index, { ...block, properties })}
+                  />
                 ) : extension ? (
                   <TextPanelFields block={block} locale={locale} change={change} />
                 ) : (
@@ -340,7 +362,7 @@ function BlockList({ blocks, forms, onChange, level, full, locale, focus, pickIm
                   {t('pageBlocks.' + type)}
                 </option>
               ))}
-            {extensionBlocks.map((item) => (
+            {offered.map((item) => (
               <option key={contributionKey(item)} value={contributionKey(item)}>
                 {localizedContribution(item.label, interfaceLocale)}
               </option>
@@ -352,12 +374,7 @@ function BlockList({ blocks, forms, onChange, level, full, locale, focus, pickIm
           disabled={full || (selectedCore === 'form' && !forms.length)}
           onClick={() => {
             const block = selected
-              ? {
-                  id: crypto.randomUUID(),
-                  type: kind,
-                  version: selected.version,
-                  properties: { text: '' },
-                }
+              ? createPluginBlock(selected)
               : createBlock(
                   selectedCore,
                   selectedCore === 'form' && forms[0]

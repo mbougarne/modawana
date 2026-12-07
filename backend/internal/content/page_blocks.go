@@ -22,6 +22,9 @@ const (
 	MaxPageBlockBytes  = 256 << 10
 	maxPageBlocks      = 100
 	maxBlockDepth      = 3
+	// A typed resource inside two nested plugin groups can use this many JSON
+	// levels when its block is placed in the deepest core column.
+	maxBlockJSONDepth = 18
 )
 
 var blockType = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,31}\.[a-z][a-z0-9_-]{0,31}$`)
@@ -30,6 +33,8 @@ var blockID = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`)
 type pageBlockDocument struct {
 	Version int         `json:"version"`
 	Blocks  []pageBlock `json:"blocks"`
+	Code    *pageCode   `json:"code,omitempty"`
+	head    PageCodeHead
 }
 
 type pageBlock struct {
@@ -37,6 +42,8 @@ type pageBlock struct {
 	Type       string          `json:"type"`
 	Version    int             `json:"version"`
 	Properties json.RawMessage `json:"properties"`
+	Advanced   *blockAdvanced  `json:"advanced,omitempty"`
+	incomplete bool
 }
 
 type blockReferences struct {
@@ -44,14 +51,17 @@ type blockReferences struct {
 	resources       map[string]resource.Reference
 	media           map[string]bool
 	images          map[string]bool
+	pluginForms     map[string]forms.Reference
 	extensionBlocks []pageBlock
 }
 
 type blockValidation struct {
 	refs         blockReferences
 	ids          map[string]bool
+	anchors      map[string]bool
 	rewriteMedia map[string]string
 	rewrites     int
+	preview      bool
 }
 
 // blockStyle selects one of the host-owned presentations for a core block.
@@ -63,7 +73,7 @@ type blockStyle struct {
 }
 
 var blockVariants = map[string][]string{
-	"core.hero":           {"cover", "centered", "text", "band", "poster", "editorial"},
+	"core.hero":           {"split", "cover", "centered", "text", "band", "poster", "editorial"},
 	"core.markdown":       {"centered", "lede", "columns", "dropcap", "narrow"},
 	"core.heading":        {"ruled", "centered", "display", "accent"},
 	"core.image":          {"wide", "portrait", "framed", "bleed", "caption-side", "arch"},
@@ -113,12 +123,25 @@ type columnsBlock struct {
 	blockStyle
 }
 type heroBlock struct {
-	Heading string `json:"heading"`
-	Text    string `json:"text,omitempty"`
-	MediaID string `json:"media_id,omitempty"`
-	Alt     string `json:"alt,omitempty"`
+	Heading   string      `json:"heading"`
+	Eyebrow   string      `json:"eyebrow,omitempty"`
+	Text      string      `json:"text,omitempty"`
+	MediaID   string      `json:"media_id,omitempty"`
+	Alt       string      `json:"alt,omitempty"`
+	Primary   *heroAction `json:"primary,omitempty"`
+	Secondary *heroAction `json:"secondary,omitempty"`
 	blockStyle
 }
+type heroAction struct {
+	Label    string              `json:"label"`
+	Href     string              `json:"href,omitempty"`
+	Resource *resource.Reference `json:"resource,omitempty"`
+}
+
+func (a heroAction) button() buttonBlock {
+	return buttonBlock{Label: a.Label, Href: a.Href, Resource: a.Resource}
+}
+
 type formBlock struct {
 	forms.Reference
 	blockStyle
@@ -194,15 +217,25 @@ func draftBlockReferences(in DraftInput) (blockReferences, error) {
 }
 
 func parsePageBlocks(body []byte, remap map[string]string) (pageBlockDocument, blockReferences, error) {
+	return decodePageBlocks(body, remap, false)
+}
+
+func decodePageBlocks(body []byte, remap map[string]string, preview bool) (pageBlockDocument, blockReferences, error) {
 	var doc pageBlockDocument
 	if len(body) > MaxPageBlockBytes || !utf8.Valid(body) || !uniqueBlockJSON(json.NewDecoder(bytes.NewReader(body)), 0) ||
 		bundle.Decode(body, &doc) != nil || doc.Version != 1 || doc.Blocks == nil {
 		return doc, blockReferences{}, ErrInvalid
 	}
+	doc.head = doc.Code.compile()
+	if !preview && len(doc.head.Issues) > 0 {
+		return doc, blockReferences{}, typeIssue("page_blocks.code", doc.head.Issues[0])
+	}
 	w := blockValidation{
 		refs:         blockReferences{media: map[string]bool{}, images: map[string]bool{}},
 		ids:          map[string]bool{},
+		anchors:      map[string]bool{},
 		rewriteMedia: remap,
+		preview:      preview,
 	}
 	if err := w.walk(doc.Blocks, 1); err != nil {
 		return doc, blockReferences{}, err
@@ -213,7 +246,7 @@ func parsePageBlocks(body []byte, remap map[string]string) (pageBlockDocument, b
 // Keep ambiguous member names and unbounded nesting out of stored documents.
 // The typed decoders check the allowed members and their values separately.
 func uniqueBlockJSON(decoder *json.Decoder, depth int) bool {
-	if depth > 16 {
+	if depth > maxBlockJSONDepth {
 		return false
 	}
 	token, err := decoder.Token()
@@ -288,7 +321,27 @@ func (w *blockValidation) walk(blocks []pageBlock, depth int) error {
 			return ErrInvalid
 		}
 		w.ids[b.ID] = true
+		if !b.Advanced.valid(w.anchors) {
+			if !w.preview {
+				return typeIssue("page_blocks.advanced", "pageBlocks.invalidAdvanced")
+			}
+			b.Advanced = nil
+		}
 		if b.Version != 1 || !knownPageBlock(b.Type) {
+			if b.Version >= 2 && !strings.HasPrefix(b.Type, "core.") {
+				updated, err := w.pluginValue(b.Properties, b.ID)
+				if err != nil {
+					if w.preview {
+						b.incomplete = true
+						continue
+					}
+					return ErrInvalid
+				}
+				if updated != nil {
+					b.Properties = updated
+					w.rewrites++
+				}
+			}
 			w.refs.extensionBlocks = append(w.refs.extensionBlocks, *b)
 			continue
 		}
@@ -299,6 +352,10 @@ func (w *blockValidation) walk(blocks []pageBlock, depth int) error {
 		if b.Type == "core.form" {
 			var form formBlock
 			if bundle.Decode(props, &form) != nil || !form.Valid() {
+				if w.preview {
+					b.incomplete = true
+					continue
+				}
 				return ErrInvalid
 			}
 			if w.refs.forms == nil {
@@ -309,6 +366,10 @@ func (w *blockValidation) walk(blocks []pageBlock, depth int) error {
 		}
 		updated, err := w.properties(b.Type, b.ID, props, depth)
 		if err != nil {
+			if w.preview && b.Type != "core.columns" {
+				b.incomplete = true
+				continue
+			}
 			return err
 		}
 		if updated != nil {
@@ -381,25 +442,14 @@ func (w *blockValidation) properties(kind, id string, raw []byte, depth int) (js
 		}
 		return nil, nil
 	case "core.hero":
-		var p heroBlock
-		if bundle.Decode(raw, &p) != nil || !strOK(p.Heading, 200, false) || !strOK(p.Text, 1000, true) {
-			return nil, ErrInvalid
-		}
-		if p.MediaID == "" && p.Alt == "" {
-			return nil, nil
-		}
-		if !strOK(p.Alt, 400, false) {
-			return nil, ErrInvalid
-		}
-		id, err := w.reference(p.MediaID, true)
-		if err != nil {
-			return nil, err
-		}
-		return replaceBlockString(raw, "media_id", p.MediaID, id)
+		return w.hero(id, raw)
 	case "core.call_to_action":
 		var p callToActionBlock
 		if bundle.Decode(raw, &p) != nil || !strOK(p.Heading, 200, false) || !strOK(p.Text, 1000, true) {
 			return nil, ErrInvalid
+		}
+		if w.preview && p.Label == "" && p.Href == "" && p.Resource == nil {
+			return nil, nil
 		}
 		return w.button(id, raw, p.buttonBlock)
 	case "core.content_list":
@@ -419,7 +469,7 @@ func (w *blockValidation) properties(kind, id string, raw []byte, depth int) (js
 		return nil, nil
 	case "core.media_text":
 		var p mediaTextBlock
-		if bundle.Decode(raw, &p) != nil || !strOK(p.Heading, 200, false) || !strOK(p.Text, 2000, true) || !strOK(p.Alt, 400, false) {
+		if bundle.Decode(raw, &p) != nil || !strOK(p.Heading, 200, false) || !strOK(p.Text, 2000, true) || !strOK(p.Alt, 400, w.preview) {
 			return nil, ErrInvalid
 		}
 		updated, err := w.optionalButton(id, raw, buttonBlock{Label: p.Label, Href: p.Href, Resource: p.Resource})
@@ -428,6 +478,9 @@ func (w *blockValidation) properties(kind, id string, raw []byte, depth int) (js
 		}
 		if updated != nil {
 			raw = updated
+		}
+		if w.preview && p.MediaID == "" {
+			return updated, nil
 		}
 		media, err := w.reference(p.MediaID, true)
 		if err != nil {
@@ -474,6 +527,55 @@ func (w *blockValidation) properties(kind, id string, raw []byte, depth int) (js
 		return nil, nil
 	}
 	return nil, ErrInvalid
+}
+
+func (w *blockValidation) hero(id string, raw []byte) (json.RawMessage, error) {
+	var p heroBlock
+	if bundle.Decode(raw, &p) != nil || !strOK(p.Heading, 200, false) || !strOK(p.Eyebrow, 80, true) || !strOK(p.Text, 1000, true) {
+		return nil, ErrInvalid
+	}
+	changed := false
+	if p.MediaID != "" || (!w.preview && p.Alt != "") {
+		if !strOK(p.Alt, 400, w.preview) {
+			return nil, ErrInvalid
+		}
+		mediaID, err := w.reference(p.MediaID, true)
+		if err != nil {
+			return nil, err
+		}
+		changed = p.MediaID != mediaID
+		p.MediaID = mediaID
+	}
+	for _, action := range []struct {
+		name  string
+		value **heroAction
+	}{{"primary", &p.Primary}, {"secondary", &p.Secondary}} {
+		button := *action.value
+		if button == nil {
+			continue
+		}
+		encoded, err := encodeBlockJSON(button)
+		if err != nil {
+			return nil, err
+		}
+		updated, err := w.button(id+"/"+action.name, encoded, button.button())
+		if err != nil {
+			if !w.preview {
+				return nil, err
+			}
+			*action.value = nil
+			changed = true
+		} else if updated != nil {
+			if err := json.Unmarshal(updated, button); err != nil {
+				return nil, err
+			}
+			changed = true
+		}
+	}
+	if changed {
+		return encodeBlockJSON(p)
+	}
+	return nil, nil
 }
 
 // optionalButton accepts a block without a link, or a complete button link.

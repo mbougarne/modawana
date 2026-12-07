@@ -17,12 +17,13 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/mbougarne/modawana/backend/internal/content"
 	"github.com/mbougarne/modawana/backend/internal/extension"
 )
 
 // HostAPIVersion is the newest host API this binary serves. Manifests
 // requiring a newer version are refused at install time.
-const HostAPIVersion = 7
+const HostAPIVersion = 9
 
 // manifestSchemaVersion is the manifest document schema this binary parses.
 const manifestSchemaVersion = 1
@@ -259,6 +260,17 @@ func (m Manifest) validateContributions() error {
 		return fmt.Errorf("%w: %s", ErrManifest, err)
 	}
 	for _, contribution := range m.Contributions {
+		if contribution.Schema != nil && m.HostAPIVersion < 8 {
+			return fmt.Errorf("%w: declarative blocks require host API 8", ErrManifest)
+		}
+		if contribution.Recipe != nil {
+			if m.HostAPIVersion < 9 {
+				return fmt.Errorf("%w: builder recipes require host API 9", ErrManifest)
+			}
+			if err := content.ValidateBuilderRecipe(m.Slug, m.Contributions, contribution.Recipe); err != nil {
+				return fmt.Errorf("%w: recipe %s: %w", ErrManifest, contribution.Key, err)
+			}
+		}
 		if (contribution.Kind == extension.Settings ||
 			(contribution.Kind == extension.AdminNavigation && contribution.Target == "settings")) &&
 			len(m.Settings) == 0 {

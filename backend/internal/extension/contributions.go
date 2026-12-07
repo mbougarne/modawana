@@ -19,6 +19,7 @@ const MaxContributions = 16
 
 const (
 	BuilderBlock     = "builder_block"
+	BuilderRecipe    = "builder_recipe"
 	AdminNavigation  = "admin_navigation"
 	Settings         = "settings"
 	Widget           = "widget"
@@ -47,11 +48,14 @@ type Contribution struct {
 	Label   LocalizedText `json:"label"`
 	Target  string        `json:"target,omitempty"`
 	Text    LocalizedText `json:"text,omitempty"`
+	Schema  *BlockSchema  `json:"schema,omitempty"`
+	Recipe  *Recipe       `json:"recipe,omitempty"`
 }
 
 type ContributionRegistration struct {
 	Extension string `json:"extension"`
 	Contribution
+	Retained  bool `json:"retained,omitempty"`
 	available func() bool
 }
 
@@ -75,7 +79,24 @@ func validLocalized(text LocalizedText, limit int) bool {
 
 func (c Contribution) validate(slug string) error {
 	if !slugPattern.MatchString(slug) || slug == "core" || !BlockNamespace.MatchString(c.Key) ||
-		c.Version != 1 || !validLocalized(c.Label, 80) {
+		!validLocalized(c.Label, 80) {
+		return ErrInvalid
+	}
+	if c.Kind == BuilderRecipe || c.Recipe != nil {
+		if c.Kind == BuilderRecipe && c.Version == 1 && c.Schema == nil && c.Text == nil &&
+			(c.Target == "section" || c.Target == "template") && c.Recipe.valid() {
+			return nil
+		}
+		return ErrInvalid
+	}
+	if c.Schema != nil || c.Target == "schema" {
+		if c.Kind == BuilderBlock && c.Target == "schema" && BlockNamespace.MatchString(slug) &&
+			c.Version >= 2 && c.Version <= 65535 && c.Text == nil && c.Schema.valid(c.Version) {
+			return nil
+		}
+		return ErrInvalid
+	}
+	if c.Version != 1 {
 		return ErrInvalid
 	}
 	var valid bool
@@ -115,6 +136,20 @@ func ValidateContributions(slug string, contributions []Contribution) error {
 
 func (c Contribution) clone() Contribution {
 	c.Label, c.Text = maps.Clone(c.Label), maps.Clone(c.Text)
+	if c.Schema != nil {
+		raw, _ := json.Marshal(c.Schema)
+		c.Schema = new(BlockSchema)
+		_ = json.Unmarshal(raw, c.Schema)
+	}
+	if c.Recipe != nil {
+		recipe := *c.Recipe
+		recipe.Description = maps.Clone(recipe.Description)
+		recipe.Documents = maps.Clone(recipe.Documents)
+		for locale, doc := range recipe.Documents {
+			recipe.Documents[locale] = bytes.Clone(doc)
+		}
+		c.Recipe = &recipe
+	}
 	return c
 }
 
@@ -130,6 +165,36 @@ func (r *Registrar) Contribution(c Contribution, available func() bool) error {
 		Extension: r.slug, Contribution: c.clone(), available: available,
 	})
 	return nil
+}
+
+// RetainedBlock registers a previously approved schema for existing revisions only.
+func (r *Registrar) RetainedBlock(c Contribution, available func() bool) error {
+	if c.Kind != BuilderBlock || c.validate(r.slug) != nil ||
+		slices.ContainsFunc(r.contributions, func(item ContributionRegistration) bool {
+			return item.Key == c.Key && item.Version == c.Version
+		}) {
+		return ErrInvalid
+	}
+	r.contributions = append(r.contributions, ContributionRegistration{
+		Extension: r.slug, Contribution: c.clone(), Retained: true, available: available,
+	})
+	return nil
+}
+
+// BuilderSchema returns the approved active schema for an exact block version.
+// Version zero selects the currently offered declaration for new blocks and upgrades.
+func (h *Host) BuilderSchema(name string, version int) (Contribution, bool) {
+	if h != nil {
+		h.mu.RLock()
+		defer h.mu.RUnlock()
+		for _, c := range h.contributions {
+			if c.Schema != nil && c.Extension+"."+c.Key == name &&
+				(c.Version == version || version == 0 && !c.Retained) && (c.available == nil || c.available()) {
+				return c.clone(), true
+			}
+		}
+	}
+	return Contribution{}, false
 }
 
 // Contributions snapshots the active declarations in stable order. An empty

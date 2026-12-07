@@ -9,6 +9,7 @@ import { blockSurfaces, blockVariants, type BlockKind } from './pageBlocks';
 // N number, Q quotation mark.
 export const sketches: Record<string, string> = {
   'hero:': 'K 4 7 8;H 4 10 22;T 4 15 20;T 4 18.5 15;I 30 4 26 30',
+  'hero:split': 'K 4 7 8;H 4 10 22;T 4 15 20;T 4 18.5 15;B 4 24 9;B 15 24 9;I 30 4 26 30',
   'hero:cover': 'H 4 4 30;T 4 9 24;I 4 14 52 20',
   'hero:centered': 'H 12 4 36;T 16 9.5 28;I 4 16 52 18',
   'hero:text': 'F 10 11 40;T 14 18 32;T 18 21.5 24',

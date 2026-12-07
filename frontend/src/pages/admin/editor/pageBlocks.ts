@@ -72,6 +72,24 @@ export function countBlocks(blocks: PageBlock[]): number {
   );
 }
 
+export function copyBlocks(blocks: PageBlock[]): PageBlock[] {
+  function assignIDs(block: PageBlock): PageBlock {
+    const columns = blockColumns(block);
+    return {
+      ...block,
+      id: crypto.randomUUID(),
+      advanced: block.advanced && {
+        classes: block.advanced.classes,
+        hidden: block.advanced.hidden,
+      },
+      properties: columns
+        ? { ...block.properties, columns: columns.map((col) => col.map(assignIDs)) }
+        : block.properties,
+    };
+  }
+  return structuredClone(blocks).map(assignIDs);
+}
+
 export function moveBlock(blocks: PageBlock[], from: number, offset: number) {
   const to = from + offset;
   if (to < 0 || to >= blocks.length) {
@@ -84,7 +102,7 @@ export function moveBlock(blocks: PageBlock[], from: number, offset: number) {
 
 // Keep in step with blockVariants and blockSurfaces in backend/internal/content/page_blocks.go.
 export const blockVariants: Record<BlockKind, readonly string[]> = {
-  hero: ['cover', 'centered', 'text', 'band', 'poster', 'editorial'],
+  hero: ['split', 'cover', 'centered', 'text', 'band', 'poster', 'editorial'],
   markdown: ['centered', 'lede', 'columns', 'dropcap', 'narrow'],
   heading: ['ruled', 'centered', 'display', 'accent'],
   image: ['wide', 'portrait', 'framed', 'bleed', 'caption-side', 'arch'],

@@ -30,6 +30,7 @@ const { createMemoryRouter, RouterProvider } = require('react-router-dom');
 const { I18nProvider } = require('../.test-output/ui/src/i18n/I18nProvider');
 const { DEFAULT_LABELS } = require('../.test-output/ui/src/i18n/labels');
 const { MeridianBlockEditor } = require('../.test-output/frontend/src/meridian/BlockEditor');
+const { locateBlock, prepareDrop } = require('../.test-output/frontend/src/meridian/canvasBlocks');
 const L = (key) => DEFAULT_LABELS[key].en;
 const response = (json, status = 200) => ({ ok: status < 400, status, json: async () => json });
 
@@ -120,4 +121,44 @@ test('the Meridian builder starts from a template, adds, moves, duplicates and s
     el.remove();
     global.fetch = originalFetch;
   }
+});
+
+test('canvas drops preserve block identity and reject cycles and excess column depth', () => {
+  const heading = {
+    id: 'heading',
+    type: 'core.heading',
+    version: 1,
+    properties: { text: 'Hello', level: 2 },
+  };
+  const columns = {
+    id: 'columns',
+    type: 'core.columns',
+    version: 1,
+    properties: { columns: [[heading], []] },
+  };
+  const page = [columns];
+  assert.equal(
+    prepareDrop(page, { id: 'columns' }, { parent: 'columns', column: 1, index: 0 }),
+    undefined,
+  );
+  const moved = prepareDrop(
+    page,
+    { id: 'heading' },
+    { parent: 'columns', column: 1, index: 0 },
+  ).apply();
+  assert.equal(locateBlock(moved, 'heading').block, heading);
+  assert.equal(locateBlock(moved, 'heading').column, 1);
+  assert.equal(locateBlock(page, 'heading').column, 0);
+
+  const nested = { ...columns, id: 'nested', properties: { columns: [[], []] } };
+  const withNested = prepareDrop(
+    page,
+    { blocks: [nested] },
+    { parent: 'columns', column: 1, index: 0 },
+  ).apply();
+  const tooDeep = { ...nested, id: 'too-deep' };
+  assert.equal(
+    prepareDrop(withNested, { blocks: [tooDeep] }, { parent: 'nested', column: 0, index: 0 }),
+    undefined,
+  );
 });

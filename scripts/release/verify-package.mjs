@@ -9,6 +9,8 @@ const requiredFiles = [
   'examples/plugins/example/plugin.wasm',
   'examples/plugins/booking-requests/manifest.json',
   'examples/plugins/booking-requests/plugin.wasm',
+  'examples/plugins/builder-sampler/manifest.json',
+  'examples/plugins/builder-sampler/plugin.wasm',
   'examples/themes/pack-example/theme.json',
   'docs/self-hosted-release.md',
 ];

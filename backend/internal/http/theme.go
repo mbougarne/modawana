@@ -78,7 +78,7 @@ func (s *Server) renderThemed(ctx context.Context, r *http.Request, page content
 	}
 	head.Boot = ""
 	head.Scripts = nil
-	if !head.SitePreview && page.Content != nil && page.Content.Key != "" && !page.Content.Locked {
+	if !head.SitePreview && !head.PageCanvas && page.Content != nil && page.Content.Key != "" && !page.Content.Locked {
 		if guard, ok := s.options.Auth.(interface{ Authorized(*http.Request) bool }); ok && guard.Authorized(r) {
 			view.Edit = &theme.Link{
 				Label: label("editor.editSource"),
@@ -229,7 +229,7 @@ func (s *Server) themeMarkdownDocument(c *content.PublicContent, locale string, 
 	if err != nil {
 		return render.Result{}, err
 	}
-	if result.HasMath {
+	if result.HasMath && !head.PageCanvas {
 		s.addThemeIsland(head, "katex")
 	}
 	return result, nil

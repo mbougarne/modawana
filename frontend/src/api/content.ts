@@ -9,16 +9,28 @@ export type ContentKind = 'article' | 'lesson' | 'doc' | 'page';
 
 export type PageTemplate = 'standard' | 'landing';
 
+export type BuilderDevice = 'desktop' | 'tablet' | 'phone';
+
+export interface PageBlockAdvanced {
+  anchor?: string;
+  classes?: string[];
+  hidden?: BuilderDevice[];
+}
+
+export type PageBlockCode = Partial<Record<'head' | 'css' | 'javascript', string>>;
+
 export interface PageBlock {
   id: string;
   type: string;
   version: number;
   properties: Record<string, unknown>;
+  advanced?: PageBlockAdvanced;
 }
 
 export interface PageBlockDocument {
   version: 1;
   blocks: PageBlock[];
+  code?: PageBlockCode;
 }
 
 export interface MediaPresentation {

@@ -217,9 +217,35 @@ func TestPageBlockStylesAreLimitedToHostPresentations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(html), `data-block-id="intro" data-variant="ruled" data-surface="accent"`) ||
-		strings.Contains(string(html), `data-block-id="plain" data-variant`) {
+	if !strings.Contains(string(html), `data-block-id="intro" id="page-block-intro" data-variant="ruled" data-surface="accent"`) ||
+		!strings.Contains(string(html), `data-block-id="plain" id="page-block-plain">`) {
 		t.Fatalf("styles were not rendered as host attributes:\n%s", html)
+	}
+}
+
+func TestSplitHeroActionsValidateAndRender(t *testing.T) {
+	const oldID = "0123456789abcdef0123456789abcdef"
+	const newID = "fedcba9876543210fedcba9876543210"
+	body := []byte(`{"version":1,"blocks":[{"id":"hero","type":"core.hero","version":1,"properties":{
+		"heading":"Visit","eyebrow":"<Open studio>","variant":"split",
+		"primary":{"label":"Journal","href":"/en/writing"},
+		"secondary":{"label":"Download","href":"/media/` + oldID + `"}
+	}}]}`)
+	if err := ValidatePageBlocks(bytes.ReplaceAll(body, []byte("/en/writing"), []byte("javascript:alert(1)"))); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("invalid hero destination accepted: %v", err)
+	}
+	remapped, err := RemapPageBlockMedia(body, map[string]string{oldID: newID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	html, err := RenderPageBlocks(remapped, PageBlockRenderOptions{Media: []PublicMedia{{ID: newID}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`data-variant="split"`, `&lt;Open studio&gt;`, `href="/en/writing"`, `href="/media/` + newID + `"`} {
+		if !strings.Contains(string(html), want) {
+			t.Errorf("hero missing %q: %s", want, html)
+		}
 	}
 }
 
@@ -249,7 +275,7 @@ func TestBasicBuilderBlocksValidateAndRender(t *testing.T) {
 	out := string(html)
 	for _, want := range []string{
 		`<blockquote dir="auto"><p>Write it &lt;down&gt;</p></blockquote><figcaption dir="auto">A reader</figcaption>`,
-		`class="page-block page-block-media_text" data-block-id="story" data-variant="media-end"`,
+		`class="page-block page-block-media_text page-id-story" data-block-id="story" id="page-block-story" data-variant="media-end"`,
 		`<img src="/media/` + image + `" alt="Desk"`,
 		`<a class="vb-btn" href="/en/pages/about" dir="auto">Visit</a>`,
 		`<li><h3 dir="auto">Fast</h3><p dir="auto">No waiting</p></li><li><h3 dir="auto">Small</h3></li>`,

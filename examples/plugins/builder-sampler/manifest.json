@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "host_api_version": 8,
+  "slug": "builder-sampler",
+  "name": "Builder sampler",
+  "version": "1.0.0",
+  "description": "Compose a featured story with an image, supporting details and public links.",
+  "module": "plugin.wasm",
+  "capabilities": ["contributions"],
+  "contributions": [
+    {
+      "kind": "builder_block",
+      "key": "feature",
+      "version": 2,
+      "target": "schema",
+      "label": { "en": "Featured story", "ar": "قصة مميزة", "fr": "Récit à la une" },
+      "schema": {
+        "group": "showcase",
+        "icon": "article",
+        "fields": [
+          { "key": "title", "type": "text", "label": { "en": "Story title", "ar": "عنوان القصة", "fr": "Titre du récit" }, "required": true, "max_length": 160 },
+          { "key": "intro", "type": "long_text", "label": { "en": "Introduction", "ar": "المقدمة", "fr": "Introduction" }, "max_length": 600 },
+          { "key": "details_label", "type": "text", "label": { "en": "Story details label", "ar": "تسمية تفاصيل القصة", "fr": "Libellé des détails du récit" }, "max_length": 100 },
+          { "key": "story", "type": "markdown", "label": { "en": "Story text", "ar": "نص القصة", "fr": "Texte du récit" }, "max_length": 4000 },
+          { "key": "cover", "type": "image", "label": { "en": "Story image", "ar": "صورة القصة", "fr": "Image du récit" } },
+          { "key": "destination", "type": "link", "label": { "en": "Read more destination", "ar": "وجهة قراءة المزيد", "fr": "Destination pour en lire plus" } },
+          { "key": "link_label", "type": "text", "label": { "en": "Read more label", "ar": "تسمية قراءة المزيد", "fr": "Libellé pour en lire plus" }, "max_length": 80 },
+          { "key": "minutes", "type": "number", "label": { "en": "Reading time in minutes", "ar": "وقت القراءة بالدقائق", "fr": "Temps de lecture en minutes" }, "min": 1, "max": 120 },
+          {
+            "key": "edition", "type": "choice", "label": { "en": "Edition", "ar": "الإصدار", "fr": "Édition" },
+            "choices": [
+              { "value": "field", "label": { "en": "Field notes", "ar": "ملاحظات ميدانية", "fr": "Notes de terrain" } },
+              { "value": "studio", "label": { "en": "Studio notes", "ar": "ملاحظات الاستوديو", "fr": "Notes d’atelier" } }
+            ]
+          },
+          { "key": "show_related", "type": "boolean", "label": { "en": "Show related content", "ar": "عرض المحتوى ذي الصلة", "fr": "Afficher les contenus associés" } },
+          { "key": "related", "type": "section", "label": { "en": "Related content section", "ar": "قسم المحتوى ذي الصلة", "fr": "Section des contenus associés" } },
+          { "key": "products", "type": "category", "label": { "en": "Related product category", "ar": "فئة المنتجات ذات الصلة", "fr": "Catégorie de produits associés" } },
+          { "key": "form", "type": "form", "label": { "en": "Contact form", "ar": "نموذج التواصل", "fr": "Formulaire de contact" } },
+          {
+            "key": "highlights", "type": "group", "label": { "en": "Highlights", "ar": "أبرز النقاط", "fr": "Points à retenir" }, "max_items": 4,
+            "fields": [
+              { "key": "heading", "type": "text", "label": { "en": "Highlight title", "ar": "عنوان النقطة", "fr": "Titre du point" }, "max_length": 100, "required": true },
+              { "key": "note", "type": "long_text", "label": { "en": "Highlight note", "ar": "تفاصيل النقطة", "fr": "Détail du point" }, "max_length": 400 }
+            ]
+          }
+        ],
+        "layout": {
+          "kind": "stack",
+          "children": [
+            { "kind": "heading", "field": "title" },
+            { "kind": "text", "field": "edition" },
+            { "kind": "text", "field": "minutes" },
+            { "kind": "grid", "children": [{ "kind": "media", "field": "cover" }, { "kind": "text", "field": "intro" }] },
+            { "kind": "details", "field": "details_label", "children": [{ "kind": "markdown", "field": "story" }] },
+            { "kind": "button", "field": "destination", "label": "link_label" },
+            {
+              "kind": "list", "field": "highlights",
+              "children": [{ "kind": "heading", "field": "heading" }, { "kind": "text", "field": "note" }]
+            },
+            { "kind": "list", "field": "related", "when": "show_related" },
+            { "kind": "list", "field": "products" },
+            { "kind": "form", "field": "form" }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "builder_block",
+      "key": "notice",
+      "version": 1,
+      "target": "text_panel",
+      "label": { "en": "Plain notice", "ar": "ملاحظة نصية", "fr": "Note simple" }
+    }
+  ]
+}

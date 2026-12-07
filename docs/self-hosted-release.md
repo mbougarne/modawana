@@ -78,7 +78,7 @@ proxy, storage and recovery method separately before deploying.
 | Native archive | Match target OS and CPU in `release.json`. Linux x86-64 is exercised in CI. |
 | Runtime | Go binaries, Webpack assets, local SQLite and immutable files. Node is only needed for building or catalog publishing. |
 | First-party modules | Social publishing, analytics, editorial AI, store and PayPal are built into the host. Optional providers need installation-specific credentials. |
-| WASI extensions | Plugin manifest schema 1, with host API 7 workspaces. The package ships compiled examples, including Booking requests, and a TypeScript source example. |
+| WASI extensions | Plugin manifest schema 1, with host API 7 workspaces, API 8 declarative page blocks and API 9 builder recipes. The package ships Booking requests, Builder sampler, and a TypeScript source example. |
 | Themes | Public pack API 1 (host partials and scoped CSS) and API 2 (host layouts and tokens). The package ships a sample API 2 pack. |
 | Catalog | Index schemas 1 and 2, detached Ed25519 signature, SHA-256 package digests. Local checksum approval is also supported. |
 

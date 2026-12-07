@@ -304,6 +304,22 @@ func (s *Service) save(ctx context.Context, owner, key, locale, retryKey, op str
 			out = prior
 			return e
 		}
+		if len(blocks.extensionBlocks) > 0 {
+			migrated, err := s.checkPluginDraft(&in, blocks, op == "draft")
+			if err != nil {
+				return err
+			}
+			if migrated {
+				blocks, err = draftBlockReferences(in)
+				if err != nil {
+					return err
+				}
+				ids, err = refs(in, blocks)
+				if err != nil {
+					return err
+				}
+			}
+		}
 		converted := false
 		var item, kind, source string
 		e = tx.QueryRowContext(ctx, "SELECT id,kind,source_locale FROM content_items WHERE key=?", key).Scan(&item, &kind, &source)

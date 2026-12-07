@@ -43,7 +43,7 @@ func (s *Service) CheckPublishedForm(ctx context.Context, tx *sql.Tx, in forms.S
 	if err != nil {
 		return storage.ErrIntegrity
 	}
-	if refs.forms[in.Block] != in.Reference {
+	if refs.forms[in.Block] != in.Reference && !s.checkPluginForm(ctx, refs, in) {
 		return sql.ErrNoRows
 	}
 	return nil
@@ -62,7 +62,7 @@ func (s *Service) AnalyticsFormPath(ctx context.Context, tx *sql.Tx, in forms.Su
 }
 
 func validateFormPublication(ctx context.Context, tx *sql.Tx, refs blockReferences) error {
-	for _, form := range refs.forms {
+	for _, form := range allBlockForms(refs) {
 		if _, err := forms.Visible(ctx, tx, form); err != nil {
 			if errors.Is(err, sql.ErrNoRows) || errors.Is(err, forms.ErrInvalid) || errors.Is(err, forms.ErrWithdrawn) {
 				return typeIssue("page_blocks", "form_stale")
@@ -71,6 +71,17 @@ func validateFormPublication(ctx context.Context, tx *sql.Tx, refs blockReferenc
 		}
 	}
 	return nil
+}
+
+func allBlockForms(refs blockReferences) []forms.Reference {
+	all := make([]forms.Reference, 0, len(refs.forms)+len(refs.pluginForms))
+	for _, form := range refs.forms {
+		all = append(all, form)
+	}
+	for _, form := range refs.pluginForms {
+		all = append(all, form)
+	}
+	return all
 }
 
 type FormPlacement struct {
@@ -120,7 +131,7 @@ func (s *Service) PublishedFormPlacements(ctx context.Context, key, cursor strin
 		if err != nil {
 			return out, storage.ErrIntegrity
 		}
-		for _, form := range refs.forms {
+		for _, form := range allBlockForms(refs) {
 			if form.Key == key {
 				item.Versions = append(item.Versions, form.Version)
 			}

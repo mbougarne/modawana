@@ -2,7 +2,8 @@ import { Button, Icon, useI18n, type Locale } from '@ui';
 import { resolveLabel } from '../../../../../ui/src/i18n/resolve';
 import type { PageBlock } from '../../../api/content';
 import type { LeadForm } from '../../../api/forms';
-import { countBlocks, createBlock, pageTemplates, templateBlocks } from './pageBlocks';
+import { copyBlocks, countBlocks, createBlock, pageTemplates, templateBlocks } from './pageBlocks';
+import { useBuilderRecipes } from './useBuilderRecipes';
 
 export function PageSectionLibrary({
   title,
@@ -20,6 +21,7 @@ export function PageSectionLibrary({
   insert: (blocks: PageBlock[]) => void;
 }) {
   const { t, dir } = useI18n();
+  const recipes = useBuilderRecipes(locale);
   const forContent = (key: string) => resolveLabel(key, locale).text;
   return (
     <details className="block-section-library" dir={dir}>
@@ -86,6 +88,33 @@ export function PageSectionLibrary({
           </Button>
         )}
       </div>
+      {(['section', 'template'] as const).map((target) => {
+        const entries = recipes.filter((recipe) => recipe.target === target);
+        if (!entries.length) {
+          return null;
+        }
+        const heading = t(
+          target === 'section' ? 'meridian.blocks.sections' : 'meridian.blocks.templates',
+        );
+        return (
+          <section key={target} aria-label={heading}>
+            <h3>{heading}</h3>
+            <div className="block-section-options">
+              {entries.map((recipe) => (
+                <Button
+                  key={recipe.key}
+                  type="button"
+                  title={recipe.description}
+                  disabled={remaining < countBlocks(recipe.blocks)}
+                  onClick={() => insert(copyBlocks(recipe.blocks))}
+                >
+                  <Icon name="layout" size={18} /> {recipe.title}
+                </Button>
+              ))}
+            </div>
+          </section>
+        );
+      })}
     </details>
   );
 }

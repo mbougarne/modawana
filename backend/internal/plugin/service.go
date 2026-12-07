@@ -40,11 +40,12 @@ type Service struct {
 }
 
 type loaded struct {
-	installID string
-	manifest  Manifest
-	compiled  wazero.CompiledModule
-	enabled   atomic.Bool
-	gate      chan struct{}
+	installID      string
+	manifest       Manifest
+	retainedBlocks []extension.Contribution
+	compiled       wazero.CompiledModule
+	enabled        atomic.Bool
+	gate           chan struct{}
 }
 
 // Install is one approved plugin record.
@@ -302,6 +303,9 @@ func (s *Service) approve(ctx context.Context, slug, checksum string, expected i
 	if err != nil {
 		return Install{}, err
 	}
+	if err := recordBlockSchemas(ctx, tx, record, m); err != nil {
+		return Install{}, err
+	}
 	if len(m.Events) > 0 || expected > 0 {
 		if err := replaceEventSubscriptions(ctx, tx, id, m.Events); err != nil {
 			return Install{}, err
@@ -553,6 +557,11 @@ func (s *Service) prepare(ctx context.Context, tx *sql.Tx, id string, directory 
 		return nil, err
 	}
 	p := &loaded{installID: id, manifest: directory.Manifest, compiled: compiled, gate: make(chan struct{}, invocationGate)}
+	p.retainedBlocks, err = retainedBlockSchemas(ctx, tx, directory.Manifest)
+	if err != nil {
+		_ = compiled.Close(ctx)
+		return nil, err
+	}
 	if err := s.applyMigrations(ctx, tx, p); err != nil {
 		_ = compiled.Close(ctx)
 		return nil, err
@@ -672,6 +681,11 @@ func (x *wasmExtension) Register(r *extension.Registrar) error {
 
 	for _, contribution := range x.plugin.manifest.Contributions {
 		if err := r.Contribution(contribution, x.plugin.enabled.Load); err != nil {
+			return err
+		}
+	}
+	for _, block := range x.plugin.retainedBlocks {
+		if err := r.RetainedBlock(block, x.plugin.enabled.Load); err != nil {
 			return err
 		}
 	}

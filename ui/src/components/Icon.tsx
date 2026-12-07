@@ -162,6 +162,11 @@ const PATHS = {
   ),
   modeDark: <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />,
   modeSystem: <path d="M4 5h16v11H4zM9 20h6M12 16v4" />,
+  tablet: <path d="M5 3h14v18H5zM12 18h.01" />,
+  phone: <path d="M8 3h8v18H8zM12 18h.01" />,
+  undo: <path d="m9 7-4 4 4 4m-4-4h9a5 5 0 0 1 0 10h-2" />,
+  redo: <path d="m15 7 4 4-4 4m4-4h-9a5 5 0 0 0 0 10h2" />,
+  copy: <path d="M8 8h12v12H8zM16 4H4v12" />,
 } as const;
 
 export type IconName = keyof typeof PATHS;

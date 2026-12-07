@@ -40,7 +40,11 @@ import type {
 } from '../../../api/content';
 import { useResource } from '../../public/api';
 
-const empty = (locale: Locale, kind: DraftInput['kind'] = 'article'): DraftInput => ({
+const empty = (
+  locale: Locale,
+  kind: DraftInput['kind'] = 'article',
+  visual = false,
+): DraftInput => ({
   expected_version: 0,
   kind,
   page_template: kind === 'page' ? 'standard' : undefined,
@@ -51,6 +55,9 @@ const empty = (locale: Locale, kind: DraftInput['kind'] = 'article'): DraftInput
   markdown: '',
   tag_keys: [],
   media_presentations: [],
+  ...(kind === 'page' && visual
+    ? { body_format: 'blocks', page_blocks: { version: 1, blocks: [] } }
+    : {}),
 });
 function fromDraft(d: Draft): DraftInput {
   return {
@@ -77,7 +84,7 @@ function fromDraft(d: Draft): DraftInput {
 }
 
 /** Content draft state and actions, shared by every admin theme's editor view. */
-export function useContentEditor(csrf: string) {
+export function useContentEditor(csrf: string, visualNewPage = false) {
   const { t, locale } = useI18n();
   const params = useParams();
   const [query] = useSearchParams();
@@ -86,8 +93,10 @@ export function useContentEditor(csrf: string) {
   const initialKind = query.get('kind') === 'page' ? 'page' : 'article';
   const [key, setKey] = useState(() => params.key || generateStableKey());
   const [base, setBase] = useState<Draft>();
-  const [working, setWorking] = useState<DraftInput>(() => empty(lang, initialKind));
-  const [initial, setInitial] = useState(() => JSON.stringify(empty(lang, initialKind)));
+  const [working, setWorking] = useState<DraftInput>(() => empty(lang, initialKind, visualNewPage));
+  const [initial, setInitial] = useState(() =>
+    JSON.stringify(empty(lang, initialKind, visualNewPage)),
+  );
   const blockMode = working.body_format === 'blocks';
   const standalone = working.kind === 'page';
   const canQuiz = working.kind === 'article' || working.kind === 'lesson';
@@ -147,6 +156,15 @@ export function useContentEditor(csrf: string) {
   }
   function report(e: unknown) {
     if (e instanceof AuthError) {
+      const codeIssue = e.fields.find(
+        ({ path, code }) =>
+          (path === 'page_blocks.code' || path === 'page_blocks.advanced') &&
+          /^pageBlocks\.invalid(?:Head|CSS|JavaScript|Advanced)$/.test(code),
+      );
+      if (codeIssue) {
+        setNotice(codeIssue.code);
+        return;
+      }
       if (e.fields.some((field) => field.path === 'slug' && field.code === 'content_slug')) {
         setNotice('validation.content_slug');
         return;
@@ -158,7 +176,8 @@ export function useContentEditor(csrf: string) {
       }
       if (
         blockIssue?.code === 'page_block_unavailable' ||
-        blockIssue?.code === 'page_block_media'
+        blockIssue?.code === 'page_block_media' ||
+        blockIssue?.code === 'page_block_schema'
       ) {
         setNotice('pageBlocks.' + blockIssue.code);
         return;
@@ -289,7 +308,7 @@ export function useContentEditor(csrf: string) {
         }
       } else {
         slugManual.current = false;
-        const form = empty(lang, initialKind);
+        const form = empty(lang, initialKind, visualNewPage);
         setWorking(form);
         setInitial(JSON.stringify(form));
         setKey(generateStableKey());
@@ -415,6 +434,10 @@ export function useContentEditor(csrf: string) {
       markdown: '',
       page_blocks: blocks,
     }));
+    setNotice('config.unsaved');
+  }
+  function usePageMarkdown() {
+    setWorking((draft) => ({ ...draft, body_format: undefined, page_blocks: undefined }));
     setNotice('config.unsaved');
   }
   async function save(navigateAfterSave = true): Promise<Draft | undefined> {
@@ -800,6 +823,7 @@ export function useContentEditor(csrf: string) {
     run,
     refreshSource,
     useBlocks,
+    usePageMarkdown,
     save,
     action,
     loadHistory,
@@ -820,8 +844,9 @@ export type ContentEditorState = ReturnType<typeof useContentEditor>;
 
 /** Chooses the editor view for the admin theme; the draft survives a theme change. */
 export function EditorPage({ csrf }: { csrf: string }) {
-  const editor = useContentEditor(csrf);
-  return useAdminTheme() === 'meridian' ? (
+  const meridian = useAdminTheme() === 'meridian';
+  const editor = useContentEditor(csrf, meridian);
+  return meridian ? (
     <MeridianContentEditor editor={editor} csrf={csrf} />
   ) : (
     <ClassicEditor editor={editor} csrf={csrf} />
