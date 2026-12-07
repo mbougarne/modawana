@@ -186,7 +186,7 @@ export function MeridianThemes({ config }: { config: ConfigState }) {
             </section>
           </div>
           {inspect && inspected && (
-            <section className="m-widget m-theme-code" aria-label={t('meridian.readCode')}>
+            <section className="m-theme-code" aria-label={t('meridian.readCode')}>
               <ThemeSourceExplorer
                 key={inspected.id}
                 id={inspected.id}

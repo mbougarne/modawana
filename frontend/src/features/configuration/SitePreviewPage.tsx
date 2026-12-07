@@ -14,7 +14,9 @@ import { PublicThemeSettings } from '../../pages/admin/settings/PublicThemeSetti
 import { SettingsForm } from '../../pages/admin/settings/SettingsForm';
 import { AuthError, call, requestErrorKey, type FieldIssue, type State } from '../auth/api';
 import { redirectOwnerToLogin } from '../auth/navigation';
+import { useAdminTheme } from '../owner/OwnerAppearance';
 import { OwnerPageHeading, OwnerWorkspace } from '../owner/OwnerWorkspace';
+import { MeridianSitePreview } from '../../meridian/SitePreview';
 import { ReferencePicker } from '../owner/ReferencePicker';
 import { useOwnerLeaveGuard } from '../owner/useOwnerLeaveGuard';
 import { Section, UploadActivity } from './controls';
@@ -45,8 +47,9 @@ type History = { revision_id: string; created_at: string };
 
 const candidates = '/owner/site-candidates';
 
-export function SitePreviewPage() {
-  const { t, locale, date } = useI18n();
+/** The working copy, prepared candidate and actions behind Full site preview. */
+export function useSitePreview() {
+  const { locale } = useI18n();
   const { refresh } = usePublicConfiguration();
   const [query] = useSearchParams();
   const candidateID = query.get('candidate');
@@ -200,15 +203,112 @@ export function SitePreviewPage() {
     setHistoryCursor(result.next_cursor);
   }
 
+  function loadRevision(id: string) {
+    return call<SiteSettings>('/settings/history/' + id);
+  }
+
+  return {
+    candidateID,
+    base,
+    working,
+    setWorking,
+    candidate,
+    setCandidate,
+    csrf,
+    setCSRF,
+    busy,
+    notice,
+    issues,
+    confirmed,
+    setConfirmed,
+    uploads,
+    setUploads,
+    shown,
+    visible,
+    chosenContentLocale,
+    setContentLocale,
+    chosenPreviewLocale,
+    setPreviewLocale,
+    reviews,
+    needsReview,
+    hasChanges,
+    destination,
+    history,
+    historyCursor,
+    run,
+    load,
+    create,
+    apply,
+    loadHistory,
+    loadRevision,
+  };
+}
+
+export type SitePreview = ReturnType<typeof useSitePreview>;
+
+export function SitePreviewPage() {
+  const { t } = useI18n();
+  const preview = useSitePreview();
   return (
     <OwnerWorkspace
       current="site-preview"
-      csrf={csrf}
-      busy={busy}
+      csrf={preview.csrf}
+      busy={preview.busy}
       mainId="site-preview"
       className="config-page"
       languagePath="/admin/site-preview"
     >
+      <SitePreviewScreen preview={preview} />
+      {preview.busy && !preview.shown && <p role="status">{t('auth.busy')}</p>}
+    </OwnerWorkspace>
+  );
+}
+
+/** Full site preview for the admin theme in use. */
+function SitePreviewScreen({ preview }: { preview: SitePreview }) {
+  if (useAdminTheme() === 'meridian') {
+    return <MeridianSitePreview preview={preview} />;
+  }
+  return <ClassicSitePreview preview={preview} />;
+}
+
+function ClassicSitePreview({ preview }: { preview: SitePreview }) {
+  const { t, date } = useI18n();
+  const {
+    candidateID,
+    working,
+    setWorking,
+    candidate,
+    setCandidate,
+    setCSRF,
+    csrf,
+    busy,
+    notice,
+    issues,
+    confirmed,
+    setConfirmed,
+    uploads,
+    setUploads,
+    shown,
+    visible,
+    chosenContentLocale,
+    setContentLocale,
+    chosenPreviewLocale,
+    setPreviewLocale,
+    reviews,
+    needsReview,
+    hasChanges,
+    destination,
+    history,
+    historyCursor,
+    run,
+    load,
+    create,
+    apply,
+    loadHistory,
+  } = preview;
+  return (
+    <>
       <OwnerPageHeading title={t('sitePreview.title')} description={t('sitePreview.help')} />
       <ValidationIssues issues={issues} />
       {notice && (
@@ -486,7 +586,6 @@ export function SitePreviewPage() {
           </UploadActivity.Provider>
         </FieldIssues.Provider>
       )}
-      {busy && !shown && <p role="status">{t('auth.busy')}</p>}
-    </OwnerWorkspace>
+    </>
   );
 }

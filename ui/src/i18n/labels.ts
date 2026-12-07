@@ -389,6 +389,21 @@ export const DEFAULT_LABELS = {
     'Ajouter une révision enregistrée',
     'أضف مراجعة محفوظة',
   ),
+  'sitePreview.themeHelp': l(
+    'The public theme this proposal shows, and whether it includes the profile.',
+    'Le thème public de cette proposition, et s’il inclut le profil.',
+    'السمة العامة التي يعرضها هذا المقترح، وهل تتضمّن الملف الشخصي.',
+  ),
+  'sitePreview.contentHelp': l(
+    'Show saved drafts in the preview as if they were published. Up to twelve.',
+    'Affichez des brouillons enregistrés dans l’aperçu comme s’ils étaient publiés. Douze au maximum.',
+    'اعرض مسودات محفوظة في المعاينة كأنها منشورة. اثنتا عشرة كحدّ أقصى.',
+  ),
+  'sitePreview.historyHelp': l(
+    'Start this proposal from an earlier saved version of the site settings.',
+    'Partez d’une version enregistrée antérieure des réglages du site.',
+    'ابدأ هذا المقترح من نسخة محفوظة سابقة من إعدادات الموقع.',
+  ),
   'sitePreview.fallback': l(
     'The theme {theme} is unavailable. This proposal uses {fallback}.',
     'Le thème {theme} est indisponible. Cette proposition utilise {fallback}.',
