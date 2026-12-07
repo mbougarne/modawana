@@ -25,7 +25,8 @@ The visual check requires Playwright Chromium (`cd frontend && npx playwright in
 ## Admin appearance
 
 Choose Classic, Slate or Meridian in **Dashboard layout → Admin appearance**, or
-from **Appearance** in the workspace header. This browser choice applies
+from **Appearance** in the workspace header. Meridian is the default when neither
+this browser nor a saved layout names a theme. This browser choice applies
 immediately. Use the **Site default** and **My layout** selectors
 to save a shared default and a personal preference. Both admin themes expose
 **Themes** for public site appearance and **Menus** for public navigation.

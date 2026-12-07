@@ -1,4 +1,4 @@
-const { test } = require('node:test');
+const { afterEach, beforeEach, test } = require('node:test');
 const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -45,6 +45,11 @@ const pages = [
   'store',
   'layout',
 ];
+// Meridian is the default dashboard theme; these tests describe Classic unless they
+// choose another theme themselves.
+beforeEach(() => localStorage.setItem('modawana.adminTheme', 'classic'));
+afterEach(() => localStorage.removeItem('modawana.adminTheme'));
+
 async function mount(current = 'posts', locale = 'en', extra = {}, children) {
   const el = document.createElement('div');
   document.body.append(el);
@@ -113,6 +118,8 @@ test('Every owner page has the same navigation and tools, with one active destin
 });
 
 test('Personal Arabic layout groups and renames registered links while retaining protected controls', async () => {
+  // The saved personal layout chooses the theme when the browser has no override.
+  localStorage.removeItem('modawana.adminTheme');
   const fetch = global.fetch;
   global.fetch = async (url) => {
     if (url === '/api/v1/dashboard-layout') {
@@ -277,7 +284,8 @@ test('The admin theme switches in place, persists between pages and stays indepe
     });
   };
   try {
-    assert.equal(workspace.dataset.adminTheme, 'classic');
+    // An unknown stored value falls back to the default theme.
+    assert.equal(workspace.dataset.adminTheme, 'meridian');
     await choose('slate');
     assert.equal(workspace.dataset.adminTheme, 'slate');
     assert.equal(localStorage.getItem(key), 'slate');

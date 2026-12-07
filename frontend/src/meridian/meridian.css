@@ -3127,6 +3127,7 @@ fieldset.m-fieldset {
 /* Themes */
 .m-themes {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -3206,8 +3207,9 @@ fieldset.m-fieldset {
   padding: 12px 16px 0;
 }
 
+/* The source explorer draws its own frame; this only keeps it inside the column. */
 .m-theme-code {
-  padding: var(--m-pad);
+  min-inline-size: 0;
 }
 
 .m-tile > .m-theme-art {
