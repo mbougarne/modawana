@@ -47,247 +47,253 @@ function AccessFacts({ access, expires }: { access: PublishingAccess; expires: s
 }
 
 /** Publishing tokens in Meridian: the token list beside the new-token form. */
+export type PublisherTokens = ReturnType<typeof usePublisherTokens>;
+
+/** Publishing tokens in Meridian: the issued tokens and what each can reach. */
 export function MeridianPublisherTokens({
-  csrf,
+  tokens,
   resource,
-  onChange,
 }: {
-  csrf: string;
+  tokens: PublisherTokens;
   resource: Resource<PublisherToken[]>;
-  onChange: () => void;
 }) {
-  const { t, locale } = useI18n();
-  const tokens = usePublisherTokens({ csrf, onChange });
-  const { busy, collections, scopes } = tokens;
+  const { t } = useI18n();
+  const { busy } = tokens;
   const [renaming, setRenaming] = useState('');
   return (
-    <>
-      <section className="m-widget" data-size="wide" aria-labelledby="m-publisher-tokens">
-        <header className="m-w-head">
-          <h2 id="m-publisher-tokens">
-            <Icon name="key" size={18} />
-            {t('publisher.title')}
-          </h2>
-        </header>
-        {resource.error && (
-          <p className="m-notice" data-tone="bad" role="alert">
-            {t('public.error')}{' '}
-            <MButton size="sm" onClick={resource.retry}>
-              {t('public.retry')}
-            </MButton>
-          </p>
-        )}
-        {resource.data?.length === 0 && <p className="m-empty">{t('meridian.noTokens')}</p>}
-        <ul className="m-list m-access-list">
-          {resource.data?.map((token) => (
-            <li key={token.id}>
-              <span className="m-ico" data-tone="accent">
-                <Icon name="key" size={16} />
-              </span>
-              <div>
-                {renaming === token.id ? (
-                  <form
-                    className="m-inline-form"
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      const next = String(new FormData(event.currentTarget).get('label') ?? '');
-                      if (next.trim()) {
-                        void tokens.rename(token.id, next).then(() => setRenaming(''));
-                      }
-                    }}
-                  >
-                    <input
-                      className="m-inline-input"
-                      name="label"
-                      aria-label={t('publisher.label')}
-                      defaultValue={token.label}
-                      maxLength={120}
-                      required
-                      autoFocus
-                    />
-                    <MButton type="submit" size="sm" tone="primary" disabled={busy}>
-                      {t('publisher.rename')}
-                    </MButton>
-                    <MButton size="sm" tone="quiet" onClick={() => setRenaming('')}>
-                      {t('auth.cancel')}
-                    </MButton>
-                  </form>
-                ) : (
-                  <strong>
-                    <bdi>{token.label}</bdi>
-                    {token.active_connections > 0 && (
-                      <>
-                        {' '}
-                        <MChip tone="info">
-                          {t('publisher.connectedCount', { n: token.active_connections })}
-                        </MChip>
-                      </>
-                    )}
-                  </strong>
-                )}
-                <AccessFacts access={token} expires={token.expires_at} />
-              </div>
-              <span className="m-row-actions">
-                <MButton
-                  size="sm"
-                  disabled={busy}
-                  aria-label={t('meridian.renameItem', { name: token.label })}
-                  onClick={() => setRenaming(token.id)}
-                >
-                  {t('publisher.rename')}
-                </MButton>
-                <MButton
-                  size="sm"
-                  tone="danger"
-                  disabled={busy}
-                  aria-label={t('meridian.revokeNamed', { name: token.label })}
-                  onClick={() => void tokens.revoke(token.id)}
-                >
-                  {t('publisher.revoke')}
-                </MButton>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section className="m-widget" data-size="narrow" aria-labelledby="m-new-token">
-        <header className="m-w-head">
-          <h2 id="m-new-token">
-            <Icon name="plus" size={18} />
-            {t('publisher.create')}
-          </h2>
-        </header>
-        <fieldset className="m-w-body m-fieldset m-token-form" disabled={busy}>
-          <p className="m-muted-line">{t('publisher.help')}</p>
-          <MField label={t('publisher.label')}>
-            {(control) => (
-              <input
-                {...control}
-                data-config-path="security.token_label"
-                value={tokens.label}
-                maxLength={120}
-                onChange={(event) => tokens.setLabel(event.target.value)}
-              />
-            )}
-          </MField>
-          <ReferencePicker
-            label={t('publisher.collections')}
-            help={t('publisher.collectionHelp')}
-            path="security.token_collections"
-            kind="publishing_collection"
-            locale={locale}
-            value=""
-            selectionOnly
-            clearOnSelect
-            excludeKeys={collections.map((collection) => collection.key)}
-            disabled={busy || collections.length >= 50}
-            onChange={(_, choice) => {
-              if (choice) {
-                tokens.setCollections((old) => [...old, choice]);
-              }
-            }}
-          />
-          {collections.length > 0 && (
-            <ul className="m-chips m-token-collections">
-              {collections.map((collection) => (
-                <li key={collection.key}>
-                  <MChip>
-                    <bdi>{collection.title || collection.key}</bdi>
-                    <button
-                      type="button"
-                      aria-label={t('publisher.removeCollection', {
-                        name: collection.title || collection.key,
-                      })}
-                      onClick={() =>
-                        tokens.setCollections((old) =>
-                          old.filter((item) => item.key !== collection.key),
-                        )
-                      }
-                    >
-                      ×
-                    </button>
-                  </MChip>
-                </li>
-              ))}
-            </ul>
-          )}
-          <MField label={t('publisher.lifetime')}>
-            {(control) => (
-              <input
-                {...control}
-                type="number"
-                min={1}
-                max={365}
-                step={1}
-                data-config-path="security.token_days"
-                value={tokens.days}
-                onChange={(event) => tokens.setDays(event.target.value)}
-              />
-            )}
-          </MField>
-          <div className="m-switch-row">
-            <strong>{t('publisher.articles')}</strong>
-            <MSwitch
-              checked={tokens.articles}
-              label={t('publisher.articles')}
-              onChange={tokens.setArticles}
-            />
-          </div>
-          <div className="m-field">
-            <span className="m-field-label">{t('publisher.permissions')}</span>
-            {publisherScopes.map((scope) => (
-              <label key={scope} className="m-check-row">
-                <input
-                  type="checkbox"
-                  checked={scopes.includes(scope)}
-                  onChange={(event) => tokens.toggleScope(scope, event.target.checked)}
-                />
-                <span>{t('publisher.' + scope)}</span>
-              </label>
-            ))}
-          </div>
-          <MButton
-            tone="primary"
-            size="sm"
-            disabled={!tokens.valid}
-            onClick={() => void tokens.create()}
-          >
-            {t('publisher.create')}
+    <section className="m-widget" data-size="wide" aria-labelledby="m-publisher-tokens">
+      <header className="m-w-head">
+        <h2 id="m-publisher-tokens">
+          <Icon name="key" size={18} />
+          {t('publisher.title')}
+        </h2>
+      </header>
+      {resource.error && (
+        <p className="m-notice" data-tone="bad" role="alert">
+          {t('public.error')}{' '}
+          <MButton size="sm" onClick={resource.retry}>
+            {t('public.retry')}
           </MButton>
-          {tokens.secret && (
-            <div className="m-token-secret">
-              <p className="m-notice" data-tone="warn">
-                {t('publisher.once')}
-              </p>
-              <MField label={t('publisher.secret')}>
-                {(control) => (
-                  <textarea
-                    {...control}
-                    readOnly
-                    value={tokens.secret}
-                    dir="ltr"
-                    autoComplete="off"
-                    rows={3}
+        </p>
+      )}
+      {resource.data?.length === 0 && <p className="m-empty">{t('meridian.noTokens')}</p>}
+      <ul className="m-list m-access-list">
+        {resource.data?.map((token) => (
+          <li key={token.id}>
+            <span className="m-ico" data-tone="accent">
+              <Icon name="key" size={16} />
+            </span>
+            <div>
+              {renaming === token.id ? (
+                <form
+                  className="m-inline-form"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const next = String(new FormData(event.currentTarget).get('label') ?? '');
+                    if (next.trim()) {
+                      void tokens.rename(token.id, next).then(() => setRenaming(''));
+                    }
+                  }}
+                >
+                  <input
+                    className="m-inline-input"
+                    name="label"
+                    aria-label={t('publisher.label')}
+                    defaultValue={token.label}
+                    maxLength={120}
+                    required
+                    autoFocus
                   />
-                )}
-              </MField>
-              <MButton size="sm" onClick={() => tokens.setSecret('')}>
-                {t('publisher.dismiss')}
-              </MButton>
+                  <MButton type="submit" size="sm" tone="primary" disabled={busy}>
+                    {t('publisher.rename')}
+                  </MButton>
+                  <MButton size="sm" tone="quiet" onClick={() => setRenaming('')}>
+                    {t('auth.cancel')}
+                  </MButton>
+                </form>
+              ) : (
+                <strong>
+                  <bdi>{token.label}</bdi>
+                  {token.active_connections > 0 && (
+                    <>
+                      {' '}
+                      <MChip tone="info">
+                        {t('publisher.connectedCount', { n: token.active_connections })}
+                      </MChip>
+                    </>
+                  )}
+                </strong>
+              )}
+              <AccessFacts access={token} expires={token.expires_at} />
             </div>
+            <span className="m-row-actions">
+              <MButton
+                size="sm"
+                disabled={busy}
+                aria-label={t('meridian.renameItem', { name: token.label })}
+                onClick={() => setRenaming(token.id)}
+              >
+                {t('publisher.rename')}
+              </MButton>
+              <MButton
+                size="sm"
+                tone="danger"
+                disabled={busy}
+                aria-label={t('meridian.revokeNamed', { name: token.label })}
+                onClick={() => void tokens.revoke(token.id)}
+              >
+                {t('publisher.revoke')}
+              </MButton>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** The form that issues a new publishing token. */
+export function MeridianNewToken({ tokens }: { tokens: PublisherTokens }) {
+  const { t, locale } = useI18n();
+  const { busy, collections, scopes } = tokens;
+  return (
+    <section className="m-widget" data-size="narrow" aria-labelledby="m-new-token">
+      <header className="m-w-head">
+        <h2 id="m-new-token">
+          <Icon name="plus" size={18} />
+          {t('publisher.create')}
+        </h2>
+      </header>
+      <fieldset className="m-w-body m-fieldset m-token-form" disabled={busy}>
+        <p className="m-muted-line">{t('publisher.help')}</p>
+        <MField label={t('publisher.label')}>
+          {(control) => (
+            <input
+              {...control}
+              data-config-path="security.token_label"
+              value={tokens.label}
+              maxLength={120}
+              onChange={(event) => tokens.setLabel(event.target.value)}
+            />
           )}
-          {tokens.issues.length ? (
-            <MIssueList issues={tokens.issues} />
-          ) : (
-            tokens.error && (
-              <p className="m-field-error" role="alert">
-                {t(tokens.error)}
-              </p>
-            )
+        </MField>
+        <ReferencePicker
+          label={t('publisher.collections')}
+          help={t('publisher.collectionHelp')}
+          path="security.token_collections"
+          kind="publishing_collection"
+          locale={locale}
+          value=""
+          selectionOnly
+          clearOnSelect
+          excludeKeys={collections.map((collection) => collection.key)}
+          disabled={busy || collections.length >= 50}
+          onChange={(_, choice) => {
+            if (choice) {
+              tokens.setCollections((old) => [...old, choice]);
+            }
+          }}
+        />
+        {collections.length > 0 && (
+          <ul className="m-chips m-token-collections">
+            {collections.map((collection) => (
+              <li key={collection.key}>
+                <MChip>
+                  <bdi>{collection.title || collection.key}</bdi>
+                  <button
+                    type="button"
+                    aria-label={t('publisher.removeCollection', {
+                      name: collection.title || collection.key,
+                    })}
+                    onClick={() =>
+                      tokens.setCollections((old) =>
+                        old.filter((item) => item.key !== collection.key),
+                      )
+                    }
+                  >
+                    ×
+                  </button>
+                </MChip>
+              </li>
+            ))}
+          </ul>
+        )}
+        <MField label={t('publisher.lifetime')}>
+          {(control) => (
+            <input
+              {...control}
+              type="number"
+              min={1}
+              max={365}
+              step={1}
+              data-config-path="security.token_days"
+              value={tokens.days}
+              onChange={(event) => tokens.setDays(event.target.value)}
+            />
           )}
-        </fieldset>
-      </section>
-    </>
+        </MField>
+        <div className="m-switch-row">
+          <strong>{t('publisher.articles')}</strong>
+          <MSwitch
+            checked={tokens.articles}
+            label={t('publisher.articles')}
+            onChange={tokens.setArticles}
+          />
+        </div>
+        <div className="m-field">
+          <span className="m-field-label">{t('publisher.permissions')}</span>
+          {publisherScopes.map((scope) => (
+            <label key={scope} className="m-check-row">
+              <input
+                type="checkbox"
+                checked={scopes.includes(scope)}
+                onChange={(event) => tokens.toggleScope(scope, event.target.checked)}
+              />
+              <span>{t('publisher.' + scope)}</span>
+            </label>
+          ))}
+        </div>
+        <MButton
+          tone="primary"
+          size="sm"
+          disabled={!tokens.valid}
+          onClick={() => void tokens.create()}
+        >
+          {t('publisher.create')}
+        </MButton>
+        {tokens.secret && (
+          <div className="m-token-secret">
+            <p className="m-notice" data-tone="warn">
+              {t('publisher.once')}
+            </p>
+            <MField label={t('publisher.secret')}>
+              {(control) => (
+                <textarea
+                  {...control}
+                  readOnly
+                  value={tokens.secret}
+                  dir="ltr"
+                  autoComplete="off"
+                  rows={3}
+                />
+              )}
+            </MField>
+            <MButton size="sm" onClick={() => tokens.setSecret('')}>
+              {t('publisher.dismiss')}
+            </MButton>
+          </div>
+        )}
+        {tokens.issues.length ? (
+          <MIssueList issues={tokens.issues} />
+        ) : (
+          tokens.error && (
+            <p className="m-field-error" role="alert">
+              {t(tokens.error)}
+            </p>
+          )
+        )}
+      </fieldset>
+    </section>
   );
 }
 
