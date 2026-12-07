@@ -2,7 +2,7 @@ import { Button, Icon, useI18n, type Locale } from '@ui';
 import { resolveLabel } from '../../../../../ui/src/i18n/resolve';
 import type { PageBlock } from '../../../api/content';
 import type { LeadForm } from '../../../api/forms';
-import { createBlock } from './pageBlocks';
+import { countBlocks, createBlock, pageTemplates, templateBlocks } from './pageBlocks';
 
 export function PageSectionLibrary({
   title,
@@ -61,6 +61,19 @@ export function PageSectionLibrary({
         >
           <Icon name="split" size={18} /> {t('pageBlocks.sectionWritingLearning')}
         </Button>
+        {pageTemplates.map((template) => {
+          const blocks = templateBlocks(template, { title, summary, form, text: forContent });
+          return (
+            <Button
+              key={template}
+              type="button"
+              disabled={remaining < countBlocks(blocks)}
+              onClick={() => insert(blocks)}
+            >
+              <Icon name="layout" size={18} /> {t('pageBlocks.tpl.' + template)}
+            </Button>
+          );
+        })}
         {form && (
           <Button
             type="button"

@@ -18490,6 +18490,458 @@
       "ar": "كل المنتجات"
     }
   },
+  "pageBlocks.tpl.landing": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.landing",
+    "placeholders": [],
+    "values": {
+      "en": "Landing page",
+      "fr": "Page d’accueil",
+      "ar": "صفحة هبوط"
+    }
+  },
+  "pageBlocks.tpl.about": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.about",
+    "placeholders": [],
+    "values": {
+      "en": "About page",
+      "fr": "Page À propos",
+      "ar": "صفحة تعريف"
+    }
+  },
+  "pageBlocks.tpl.shop": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.shop",
+    "placeholders": [],
+    "values": {
+      "en": "Shop home",
+      "fr": "Accueil de la boutique",
+      "ar": "رئيسية المتجر"
+    }
+  },
+  "pageBlocks.tpl.find": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.find",
+    "placeholders": [],
+    "values": {
+      "en": "What you’ll find",
+      "fr": "Ce que vous trouverez",
+      "ar": "ما ستجده هنا"
+    }
+  },
+  "pageBlocks.tpl.story": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.story",
+    "placeholders": [],
+    "values": {
+      "en": "Tell readers who you are, what you make and why.",
+      "fr": "Dites aux lecteurs qui vous êtes, ce que vous faites et pourquoi.",
+      "ar": "أخبر القرّاء من أنت، وماذا تصنع، ولماذا."
+    }
+  },
+  "pageBlocks.tpl.quote": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.quote",
+    "placeholders": [],
+    "values": {
+      "en": "A sentence that sums up why you do this work.",
+      "fr": "Une phrase qui résume pourquoi vous faites ce travail.",
+      "ar": "جملة تلخّص لماذا تقوم بهذا العمل."
+    }
+  },
+  "pageBlocks.tpl.question": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.question",
+    "placeholders": [],
+    "values": {
+      "en": "How can readers reach you?",
+      "fr": "Comment vous joindre ?",
+      "ar": "كيف يمكن للقرّاء التواصل معك؟"
+    }
+  },
+  "pageBlocks.tpl.answer": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.answer",
+    "placeholders": [],
+    "values": {
+      "en": "Use the contact form on this page.",
+      "fr": "Utilisez le formulaire de contact de cette page.",
+      "ar": "استخدم نموذج التواصل في هذه الصفحة."
+    }
+  },
+  "pageBlocks.tpl.bestSellers": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.bestSellers",
+    "placeholders": [],
+    "values": {
+      "en": "Best sellers",
+      "fr": "Meilleures ventes",
+      "ar": "الأكثر مبيعاً"
+    }
+  },
+  "pageBlocks.tpl.shipping": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.shipping",
+    "placeholders": [],
+    "values": {
+      "en": "Shipping",
+      "fr": "Livraison",
+      "ar": "الشحن"
+    }
+  },
+  "pageBlocks.tpl.shippingText": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.shippingText",
+    "placeholders": [],
+    "values": {
+      "en": "Say how fast orders leave and where you ship.",
+      "fr": "Indiquez les délais d’expédition et les pays livrés.",
+      "ar": "اذكر سرعة شحن الطلبات والوجهات التي تشحن إليها."
+    }
+  },
+  "pageBlocks.tpl.returns": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.returns",
+    "placeholders": [],
+    "values": {
+      "en": "Returns",
+      "fr": "Retours",
+      "ar": "الإرجاع"
+    }
+  },
+  "pageBlocks.tpl.returnsText": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.returnsText",
+    "placeholders": [],
+    "values": {
+      "en": "Explain how customers can return an item.",
+      "fr": "Expliquez comment retourner un article.",
+      "ar": "اشرح كيف يمكن للعملاء إرجاع منتج."
+    }
+  },
+  "pageBlocks.tpl.help": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.help",
+    "placeholders": [],
+    "values": {
+      "en": "Help",
+      "fr": "Aide",
+      "ar": "المساعدة"
+    }
+  },
+  "pageBlocks.tpl.helpText": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.helpText",
+    "placeholders": [],
+    "values": {
+      "en": "Tell customers how to reach you.",
+      "fr": "Indiquez comment vous contacter.",
+      "ar": "أخبر العملاء كيف يتواصلون معك."
+    }
+  },
+  "pageBlocks.tpl.orderQuestion": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.orderQuestion",
+    "placeholders": [],
+    "values": {
+      "en": "When will my order arrive?",
+      "fr": "Quand ma commande arrivera-t-elle ?",
+      "ar": "متى يصل طلبي؟"
+    }
+  },
+  "pageBlocks.tpl.orderAnswer": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tpl.orderAnswer",
+    "placeholders": [],
+    "values": {
+      "en": "Give your usual delivery time here.",
+      "fr": "Indiquez ici votre délai de livraison habituel.",
+      "ar": "اذكر هنا مدة التوصيل المعتادة."
+    }
+  },
+  "meridian.blocks.count": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.count",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} of 100 blocks",
+      "fr": "{n} blocs sur 100",
+      "ar": "{n} من 100 كتلة"
+    }
+  },
+  "meridian.blocks.templates": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.templates",
+    "placeholders": [],
+    "values": {
+      "en": "Templates",
+      "fr": "Modèles",
+      "ar": "القوالب"
+    }
+  },
+  "meridian.blocks.library": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.library",
+    "placeholders": [],
+    "values": {
+      "en": "Block library",
+      "fr": "Bibliothèque de blocs",
+      "ar": "مكتبة الكتل"
+    }
+  },
+  "meridian.blocks.blocksTab": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.blocksTab",
+    "placeholders": [],
+    "values": {
+      "en": "Blocks",
+      "fr": "Blocs",
+      "ar": "الكتل"
+    }
+  },
+  "meridian.blocks.empty": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.empty",
+    "placeholders": [],
+    "values": {
+      "en": "This page has no blocks yet. Add a block or start from a template.",
+      "fr": "Cette page n’a pas encore de blocs. Ajoutez un bloc ou partez d’un modèle.",
+      "ar": "لا تحتوي هذه الصفحة على كتل بعد. أضف كتلة أو ابدأ من قالب."
+    }
+  },
+  "meridian.blocks.duplicate": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.duplicate",
+    "placeholders": [],
+    "values": {
+      "en": "Duplicate",
+      "fr": "Dupliquer",
+      "ar": "تكرار"
+    }
+  },
+  "meridian.blocks.group.showcase": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.group.showcase",
+    "placeholders": [],
+    "values": {
+      "en": "Showcase",
+      "fr": "Vitrine",
+      "ar": "العرض"
+    }
+  },
+  "meridian.blocks.group.text": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.group.text",
+    "placeholders": [],
+    "values": {
+      "en": "Text",
+      "fr": "Texte",
+      "ar": "النص"
+    }
+  },
+  "meridian.blocks.group.media": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.group.media",
+    "placeholders": [],
+    "values": {
+      "en": "Media",
+      "fr": "Médias",
+      "ar": "الوسائط"
+    }
+  },
+  "meridian.blocks.group.content": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.group.content",
+    "placeholders": [],
+    "values": {
+      "en": "Content",
+      "fr": "Contenu",
+      "ar": "المحتوى"
+    }
+  },
+  "meridian.blocks.group.engage": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.group.engage",
+    "placeholders": [],
+    "values": {
+      "en": "Engage",
+      "fr": "Engagement",
+      "ar": "التفاعل"
+    }
+  },
+  "meridian.blocks.group.structure": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.group.structure",
+    "placeholders": [],
+    "values": {
+      "en": "Structure",
+      "fr": "Structure",
+      "ar": "البنية"
+    }
+  },
+  "meridian.blocks.group.plugins": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.group.plugins",
+    "placeholders": [],
+    "values": {
+      "en": "From plugins",
+      "fr": "Des extensions",
+      "ar": "من الإضافات"
+    }
+  },
+  "meridian.blocks.desc.hero": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.hero",
+    "placeholders": [],
+    "values": {
+      "en": "Opening headline, text and image",
+      "fr": "Titre d’ouverture, texte et image",
+      "ar": "عنوان افتتاحي ونص وصورة"
+    }
+  },
+  "meridian.blocks.desc.media_text": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.media_text",
+    "placeholders": [],
+    "values": {
+      "en": "Image beside a heading, text and link",
+      "fr": "Image à côté d’un titre, d’un texte et d’un lien",
+      "ar": "صورة بجانب عنوان ونص ورابط"
+    }
+  },
+  "meridian.blocks.desc.features": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.features",
+    "placeholders": [],
+    "values": {
+      "en": "Short points in a grid or list",
+      "fr": "Points courts en grille ou en liste",
+      "ar": "نقاط قصيرة في شبكة أو قائمة"
+    }
+  },
+  "meridian.blocks.desc.heading": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.heading",
+    "placeholders": [],
+    "values": {
+      "en": "A section title",
+      "fr": "Un titre de section",
+      "ar": "عنوان قسم"
+    }
+  },
+  "meridian.blocks.desc.markdown": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.markdown",
+    "placeholders": [],
+    "values": {
+      "en": "Formatted text in Markdown",
+      "fr": "Texte mis en forme en Markdown",
+      "ar": "نص منسّق بصيغة Markdown"
+    }
+  },
+  "meridian.blocks.desc.quote": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.quote",
+    "placeholders": [],
+    "values": {
+      "en": "A quotation with its source",
+      "fr": "Une citation avec sa source",
+      "ar": "اقتباس مع مصدره"
+    }
+  },
+  "meridian.blocks.desc.image": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.image",
+    "placeholders": [],
+    "values": {
+      "en": "One image with a caption",
+      "fr": "Une image avec sa légende",
+      "ar": "صورة واحدة مع تعليق"
+    }
+  },
+  "meridian.blocks.desc.content_list": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.content_list",
+    "placeholders": [],
+    "values": {
+      "en": "Latest writing, pages or courses",
+      "fr": "Derniers écrits, pages ou cours",
+      "ar": "أحدث الكتابات أو الصفحات أو الدورات"
+    }
+  },
+  "meridian.blocks.desc.products": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.products",
+    "placeholders": [],
+    "values": {
+      "en": "Products from your store",
+      "fr": "Produits de votre boutique",
+      "ar": "منتجات من متجرك"
+    }
+  },
+  "meridian.blocks.desc.call_to_action": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.call_to_action",
+    "placeholders": [],
+    "values": {
+      "en": "A heading with one button",
+      "fr": "Un titre avec un bouton",
+      "ar": "عنوان مع زر واحد"
+    }
+  },
+  "meridian.blocks.desc.button": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.button",
+    "placeholders": [],
+    "values": {
+      "en": "A single link button",
+      "fr": "Un bouton de lien",
+      "ar": "زر رابط واحد"
+    }
+  },
+  "meridian.blocks.desc.form": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.form",
+    "placeholders": [],
+    "values": {
+      "en": "One of your lead forms",
+      "fr": "Un de vos formulaires",
+      "ar": "أحد نماذجك"
+    }
+  },
+  "meridian.blocks.desc.faq": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.faq",
+    "placeholders": [],
+    "values": {
+      "en": "Questions that open to show answers",
+      "fr": "Questions qui s’ouvrent sur leur réponse",
+      "ar": "أسئلة تنفتح لتعرض الأجوبة"
+    }
+  },
+  "meridian.blocks.desc.columns": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.columns",
+    "placeholders": [],
+    "values": {
+      "en": "Two or three columns of blocks",
+      "fr": "Deux ou trois colonnes de blocs",
+      "ar": "عمودان أو ثلاثة من الكتل"
+    }
+  },
+  "meridian.blocks.desc.divider": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.desc.divider",
+    "placeholders": [],
+    "values": {
+      "en": "A line or space between sections",
+      "fr": "Une ligne ou un espace entre sections",
+      "ar": "خط أو مسافة بين الأقسام"
+    }
+  },
   "pageBlocks.productsHelp": {
     "section": "pageBlocks",
     "description": "Interface text: pageBlocks.productsHelp",
