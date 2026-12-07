@@ -1244,6 +1244,36 @@
       "ar": "أضف مراجعة محفوظة"
     }
   },
+  "sitePreview.themeHelp": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.themeHelp",
+    "placeholders": [],
+    "values": {
+      "en": "The public theme this proposal shows, and whether it includes the profile.",
+      "fr": "Le thème public de cette proposition, et s’il inclut le profil.",
+      "ar": "السمة العامة التي يعرضها هذا المقترح، وهل تتضمّن الملف الشخصي."
+    }
+  },
+  "sitePreview.contentHelp": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.contentHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Show saved drafts in the preview as if they were published. Up to twelve.",
+      "fr": "Affichez des brouillons enregistrés dans l’aperçu comme s’ils étaient publiés. Douze au maximum.",
+      "ar": "اعرض مسودات محفوظة في المعاينة كأنها منشورة. اثنتا عشرة كحدّ أقصى."
+    }
+  },
+  "sitePreview.historyHelp": {
+    "section": "sitePreview",
+    "description": "Interface text: sitePreview.historyHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Start this proposal from an earlier saved version of the site settings.",
+      "fr": "Partez d’une version enregistrée antérieure des réglages du site.",
+      "ar": "ابدأ هذا المقترح من نسخة محفوظة سابقة من إعدادات الموقع."
+    }
+  },
   "sitePreview.fallback": {
     "section": "sitePreview",
     "description": "Interface text: sitePreview.fallback",

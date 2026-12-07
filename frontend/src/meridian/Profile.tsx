@@ -41,7 +41,7 @@ export function MeridianProfile({ config }: { config: ConfigState }) {
   );
 }
 
-function ProfileBody({
+export function ProfileBody({
   p,
   onChange,
   csrf,

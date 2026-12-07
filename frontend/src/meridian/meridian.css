@@ -4371,3 +4371,52 @@ fieldset.m-fieldset {
 .m-staff-link .m-field {
   margin: 0;
 }
+
+/* Full site preview */
+.m-sp-themes {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  margin-block-end: 14px;
+}
+
+.m-sp-themes .m-theme-pick > span:nth-child(2) {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.m-sp-art {
+  flex: none;
+  inline-size: 56px;
+  block-size: 40px;
+  aspect-ratio: auto;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.m-sp-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-block-end: 14px;
+}
+
+.m-sp-label {
+  color: var(--m-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.m-sp-review-body {
+  display: grid;
+  gap: 14px;
+}
+
+.m-sp-review-body > .m-sp-open,
+.m-sp-review-body > .m-notice {
+  margin: 0;
+}
+
+.m-sp-reviews {
+  display: grid;
+  gap: 10px;
+}

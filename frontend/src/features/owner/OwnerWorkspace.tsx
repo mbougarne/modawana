@@ -289,7 +289,9 @@ export function OwnerWorkspace({
   );
   const navigation = (
     <OwnerNavigation
-      current={settingsArea ? 'settings' : current}
+      current={
+        settingsArea ? 'settings' : meridian && current === 'site-preview' ? 'themes' : current
+      }
       showIcons={rail}
       contributions={catalog.data?.items}
       profileEnabled={configuration?.profile_enabled}

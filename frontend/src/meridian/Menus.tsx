@@ -20,7 +20,7 @@ import { iconNames } from '../pages/admin/settings/siteBrand';
 import { MConfigFrame } from './ConfigParts';
 import { MButton, MField } from './parts';
 
-type MenuPath = 'header_menu' | 'footer_menu';
+export type MenuPath = 'header_menu' | 'footer_menu';
 
 const sectionTargets = destinations.filter(
   (target) => target !== 'page' && target !== 'resource' && target !== 'custom',
@@ -52,7 +52,7 @@ export function MeridianMenus({ config }: { config: ConfigState }) {
   );
 }
 
-function MenusBody({
+export function MenusBody({
   menu,
   setMenu,
   value,

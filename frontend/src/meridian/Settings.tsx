@@ -13,51 +13,53 @@ import { MConfigFrame, MHistory } from './ConfigParts';
 import { MButton, MChip, MField, MMediaField } from './parts';
 
 type Key = keyof SiteSettings;
-const sections: { id: string; icon: IconName; title: string; help: string; keys: Key[] }[] = [
-  {
-    id: 'brand',
-    icon: 'palette',
-    title: 'meridian.set.brand',
-    help: 'meridian.set.brandHelp',
-    keys: [
-      'logo_mode',
-      'wordmark',
-      'monogram',
-      'logo_media_id',
-      'favicon_media_id',
-      'primary',
-      'secondary',
-    ],
-  },
-  {
-    id: 'languages',
-    icon: 'translate',
-    title: 'config.publicLanguages',
-    help: 'config.publicLanguagesHelp',
-    keys: ['public_locales', 'public_default_locale'],
-  },
-  {
-    id: 'home',
-    icon: 'home',
-    title: 'meridian.set.home',
-    help: 'meridian.set.homeHelp',
-    keys: ['front_pages', 'empty_sections'],
-  },
-  {
-    id: 'redirects',
-    icon: 'transfer',
-    title: 'seo.redirects',
-    help: 'seo.redirectHelp',
-    keys: ['redirects'],
-  },
-  {
-    id: 'history',
-    icon: 'layout',
-    title: 'config.history',
-    help: 'meridian.set.historyHelp',
-    keys: [],
-  },
-];
+
+export const sections: { id: string; icon: IconName; title: string; help: string; keys: Key[] }[] =
+  [
+    {
+      id: 'brand',
+      icon: 'palette',
+      title: 'meridian.set.brand',
+      help: 'meridian.set.brandHelp',
+      keys: [
+        'logo_mode',
+        'wordmark',
+        'monogram',
+        'logo_media_id',
+        'favicon_media_id',
+        'primary',
+        'secondary',
+      ],
+    },
+    {
+      id: 'languages',
+      icon: 'translate',
+      title: 'config.publicLanguages',
+      help: 'config.publicLanguagesHelp',
+      keys: ['public_locales', 'public_default_locale'],
+    },
+    {
+      id: 'home',
+      icon: 'home',
+      title: 'meridian.set.home',
+      help: 'meridian.set.homeHelp',
+      keys: ['front_pages', 'empty_sections'],
+    },
+    {
+      id: 'redirects',
+      icon: 'transfer',
+      title: 'seo.redirects',
+      help: 'seo.redirectHelp',
+      keys: ['redirects'],
+    },
+    {
+      id: 'history',
+      icon: 'layout',
+      title: 'config.history',
+      help: 'meridian.set.historyHelp',
+      keys: [],
+    },
+  ];
 
 /** Settings in Meridian: a section index, sections and a save bar. */
 export function MeridianSettings({ config }: { config: ConfigState }) {
@@ -175,9 +177,17 @@ function Section({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
-type Change = (next: Partial<SiteSettings>) => void;
+export type Change = (next: Partial<SiteSettings>) => void;
 
-function Brand({ value, change, csrf }: { value: SiteSettings; change: Change; csrf: string }) {
+export function Brand({
+  value,
+  change,
+  csrf,
+}: {
+  value: SiteSettings;
+  change: Change;
+  csrf: string;
+}) {
   const { t } = useI18n();
   const wordmark = useFieldIssue('wordmark');
   const monogram = useFieldIssue('monogram');
@@ -347,7 +357,7 @@ function Colour({
   );
 }
 
-function Languages({ value, change }: { value: SiteSettings; change: Change }) {
+export function Languages({ value, change }: { value: SiteSettings; change: Change }) {
   const { t } = useI18n();
   const locales = value.public_locales ?? publicLocaleDefaults;
   const issue = useFieldIssue('public_locales');
@@ -411,7 +421,7 @@ function Languages({ value, change }: { value: SiteSettings; change: Change }) {
   );
 }
 
-function Home({ value, change }: { value: SiteSettings; change: Change }) {
+export function Home({ value, change }: { value: SiteSettings; change: Change }) {
   const { t } = useI18n();
   const sectionsShown = value.empty_sections ?? [];
   const issue = useFieldIssue('empty_sections');
@@ -466,7 +476,7 @@ function Home({ value, change }: { value: SiteSettings; change: Change }) {
   );
 }
 
-function Redirects({ value, change }: { value: SiteSettings; change: Change }) {
+export function Redirects({ value, change }: { value: SiteSettings; change: Change }) {
   const { t } = useI18n();
   const rules = value.redirects ?? [];
   const issue = useFieldIssue('redirects');
