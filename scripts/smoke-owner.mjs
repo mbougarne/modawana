@@ -921,14 +921,26 @@ export async function smokeOwner({ context, origin, root, locale, t }) {
     await page.screenshot({
       path: resolve(root, `frontend/test-results/theme-slate-${locale}-1280.png`),
     });
-    // Meridian has its own frame; switch through the header Appearance menu.
-    // Meridian names the button after the colour mode, so find it by its place.
-    const appearance = page.locator('.owner-appearance-menu > button');
+    // Meridian has its own frame and its own Appearance panel; both name the button
+    // after the colour mode, so find it by its place in the header.
     const pick = async (value) => {
+      const meridian =
+        (await page.locator('.owner-workspace').getAttribute('data-admin-theme')) === 'meridian';
+      const appearance = page.locator(
+        meridian ? '.m-appearance-btn' : '.owner-appearance-menu > button',
+      );
       if ((await appearance.getAttribute('aria-expanded')) !== 'true') {
         await appearance.click();
       }
-      await page.locator(`.owner-appearance-popover input[value="${value}"]`).check();
+      if (!meridian) {
+        // Choosing Meridian replaces this menu with Meridian's own panel, so click
+        // rather than check: the radio is gone before it could be read back.
+        await page.locator(`.owner-appearance-popover input[value="${value}"]`).click();
+      } else if (['light', 'dark', 'system'].includes(value)) {
+        await page.locator(`.m-appearance-pop [data-mode="${value}"]`).click();
+      } else {
+        await page.locator(`.m-appearance-pop [data-theme-pick="${value}"]`).click();
+      }
     };
     const savedMode = await page.evaluate(() => localStorage.getItem('theme') || 'system');
     await pick('meridian');

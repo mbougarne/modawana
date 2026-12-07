@@ -36,10 +36,25 @@ const { createMemoryRouter, RouterProvider } = require('react-router-dom');
 const { I18nProvider } = require('../.test-output/ui/src/i18n/I18nProvider');
 const { DEFAULT_LABELS } = require('../.test-output/ui/src/i18n/labels');
 const {
+  MeridianNewToken,
   MeridianPublisherTokens,
   MeridianStaff,
   MeridianOAuth,
 } = require('../.test-output/frontend/src/meridian/Access');
+const {
+  usePublisherTokens,
+} = require('../.test-output/frontend/src/features/auth/PublisherTokens');
+
+// Security owns the token state and places the list and the form in different columns.
+function Tokens({ resource }) {
+  const tokens = usePublisherTokens({ csrf: 'csrf', onChange() {} });
+  return React.createElement(
+    React.Fragment,
+    null,
+    React.createElement(MeridianPublisherTokens, { tokens, resource }),
+    React.createElement(MeridianNewToken, { tokens }),
+  );
+}
 const L = (key, values = {}) =>
   DEFAULT_LABELS[key].en.replace(/\{(\w+)\}/g, (_, name) => values[name]);
 const json = (body) => ({ ok: true, status: 200, json: async () => body });
@@ -103,11 +118,7 @@ test('Meridian publishing tokens, staff and OAuth send the shared requests', asy
         element: React.createElement(
           'div',
           null,
-          React.createElement(MeridianPublisherTokens, {
-            csrf: 'csrf',
-            resource: tokens,
-            onChange() {},
-          }),
+          React.createElement(Tokens, { resource: tokens }),
           React.createElement(MeridianStaff, { onSession() {} }),
           React.createElement(MeridianOAuth, { csrf: 'csrf', resource: grants, onChange() {} }),
         ),

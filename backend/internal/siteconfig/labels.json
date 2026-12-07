@@ -13495,6 +13495,76 @@
       "ar": "وضع الألوان"
     }
   },
+  "meridian.allOptions": {
+    "section": "meridian",
+    "description": "Interface text: meridian.allOptions",
+    "placeholders": [],
+    "values": {
+      "en": "All options",
+      "fr": "Toutes les options",
+      "ar": "كل الخيارات"
+    }
+  },
+  "meridian.themeNote.meridian": {
+    "section": "meridian",
+    "description": "Interface text: meridian.themeNote.meridian",
+    "placeholders": [],
+    "values": {
+      "en": "Light rail, roomy cards",
+      "fr": "Barre claire, cartes aérées",
+      "ar": "شريط فاتح وبطاقات فسيحة"
+    }
+  },
+  "meridian.themeNote.slate": {
+    "section": "meridian",
+    "description": "Interface text: meridian.themeNote.slate",
+    "placeholders": [],
+    "values": {
+      "en": "Dark rail, tighter corners",
+      "fr": "Barre sombre, angles plus nets",
+      "ar": "شريط داكن وزوايا أدق"
+    }
+  },
+  "meridian.themeNote.classic": {
+    "section": "meridian",
+    "description": "Interface text: meridian.themeNote.classic",
+    "placeholders": [],
+    "values": {
+      "en": "Plain, no shadows",
+      "fr": "Sobre, sans ombres",
+      "ar": "بسيط بلا ظلال"
+    }
+  },
+  "meridian.settingsGeneral": {
+    "section": "meridian",
+    "description": "Interface text: meridian.settingsGeneral",
+    "placeholders": [],
+    "values": {
+      "en": "General",
+      "fr": "Général",
+      "ar": "عام"
+    }
+  },
+  "meridian.themeSelected": {
+    "section": "meridian",
+    "description": "Interface text: meridian.themeSelected",
+    "placeholders": [],
+    "values": {
+      "en": "Selected",
+      "fr": "Sélectionné",
+      "ar": "محدَّد"
+    }
+  },
+  "meridian.modeSystem": {
+    "section": "meridian",
+    "description": "Interface text: meridian.modeSystem",
+    "placeholders": [],
+    "values": {
+      "en": "System",
+      "fr": "Système",
+      "ar": "النظام"
+    }
+  },
   "meridian.layoutHelp": {
     "section": "meridian",
     "description": "Interface text: meridian.layoutHelp",

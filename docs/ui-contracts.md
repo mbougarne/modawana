@@ -40,9 +40,17 @@ to **New** lists an article, a page, a collection or a product. Changing the adm
 theme keeps the open page and its unsaved edits. On phones every theme uses a
 **Menu** button, and Escape closes the menu and returns focus to its button.
 
+In Meridian, **Security**, **Dashboard layout**, **Interface labels** and
+**Import and export** are tabs of **Settings** beside **General**, not sidebar
+links. Each keeps its own address, the breadcrumb reads **Settings** first, and
+**Search or jump to…** still opens them directly.
+
 **Appearance** in the workspace header also sets the colour mode: **Light**,
 **Dark** or **Match system**, which follows the device setting. Escape closes it
 and returns focus to its button. Every admin theme follows the chosen mode.
+Meridian's **Appearance** button shows the current mode's icon and opens a panel
+with the colour mode (**Light**, **Dark** or **System**), the dashboard theme
+cards and **All options**, which opens **Dashboard layout**.
 
 In Slate, **New content** is in the header on desktop and mobile; Meridian uses **New**.
 Meridian's **Dashboard** greets you and shows page views (when analytics is on),
@@ -69,7 +77,8 @@ ordered contents with per-language announcements, and the ordering plan.
 **Categories and tags** lists categories and a tag cloud; choose one, or **New
 category** or **New tag**, to edit its label and address in the chosen language.
 Meridian's **Themes** shows each public theme as a card marked **Live** or
-**Chosen**, with **Use this theme**, **Preview** and **Read code**; the profile
+**Chosen**, with **Use this theme** (**Selected** on the chosen card, so the cards
+keep their layout), **Preview** and **Read code**; the profile
 option for the chosen theme; and theme pack approvals. **Save theme** applies it.
 Meridian's **Profile** edits one language at a time (choose it in the panel
 heading) across the introduction, portrait and banner, Now, links and main
@@ -104,11 +113,12 @@ secrets, affected pages, and the update, disable or remove review with its recov
 note. The directory and event deliveries (filter, retry, paging) follow.
 Meridian's **Security** shows **Your passkeys** as a table (status, added, last
 used) with **Test passkey**, **Rename** and **Revoke** (revoking asks to confirm)
-and a field to add a passkey, beside **Offline recovery codes**. Active sessions,
-recent security events, **Prepare for lost access** and the optional password +
-TOTP follow, then **Publishing tokens** beside **Create token** (the secret shows
-once), **Staff access** with invitations, and **Connected publishing apps**. The
-actions are the same as in Classic and Slate. Expand **Set up
+and a field to add a passkey. Below it are active sessions, the optional
+password + TOTP, **Publishing tokens** and **Create token** (the secret shows
+once). A side column holds **Prepare for lost access**, **Offline recovery
+codes**, recent security events, **Staff access** with invitations, and
+**Connected publishing apps**. The actions are the same as in Classic and
+Slate. Expand **Set up
 your site** on the dashboard to continue an unfinished setup, or use **Recently
 saved** in the content widget to reopen a draft. When changing publication status
 for a selection, inspect the titles in the review dialog. Escape returns focus

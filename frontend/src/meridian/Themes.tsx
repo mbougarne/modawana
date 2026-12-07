@@ -59,14 +59,15 @@ export function MeridianThemes({ config }: { config: ConfigState }) {
                     </strong>
                     <small>{kind(theme)}</small>
                     <div className="m-tile-foot m-row-actions">
-                      {!chosen && (
-                        <MButton
-                          size="sm"
-                          onClick={() => config.edit({ ...working, public_theme: theme.id })}
-                        >
-                          {t('meridian.useTheme')}
-                        </MButton>
-                      )}
+                      {/* Every card keeps the same actions, so choosing one never reflows the grid. */}
+                      <MButton
+                        size="sm"
+                        icon={chosen ? 'check' : undefined}
+                        disabled={chosen}
+                        onClick={() => config.edit({ ...working, public_theme: theme.id })}
+                      >
+                        {t(chosen ? 'meridian.themeSelected' : 'meridian.useTheme')}
+                      </MButton>
                       <a
                         className="m-btn m-btn-sm m-btn-quiet"
                         href={`/${locale}/admin/settings/theme-preview?theme=${encodeURIComponent(theme.id)}`}

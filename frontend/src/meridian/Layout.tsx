@@ -12,6 +12,7 @@ import {
   type DashboardItem,
 } from '../features/owner/DashboardLayout';
 import { MButton, MField, MSwitch } from './parts';
+import { isSettingsArea } from './SettingsTabs';
 
 const modes: ThemeChoice[] = ['light', 'dark', 'system'];
 
@@ -109,15 +110,20 @@ function Items({
   onChange: (items: DashboardItem[]) => void;
 }) {
   const { t, locale } = useI18n();
+  // Screens grouped under Settings are not in the Meridian sidebar, so they are not listed.
+  const shown = entries
+    .map((entry, index) => ({ ...entry, index }))
+    .filter(({ target }) => !navigation || target.id === 'settings' || !isSettingsArea(target.id));
   return (
     <ul className="m-tree" role="list">
-      {entries.map(({ target, item }, index) => {
+      {shown.map(({ target, item, index }, position) => {
         const name = label(target);
         const update = (next: DashboardItem) =>
           onChange(entries.map((entry, i) => (i === index ? next : entry.item)));
         const move = (offset: number) => {
+          const other = shown[position + offset].index;
           const items = entries.map((entry) => entry.item);
-          [items[index], items[index + offset]] = [items[index + offset], items[index]];
+          [items[index], items[other]] = [items[other], items[index]];
           onChange(items);
         };
         return (
@@ -183,7 +189,7 @@ function Items({
               <button
                 type="button"
                 className="m-icon-btn"
-                disabled={index === 0}
+                disabled={position === 0}
                 aria-label={t('ownerLayout.up', { name })}
                 onClick={() => move(-1)}
               >
@@ -192,7 +198,7 @@ function Items({
               <button
                 type="button"
                 className="m-icon-btn"
-                disabled={index === entries.length - 1}
+                disabled={position === shown.length - 1}
                 aria-label={t('ownerLayout.down', { name })}
                 onClick={() => move(1)}
               >
@@ -265,7 +271,10 @@ function Appearance({ editor }: { editor: LayoutEditor }) {
                   <b />
                   <b />
                 </span>
-                <strong>{t('ownerAppearance.' + theme)}</strong>
+                <span>
+                  <strong>{t('ownerAppearance.' + theme)}</strong>
+                  <small>{t('meridian.themeNote.' + theme)}</small>
+                </span>
               </button>
             ))}
           </div>
@@ -284,7 +293,7 @@ function Appearance({ editor }: { editor: LayoutEditor }) {
                 aria-checked={choice === mode}
                 onClick={() => setChoice(mode)}
               >
-                {t('ownerAppearance.' + mode)}
+                {t(mode === 'system' ? 'meridian.modeSystem' : 'ownerAppearance.' + mode)}
               </button>
             ))}
           </div>

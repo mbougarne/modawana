@@ -13,8 +13,9 @@ import { builtinThemes } from '../../api/configuration';
 import { useI18n } from '../../../../ui/src/i18n/I18nProvider';
 import { Icon, type IconName } from '../../../../ui/src/components/Icon';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
-import { OwnerAppearanceMenu } from './OwnerAppearanceMenu';
-import { OwnerLanguageMenu } from './OwnerLanguageMenu';
+import { MeridianAppearanceMenu } from '../../meridian/AppearanceMenu';
+import { MeridianLanguageMenu } from '../../meridian/LanguageMenu';
+import { isSettingsArea } from '../../meridian/SettingsTabs';
 
 export type MeridianCrumb = { label: string; href?: string };
 
@@ -412,6 +413,13 @@ export function MeridianTopBar({
   const { locale, t } = useI18n();
   const siteName = useSiteName();
   const page = pages.find((item) => item.id === current);
+  const underSettings = current !== 'settings' && isSettingsArea(current);
+  const crumbs: MeridianCrumb[] | undefined = underSettings
+    ? [
+        { label: t('owner.settings'), href: `/${locale}/admin/settings` },
+        ...(trail ?? [{ label: page?.label ?? '' }]),
+      ]
+    : trail;
   return (
     <header className="m-top">
       <button
@@ -426,8 +434,8 @@ export function MeridianTopBar({
         <Icon name="menu" size={18} />
       </button>
       <nav className="m-crumbs" aria-label={t('meridian.breadcrumb')}>
-        {trail ? (
-          trail.map((crumb, index) => (
+        {crumbs ? (
+          crumbs.map((crumb, index) => (
             <span className="m-crumb" key={index}>
               {index > 0 && <span aria-hidden="true">/</span>}
               {crumb.href ? (
@@ -458,8 +466,8 @@ export function MeridianTopBar({
         )}
       </nav>
       <div className="m-top-actions">
-        <OwnerLanguageMenu path={languagePath} />
-        <OwnerAppearanceMenu />
+        <MeridianLanguageMenu path={languagePath} />
+        <MeridianAppearanceMenu />
         <a className="m-btn m-btn-quiet m-view-site" href={siteHref}>
           <Icon name="external" size={16} />
           <span className="m-btn-label">{t('auth.viewSite')}</span>

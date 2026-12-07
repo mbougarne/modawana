@@ -3687,6 +3687,21 @@ export const DEFAULT_LABELS = {
   'meridian.groupOf': l('Group for {name}', 'Groupe de {name}', 'مجموعة {name}'),
   'meridian.showItem': l('Show {name}', 'Afficher {name}', 'إظهار {name}'),
   'meridian.colourMode': l('Colour mode', 'Mode de couleur', 'وضع الألوان'),
+  'meridian.allOptions': l('All options', 'Toutes les options', 'كل الخيارات'),
+  'meridian.themeNote.meridian': l(
+    'Light rail, roomy cards',
+    'Barre claire, cartes aérées',
+    'شريط فاتح وبطاقات فسيحة',
+  ),
+  'meridian.themeNote.slate': l(
+    'Dark rail, tighter corners',
+    'Barre sombre, angles plus nets',
+    'شريط داكن وزوايا أدق',
+  ),
+  'meridian.themeNote.classic': l('Plain, no shadows', 'Sobre, sans ombres', 'بسيط بلا ظلال'),
+  'meridian.settingsGeneral': l('General', 'Général', 'عام'),
+  'meridian.themeSelected': l('Selected', 'Sélectionné', 'محدَّد'),
+  'meridian.modeSystem': l('System', 'Système', 'النظام'),
   'meridian.layoutHelp': l(
     'Density, the saved theme, the start page and presets are part of the saved layout. Security stays reachable even when hidden.',
     'La densité, le thème enregistré, la page de départ et les préréglages font partie de la disposition enregistrée. La sécurité reste accessible même masquée.',

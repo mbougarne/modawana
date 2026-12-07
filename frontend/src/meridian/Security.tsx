@@ -7,15 +7,19 @@ import type { OwnerSecurity } from '../features/auth/AuthPage';
 import { recoveryServiceKeys, useRecoveryChecklist } from '../features/auth/RecoveryChecklist';
 import { useMeridianCrumbs } from '../features/owner/MeridianFrame';
 import { MIssueList } from './ConfigParts';
-import { MeridianOAuth, MeridianPublisherTokens, MeridianStaff } from './Access';
+import { MeridianNewToken, MeridianOAuth, MeridianPublisherTokens, MeridianStaff } from './Access';
+import { usePublisherTokens } from '../features/auth/PublisherTokens';
 import { MButton, MChip, MField } from './parts';
 
 /** Owner security in Meridian: passkeys, recovery codes, fallback, sessions and events. */
 export function MeridianSecurity({ security }: { security: OwnerSecurity }) {
   const { t, locale } = useI18n();
   useMeridianCrumbs([{ label: t('auth.security') }]);
-  const { busy, notice, issues, keys, factors } = security;
-  const tested = keys.filter((key) => key.tested_at).length;
+  const { busy, notice, issues } = security;
+  const tokens = usePublisherTokens({
+    csrf: security.state.csrf!,
+    onChange: security.refreshPublishingAccess,
+  });
   return (
     <div className="m-security">
       <div className="m-page-head">
@@ -55,61 +59,69 @@ export function MeridianSecurity({ security }: { security: OwnerSecurity }) {
           )}
         </p>
       )}
-      <div className="m-grid">
-        <Restore />
-        <Passkeys security={security} />
-        <Codes security={security} />
-        <Sessions security={security} />
-        <Events security={security} />
-        <section className="m-widget" data-size="half" aria-labelledby="m-readiness">
-          <header className="m-w-head">
-            <h2 id="m-readiness">
-              <Icon name="shield" size={18} />
-              {t('auth.recoveryReadiness')}
-            </h2>
-          </header>
-          <div className="m-w-body">
-            <p className="m-muted-line">{t('auth.backupHelp')}</p>
-            {factors && (
-              <ul className="m-checks">
-                <Check ok={tested >= 2} href="#owner-passkeys">
-                  {t(tested >= 2 ? 'auth.backupCheckReady' : 'auth.backupCheckNeeded')}
-                </Check>
-                <Check ok={factors.recovery_codes_remaining > 0} href="#offline-recovery-codes">
-                  {t(
-                    factors.recovery_codes_remaining > 0
-                      ? 'auth.codesCheckStore'
-                      : 'auth.codesCheckNeeded',
-                  )}
-                </Check>
-              </ul>
-            )}
-            <div className="m-row-actions">
-              <MButton size="sm" disabled={busy} onClick={security.reauthenticate}>
-                {t('auth.reauth')}
-              </MButton>
-              <MButton size="sm" tone="quiet" disabled={busy} onClick={security.passwordOption}>
-                {t('auth.passwordOption')}
-              </MButton>
-            </div>
-          </div>
-        </section>
-        <Fallback security={security} />
-      </div>
-      <div className="m-grid m-security-access">
-        <MeridianPublisherTokens
-          csrf={security.state.csrf!}
-          resource={security.publishingTokens}
-          onChange={security.refreshPublishingAccess}
-        />
-        <MeridianStaff onSession={security.setState} />
-        <MeridianOAuth
-          csrf={security.state.csrf!}
-          resource={security.oauthConnections}
-          onChange={security.refreshPublishingAccess}
-        />
+      <Restore />
+      <div className="m-columns">
+        <div className="m-column">
+          <Passkeys security={security} />
+          <Sessions security={security} />
+          <Fallback security={security} />
+          <MeridianPublisherTokens tokens={tokens} resource={security.publishingTokens} />
+          <MeridianNewToken tokens={tokens} />
+        </div>
+        <div className="m-column">
+          <Readiness security={security} />
+          <Codes security={security} />
+          <Events security={security} />
+          <MeridianStaff onSession={security.setState} />
+          <MeridianOAuth
+            csrf={security.state.csrf!}
+            resource={security.oauthConnections}
+            onChange={security.refreshPublishingAccess}
+          />
+        </div>
       </div>
     </div>
+  );
+}
+
+function Readiness({ security }: { security: OwnerSecurity }) {
+  const { t } = useI18n();
+  const { busy, keys, factors } = security;
+  const tested = keys.filter((key) => key.tested_at).length;
+  return (
+    <section className="m-widget" data-size="half" aria-labelledby="m-readiness">
+      <header className="m-w-head">
+        <h2 id="m-readiness">
+          <Icon name="shield" size={18} />
+          {t('auth.recoveryReadiness')}
+        </h2>
+      </header>
+      <div className="m-w-body">
+        <p className="m-muted-line">{t('auth.backupHelp')}</p>
+        {factors && (
+          <ul className="m-checks">
+            <Check ok={tested >= 2} href="#owner-passkeys">
+              {t(tested >= 2 ? 'auth.backupCheckReady' : 'auth.backupCheckNeeded')}
+            </Check>
+            <Check ok={factors.recovery_codes_remaining > 0} href="#offline-recovery-codes">
+              {t(
+                factors.recovery_codes_remaining > 0
+                  ? 'auth.codesCheckStore'
+                  : 'auth.codesCheckNeeded',
+              )}
+            </Check>
+          </ul>
+        )}
+        <div className="m-row-actions">
+          <MButton size="sm" disabled={busy} onClick={security.reauthenticate}>
+            {t('auth.reauth')}
+          </MButton>
+          <MButton size="sm" tone="quiet" disabled={busy} onClick={security.passwordOption}>
+            {t('auth.passwordOption')}
+          </MButton>
+        </div>
+      </div>
+    </section>
   );
 }
 

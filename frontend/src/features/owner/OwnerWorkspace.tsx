@@ -16,6 +16,7 @@ import {
 } from './MeridianFrame';
 import type { Locale } from '../../../../ui/src/types';
 import { call } from '../auth/api';
+import { MSettingsTabs, isSettingsArea } from '../../meridian/SettingsTabs';
 import { usePublicConfiguration } from '../configuration/PublicConfiguration';
 import { useResource } from '../../pages/public/api';
 import {
@@ -97,15 +98,20 @@ export function OwnerNavigation({
   contributions = [],
   layout,
   profileEnabled = true,
+  omit,
 }: {
   current?: string;
   showIcons?: boolean;
   contributions?: RegisteredContribution[];
   layout?: DashboardLayout | null;
   profileEnabled?: boolean;
+  /** Leaves these pages out of the navigation; Meridian reaches them from Settings. */
+  omit?: (id: string) => boolean;
 } = {}) {
   const { locale, t } = useI18n();
-  const entries = ownerPages(locale, t, contributions, profileEnabled, current);
+  const entries = ownerPages(locale, t, contributions, profileEnabled, current).filter(
+    (row) => !omit?.(row.id),
+  );
   const pinned = ['profile', 'security', 'layout', 'dashboard'];
   const renderEntry = (target: (typeof entries)[number], label = target.label) => (
     <Link
@@ -258,6 +264,8 @@ export function OwnerWorkspace({
       setSigningOut(false);
     }
   }
+  const meridian = appearance.theme === 'meridian';
+  const settingsArea = meridian && isSettingsArea(current);
   const content = (
     <div className="workspace-content">
       {failed && (
@@ -266,6 +274,7 @@ export function OwnerWorkspace({
         </p>
       )}
       <main id={mainId} className="workspace-main config-main" aria-busy={busy}>
+        {settingsArea && <MSettingsTabs current={current} />}
         <ExtensionCatalog.Provider
           value={{ items: catalog.data?.items || [], refresh: catalog.retry }}
         >
@@ -280,14 +289,14 @@ export function OwnerWorkspace({
   );
   const navigation = (
     <OwnerNavigation
-      current={current}
+      current={settingsArea ? 'settings' : current}
       showIcons={rail}
       contributions={catalog.data?.items}
       profileEnabled={configuration?.profile_enabled}
       layout={layout}
+      omit={meridian ? (id) => id !== 'settings' && isSettingsArea(id) : undefined}
     />
   );
-  const meridian = appearance.theme === 'meridian';
   const entries = ownerPages(
     locale,
     t,

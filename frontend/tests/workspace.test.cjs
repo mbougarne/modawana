@@ -312,9 +312,20 @@ test('The admin theme switches in place, persists between pages and stays indepe
     assert.equal(workspace.dataset.adminTheme, 'meridian');
     assert.equal(workspace.dataset.adminLayout, 'rail');
     assert.equal(localStorage.getItem(key), 'meridian');
+    // Meridian reaches Security, Dashboard layout, Interface labels and Import and export
+    // from the Settings tabs instead of the sidebar.
+    const underSettings = ['security', 'layout', 'labels', 'transfer'];
+    assert.deepEqual(
+      [...workspace.querySelectorAll('.owner-navigation a')].map((a) => a.pathname),
+      pages.filter((page) => !underSettings.includes(page)).map((page) => '/en/admin/' + page),
+    );
+    assert.deepEqual(
+      [...workspace.querySelectorAll('.m-settings-tabs a')].map((a) => a.pathname),
+      ['settings', ...underSettings].map((page) => '/en/admin/' + page),
+    );
     assert.equal(
-      workspace.querySelector('.owner-navigation').querySelectorAll('svg').length,
-      pages.length,
+      workspace.querySelector('.m-settings-tabs [aria-current="page"]').pathname,
+      '/en/admin/settings',
     );
     assert.ok(workspace.querySelector('.m-side .m-side-search'));
     assert.equal(
@@ -534,12 +545,16 @@ test('The Appearance menu stays open when a theme with another frame is chosen',
       workspace.querySelector('.owner-appearance-popover input[value="meridian"]').click(),
     );
     assert.equal(workspace.dataset.adminTheme, 'meridian');
-    const moved = workspace.querySelector('.m-top .owner-appearance-popover');
+    assert.equal(workspace.querySelector('.owner-appearance-popover'), null);
+    const moved = workspace.querySelector('.m-top .m-appearance-pop');
     assert.ok(moved, 'the menu reopens in the Meridian top bar');
-    const choice = moved.querySelector('input[value="meridian"]');
-    assert.ok(choice.checked);
+    const choice = moved.querySelector('[data-theme-pick="meridian"]');
+    assert.equal(choice.getAttribute('aria-checked'), 'true');
     assert.ok(document.activeElement === choice, 'focus stays on the chosen theme');
-    await act(async () => workspace.querySelector('.owner-appearance-menu > button').click());
+    const trigger = workspace.querySelector(`.m-top [aria-controls="${moved.id}"]`);
+    assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+    await act(async () => trigger.click());
+    assert.equal(workspace.querySelector('.m-appearance-pop'), null);
   } finally {
     await view.cleanup();
     localStorage.removeItem(key);

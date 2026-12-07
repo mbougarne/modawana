@@ -2536,6 +2536,49 @@ fieldset.m-config-fields {
 }
 
 /* Settings */
+.m-settings-tabs {
+  display: flex;
+  gap: 2px;
+  max-inline-size: 100%;
+  margin-block-end: 22px;
+  padding: 3px;
+  overflow-x: auto;
+  border: 1px solid var(--m-line);
+  border-radius: 12px;
+  background: var(--m-bg);
+  scrollbar-width: none;
+  inline-size: fit-content;
+}
+
+.m-settings-tabs a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  color: var(--m-muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.m-settings-tabs a:hover {
+  color: var(--ink);
+}
+
+.m-settings-tabs a[aria-current='page'] {
+  background: var(--m-panel);
+  box-shadow: 0 1px 2px #0000001f;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.m-settings-tabs a[aria-current='page'] svg {
+  color: var(--m-accent);
+}
+
 .m-settings {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
@@ -2970,6 +3013,15 @@ fieldset.m-config-fields {
   justify-content: flex-end;
   inline-size: 100%;
   margin-block-start: 6px;
+}
+
+.m-themes .m-cards-grid {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+
+.m-themes .m-tile-foot {
+  flex-wrap: wrap;
+  justify-content: flex-start;
 }
 
 .m-tag-cloud {
@@ -3601,6 +3653,67 @@ fieldset.m-fieldset {
   font-weight: 600;
 }
 
+.m-theme-pick strong,
+.m-theme-pick small {
+  display: block;
+}
+
+.m-theme-pick small {
+  color: var(--m-muted);
+  font-size: 12px;
+}
+
+/* Appearance popover in the top bar */
+.m-pop-anchor {
+  position: relative;
+}
+
+.m-appearance-pop {
+  inline-size: 340px;
+}
+
+.m-appearance-pop > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-block-end: 1px solid var(--m-line);
+  font-weight: 650;
+}
+
+.m-pop-body {
+  display: grid;
+  gap: 16px;
+  padding: 14px 16px 16px;
+}
+
+.m-pick {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.m-pick-label {
+  color: var(--m-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.m-menu a[aria-current='page'] {
+  font-weight: 600;
+}
+
+.m-menu a > svg:last-child {
+  margin-inline-start: auto;
+  color: var(--m-accent);
+}
+
+@media (max-width: 600px) {
+  .m-appearance-pop {
+    inline-size: calc(100vw - 24px);
+  }
+}
+
 .m-mini {
   position: relative;
   flex: none;
@@ -4147,8 +4260,33 @@ fieldset.m-fieldset {
   min-inline-size: 0;
 }
 
-.m-security-access {
-  margin-block-start: var(--m-pad);
+/* Two stacked columns, so a short card never leaves a gap beside a tall one */
+.m-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--m-pad);
+  align-items: start;
+}
+
+.m-column {
+  display: grid;
+  gap: var(--m-pad);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.m-column > .m-widget[data-size] {
+  grid-column: auto;
+}
+
+.m-security > .m-widget {
+  margin-block-end: var(--m-pad);
+}
+
+@media (max-width: 1100px) {
+  .m-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .m-security .m-checks li:not([data-ok]) svg {
