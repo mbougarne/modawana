@@ -26,6 +26,24 @@
 
 **Gate ownership.** The product owner signs off the publisher, editorial and appearance journeys. The site operator records release, hardware, restore and installation evidence. The integration owner verifies each real external destination. The merchant verifies the catalog, shipping, tax examples, settlement and recovery for their environment. A feature flag or successful local test is evidence of implementation only. Failed external, merchant or managed gates keep that particular capability unavailable. Previous local exercises were on disposable installations. These gates are future acceptance work.
 
+## Next increments for Meridian and the page builder
+
+Meridian is the default owner workspace. Classic and Slate remain supported. Core already provides 15 page blocks, three page templates, an outline with nested columns, and per-theme block styling. A published block page can be selected as Home for each language. The [page-builder ADR](../decisions/0003-page-builder.md) governs the next builder stages.
+
+| Order | Remaining work | Acceptance |
+| --- | --- | --- |
+| 1. Verify the default owner journey | Make Meridian the main path through the EN/AR/FR browser smoke suite and keep targeted Classic and Slate coverage. On a development site, set block pages as localized Home in Harbor and Mercer. Check the actual Mercer catalog and product URLs with seeded products. Review each public theme at phone width in Arabic and have native speakers review the new Arabic and French labels and Arabic documentation. | Publish and preview a page from a template, operate the outline by keyboard, and check Home, navigation and reader output in all three languages. Check available and sold-out products in the signed-out Mercer storefront. Use [P3-010](#p3-010) for physical phone and screen-reader acceptance. |
+| 2. Deliver declarative plugin blocks | Implement ADR 0003 Stage 2 and an open-source sample plugin. Use host-generated forms, typed properties, versioned schemas and host-rendered layouts. | Install, edit, publish, disable, re-enable, upgrade and export/import the sample. Verify existing `text_panel` blocks, older revisions and imports with a missing plugin. Test HTML escaping, resource access and both the Meridian and shared block editors. |
+| 3. Complete the Full site preview workflow | Embed the private candidate preview in Meridian and style its shared content picker. Reuse the authorized frame route and retain the new-tab links. This extends [P3-005](#p3-005). | Follow links in a prepared candidate with desktop and phone sizing. Keep the chosen locale and candidate during navigation. Signed-out requests cannot read the candidate, and preview interactions leave live forms, checkout and analytics untouched. |
+| 4. Close the remaining Meridian UI gaps | Adapt the shared quiz builder, theme comparison and variant workflows, and plugin workflow shortcuts to Meridian. Reuse existing quiz review, theme pinning, and plugin review and permission rules. See [P3-112](editorial.md#p3-112), [P3-201–203](platform.md#p3-201) and [P3-204–209](platform.md#p3-204). | Edit and review a translated quiz, compare and save a site-owned variant on the same Arabic content, and find the relevant plugin workflow from Plugins. |
+| 5. Extend the core editorial workflow | [P3-101](editorial.md#p3-101) still needs keyboard moves between columns and draft undo/redo. [P3-102](editorial.md#p3-102) and [P3-314](modules.md#p3-314) still need explicit selection and ordering. The core Products block uses the public catalog, category and limit. | Move a block across columns and undo the move. Publish selected articles and products in the chosen order, with locale, visibility and availability resolved by the host. |
+
+Start Stage 2 alongside the Meridian verification once the publish-and-preview browser path is established. Stage 3 follows Stage 2 as a separate managed-hosting plugin. A direct-edit canvas, third-party embeds and plugin-computed block data each require their own decision. Additional Mercer features such as an announcement bar, wishlist, ratings, a quantity stepper and a cart panel depend on their underlying store behavior. Paid checkout still requires [P3-320](modules.md#p3-320) and [P3-321](modules.md#p3-321).
+
+Use curated content and the [long-form reader workflow](#p3-011) to evaluate richer editorial home and article layouts.
+
+Qualify the exact self-hosted candidate independently. The [upgrade and recovery workflows](platform.md#p3-212) provide the procedures and owner controls. Record physical-factor recovery, the encrypted off-host restore, accessible maintenance and reopening, and any enabled external destinations on the [release checklist](../release-readiness.md).
+
 ## From audit finding to ticket
 
 | Observed problem or missing owner task | Owning tickets |
@@ -118,9 +136,9 @@ Use the hard dependencies in each ticket when selecting work. “None” means t
 
 **Owner outcome** — An owner moves from enrollment to identity, a useful homepage, navigation, first publication and View site. On their next visit they land in their chosen workspace.
 
-**Scope** — Expose the existing Classic/Slate and personal/site layout choices by task, keep a clear mobile menu and role-appropriate shortcuts, and distinguish public appearance from admin appearance. Show empty Writing, Learning, Docs and About destinations only when the owner has chosen useful content or deliberately enabled an empty section.
+**Scope** — Expose Meridian, Classic and Slate and the personal/site layout choices. Keep a clear mobile menu and role-appropriate shortcuts, and distinguish public appearance from admin appearance. Show empty Writing, Learning, Docs and About destinations only when the owner has chosen useful content or deliberately enabled an empty section.
 
-**Accept when** — A first-time owner completes the path with no sample data, reopens their saved start screen and can find Themes and Menus in either dashboard. At 375 px navigation does not push all daily actions below several rows. Hiding a shortcut cannot change authorization or remove access to security/recovery.
+**Accept when** — A first-time owner completes the path in Meridian with no sample data and reopens their saved start screen. Themes and Menus are reachable in Meridian, Classic and Slate. At 375 px navigation does not push all daily actions below several rows. Hiding a shortcut cannot change authorization or remove access to security/recovery.
 
 **Depends on** — [P3-001](backlog.md#p3-001).
 

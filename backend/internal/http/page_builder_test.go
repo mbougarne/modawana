@@ -98,6 +98,53 @@ func TestSavedPageAndArticlePreviews(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Run("working canvas requires owner write authorization and creates no revision", func(t *testing.T) {
+		const path = "/api/v1/content/page-canvas"
+		const nonce = "aabbccddaabbccddaabbccddaabbccdd"
+		payload := fmt.Sprintf(`{"key":"canvas-only","locale":"ar","title":"Working title","page_blocks":{"version":1,"blocks":[
+			{"id":"incomplete","type":"core.image","version":1,"properties":{"media_id":"","alt":""}},
+			{"id":"picture","type":"core.hero","version":1,"properties":{"heading":"<script>Working hero</script>","media_id":%q}},
+			{"id":"note","type":"editorial-notes.notice","version":1,"properties":{"text":"Working extension"}}
+		]}}`, img.ID)
+		post := func(authorized, csrf bool, status int) *httptest.ResponseRecorder {
+			t.Helper()
+			r := httptest.NewRequest(http.MethodPost, "https://example.test"+path, strings.NewReader(payload))
+			r.Header.Set("Content-Type", "application/json")
+			r.Header.Set("X-Preview-Style-Nonce", nonce)
+			if authorized {
+				r.AddCookie(&http.Cookie{Name: "__Host-owner", Value: raw})
+			}
+			if csrf {
+				r.Header.Set("Origin", "https://example.test")
+				r.Header.Set("X-CSRF-Token", storeDigest("csrf:"+raw))
+			}
+			w := httptest.NewRecorder()
+			h.ServeHTTP(w, r)
+			if w.Code != status {
+				t.Fatalf("canvas: got %d instead of %d: %s", w.Code, status, w.Body.String())
+			}
+			return w
+		}
+		post(false, false, http.StatusUnauthorized)
+		post(true, false, http.StatusForbidden)
+		res := post(true, true, http.StatusOK)
+		var body struct{ HTML string }
+		if err := json.Unmarshal(res.Body.Bytes(), &body); err != nil {
+			t.Fatal(err)
+		}
+		for _, part := range []string{`lang="ar" dir="rtl"`, `data-block-id="incomplete"`, `class="public-notice"`, `&lt;script&gt;Working hero&lt;/script&gt;`, img.URL, "Working extension", `style-src 'self' 'nonce-` + nonce + `'`, `form-action 'none'`} {
+			if !strings.Contains(body.HTML, part) {
+				t.Errorf("canvas missing %q", part)
+			}
+		}
+		if strings.Contains(body.HTML, "<script") || res.Header().Get("Cache-Control") != "no-store" {
+			t.Fatal("working preview should be scriptless and private")
+		}
+		var revisions int
+		if err := c.DB.QueryRowContext(ctx, "SELECT count(*) FROM revisions").Scan(&revisions); err != nil || revisions != 0 {
+			t.Fatalf("canvas persisted revisions: %d (%v)", revisions, err)
+		}
+	})
 	zero := int64(0)
 	const key = "builder"
 	var sourceRevision string
@@ -108,9 +155,11 @@ func TestSavedPageAndArticlePreviews(t *testing.T) {
 	} {
 		draft := content.DraftInput{ExpectedVersion: &zero, Kind: "page", PageTemplate: "landing",
 			Title: tc.text, Summary: "Summary", Slug: tc.slug, SourceLocale: "en", SourceRevisionID: sourceRevision,
-			BodyFormat: content.BlockBodyFormat, PageBlocks: json.RawMessage(fmt.Sprintf(`{"version":1,"blocks":[
+			BodyFormat: content.BlockBodyFormat, PageBlocks: json.RawMessage(fmt.Sprintf(`{"version":1,
+			"code":{"head":"<meta name=\"author\" content=\"A &amp; B\">","css":"#block-intro { color: #123456; }","javascript":"console.log('private preview script')"},
+			"blocks":[
 			{"id":"hero","type":"core.hero","version":1,"properties":{"heading":%q,"text":"Text","media_id":%q,"alt":"Shape"}},
-			{"id":"heading","type":"core.heading","version":1,"properties":{"text":"A < B","level":3}},
+			{"id":"heading","type":"core.heading","version":1,"properties":{"text":"A < B","level":3},"advanced":{"anchor":"intro","classes":["brand"],"hidden":["phone"]}},
 			{"id":"note","type":"editorial-notes.notice","version":1,"properties":{"text":"<Editorial note>"}},
 			{"id":"columns","type":"core.columns","version":1,"properties":{"columns":[[
 				{"id":"copy","type":"core.markdown","version":1,"properties":{"markdown":"**Body**"}}
@@ -137,6 +186,20 @@ func TestSavedPageAndArticlePreviews(t *testing.T) {
 			request(img.URL, true, 200)
 		}
 		preview := request(previewPath, true, 200)
+		assertPageCode := func(w *httptest.ResponseRecorder) {
+			t.Helper()
+			html := w.Body.String()
+			for _, marker := range []string{`<meta name="author" content="A &amp; B">`, `style id="page-custom-css" nonce="`,
+				`[data-page-block-content] #block-intro{color:#123456;}`, `id="block-intro"`, "page-class-brand", "data-hide-phone"} {
+				if !strings.Contains(html, marker) {
+					t.Errorf("page missing %q", marker)
+				}
+			}
+			if strings.Contains(html, "private preview script") {
+				t.Error("script from the revision leaked into HTML")
+			}
+		}
+		assertPageCode(preview)
 		if !strings.Contains(preview.Header().Get("X-Robots-Tag"), "noindex") ||
 			!strings.Contains(preview.Header().Get("Cache-Control"), "no-store") ||
 			strings.Contains(preview.Body.String(), `rel="canonical"`) {
@@ -177,7 +240,9 @@ func TestSavedPageAndArticlePreviews(t *testing.T) {
 		if tc.lang == "en" {
 			sourceRevision = live.RevisionID
 		}
-		if public := request(publicPath, false, 200); pageBody(public) != before ||
+		public := request(publicPath, false, 200)
+		assertPageCode(public)
+		if pageBody(public) != before ||
 			!strings.Contains(public.Body.String(), `rel="canonical" href="https://example.test`+publicPath+`"`) {
 			t.Fatal("publication diverged from the shared preview or lost its canonical URL")
 		}

@@ -9,6 +9,7 @@ import (
 // Rebuilding each rule scopes every selector and prevents at-rules, resource
 // loading, and style-element escapes even when a pack supplies malformed CSS.
 var packSelector = regexp.MustCompile(`^(?:\.[a-zA-Z][a-zA-Z0-9_-]*|[a-z][a-z0-9]*)(?:[ \t\r\n]+(?:\.[a-zA-Z][a-zA-Z0-9_-]*|[a-z][a-z0-9]*))*$`)
+var pageSelector = regexp.MustCompile(`^(?:[.#][a-zA-Z][a-zA-Z0-9_-]*|[a-z][a-z0-9-]*)(?:[ \t\r\n]+(?:[.#][a-zA-Z][a-zA-Z0-9_-]*|[a-z][a-z0-9-]*))*$`)
 var packValue = regexp.MustCompile(`^[a-zA-Z0-9#%.+/*(), \t\r\n-]{1,200}$`)
 var cssFunction = regexp.MustCompile(`([a-zA-Z-]+)[ \t\r\n]*\(`)
 var cssFunctions = map[string]bool{
@@ -32,6 +33,15 @@ var cssProperties = map[string]bool{
 }
 
 func scopeCSS(id, css string) (string, error) {
+	return compileScopedCSS("[data-public-theme='"+id+"'] ", packSelector, css)
+}
+
+// CompilePageCSS confines owner-authored CSS to the page block document.
+func CompilePageCSS(css string) (string, error) {
+	return compileScopedCSS("[data-page-block-content] ", pageSelector, css)
+}
+
+func compileScopedCSS(prefix string, allowed *regexp.Regexp, css string) (string, error) {
 	if len(css) > 24<<10 {
 		return "", ErrPack
 	}
@@ -47,13 +57,13 @@ func scopeCSS(id, css string) (string, error) {
 		}
 		for i, selector := range strings.Split(selectors, ",") {
 			selector = strings.TrimSpace(selector)
-			if len(selector) > 160 || !packSelector.MatchString(selector) {
+			if len(selector) > 160 || !allowed.MatchString(selector) {
 				return "", ErrPack
 			}
 			if i > 0 {
 				out.WriteByte(',')
 			}
-			out.WriteString("[data-public-theme='" + id + "'] " + strings.Join(strings.Fields(selector), " "))
+			out.WriteString(prefix + strings.Join(strings.Fields(selector), " "))
 		}
 		out.WriteByte('{')
 		for _, declaration := range strings.Split(declarations, ";") {

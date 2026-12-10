@@ -14,7 +14,7 @@ import { EditorTabs } from '../../../../../ui/src/editor/EditorTabs';
 import { EditorTags } from '../../../../../ui/src/editor/EditorTags';
 import { PageBlockEditor } from './PageBlockEditor';
 import { PageRevisionPreview } from './PageRevisionPreview';
-import { createBlock, landingBlocks, textFitsMarkdownBlock } from './pageBlocks';
+import { copyBlocks, createBlock, landingBlocks, textFitsMarkdownBlock } from './pageBlocks';
 import { QuizBuilder } from './QuizBuilder';
 import { validQuiz } from '../../../api/learning';
 import type { QuizPath } from '../../../api/learning';
@@ -40,10 +40,15 @@ import type {
 } from '../../../api/content';
 import { useResource } from '../../public/api';
 
-const empty = (locale: Locale, kind: DraftInput['kind'] = 'article'): DraftInput => ({
+const empty = (
+  locale: Locale,
+  kind: DraftInput['kind'] = 'article',
+  visual = false,
+): DraftInput => ({
   expected_version: 0,
   kind,
-  page_template: kind === 'page' ? 'standard' : undefined,
+  // Pages that open in the block builder use the full-width template.
+  page_template: kind === 'page' ? (visual ? 'landing' : 'standard') : undefined,
   source_locale: locale,
   slug: '',
   title: '',
@@ -51,6 +56,9 @@ const empty = (locale: Locale, kind: DraftInput['kind'] = 'article'): DraftInput
   markdown: '',
   tag_keys: [],
   media_presentations: [],
+  ...(kind === 'page' && visual
+    ? { body_format: 'blocks', page_blocks: { version: 1, blocks: [] } }
+    : {}),
 });
 function fromDraft(d: Draft): DraftInput {
   return {
@@ -77,17 +85,25 @@ function fromDraft(d: Draft): DraftInput {
 }
 
 /** Content draft state and actions, shared by every admin theme's editor view. */
-export function useContentEditor(csrf: string) {
+export function useContentEditor(csrf: string, visualNewPage = false) {
   const { t, locale } = useI18n();
   const params = useParams();
   const [query] = useSearchParams();
   const navigate = useNavigate();
   const lang = (params.contentLocale || locale) as Locale;
   const initialKind = query.get('kind') === 'page' ? 'page' : 'article';
+  // New pages open in the Markdown editor; `?builder=1` starts one in the page builder.
+  const startBuilder = visualNewPage && initialKind === 'page' && query.get('builder') === '1';
   const [key, setKey] = useState(() => params.key || generateStableKey());
   const [base, setBase] = useState<Draft>();
-  const [working, setWorking] = useState<DraftInput>(() => empty(lang, initialKind));
-  const [initial, setInitial] = useState(() => JSON.stringify(empty(lang, initialKind)));
+  const [working, setWorking] = useState<DraftInput>(() => empty(lang, initialKind, startBuilder));
+  // A new translation keeps the published source and the item's language states,
+  // so the editor can offer to start from a copy of the source.
+  const [translationSource, setTranslationSource] = useState<Revision>();
+  const [languageStates, setLanguageStates] = useState<Draft['translations']>();
+  const [initial, setInitial] = useState(() =>
+    JSON.stringify(empty(lang, initialKind, startBuilder)),
+  );
   const blockMode = working.body_format === 'blocks';
   const standalone = working.kind === 'page';
   const canQuiz = working.kind === 'article' || working.kind === 'lesson';
@@ -147,6 +163,15 @@ export function useContentEditor(csrf: string) {
   }
   function report(e: unknown) {
     if (e instanceof AuthError) {
+      const codeIssue = e.fields.find(
+        ({ path, code }) =>
+          (path === 'page_blocks.code' || path === 'page_blocks.advanced') &&
+          /^pageBlocks\.invalid(?:Head|CSS|JavaScript|Advanced)$/.test(code),
+      );
+      if (codeIssue) {
+        setNotice(codeIssue.code);
+        return;
+      }
       if (e.fields.some((field) => field.path === 'slug' && field.code === 'content_slug')) {
         setNotice('validation.content_slug');
         return;
@@ -158,7 +183,8 @@ export function useContentEditor(csrf: string) {
       }
       if (
         blockIssue?.code === 'page_block_unavailable' ||
-        blockIssue?.code === 'page_block_media'
+        blockIssue?.code === 'page_block_media' ||
+        blockIssue?.code === 'page_block_schema'
       ) {
         setNotice('pageBlocks.' + blockIssue.code);
         return;
@@ -195,6 +221,8 @@ export function useContentEditor(csrf: string) {
   function install(d: Draft) {
     slugManual.current = !!d.revision.slug;
     setBase(d);
+    setTranslationSource(undefined);
+    setLanguageStates(undefined);
     const form = fromDraft(d);
     setWorking(form);
     setInitial(JSON.stringify(form));
@@ -280,6 +308,8 @@ export function useContentEditor(csrf: string) {
             setBase(undefined);
             setKey(params.key);
             setMedia([]);
+            setTranslationSource(published);
+            setLanguageStates(d.translations);
             setWorking(form);
             setInitial(JSON.stringify(form));
             setReady(true);
@@ -289,7 +319,9 @@ export function useContentEditor(csrf: string) {
         }
       } else {
         slugManual.current = false;
-        const form = empty(lang, initialKind);
+        setTranslationSource(undefined);
+        setLanguageStates(undefined);
+        const form = empty(lang, initialKind, startBuilder);
         setWorking(form);
         setInitial(JSON.stringify(form));
         setKey(generateStableKey());
@@ -312,7 +344,7 @@ export function useContentEditor(csrf: string) {
     return () => {
       loadGeneration.current++;
     };
-  }, [params.key, lang, initialKind, query.get('source')]);
+  }, [params.key, lang, initialKind, query.get('source'), startBuilder]);
   function change<K extends keyof DraftInput>(field: K, value: DraftInput[K]) {
     setWorking((w) => ({ ...w, [field]: value }));
     setNotice('config.unsaved');
@@ -346,7 +378,8 @@ export function useContentEditor(csrf: string) {
     setWorking((w) => ({
       ...w,
       kind,
-      page_template: kind === 'page' ? 'standard' : undefined,
+      page_template:
+        kind === 'page' ? (w.body_format === 'blocks' ? 'landing' : 'standard') : undefined,
       body_format: kind === 'page' ? w.body_format : undefined,
       page_blocks: kind === 'page' ? w.page_blocks : undefined,
       category_key: kind === 'page' ? undefined : w.category_key,
@@ -410,11 +443,15 @@ export function useContentEditor(csrf: string) {
         };
     setWorking((draft) => ({
       ...draft,
-      page_template: preset ? 'landing' : draft.page_template,
+      page_template: 'landing',
       body_format: 'blocks',
       markdown: '',
       page_blocks: blocks,
     }));
+    setNotice('config.unsaved');
+  }
+  function usePageMarkdown() {
+    setWorking((draft) => ({ ...draft, body_format: undefined, page_blocks: undefined }));
     setNotice('config.unsaved');
   }
   async function save(navigateAfterSave = true): Promise<Draft | undefined> {
@@ -682,6 +719,24 @@ export function useContentEditor(csrf: string) {
         break;
     }
   }
+  /** Fills a new translation with a copy of its published source to translate. */
+  function copySource() {
+    const source = translationSource;
+    if (!source) {
+      return;
+    }
+    setWorking((draft) => ({
+      ...draft,
+      title: source.title,
+      summary: source.summary,
+      markdown: source.body_format === 'blocks' ? '' : source.markdown,
+      page_blocks:
+        source.body_format === 'blocks' && source.page_blocks
+          ? { ...source.page_blocks, blocks: copyBlocks(source.page_blocks.blocks) }
+          : draft.page_blocks,
+    }));
+    setNotice('config.unsaved');
+  }
   const toolbar = Object.fromEntries(
     [
       'h2',
@@ -792,6 +847,9 @@ export function useContentEditor(csrf: string) {
     addressPrefix,
     stateLabel,
     statistics,
+    translationSource,
+    languageStates,
+    copySource,
     finishPermalink,
     report,
     install,
@@ -800,6 +858,7 @@ export function useContentEditor(csrf: string) {
     run,
     refreshSource,
     useBlocks,
+    usePageMarkdown,
     save,
     action,
     loadHistory,
@@ -820,8 +879,9 @@ export type ContentEditorState = ReturnType<typeof useContentEditor>;
 
 /** Chooses the editor view for the admin theme; the draft survives a theme change. */
 export function EditorPage({ csrf }: { csrf: string }) {
-  const editor = useContentEditor(csrf);
-  return useAdminTheme() === 'meridian' ? (
+  const meridian = useAdminTheme() === 'meridian';
+  const editor = useContentEditor(csrf, meridian);
+  return meridian ? (
     <MeridianContentEditor editor={editor} csrf={csrf} />
   ) : (
     <ClassicEditor editor={editor} csrf={csrf} />

@@ -86,6 +86,12 @@ func (s *Service) changePublicationIn(ctx context.Context, tx *sql.Tx, owner, ke
 			return Result{}, err
 		}
 		for _, b := range refs.extensionBlocks {
+			if schema, ok := s.Extensions.BuilderSchema(b.Type, b.Version); ok {
+				if _, valid := schema.Schema.Properties(b.Properties); !valid {
+					return Result{}, typeIssue("page_blocks", "page_block_schema")
+				}
+				continue
+			}
 			if _, ok := s.Extensions.RenderBlock(b.Type, b.Version, b.Properties); !ok {
 				return Result{}, typeIssue("page_blocks", "page_block_unavailable")
 			}
@@ -226,6 +232,7 @@ type PublicContent struct {
 	CategoryKey    string          `json:"category_key,omitempty"`
 	Tags           []string        `json:"tag_keys,omitempty"`
 	Alternatives   []Alternative   `json:"alternatives"`
+	workingBlocks  *pageBlockDocument
 }
 
 func alternatives(ctx context.Context, q query, item string) ([]Alternative, error) {

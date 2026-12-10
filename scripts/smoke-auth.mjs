@@ -5,6 +5,7 @@ import { smokeTransfer } from './smoke-transfer.mjs';
 import { smokeOAuth } from './smoke-oauth.mjs';
 import { smokePublisher } from './smoke-publisher.mjs';
 import { smokeLearning } from './smoke-learning.mjs';
+import { smokePluginBlocks } from './smoke-plugin-blocks.mjs';
 import { smokeOwner } from './smoke-owner.mjs';
 import { smokeBookingPlugin } from './smoke-booking-plugin.mjs';
 // Real Go/SQLite/HTTPS + browser ceremonies. Authenticators are simulated, not hardware.
@@ -225,8 +226,8 @@ try {
       viewport: { width: 390, height: 844 },
       colorScheme: 'light',
     });
-    // These stages target Classic markup. Meridian is the default dashboard theme and
-    // is covered by its own tests, so start on Classic unless a stage picks a theme.
+    // Keep the existing Classic-based stages and their explicit Slate checks.
+    // The Meridian publishing stage opens its own context to exercise the actual default.
     await context.addInitScript(() => {
       if (!localStorage.getItem('modawana.adminTheme')) {
         localStorage.setItem('modawana.adminTheme', 'classic');
@@ -390,6 +391,9 @@ try {
     await login();
     await page.waitForURL((url) => url.pathname === `/${locale}/admin/security`);
     await page.getByRole('heading', { name: t('auth.security'), exact: true }).waitFor();
+    await stage(locale, 'plugin-blocks', () =>
+      smokePluginBlocks({ context, origin, data, locale, t }),
+    );
     await stage(locale, 'booking-plugin', () =>
       smokeBookingPlugin({ context, origin, root, data, locale, t, env, stop, startServer }),
     );

@@ -21,13 +21,17 @@ func (s *Server) themePageBlocks(ctx context.Context, c *content.PublicContent, 
 			return interpolate(label("pageBlocks.pluginUnavailable"), map[string]string{"plugin": slug})
 		}
 	}
-	return content.RenderPageBlocks(c.PageBlocks, content.PageBlockRenderOptions{
+	html, code, err := c.RenderBlocks(content.PageBlockRenderOptions{
+		Locale:               c.Locale,
 		ExtensionBlock:       s.extensions().RenderBlock,
+		PluginSchema:         s.extensions().BuilderSchema,
+		DesignControls:       s.extensions().DesignControl,
 		UnavailableExtension: unavailableExtension,
 		Form: func(id string, ref forms.Reference) (template.HTML, error) {
 			return s.themeLeadForm(ctx, c, head, label, id, ref)
 		},
 		Media: c.Media, Unavailable: label("pageBlocks.unavailable"), Empty: label("pageBlocks.emptyList"),
+		Incomplete: label("meridian.blocks.completeBlock"),
 		Resource: func(ref resource.Reference) (resource.Destination, error) {
 			if dest, exists := resolved[ref]; exists {
 				return dest, nil
@@ -66,6 +70,8 @@ func (s *Server) themePageBlocks(ctx context.Context, c *content.PublicContent, 
 			return links[:min(limit, len(links))], nil
 		},
 	})
+	head.PageCode = code
+	return html, err
 }
 
 func (s *Server) pageBlockLinks(ctx context.Context, c *content.PublicContent, section string) ([]content.PageBlockLink, error) {

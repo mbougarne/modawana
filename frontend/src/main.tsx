@@ -24,6 +24,7 @@ import {
 import type { ConfigKind } from './api/configuration';
 import { OAuthPage } from './features/auth/OAuthPage';
 import { AuthPage } from './features/auth/AuthPage';
+import '@modawana/builder-extension';
 
 const StaffPage = lazy(() =>
   import('./features/auth/StaffPage').then((m) => ({ default: m.StaffPage })),

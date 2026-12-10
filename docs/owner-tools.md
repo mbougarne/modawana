@@ -66,9 +66,23 @@ provide an **Edit this content** link for a signed-in owner.
 ## Standalone pages
 
 Open **Pages → New page** and enter a title and Markdown. In **Details**, choose
-**Standard** for a reading page or **Landing** for a centered introduction and
-wider content. The template is saved with the draft and takes effect when that
+**Standard** for a reading page or **Full width (page builder)** for a page of
+sections. The template is saved with the draft and takes effect when that
 revision is published. Pages support media, translations and revision history.
+
+**Pages → Open builder** starts a page in the page builder with the full-width
+template. The Pages list shows each page's template and whether it is built
+with blocks, its status, the state of each translation and when it last
+changed. **Open in builder** opens a block page; **Edit** opens a Markdown page.
+
+In the editor, each language tab shows the source language and whether a
+translation is published, has unpublished changes, is outdated because its
+source has changed, or is missing. In the Markdown editor, press Ctrl+S (⌘S on
+a Mac) to save the draft, and Ctrl+B or Ctrl+I to apply bold or italics.
+Other languages open once the source is saved. Opening a missing translation
+offers to start from a copy of the source text, ask Editorial AI for a draft, or
+start blank. The **Editorial AI** card is always in the side panel: **Assist**
+jumps to it, and while Editorial AI is off it links to its settings.
 
 Choose **Use page builder** to add blocks or **Start with Landing preset**
 to copy a hero and content list into a new page. **Convert Markdown to blocks**
@@ -90,12 +104,22 @@ answers, columns and divider. **Section library** also offers three templates:
 **Landing page**, **About page** and **Shop home**. Their starting text is in
 the page's language; edit it before publishing.
 
-In the Meridian dashboard the builder lists blocks as an outline. Choose a block
-to open its fields, layout and background; one block is open at a time. **Add
-block** opens the block library, grouped as in the design (showcase, text,
-media, content, engage, structure, and blocks from plugins). **Templates** opens
-the page templates, and an empty page starts there. Each block has **Move block
-up**, **Move block down**, **Duplicate** and **Remove**.
+A block's **Presentation** also sets a background image with dimming, text
+colour, content width, vertical spacing and, for text blocks, alignment. These
+choices apply in every theme.
+
+Pages built from blocks start with the **Full width (page builder)** page
+template. It hides the page title from view, keeping it for search engines and
+screen readers, and lets every section span the window. Each section's content
+stays in a centered column: **Narrow**, **Wide** or **Full** in Presentation
+changes that column, and tinted, accent and inverted backgrounds reach both
+edges. Choose **Standard** in the page details to return to the reading column.
+
+A build that includes the Pro Builder admin module, as on managed hosting,
+edits block pages on a visual canvas with layers, page styles, custom code and
+keyboard shortcuts. Its guide is published with the module. Both builders edit
+the same block documents, so a page stays editable when a site moves between
+them.
 
 **View published page** opens the localized URL. In **Menus**, choose **Add
 link** in the header or footer, set the destination to **Page**, and search by

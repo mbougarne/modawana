@@ -45,6 +45,9 @@ type Draft struct {
 	Reviewed      bool     `json:"reviewed"`
 	Stale         bool     `json:"translation_stale"`
 	Revision      Revision `json:"revision"`
+	// Translations gives every language version's state for the language tabs.
+	// A translation made from an older source revision is "outdated".
+	Translations []OwnerTranslation `json:"translations"`
 }
 
 func (s *Service) revision(ctx context.Context, q query, id, versionID string) (Revision, error) {
@@ -152,6 +155,9 @@ func (s *Service) Draft(ctx context.Context, key, locale string) (Draft, error) 
 	if e = tx.QueryRowContext(ctx, `SELECT c.key,m.position FROM collection_items m JOIN collections c ON c.id=m.collection_id WHERE m.item_id=?`, v.Item).Scan(&out.CollectionKey, &out.Position); e != nil && !errors.Is(e, sql.ErrNoRows) {
 		return Draft{}, e
 	}
+	if out.Translations, e = itemTranslations(ctx, tx, v.Item, v.Source); e != nil {
+		return Draft{}, e
+	}
 	if v.Source != locale {
 		var current string
 		_ = tx.QueryRowContext(ctx, "SELECT coalesce(published_revision_id,'') FROM content_versions WHERE item_id=? AND locale=?", v.Item, v.Source).Scan(&current)
@@ -163,6 +169,29 @@ func (s *Service) Draft(ctx context.Context, key, locale string) (Draft, error) 
 		out.Reviewed = n == 1
 	}
 	return out, nil
+}
+
+func itemTranslations(ctx context.Context, q query, item, source string) ([]OwnerTranslation, error) {
+	var published string
+	_ = q.QueryRowContext(ctx, "SELECT coalesce(published_revision_id,'') FROM content_versions WHERE item_id=? AND locale=?", item, source).Scan(&published)
+	rows, e := q.QueryContext(ctx, `SELECT t.locale,CASE WHEN t.published_revision_id IS NULL THEN 'draft' WHEN t.published_revision_id=t.draft_revision_id THEN 'published' ELSE 'changed' END,coalesce(r.source_revision_id,'') FROM content_versions t JOIN revisions r ON r.id=t.draft_revision_id WHERE t.item_id=? ORDER BY t.locale`, item)
+	if e != nil {
+		return nil, e
+	}
+	defer rows.Close()
+	out := []OwnerTranslation{}
+	for rows.Next() {
+		var entry OwnerTranslation
+		var from string
+		if e = rows.Scan(&entry.Locale, &entry.Status, &from); e != nil {
+			return nil, e
+		}
+		if entry.Locale != source && published != "" && from != published {
+			entry.Status = "outdated"
+		}
+		out = append(out, entry)
+	}
+	return out, rows.Err()
 }
 
 type HistoryEntry struct {

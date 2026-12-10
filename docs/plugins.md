@@ -44,7 +44,8 @@ refused, as are more than 256 files or 64 MiB in total.
 ```
 
 - `host_api_version` names the host API the plugin requires. This host supports
-  API 7 workspaces and refuses requirements newer than its supported API.
+  API 10 builder design controls and refuses requirements newer than its
+  supported API.
 - The base API accepts `hooks`, `routes`, and `storage`. A plugin declares
   each capability it uses and the host API that provides it.
 - `hooks` subscribes to named hook points with a contract version
@@ -347,6 +348,102 @@ Copy `build/plugins/editorial-notes/` into the server's plugin directory, approv
 and enable it. Add an **Editorial note** block on any standalone page, enter text,
 then save and preview it. The example also supplies an owner navigation link, a
 settings section, and a widget.
+
+### Declarative page blocks (host API 8)
+
+Declare the `contributions` capability and add a `builder_block` contribution
+with `target: "schema"`, an integer `version` from 2 to 65535, a `key`, a
+localized `label`, and a `schema`. A page stores `{slug}.{key}` and the
+exact block version. The existing version 1 `text_panel` format continues
+to work. See the [sample manifest](../examples/plugins/builder-sampler/manifest.json)
+and [ADR 0003](decisions/0003-page-builder.md).
+
+A schema names one of the host groups `showcase`, `text`, `media`, `content`,
+`engage`, or `structure`. Choose an icon from `layout`, `article`, `image`,
+`ul`, `forms`, `sparkle`, `quote`, and `link`. Each field has a `key`,
+`type`, localized `label`, and optional `required`. Use an English label
+and supply Arabic and French when available. A page translation stores its
+own field values and uses the existing translation review.
+
+| Field type | Manifest constraint and saved value |
+| --- | --- |
+| `text`, `long_text` | Supply `max_length`. Save plain text, with line breaks allowed for long text. |
+| `markdown` | Supply `max_length`. Save `{"$type":"markdown","text":"…"}`. The host renders Markdown and resolves its managed media. |
+| `image` | Save `{"$type":"image","media_id":"…","alt":"…"}` using owner media. |
+| `link` | Save `{"$type":"link","href":"…"}` or use `resource` in place of `href` with the existing typed resource reference. |
+| `number`, `boolean`, `choice` | Save an integer between the declared `min` and `max`, a boolean, or one value from localized `choices`. |
+| `group` | Declare nested `fields` and a `max_items` from 1 to 12. Save an array of field objects. |
+| `section`, `category`, `form` | Save a public content section (`writing`, `pages`, `learning`, `docs`), a store category key (an empty optional category lists all products), or `{"$type":"form","form_key":"…","form_version":1}`. |
+
+A layout declares `kind`, with `children` for `stack` and `grid`.
+`heading`, `text`, `markdown`, `media`, and `form` bind a compatible
+`field`. `button` binds a link and a text field through `label`. `details`
+uses a text field for its summary and renders its children inside. `list`
+repeats its children for each group entry, where names refer to that entry's
+fields. A list bound to a section or category uses the host's public projection.
+An optional `when` refers to a boolean in the same scope. The host limits
+layout depth to 3 and expanded nodes to 100, and applies the page document
+limits. Supported variants are `centered`, `compact`, and `cards`, and
+surfaces are `tinted`, `outlined`, `accent`, and `inverted`.
+Themes can target `page-block-plugin`, the namespaced block class, and
+`page-block-primitive-*` hooks. Go owns the markup and escapes field values.
+Public resolution uses the same media, resource, catalog, and form checks as core blocks.
+
+Each approved schema version is immutable. Increment the block version to
+change the schema. Existing revisions keep their approved schema when the
+plugin is upgraded. A migration with `from`, `rename`, `default`, and/or
+`drop` applies to the next draft save when it matches the stored version.
+`rename` maps old field names to new ones. `default` fills absent fields.
+Published revisions keep their original values and version. Disabling or
+removing the plugin locks editing and displays an unavailable notice in
+previews and public pages. Re-enable the approved package to restore rendering.
+Content exports retain the blocks and managed media. An import without the
+matching schema keeps the block draft until that version is approved and enabled.
+
+**Builder sampler** is an [MIT-licensed example](../LICENSE) with a declarative
+Featured story and a version 1 Plain notice. From a checkout, build it with
+`node scripts/build-builder-sampler.mjs`. Release archives also include it
+under `examples/plugins/builder-sampler/`. Stage its `manifest.json` and
+`plugin.wasm` under `plugins/builder-sampler/` in the data root, then review,
+approve and enable it in **Plugins**. Open a standalone page, start the block
+builder and insert **Featured story**. The module does not need any runtime
+callbacks because the host owns the entire block workflow.
+
+### Section and template recipes (host API 9)
+
+A plugin with the `contributions` capability can add `builder_recipe` entries.
+Each uses contribution `version: 1` and a `target` of `section` or `template`.
+The `recipe` contains a localized `description` and a `documents` map. Each
+entry keys a standard `page_blocks` document by content locale. English is
+required and serves as the fallback. The title and description use the
+workspace locale. Each locale document has a 24 KiB limit and follows the
+same block count, nesting and property rules as a standalone page.
+
+A recipe can use core blocks and exact declarative block versions in the same
+package. It uses no tenant-specific media, form or typed resource IDs. The host
+validates recipes at package review. Owners can select an entry from Sections
+or Templates in Meridian, or the Section library in Classic and Slate. Each
+insertion copies the selected document into the working draft with fresh block
+IDs at every depth. The owner can edit it, attach local resources, and save or
+publish through the normal review process. Upgrading the library changes what
+owners can insert later. Disabling it removes library entries while existing
+copies follow the lifecycle of their individual blocks.
+
+### Builder design controls (host API 10)
+
+A plugin can declare `builder_design` contributions with `version: 1` and a
+`target` of `block_styles` or `page_styles`. A declaration carries only a key
+and a localized label. It enables the Pro Builder admin module's per-block
+style overrides and page **Styles** panel. The plugin supplies no CSS, values
+or code.
+
+The block document stores these choices as allow-listed values: font IDs,
+heading weights, text size, six-digit colours, button shape and style, corners,
+page width and spacing. The host validates them on every save and writes the
+resulting CSS itself. It renders the styles only while an enabled plugin
+declares the matching target. Disabling the plugin keeps the values in
+revisions and renders the page with the theme's styles until it is enabled
+again.
 
 ### Durable publication events (API 5)
 

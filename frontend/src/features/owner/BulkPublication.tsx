@@ -14,6 +14,10 @@ export interface OwnerEntry {
   version: number;
   draft_revision_id: string;
   published_revision_id: string;
+  page_template?: string;
+  body_format?: 'blocks' | 'markdown';
+  updated_at?: string;
+  translations?: { locale: string; status: string }[];
 }
 type Selection = Record<string, OwnerEntry>;
 const id = (item: OwnerEntry) => item.key + '/' + item.locale;

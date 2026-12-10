@@ -99,6 +99,23 @@ Markdown بصيغة الطلب الحالية. أرسل `body_format: "markdown"
 | `core.faq` | `boxed`، `ruled` |
 | `core.divider` | `line`، `ornament`، `space` |
 
+يمكن لأي كتلة أيضًا أن تحمل كائن `design` اختياريًا. قيم `width` هي `narrow` أو
+`wide` أو `full`، وقيم `space` هي `s` أو `l` أو `xl`، وقيمة `align` هي `center`،
+وقيم `tone` هي `dark` أو `light`. يحدد `image` صورة من وسائط المالك تُستخدم خلفيةً،
+ويعتّمها `dim` من 0 إلى 85 بخطوات من 5. يكتب العارض هذه القيم في `data-width`
+و`data-space` و`data-align` و`data-tone` و`data-bg-image`.
+
+يحمل `design.style` وكائن `theme` على مستوى الوثيقة خيارات التصميم الاحترافية.
+يقبل كلاهما `heading_font` و`body_font` (`bricolage` أو `plex` أو `mono` أو `book`
+أو `classic` أو `humanist` أو `grotesk`)، و`heading_weight` (400 أو 500 أو 600
+أو 700)، و`scale` (`s` أو `l`)، و`text` و`accent` بصيغة `#rrggbb` بأحرف صغيرة،
+و`buttons` (`square` أو `rounded` أو `pill`)، و`button_style` (`solid` أو
+`outline` أو `soft`)، و`corners` (`square` أو `soft` أو `round`). ويقبل
+`design.style` أيضًا `background`، ويقبل `theme` أيضًا `preset` و`background`
+و`tint` و`width` (`narrow` أو `standard` أو `wide`) و`density` (`compact` أو
+`comfortable` أو `airy`). يعرض المضيف هذه القيم في CSS الصفحة فقط عندما تعلن إضافة
+الهدف المطابق من `builder_design`، ويرفض الحفظ أي عضو أو قيمة أخرى.
+
 تُرجع استجابات مسودات المالك والسجل الوثيقة المخزنة في `page_blocks`.
 تستخدم مراجعات الكتل مسارات الإصدارات والمراجعة والنشر نفسها. يعرض المسار
 `/{adminLocale}/admin/page-preview/{key}/{contentLocale}/{revisionID}`

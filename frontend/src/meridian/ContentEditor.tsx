@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { I18nProvider, useI18n } from '../../../ui/src/i18n/I18nProvider';
 import { localeCodes } from '../../../ui/src/i18n/locales';
 import type { MarkdownAction } from '../../../ui/src/editor/markdown';
@@ -8,6 +9,7 @@ import { useResource } from '../pages/public/api';
 import { validQuiz } from '../api/learning';
 import type { ContentEditorState } from '../pages/admin/editor/EditorPage';
 import { useEditorialSuggestion, type EditorialProps } from '../pages/admin/editor/EditorialPanel';
+import { builderExtension } from '../builder/extension';
 import { MeridianBlockEditor } from './BlockEditor';
 import { PageRevisionPreview } from '../pages/admin/editor/PageRevisionPreview';
 import { QuizBuilder } from '../pages/admin/editor/QuizBuilder';
@@ -77,6 +79,8 @@ export function MeridianContentEditor({
   csrf: string;
 }) {
   const { t, locale } = useI18n();
+  const [canvasToolbar, setCanvasToolbar] = useState<HTMLDivElement | null>(null);
+  const [canvasPreview, setCanvasPreview] = useState(false);
   const {
     working,
     base,
@@ -102,7 +106,18 @@ export function MeridianContentEditor({
     save,
     action,
   } = editor;
-  const ai = useResource<EditorialConfig>(params.key ? editorialAPI : undefined);
+  const ai = useResource<EditorialConfig>(editorialAPI);
+  const [aiStart, setAiStart] = useState<'translation'>();
+  const [translationStarted, setTranslationStarted] = useState(false);
+  // A new translation starts with a choice: copy the source, ask AI or start blank.
+  const translationEmpty =
+    !translationStarted &&
+    !base &&
+    !!editor.translationSource &&
+    !working.title &&
+    !working.summary &&
+    !working.markdown.trim() &&
+    !working.page_blocks?.blocks.length;
   const listHref = `/${locale}/admin/${standalone ? 'pages' : 'posts'}`;
   useMeridianCrumbs([
     { label: t(standalone ? 'owner.pages' : 'owner.posts'), href: listHref },
@@ -123,22 +138,34 @@ export function MeridianContentEditor({
   const canPublish =
     !busy && !!key && !!working.title && !(!!working.quiz && !validQuiz(working.quiz));
   const live = !!base?.published_revision_id;
+  // A build with a page builder extension edits block pages on its canvas;
+  // otherwise block pages use the outline builder.
+  const extension = builderExtension();
+  const visual = blockMode && !!extension;
+  const canvas = visual && tab === 'write' && !!working.page_blocks;
   const tabs = [
-    { key: 'write', label: t('owner.write') },
-    ...(narrow || blockMode
+    { key: 'write', label: t(visual ? 'meridian.blocks.canvas' : 'owner.write') },
+    ...(visual
+      ? [{ key: 'outline', label: t('meridian.blocks.outline'), controls: 'panel-write' }]
+      : []),
+    ...(narrow || visual
       ? []
       : [{ key: 'split', label: t('editor.split'), controls: 'panel-write panel-preview' }]),
-    { key: 'preview', label: t('owner.preview') },
+    { key: 'preview', label: t(visual ? 'meridian.blocks.savedPreview' : 'owner.preview') },
     { key: 'media', label: t('owner.media'), count: media.length },
     ...(canQuiz
       ? [{ key: 'quiz', label: t('owner.quiz'), count: working.quiz?.questions.length || 0 }]
       : []),
-    ...(narrow ? [{ key: 'details', label: t('owner.details') }] : []),
+    ...(narrow || visual ? [{ key: 'details', label: t('owner.details') }] : []),
   ];
-  const aiCard = params.key && ai.data?.enabled && (
+  const aiReady = !!params.key && !!ai.data?.enabled;
+  const aiCard = !aiReady ? (
+    <EditorialSetupCard enabled={!!ai.data?.enabled} loading={ai.loading} />
+  ) : (
     <EditorialCard
-      key={params.key + ':' + lang + ':' + working.source_locale}
-      itemKey={params.key}
+      key={params.key + ':' + lang + ':' + working.source_locale + ':' + (aiStart ?? '')}
+      start={aiStart}
+      itemKey={params.key ?? ''}
       locale={lang}
       sourceLocale={working.source_locale}
       csrf={csrf}
@@ -147,34 +174,130 @@ export function MeridianContentEditor({
     />
   );
   const shown = (name: string) => tab === name || (tab === 'split' && name !== 'media');
+  const pageFields = (
+    <>
+      {canvas && <label htmlFor="meridian-page-title">{t('owner.title')}</label>}
+      <textarea
+        id="meridian-page-title"
+        className="m-ed-title"
+        rows={1}
+        aria-label={t('owner.title')}
+        placeholder={t('editor.titlePlaceholder')}
+        lang={lang}
+        dir="auto"
+        maxLength={200}
+        value={working.title}
+        onChange={(event) => editor.setTitle(event.target.value)}
+      />
+      {canvas && <label htmlFor="meridian-page-summary">{t('owner.summary')}</label>}
+      <textarea
+        id="meridian-page-summary"
+        className="m-ed-summary"
+        rows={1}
+        aria-label={t('owner.summary')}
+        placeholder={t('editor.summaryPlaceholder')}
+        lang={lang}
+        dir="auto"
+        maxLength={500}
+        value={working.summary || ''}
+        onChange={(event) => change('summary', event.target.value)}
+      />
+      {canvas && <span className="m-visual-field-label">{t('owner.slug')}</span>}
+      {base?.slug_locked ? (
+        <div className="m-slug-line">
+          <div className="m-slug-box" data-locked="true">
+            <bdi className="m-slug-prefix" dir="ltr">
+              {window.location.host + addressPrefix}
+            </bdi>
+            <bdi className="m-slug-value" dir="ltr">
+              {working.slug}
+            </bdi>
+            <Icon name="lock" size={16} />
+          </div>
+          <small>{t('meridian.lockedAddressHelp')}</small>
+        </div>
+      ) : (
+        <MSlug
+          prefix={window.location.host + addressPrefix}
+          value={working.slug}
+          onChange={(slug) => {
+            editor.slugManual.current = true;
+            change('slug', slug);
+          }}
+          label={t('owner.slug')}
+          help={t(live ? 'meridian.liveAddressHelp' : 'meridian.titleAddressHelp')}
+        />
+      )}
+      {canvas && (
+        <div className="m-visual-serp">
+          <span className="m-visual-field-label">{t('meridian.blocks.searchPreview')}</span>
+          <div className="m-serp">
+            <cite dir="ltr">{window.location.host + addressPrefix + working.slug}</cite>
+            <b dir="auto">{working.title.trim() || t('owner.page')}</b>
+            {working.summary && <p dir="auto">{working.summary}</p>}
+          </div>
+        </div>
+      )}
+      {canvas && !base && !working.page_blocks?.blocks.length && (
+        <MButton size="sm" tone="quiet" icon="page" onClick={editor.usePageMarkdown}>
+          {t('meridian.blocks.useMarkdown')}
+        </MButton>
+      )}
+    </>
+  );
   return (
-    <div className="m-editor" data-layout={tab}>
+    <div className="m-editor" data-layout={tab} data-canvas={canvas || undefined}>
       <h1 className="m-sr-only">{t('owner.editor')}</h1>
       <MEditorBar
         back={listHref}
         backLabel={t('editor.backTo', { page: t(standalone ? 'owner.pages' : 'owner.posts') })}
-        kind={t('owner.' + working.kind)}
+        kind={canvas ? working.title.trim() || t('owner.page') : t('owner.' + working.kind)}
         state={t(stateLabel)}
         saved={!dirty && !!base}
         languages={
-          base && (
-            <MLanguages
-              items={localeCodes.map((code) => ({
+          <MLanguages
+            items={localeCodes.map((code) => {
+              const source = base?.source_locale ?? working.source_locale ?? lang;
+              const states = base?.translations ?? editor.languageStates;
+              const entry = states?.find((item) => item.locale === code);
+              const state = code === source ? 'source' : (entry?.status ?? 'missing');
+              // Until the source is saved there is nothing to translate from.
+              const saved = !!(base || editor.languageStates);
+              return {
                 code,
-                href: `/${locale}/admin/editor/${key}/${code}?source=${base.source_locale}`,
+                href: `/${locale}/admin/editor/${key}/${code}?source=${source}`,
                 current: code === lang,
-                state: code === base.source_locale ? t('editor.sourceLanguage') : undefined,
-              }))}
-            />
-          )
+                disabled: saved || code === lang ? undefined : t('meridian.language.saveFirst'),
+                state: t(
+                  state === 'source' ? 'editor.sourceLanguage' : 'meridian.language.' + state,
+                ),
+                tone:
+                  state === 'source' || state === 'published'
+                    ? 'ok'
+                    : state === 'outdated' || state === 'changed'
+                      ? 'warn'
+                      : 'none',
+              };
+            })}
+          />
         }
       >
-        {aiCard && (
+        {!canvas && (
           <MButton tone="ai" icon="sparkle" onClick={() => editor.reveal('m-ai')}>
             {t('editor.assist')}
           </MButton>
         )}
+        {canvas && <div className="m-canvas-top-tools" ref={setCanvasToolbar} />}
         <MTabs tabs={tabs} current={tab} onChange={setTab} label={t('owner.editor')} />
+        {canvas && (
+          <MButton
+            icon="eye"
+            aria-pressed={canvasPreview}
+            onClick={() => setCanvasPreview(!canvasPreview)}
+          >
+            {t('owner.preview')}
+          </MButton>
+        )}
         <div className="m-ed-primary">
           <MButton disabled={!canPublish} onClick={() => void run(async () => void (await save()))}>
             {t('owner.save')}
@@ -226,61 +349,48 @@ export function MeridianContentEditor({
         }}
       >
         <legend className="m-sr-only">{t('owner.editor')}</legend>
-        <div className="m-ed-main" hidden={narrow && tab === 'details'}>
-          {narrow && aiCard}
-          <textarea
-            className="m-ed-title"
-            rows={1}
-            aria-label={t('owner.title')}
-            placeholder={t('editor.titlePlaceholder')}
-            lang={lang}
-            dir="auto"
-            maxLength={200}
-            value={working.title}
-            onChange={(event) => editor.setTitle(event.target.value)}
-          />
-          <textarea
-            className="m-ed-summary"
-            rows={1}
-            aria-label={t('owner.summary')}
-            placeholder={t('editor.summaryPlaceholder')}
-            lang={lang}
-            dir="auto"
-            maxLength={500}
-            value={working.summary || ''}
-            onChange={(event) => change('summary', event.target.value)}
-          />
-          {base?.slug_locked ? (
-            <div className="m-slug-line">
-              <div className="m-slug-box" data-locked="true">
-                <bdi className="m-slug-prefix" dir="ltr">
-                  {window.location.host + addressPrefix}
-                </bdi>
-                <bdi className="m-slug-value" dir="ltr">
-                  {working.slug}
-                </bdi>
-                <Icon name="lock" size={16} />
+        <div className="m-ed-main" hidden={narrow && tab === 'details' && !visual}>
+          {!canvas && narrow && aiCard}
+          {translationEmpty && (
+            <section className="m-translation-empty" aria-labelledby="m-translation-empty">
+              <Icon name="translate" size={28} />
+              <h2 id="m-translation-empty">
+                {t('meridian.translation.none', { language: t('language.' + lang) })}
+              </h2>
+              <p>
+                {t('meridian.translation.help', {
+                  source: t('language.' + working.source_locale),
+                })}
+              </p>
+              <div className="m-row-actions">
+                <MButton tone="primary" onClick={editor.copySource}>
+                  {t('meridian.translation.copy', {
+                    source: t('language.' + working.source_locale),
+                  })}
+                </MButton>
+                <MButton
+                  icon="sparkle"
+                  onClick={() => {
+                    setTranslationStarted(true);
+                    setAiStart('translation');
+                    editor.reveal('m-ai');
+                  }}
+                >
+                  {t('meridian.translation.ai')}
+                </MButton>
+                <MButton tone="quiet" onClick={() => setTranslationStarted(true)}>
+                  {t('meridian.translation.blank')}
+                </MButton>
               </div>
-              <small>{t('meridian.lockedAddressHelp')}</small>
-            </div>
-          ) : (
-            <MSlug
-              prefix={window.location.host + addressPrefix}
-              value={working.slug}
-              onChange={(slug) => {
-                editor.slugManual.current = true;
-                change('slug', slug);
-              }}
-              label={t('owner.slug')}
-              help={t(live ? 'meridian.liveAddressHelp' : 'meridian.titleAddressHelp')}
-            />
+            </section>
           )}
-          <div className="m-md-panes">
+          {!translationEmpty && !canvas && (!visual || tab !== 'details') && pageFields}
+          <div className="m-md-panes" hidden={translationEmpty}>
             <section
               id="panel-write"
               role="tabpanel"
-              aria-labelledby="tab-write"
-              hidden={!shown('write')}
+              aria-labelledby={tab === 'outline' ? 'tab-outline' : 'tab-write'}
+              hidden={!shown('write') && tab !== 'outline'}
               className="m-ed-pane"
             >
               {standalone && !blockMode && (
@@ -295,7 +405,31 @@ export function MeridianContentEditor({
                   )}
                 </div>
               )}
-              {blockMode && working.page_blocks ? (
+              {blockMode && working.page_blocks && canvas && extension ? (
+                <extension.CanvasBuilder
+                  value={working.page_blocks}
+                  title={working.title}
+                  summary={working.summary ?? ''}
+                  csrf={csrf}
+                  locale={lang}
+                  onChange={(blocks) => change('page_blocks', blocks)}
+                  page={{
+                    key: base?.key ?? '',
+                    locale: lang,
+                    title: working.title,
+                    summary: working.summary,
+                    page_template: working.page_template,
+                    cover_media_id: working.cover_media_id,
+                    media_presentations: working.media_presentations,
+                    page_blocks: working.page_blocks,
+                  }}
+                  settings={pageFields}
+                  toolbar={canvasToolbar}
+                  preview={canvasPreview}
+                  setPreview={setCanvasPreview}
+                  save={() => void save(false)}
+                />
+              ) : blockMode && working.page_blocks ? (
                 <MeridianBlockEditor
                   value={working.page_blocks}
                   title={working.title}
@@ -353,6 +487,23 @@ export function MeridianContentEditor({
                       };
                     }}
                     onChange={(event) => change('markdown', event.target.value)}
+                    onKeyDown={(event) => {
+                      const key = event.key.toLowerCase();
+                      if (!(event.metaKey || event.ctrlKey) || event.altKey) {
+                        return;
+                      }
+                      if (key === 'b' || key === 'i') {
+                        event.preventDefault();
+                        editor.selection.current = {
+                          start: event.currentTarget.selectionStart,
+                          end: event.currentTarget.selectionEnd,
+                        };
+                        editor.format(key === 'b' ? 'bold' : 'italic');
+                      } else if (key === 's') {
+                        event.preventDefault();
+                        void save(false);
+                      }
+                    }}
                   />
                 </>
               )}
@@ -435,48 +586,61 @@ export function MeridianContentEditor({
               />
             </section>
           )}
-          <div className="m-ed-foot">
-            <span>
-              {t('editor.words', { n: statistics.words })} ·{' '}
-              {t('editor.minutes', { n: statistics.minutes })}
-            </span>
-          </div>
-          <div className="m-ed-cards">
-            <CoverCard editor={editor} />
-            {working.kind !== 'lesson' && <SearchCards editor={editor} />}
-            {base && <TranslationsCard editor={editor} />}
-            {base && <RevisionsCard editor={editor} />}
-          </div>
+          {!canvas && (
+            <>
+              <div className="m-ed-foot">
+                <span>
+                  {t('editor.words', { n: statistics.words })} ·{' '}
+                  {t('editor.minutes', { n: statistics.minutes })}
+                </span>
+                {!blockMode && (
+                  <span className="m-ed-keys" dir="ltr">
+                    {t('meridian.editorKeys', {
+                      mod: /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl',
+                    })}
+                  </span>
+                )}
+              </div>
+              <div className="m-ed-cards">
+                <CoverCard editor={editor} />
+                {working.kind !== 'lesson' && <SearchCards editor={editor} />}
+                {base && <TranslationsCard editor={editor} />}
+                {base && <RevisionsCard editor={editor} />}
+              </div>
+            </>
+          )}
         </div>
-        <aside
-          className="m-inspector"
-          id="panel-details"
-          role={narrow ? 'tabpanel' : undefined}
-          aria-labelledby={narrow ? 'tab-details' : undefined}
-          aria-label={narrow ? undefined : t('owner.details')}
-          hidden={narrow && tab !== 'details'}
-        >
-          {!narrow && aiCard}
-          <PublishingPanel editor={editor} />
-          {!standalone && <OrganizePanel editor={editor} csrf={csrf} />}
-          <MPanel title={t('editor.draftTools')}>
-            <div className="m-row-actions">
-              <MButton size="sm" onClick={editor.download}>
-                {t('owner.exportDraft')}
-              </MButton>
-              <MButton
-                size="sm"
-                onClick={() => {
-                  if (!dirty || window.confirm(t('owner.confirmDiscard'))) {
-                    void editor.load();
-                  }
-                }}
-              >
-                {t('config.reload')}
-              </MButton>
-            </div>
-          </MPanel>
-        </aside>
+        {!canvas && (
+          <aside
+            className="m-inspector"
+            id="panel-details"
+            role={narrow ? 'tabpanel' : undefined}
+            aria-labelledby={narrow ? 'tab-details' : undefined}
+            aria-label={narrow ? undefined : t('owner.details')}
+            hidden={narrow && tab !== 'details'}
+          >
+            {!narrow && aiCard}
+            <PublishingPanel editor={editor} />
+            {!standalone && <OrganizePanel editor={editor} csrf={csrf} />}
+            <MPanel title={t('editor.draftTools')}>
+              <div className="m-row-actions">
+                <MButton size="sm" onClick={editor.download}>
+                  {t('owner.exportDraft')}
+                </MButton>
+                <MButton
+                  size="sm"
+                  onClick={() => {
+                    if (!dirty || window.confirm(t('owner.confirmDiscard'))) {
+                      void editor.load();
+                    }
+                  }}
+                >
+                  {t('config.reload')}
+                </MButton>
+              </div>
+            </MPanel>
+          </aside>
+        )}
       </fieldset>
     </div>
   );
@@ -1173,9 +1337,54 @@ function OrganizePanel({ editor, csrf }: { editor: ContentEditorState; csrf: str
 }
 
 /** Editorial AI as the design's spotlight card: tasks as chips, then the sources. */
-function EditorialCard({ canApply, apply, ...props }: EditorialProps) {
+/** The Editorial AI card before suggestions are possible: turned off, or not saved yet. */
+function EditorialSetupCard({ enabled, loading }: { enabled: boolean; loading: boolean }) {
+  const { t, locale } = useI18n();
+  return (
+    <section className="m-ai-card" id="m-ai" tabIndex={-1} aria-labelledby="m-ai-title">
+      <header>
+        <span className="m-ai-mark" aria-hidden="true">
+          <Icon name="sparkle" size={16} />
+        </span>
+        <div>
+          <h2 id="m-ai-title">{t('owner.editorial')}</h2>
+          <small>{t('editorial.contextHelp')}</small>
+        </div>
+      </header>
+      <div className="m-ai-actions" aria-hidden="true">
+        {(['summary', 'seo', 'alt_text', 'translation'] as const).map((task) => (
+          <span key={task} className="m-ai-chip" data-disabled="">
+            {t('editorial.kind.' + task)}
+          </span>
+        ))}
+      </div>
+      {!loading && (
+        <p className="m-muted-line">{t(enabled ? 'meridian.ai.saveFirst' : 'meridian.ai.off')}</p>
+      )}
+      {!loading && !enabled && (
+        <Link className="m-btn m-btn-sm" to={`/${locale}/admin/editorial`}>
+          {t('meridian.ai.setUp')}
+        </Link>
+      )}
+    </section>
+  );
+}
+
+function EditorialCard({
+  canApply,
+  apply,
+  start,
+  ...props
+}: EditorialProps & { start?: 'translation' }) {
   const { t } = useI18n();
   const ai = useEditorialSuggestion(props);
+  useEffect(() => {
+    if (start && ai.tasks.includes(start)) {
+      ai.choose(start);
+      ai.setOpen(true);
+    }
+    // Runs only when the card opens for a requested task.
+  }, [start]);
   return (
     <section className="m-ai-card" id="m-ai" tabIndex={-1} aria-labelledby="m-ai-title">
       <header>
