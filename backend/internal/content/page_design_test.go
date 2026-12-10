@@ -90,7 +90,7 @@ func TestPageDesignRendering(t *testing.T) {
 		}
 	}
 	css := string(head.DesignCSS)
-	if !strings.Contains(css, `.page-id-intro{--page-block-image:url("/media/`+designImage+`.jpg");--page-block-dim:0.6}`) {
+	if !strings.Contains(css, `.page-id-intro:not(#page-design){--page-block-image:url("/media/`+designImage+`.jpg");--page-block-dim:0.6}`) {
 		t.Errorf("background image CSS missing: %s", css)
 	}
 	if strings.Contains(css, "#1f5f5b") || strings.Contains(css, "#121416") || strings.Contains(css, "Iowan") {
@@ -103,7 +103,8 @@ func TestPageDesignRendering(t *testing.T) {
 	}
 	css = string(head.DesignCSS)
 	if !strings.Contains(css, "--majorelle:#1f5f5b") || !strings.Contains(css, "--on-majorelle:#ffffff") ||
-		!strings.Contains(css, "'Iowan Old Style'") || !strings.Contains(css, ".page-id-intro .vb-btn{border-radius:999px}") {
+		!strings.Contains(css, "'Iowan Old Style'") || !strings.Contains(css, ".page-id-intro:not(#page-design) .vb-btn,") ||
+		!strings.Contains(css, "background:#1f5f5b;color:#ffffff}") || !strings.Contains(css, "{border-radius:999px}") {
 		t.Errorf("block styles missing: %s", css)
 	}
 	if strings.Contains(css, "#121416") {
@@ -111,7 +112,7 @@ func TestPageDesignRendering(t *testing.T) {
 	}
 	options.DesignControls = func(string) bool { return true }
 	_, head, _ = content.RenderBlocks(options)
-	if css = string(head.DesignCSS); !strings.Contains(css, "body:has([data-page-block-content])[data-public-theme]{--paper:#121416") ||
+	if css = string(head.DesignCSS); !strings.Contains(css, "body:has([data-page-block-content])[data-public-theme]:not(#page-design){--paper:#121416") ||
 		!strings.Contains(css, "--ink:#ffffff") || !strings.Contains(css, "--page-block-density:0.75") {
 		t.Errorf("page styles missing: %s", css)
 	}
