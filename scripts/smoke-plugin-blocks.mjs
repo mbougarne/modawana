@@ -59,7 +59,7 @@ export async function smokePluginBlocks({ context, origin, data, locale, t }) {
       await library.getByText(label, { exact: true }).click();
     }
 
-    await page.goto(origin + '/' + locale + '/admin/new?kind=page');
+    await page.goto(origin + '/' + locale + '/admin/new?kind=page&builder=1');
     await page.locator('.owner-workspace[data-admin-theme="meridian"]').waitFor();
     await page
       .getByRole('textbox', { name: t('owner.title'), exact: true })

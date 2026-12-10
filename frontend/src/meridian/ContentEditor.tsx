@@ -241,12 +241,24 @@ export function MeridianContentEditor({
         languages={
           base && (
             <MLanguages
-              items={localeCodes.map((code) => ({
-                code,
-                href: `/${locale}/admin/editor/${key}/${code}?source=${base.source_locale}`,
-                current: code === lang,
-                state: code === base.source_locale ? t('editor.sourceLanguage') : undefined,
-              }))}
+              items={localeCodes.map((code) => {
+                const entry = base.translations?.find((item) => item.locale === code);
+                const state = code === base.source_locale ? 'source' : (entry?.status ?? 'missing');
+                return {
+                  code,
+                  href: `/${locale}/admin/editor/${key}/${code}?source=${base.source_locale}`,
+                  current: code === lang,
+                  state: t(
+                    state === 'source' ? 'editor.sourceLanguage' : 'meridian.language.' + state,
+                  ),
+                  tone:
+                    state === 'source' || state === 'published'
+                      ? 'ok'
+                      : state === 'outdated' || state === 'changed'
+                        ? 'warn'
+                        : 'none',
+                };
+              })}
             />
           )
         }
@@ -423,6 +435,23 @@ export function MeridianContentEditor({
                       };
                     }}
                     onChange={(event) => change('markdown', event.target.value)}
+                    onKeyDown={(event) => {
+                      const key = event.key.toLowerCase();
+                      if (!(event.metaKey || event.ctrlKey) || event.altKey) {
+                        return;
+                      }
+                      if (key === 'b' || key === 'i') {
+                        event.preventDefault();
+                        editor.selection.current = {
+                          start: event.currentTarget.selectionStart,
+                          end: event.currentTarget.selectionEnd,
+                        };
+                        editor.format(key === 'b' ? 'bold' : 'italic');
+                      } else if (key === 's') {
+                        event.preventDefault();
+                        void save(false);
+                      }
+                    }}
                   />
                 </>
               )}
@@ -512,6 +541,13 @@ export function MeridianContentEditor({
                   {t('editor.words', { n: statistics.words })} ·{' '}
                   {t('editor.minutes', { n: statistics.minutes })}
                 </span>
+                {!blockMode && (
+                  <span className="m-ed-keys" dir="ltr">
+                    {t('meridian.editorKeys', {
+                      mod: /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl',
+                    })}
+                  </span>
+                )}
               </div>
               <div className="m-ed-cards">
                 <CoverCard editor={editor} />

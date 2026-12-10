@@ -160,6 +160,7 @@ export interface Draft {
   reviewed: boolean;
   translation_stale: boolean;
   revision: Revision;
+  translations?: { locale: Locale; status: 'draft' | 'published' | 'changed' | 'outdated' }[];
 }
 
 export interface Alternative {

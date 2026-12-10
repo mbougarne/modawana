@@ -66,9 +66,19 @@ provide an **Edit this content** link for a signed-in owner.
 ## Standalone pages
 
 Open **Pages → New page** and enter a title and Markdown. In **Details**, choose
-**Standard** for a reading page or **Landing** for a centered introduction and
-wider content. The template is saved with the draft and takes effect when that
+**Standard** for a reading page or **Full width (page builder)** for a page of
+sections. The template is saved with the draft and takes effect when that
 revision is published. Pages support media, translations and revision history.
+
+**Pages → Open builder** starts a page in the page builder with the full-width
+template. The Pages list shows each page's template and whether it is built
+with blocks, its status, the state of each translation and when it last
+changed. **Open in builder** opens a block page; **Edit** opens a Markdown page.
+
+In the editor, each language tab shows the source language and whether a
+translation is published, has unpublished changes, is outdated because its
+source has changed, or is missing. In the Markdown editor, press Ctrl+S (⌘S on
+a Mac) to save the draft, and Ctrl+B or Ctrl+I to apply bold or italics.
 
 Choose **Use page builder** to add blocks or **Start with Landing preset**
 to copy a hero and content list into a new page. **Convert Markdown to blocks**

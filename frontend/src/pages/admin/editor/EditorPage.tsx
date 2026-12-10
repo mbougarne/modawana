@@ -92,11 +92,13 @@ export function useContentEditor(csrf: string, visualNewPage = false) {
   const navigate = useNavigate();
   const lang = (params.contentLocale || locale) as Locale;
   const initialKind = query.get('kind') === 'page' ? 'page' : 'article';
+  // New pages open in the Markdown editor; `?builder=1` starts one in the page builder.
+  const startBuilder = visualNewPage && initialKind === 'page' && query.get('builder') === '1';
   const [key, setKey] = useState(() => params.key || generateStableKey());
   const [base, setBase] = useState<Draft>();
-  const [working, setWorking] = useState<DraftInput>(() => empty(lang, initialKind, visualNewPage));
+  const [working, setWorking] = useState<DraftInput>(() => empty(lang, initialKind, startBuilder));
   const [initial, setInitial] = useState(() =>
-    JSON.stringify(empty(lang, initialKind, visualNewPage)),
+    JSON.stringify(empty(lang, initialKind, startBuilder)),
   );
   const blockMode = working.body_format === 'blocks';
   const standalone = working.kind === 'page';
@@ -309,7 +311,7 @@ export function useContentEditor(csrf: string, visualNewPage = false) {
         }
       } else {
         slugManual.current = false;
-        const form = empty(lang, initialKind, visualNewPage);
+        const form = empty(lang, initialKind, startBuilder);
         setWorking(form);
         setInitial(JSON.stringify(form));
         setKey(generateStableKey());
@@ -332,7 +334,7 @@ export function useContentEditor(csrf: string, visualNewPage = false) {
     return () => {
       loadGeneration.current++;
     };
-  }, [params.key, lang, initialKind, query.get('source')]);
+  }, [params.key, lang, initialKind, query.get('source'), startBuilder]);
   function change<K extends keyof DraftInput>(field: K, value: DraftInput[K]) {
     setWorking((w) => ({ ...w, [field]: value }));
     setNotice('config.unsaved');

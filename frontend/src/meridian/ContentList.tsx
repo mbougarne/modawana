@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useI18n } from '../../../ui/src/i18n/I18nProvider';
+import { publicLocaleDefaults } from '../../../ui/src/i18n/locales';
 import { Icon } from '../../../ui/src/components/Icon';
 import { useContentList } from '../features/owner/OwnerPosts';
 import { entryID, useBulkPublication } from '../features/owner/BulkPublication';
@@ -12,10 +13,11 @@ const kinds = ['article', 'lesson', 'doc', 'page'] as const;
 
 /** Writing and Pages in Meridian: status tabs, search, a table and a bulk bar. */
 export function MeridianContentList({ csrf, pagesOnly }: { csrf: string; pagesOnly: boolean }) {
-  const { t, locale } = useI18n();
+  const { t, locale, date } = useI18n();
   const { params, setParams, filter, more, title, list, selectionQuery } =
     useContentList(pagesOnly);
   const items = list.data?.items ?? [];
+  const built = items.filter((item) => item.body_format === 'blocks').length;
   const bulk = useBulkPublication(items, selectionQuery, csrf, list.retry);
   const dialog = useRef<HTMLDialogElement>(null);
   const result = useRef<HTMLParagraphElement>(null);
@@ -40,9 +42,19 @@ export function MeridianContentList({ csrf, pagesOnly }: { csrf: string; pagesOn
       <div className="m-page-head">
         <div>
           <h1>{title}</h1>
-          <p>{t(pagesOnly ? 'workspace.pagesHelp' : 'workspace.postsHelp')}</p>
+          <p>
+            {pagesOnly && list.data
+              ? t('meridian.pages.summary', { n: items.length, built })
+              : t(pagesOnly ? 'workspace.pagesHelp' : 'workspace.postsHelp')}
+          </p>
         </div>
         <div className="m-quick">
+          {pagesOnly && (
+            <Link className="m-btn" to={`/${locale}/admin/new?kind=page&builder=1`}>
+              <Icon name="builder" size={16} />
+              {t('meridian.pages.openBuilder')}
+            </Link>
+          )}
           <Link
             className="m-btn m-btn-primary"
             to={`/${locale}/admin/new${pagesOnly ? '?kind=page' : ''}`}
@@ -125,8 +137,15 @@ export function MeridianContentList({ csrf, pagesOnly }: { csrf: string; pagesOn
                   />
                 </th>
                 <th>{t('owner.title')}</th>
+                {pagesOnly && <th>{t('owner.pageTemplate')}</th>}
                 <th>{t('owner.status')}</th>
-                <th>{t('meridian.language')}</th>
+                <th>{t(pagesOnly ? 'editor.translations' : 'meridian.language')}</th>
+                {pagesOnly && <th>{t('meridian.pages.updated')}</th>}
+                {pagesOnly && (
+                  <th>
+                    <span className="m-sr-only">{t('meridian.pages.actions')}</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -146,15 +165,32 @@ export function MeridianContentList({ csrf, pagesOnly }: { csrf: string; pagesOn
                       <Link
                         className="m-title-link m-title-cell"
                         to={`/${locale}/admin/editor/${item.key}/${item.locale}`}
+                        state={pagesOnly ? { section: 'pages' } : undefined}
                       >
                         <strong dir="auto" lang={item.locale}>
                           {item.title}
                         </strong>
                         <small>
-                          {t('owner.' + item.kind)} · <bdi dir="ltr">{item.key}</bdi>
+                          {pagesOnly ? (
+                            <bdi dir="ltr">{`/${item.locale}/pages/${item.slug}`}</bdi>
+                          ) : (
+                            <>
+                              {t('owner.' + item.kind)} · <bdi dir="ltr">{item.key}</bdi>
+                            </>
+                          )}
                         </small>
                       </Link>
                     </td>
+                    {pagesOnly && (
+                      <td className="m-muted-cell">
+                        {t(
+                          item.page_template === 'landing'
+                            ? 'meridian.pages.fullWidth'
+                            : 'owner.standardPage',
+                        )}
+                        {item.body_format === 'blocks' && ' · ' + t('meridian.pages.blocks')}
+                      </td>
+                    )}
                     <td>
                       <MChip
                         tone={
@@ -169,8 +205,46 @@ export function MeridianContentList({ csrf, pagesOnly }: { csrf: string; pagesOn
                       </MChip>
                     </td>
                     <td>
-                      <span className="m-locale">{item.locale.toUpperCase()}</span>
+                      {pagesOnly ? (
+                        <span className="m-locales">
+                          {publicLocaleDefaults.map((code) => {
+                            const state = item.translations?.find(
+                              (entry) => entry.locale === code,
+                            )?.status;
+                            return (
+                              <span
+                                key={code}
+                                className="m-locale"
+                                data-state={state ?? 'missing'}
+                                title={t(state ? 'owner.' + state : 'meridian.pages.missing')}
+                              >
+                                {code.toUpperCase()}
+                              </span>
+                            );
+                          })}
+                        </span>
+                      ) : (
+                        <span className="m-locale">{item.locale.toUpperCase()}</span>
+                      )}
                     </td>
+                    {pagesOnly && (
+                      <td className="m-muted-cell">{item.updated_at && date(item.updated_at)}</td>
+                    )}
+                    {pagesOnly && (
+                      <td className="m-action-cell">
+                        <Link
+                          className="m-btn m-btn-sm"
+                          to={`/${locale}/admin/editor/${item.key}/${item.locale}`}
+                          state={{ section: 'pages' }}
+                        >
+                          {t(
+                            item.body_format === 'blocks'
+                              ? 'meridian.pages.openInBuilder'
+                              : 'meridian.pages.edit',
+                          )}
+                        </Link>
+                      </td>
+                    )}
                   </tr>
                 );
               })}

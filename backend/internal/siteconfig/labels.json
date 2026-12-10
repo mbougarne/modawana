@@ -20312,6 +20312,161 @@
       "ar": "خط الجهاز"
     }
   },
+  "meridian.pages.summary": {
+    "section": "meridian",
+    "description": "Interface text: meridian.pages.summary",
+    "placeholders": [
+      "built",
+      "n"
+    ],
+    "values": {
+      "en": "{n} pages · {built} built with blocks",
+      "fr": "{n} pages · {built} construites avec des blocs",
+      "ar": "{n} صفحات · {built} مبنية بالكتل"
+    }
+  },
+  "meridian.pages.openBuilder": {
+    "section": "meridian",
+    "description": "Interface text: meridian.pages.openBuilder",
+    "placeholders": [],
+    "values": {
+      "en": "Open builder",
+      "fr": "Ouvrir le constructeur",
+      "ar": "فتح المنشئ"
+    }
+  },
+  "meridian.pages.openInBuilder": {
+    "section": "meridian",
+    "description": "Interface text: meridian.pages.openInBuilder",
+    "placeholders": [],
+    "values": {
+      "en": "Open in builder",
+      "fr": "Ouvrir dans le constructeur",
+      "ar": "فتح في المنشئ"
+    }
+  },
+  "meridian.pages.edit": {
+    "section": "meridian",
+    "description": "Interface text: meridian.pages.edit",
+    "placeholders": [],
+    "values": {
+      "en": "Edit",
+      "fr": "Modifier",
+      "ar": "تحرير"
+    }
+  },
+  "meridian.pages.updated": {
+    "section": "meridian",
+    "description": "Interface text: meridian.pages.updated",
+    "placeholders": [],
+    "values": {
+      "en": "Updated",
+      "fr": "Mise à jour",
+      "ar": "آخر تحديث"
+    }
+  },
+  "meridian.pages.actions": {
+    "section": "meridian",
+    "description": "Interface text: meridian.pages.actions",
+    "placeholders": [],
+    "values": {
+      "en": "Actions",
+      "fr": "Actions",
+      "ar": "الإجراءات"
+    }
+  },
+  "meridian.pages.fullWidth": {
+    "section": "meridian",
+    "description": "Interface text: meridian.pages.fullWidth",
+    "placeholders": [],
+    "values": {
+      "en": "Full width",
+      "fr": "Pleine largeur",
+      "ar": "عرض كامل"
+    }
+  },
+  "meridian.pages.blocks": {
+    "section": "meridian",
+    "description": "Interface text: meridian.pages.blocks",
+    "placeholders": [],
+    "values": {
+      "en": "blocks",
+      "fr": "blocs",
+      "ar": "كتل"
+    }
+  },
+  "meridian.pages.missing": {
+    "section": "meridian",
+    "description": "Interface text: meridian.pages.missing",
+    "placeholders": [],
+    "values": {
+      "en": "Not translated",
+      "fr": "Non traduite",
+      "ar": "غير مترجمة"
+    }
+  },
+  "meridian.language.published": {
+    "section": "meridian",
+    "description": "Interface text: meridian.language.published",
+    "placeholders": [],
+    "values": {
+      "en": "Published",
+      "fr": "Publiée",
+      "ar": "منشورة"
+    }
+  },
+  "meridian.language.draft": {
+    "section": "meridian",
+    "description": "Interface text: meridian.language.draft",
+    "placeholders": [],
+    "values": {
+      "en": "Draft",
+      "fr": "Brouillon",
+      "ar": "مسودة"
+    }
+  },
+  "meridian.language.changed": {
+    "section": "meridian",
+    "description": "Interface text: meridian.language.changed",
+    "placeholders": [],
+    "values": {
+      "en": "Changed",
+      "fr": "Modifiée",
+      "ar": "معدّلة"
+    }
+  },
+  "meridian.language.outdated": {
+    "section": "meridian",
+    "description": "Interface text: meridian.language.outdated",
+    "placeholders": [],
+    "values": {
+      "en": "Outdated",
+      "fr": "Obsolète",
+      "ar": "قديمة"
+    }
+  },
+  "meridian.language.missing": {
+    "section": "meridian",
+    "description": "Interface text: meridian.language.missing",
+    "placeholders": [],
+    "values": {
+      "en": "Missing",
+      "fr": "Absente",
+      "ar": "غير موجودة"
+    }
+  },
+  "meridian.editorKeys": {
+    "section": "meridian",
+    "description": "Interface text: meridian.editorKeys",
+    "placeholders": [
+      "mod"
+    ],
+    "values": {
+      "en": "{mod} S save · {mod} B bold · {mod} I italic",
+      "fr": "{mod} S enregistrer · {mod} B gras · {mod} I italique",
+      "ar": "{mod} S حفظ · {mod} B عريض · {mod} I مائل"
+    }
+  },
   "meridian.blocks.templateSaved": {
     "section": "meridian",
     "description": "Interface text: meridian.blocks.templateSaved",

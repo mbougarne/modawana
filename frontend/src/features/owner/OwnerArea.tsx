@@ -46,7 +46,10 @@ export function OwnerArea({
     <OwnerFrame
       current={
         page === 'editor'
-          ? 'posts'
+          ? new URLSearchParams(location.search).get('kind') === 'page' ||
+            (location.state as { section?: string } | null)?.section === 'pages'
+            ? 'pages'
+            : 'posts'
           : page === 'product'
             ? 'store'
             : page.startsWith('plugin-')
