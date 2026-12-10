@@ -831,7 +831,7 @@ html[data-builder-device='phone'][data-builder-edit] [data-hide-phone] {
 .public-reader-page > .page-blocks > .page-block-markdown:not([data-width]) {
   max-inline-size: var(--measure);
 }
-.public-reader-page
+.public-reader-page:not([data-page-template='landing'])
   > .page-blocks
   > .page-block:is([data-surface='tinted'], [data-surface='accent'], [data-surface='inverted']):not(
     [data-width],
@@ -851,6 +851,72 @@ html[data-builder-device='phone'][data-builder-edit] [data-hide-phone] {
 }
 .page-block[data-surface='inverted'] {
   --page-block-band: var(--block-ink);
+}
+
+/* The full-width template is the page builder's canvas: no title header, every
+   section spans the window, and its content stays in a centered column whose
+   width follows the block's width setting. */
+:root:has(.public-reader-page[data-page-template='landing']) {
+  overflow-x: clip;
+}
+.public-main:has(> .public-reader-page[data-page-template='landing'] > .page-blocks) {
+  padding-block: 0;
+}
+.public-reader-page[data-page-template='landing']:has(> .page-blocks) {
+  max-inline-size: none;
+}
+.public-reader-page[data-page-template='landing']:has(> .page-blocks) > .vb-art-head {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.public-reader-page[data-page-template='landing'] > .page-blocks {
+  gap: 0;
+}
+.public-reader-page[data-page-template='landing'] > .page-blocks > .page-block {
+  --page-column: var(--page-content-column, 72rem);
+  inline-size: auto;
+  max-inline-size: none;
+  margin-inline: calc(50% - 50vw);
+  padding-block: calc(clamp(2rem, 6vw, 4.5rem) * var(--page-block-density, 1));
+  padding-inline: max(var(--space-4), calc(50vw - var(--page-column) / 2));
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: none;
+}
+.public-reader-page[data-page-template='landing']
+  > .page-blocks
+  > .page-block[data-width='narrow'] {
+  --page-column: 46rem;
+}
+.public-reader-page[data-page-template='landing'] > .page-blocks > .page-block[data-width='wide'] {
+  --page-column: 88rem;
+}
+.public-reader-page[data-page-template='landing'] > .page-blocks > .page-block[data-width='full'] {
+  padding-inline: 0;
+}
+.public-reader-page[data-page-template='landing']
+  > .page-blocks
+  > .page-block:is([data-space='s'], [data-space='l'], [data-space='xl']) {
+  padding-block: var(--page-block-space);
+}
+.public-reader-page[data-page-template='landing'] > .page-blocks > .page-block[data-space='s'] {
+  --page-block-space: var(--space-3);
+}
+.public-reader-page[data-page-template='landing'] > .page-blocks > .page-block[data-space='l'] {
+  --page-block-space: clamp(3rem, 8vw, 6rem);
+}
+.public-reader-page[data-page-template='landing'] > .page-blocks > .page-block[data-space='xl'] {
+  --page-block-space: clamp(4rem, 11vw, 8.5rem);
+}
+.public-reader-page[data-page-template='landing']
+  > .page-blocks
+  > .page-block-markdown:not([data-width])
+  > * {
+  max-inline-size: var(--measure);
 }
 
 /* Block design: width, spacing, alignment, text tone and background image.

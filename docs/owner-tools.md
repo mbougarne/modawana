@@ -94,6 +94,13 @@ A block's **Presentation** also sets a background image with dimming, text
 colour, content width, vertical spacing and, for text blocks, alignment. These
 choices apply in every theme.
 
+Pages built from blocks start with the **Full width (page builder)** page
+template. It hides the page title from view, keeping it for search engines and
+screen readers, and lets every section span the window. Each section's content
+stays in a centered column: **Narrow**, **Wide** or **Full** in Presentation
+changes that column, and tinted, accent and inverted backgrounds reach both
+edges. Choose **Standard** in the page details to return to the reading column.
+
 A build that includes the Pro Builder admin module, as on managed hosting,
 edits block pages on a visual canvas with layers, page styles, custom code and
 keyboard shortcuts. Its guide is published with the module. Both builders edit

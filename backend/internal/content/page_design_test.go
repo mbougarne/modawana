@@ -111,7 +111,7 @@ func TestPageDesignRendering(t *testing.T) {
 	}
 	options.DesignControls = func(string) bool { return true }
 	_, head, _ = content.RenderBlocks(options)
-	if css = string(head.DesignCSS); !strings.Contains(css, "body:has([data-page-block-content]){background-color:#121416}") ||
+	if css = string(head.DesignCSS); !strings.Contains(css, "body:has([data-page-block-content])[data-public-theme]{--paper:#121416") ||
 		!strings.Contains(css, "--ink:#ffffff") || !strings.Contains(css, "--page-block-density:0.75") {
 		t.Errorf("page styles missing: %s", css)
 	}

@@ -195,30 +195,33 @@ type styleValues struct {
 	corners               string
 }
 
+// writePageTheme styles the whole page, header and footer included, by setting
+// the public tokens on the page body; the theme scopes its own tokens there.
 func writePageTheme(out *strings.Builder, t pageTheme) {
-	const root = "[data-page-block-content]"
+	const page = "body:has([data-page-block-content])[data-public-theme]"
+	const blocks = "[data-page-block-content]"
 	if hexColour.MatchString(t.Background) {
-		fmt.Fprintf(out, "body:has(%s){background-color:%s}%s{--paper:%s;--block-paper:%s;--surface:color-mix(in srgb,#ffffff 60%%,%s)}",
-			root, t.Background, root, t.Background, t.Background, t.Background)
+		fmt.Fprintf(out, "%s{--paper:%s;--block-paper:%s;--surface:color-mix(in srgb,#ffffff 60%%,%s);background-color:%s}",
+			page, t.Background, t.Background, t.Background, t.Background)
 		if t.Text == "" {
-			writeInk(out, root, readableInk(t.Background))
+			writeInk(out, page, readableInk(t.Background))
 		}
 	}
 	if hexColour.MatchString(t.Tint) {
-		fmt.Fprintf(out, "%s{--sunk:%s}", root, t.Tint)
+		fmt.Fprintf(out, "%s{--sunk:%s}", page, t.Tint)
 	}
-	writeStyle(out, root, styleValues{t.HeadingFont, t.BodyFont, t.HeadingWeight, t.Scale, t.Text, t.Accent, t.Buttons, t.ButtonStyle, t.Corners})
+	writeStyle(out, page, styleValues{t.HeadingFont, t.BodyFont, t.HeadingWeight, t.Scale, t.Text, t.Accent, t.Buttons, t.ButtonStyle, t.Corners})
 	switch t.Width {
 	case "narrow":
-		fmt.Fprintf(out, "%s{max-inline-size:48rem;margin-inline:auto}", root)
+		fmt.Fprintf(out, "%s{--page-content-column:56rem}.public-reader-page:not([data-page-template='landing'])>%s{max-inline-size:48rem;margin-inline:auto}", blocks, blocks)
 	case "wide":
-		fmt.Fprintf(out, "%s{max-inline-size:80rem;margin-inline:auto}", root)
+		fmt.Fprintf(out, "%s{--page-content-column:88rem}.public-reader-page:not([data-page-template='landing'])>%s{max-inline-size:80rem;margin-inline:auto}", blocks, blocks)
 	}
 	switch t.Density {
 	case "compact":
-		fmt.Fprintf(out, "%s{--page-block-density:0.75}", root)
+		fmt.Fprintf(out, "%s{--page-block-density:0.75}", blocks)
 	case "airy":
-		fmt.Fprintf(out, "%s{--page-block-density:1.25}", root)
+		fmt.Fprintf(out, "%s{--page-block-density:1.25}", blocks)
 	}
 }
 

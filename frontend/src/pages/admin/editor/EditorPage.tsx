@@ -47,7 +47,8 @@ const empty = (
 ): DraftInput => ({
   expected_version: 0,
   kind,
-  page_template: kind === 'page' ? 'standard' : undefined,
+  // Pages that open in the block builder use the full-width template.
+  page_template: kind === 'page' ? (visual ? 'landing' : 'standard') : undefined,
   source_locale: locale,
   slug: '',
   title: '',
@@ -365,7 +366,8 @@ export function useContentEditor(csrf: string, visualNewPage = false) {
     setWorking((w) => ({
       ...w,
       kind,
-      page_template: kind === 'page' ? 'standard' : undefined,
+      page_template:
+        kind === 'page' ? (w.body_format === 'blocks' ? 'landing' : 'standard') : undefined,
       body_format: kind === 'page' ? w.body_format : undefined,
       page_blocks: kind === 'page' ? w.page_blocks : undefined,
       category_key: kind === 'page' ? undefined : w.category_key,
@@ -429,7 +431,7 @@ export function useContentEditor(csrf: string, visualNewPage = false) {
         };
     setWorking((draft) => ({
       ...draft,
-      page_template: preset ? 'landing' : draft.page_template,
+      page_template: 'landing',
       body_format: 'blocks',
       markdown: '',
       page_blocks: blocks,

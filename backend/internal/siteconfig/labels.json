@@ -20202,6 +20202,116 @@
       "ar": "إضافة {name} إلى الصفحة"
     }
   },
+  "meridian.design.baseTheme": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.baseTheme",
+    "placeholders": [],
+    "values": {
+      "en": "Base theme",
+      "fr": "Thème de base",
+      "ar": "القالب الأساسي"
+    }
+  },
+  "meridian.design.presetHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.presetHelp",
+    "placeholders": [],
+    "values": {
+      "en": "A base theme sets every option below. Change any of them afterwards.",
+      "fr": "Un thème de base règle toutes les options ci-dessous. Modifiez-les ensuite librement.",
+      "ar": "يضبط القالب الأساسي كل الخيارات أدناه، ويمكنك تغيير أي منها بعد ذلك."
+    }
+  },
+  "meridian.design.typography": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.typography",
+    "placeholders": [],
+    "values": {
+      "en": "Typography",
+      "fr": "Typographie",
+      "ar": "الخطوط"
+    }
+  },
+  "meridian.design.buttons": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.buttons",
+    "placeholders": [],
+    "values": {
+      "en": "Buttons",
+      "fr": "Boutons",
+      "ar": "الأزرار"
+    }
+  },
+  "meridian.design.servedFont": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.servedFont",
+    "placeholders": [],
+    "values": {
+      "en": "Served with the site",
+      "fr": "Fournie avec le site",
+      "ar": "مضمَّن مع الموقع"
+    }
+  },
+  "meridian.design.themeFont": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.themeFont",
+    "placeholders": [],
+    "values": {
+      "en": "Font chosen by the theme",
+      "fr": "Police choisie par le thème",
+      "ar": "الخط الذي يختاره القالب"
+    }
+  },
+  "meridian.design.fontsHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.fontsHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Served fonts load with the site. Device fonts use the copy installed on each reader’s device and fall back to a similar style.",
+      "fr": "Les polices fournies se chargent avec le site. Les polices de l’appareil utilisent la copie installée chez chaque lecteur, avec un style proche en remplacement.",
+      "ar": "تُحمَّل الخطوط المضمَّنة مع الموقع. أما خطوط الجهاز فتستخدم النسخة المثبتة على جهاز كل قارئ، مع بديل قريب منها عند غيابها."
+    }
+  },
+  "meridian.design.spacingHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.spacingHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Spacing scales every section evenly. Individual blocks can still use S–XL.",
+      "fr": "L’espacement s’applique à toutes les sections. Chaque bloc peut toujours utiliser S à XL.",
+      "ar": "يطبّق التباعد على كل الأقسام بالتساوي، ويمكن لكل كتلة أن تستخدم S إلى XL."
+    }
+  },
+  "meridian.design.primaryButton": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.primaryButton",
+    "placeholders": [],
+    "values": {
+      "en": "Primary",
+      "fr": "Principal",
+      "ar": "أساسي"
+    }
+  },
+  "meridian.design.secondaryButton": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.secondaryButton",
+    "placeholders": [],
+    "values": {
+      "en": "Secondary",
+      "fr": "Secondaire",
+      "ar": "ثانوي"
+    }
+  },
+  "meridian.design.deviceFont": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.deviceFont",
+    "placeholders": [],
+    "values": {
+      "en": "Device font",
+      "fr": "Police de l’appareil",
+      "ar": "خط الجهاز"
+    }
+  },
   "meridian.blocks.templateSaved": {
     "section": "meridian",
     "description": "Interface text: meridian.blocks.templateSaved",
@@ -21831,9 +21941,9 @@
     "description": "Interface text: owner.landingPage",
     "placeholders": [],
     "values": {
-      "en": "Landing",
-      "fr": "Page d’accueil promotionnelle",
-      "ar": "صفحة هبوط"
+      "en": "Full width (page builder)",
+      "fr": "Pleine largeur (constructeur de pages)",
+      "ar": "عرض كامل (منشئ الصفحات)"
     }
   },
   "owner.all": {
