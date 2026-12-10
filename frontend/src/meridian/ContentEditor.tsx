@@ -207,6 +207,16 @@ export function MeridianContentEditor({
           help={t(live ? 'meridian.liveAddressHelp' : 'meridian.titleAddressHelp')}
         />
       )}
+      {canvas && (
+        <div className="m-visual-serp">
+          <span className="m-visual-field-label">{t('meridian.blocks.searchPreview')}</span>
+          <div className="m-serp">
+            <cite dir="ltr">{window.location.host + addressPrefix + working.slug}</cite>
+            <b dir="auto">{working.title.trim() || t('owner.page')}</b>
+            {working.summary && <p dir="auto">{working.summary}</p>}
+          </div>
+        </div>
+      )}
       {canvas && !base && !working.page_blocks?.blocks.length && (
         <MButton size="sm" tone="quiet" icon="page" onClick={editor.usePageMarkdown}>
           {t('meridian.blocks.useMarkdown')}
@@ -351,6 +361,7 @@ export function MeridianContentEditor({
                           toolbar: canvasToolbar,
                           preview: canvasPreview,
                           setPreview: setCanvasPreview,
+                          save: () => void save(false),
                         }
                       : undefined
                   }

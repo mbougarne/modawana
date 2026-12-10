@@ -19780,6 +19780,272 @@
       "ar": "تباين منخفض {ratio}:1 · استهدف 4.5:1 على الأقل"
     }
   },
+  "meridian.blocks.closeBlock": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.closeBlock",
+    "placeholders": [],
+    "values": {
+      "en": "Close block settings",
+      "fr": "Fermer les réglages du bloc",
+      "ar": "إغلاق إعدادات الكتلة"
+    }
+  },
+  "meridian.blocks.hideOn": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.hideOn",
+    "placeholders": [
+      "device"
+    ],
+    "values": {
+      "en": "Hide on {device}",
+      "fr": "Masquer sur {device}",
+      "ar": "الإخفاء على {device}"
+    }
+  },
+  "meridian.blocks.device.desktop": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.device.desktop",
+    "placeholders": [],
+    "values": {
+      "en": "desktop",
+      "fr": "ordinateur",
+      "ar": "الحاسوب"
+    }
+  },
+  "meridian.blocks.device.tablet": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.device.tablet",
+    "placeholders": [],
+    "values": {
+      "en": "tablet",
+      "fr": "tablette",
+      "ar": "الجهاز اللوحي"
+    }
+  },
+  "meridian.blocks.device.phone": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.device.phone",
+    "placeholders": [],
+    "values": {
+      "en": "phone",
+      "fr": "téléphone",
+      "ar": "الهاتف"
+    }
+  },
+  "meridian.blocks.pageReplaced": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.pageReplaced",
+    "placeholders": [],
+    "values": {
+      "en": "Page replaced",
+      "fr": "Page remplacée",
+      "ar": "تم استبدال الصفحة"
+    }
+  },
+  "meridian.blocks.blockRemoved": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.blockRemoved",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "{name} removed",
+      "fr": "{name} supprimé",
+      "ar": "تمت إزالة {name}"
+    }
+  },
+  "meridian.blocks.replacePage": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.replacePage",
+    "placeholders": [],
+    "values": {
+      "en": "Replace page",
+      "fr": "Remplacer la page",
+      "ar": "استبدال الصفحة"
+    }
+  },
+  "meridian.blocks.replaceWith": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.replaceWith",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Replace the page with {name}",
+      "fr": "Remplacer la page par {name}",
+      "ar": "استبدال الصفحة بـ{name}"
+    }
+  },
+  "meridian.blocks.noMatches": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.noMatches",
+    "placeholders": [],
+    "values": {
+      "en": "No blocks match.",
+      "fr": "Aucun bloc ne correspond.",
+      "ar": "لا توجد كتل مطابقة."
+    }
+  },
+  "meridian.blocks.searchPreview": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.searchPreview",
+    "placeholders": [],
+    "values": {
+      "en": "Search preview",
+      "fr": "Aperçu dans la recherche",
+      "ar": "المعاينة في نتائج البحث"
+    }
+  },
+  "meridian.keys.title": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.title",
+    "placeholders": [],
+    "values": {
+      "en": "Keyboard shortcuts",
+      "fr": "Raccourcis clavier",
+      "ar": "اختصارات لوحة المفاتيح"
+    }
+  },
+  "meridian.keys.rail": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.rail",
+    "placeholders": [],
+    "values": {
+      "en": "Keys",
+      "fr": "Touches",
+      "ar": "المفاتيح"
+    }
+  },
+  "meridian.keys.closeDialog": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.closeDialog",
+    "placeholders": [],
+    "values": {
+      "en": "Close shortcuts",
+      "fr": "Fermer les raccourcis",
+      "ar": "إغلاق الاختصارات"
+    }
+  },
+  "meridian.keys.add": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.add",
+    "placeholders": [],
+    "values": {
+      "en": "Add a block",
+      "fr": "Ajouter un bloc",
+      "ar": "إضافة كتلة"
+    }
+  },
+  "meridian.keys.undo": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.undo",
+    "placeholders": [],
+    "values": {
+      "en": "Undo",
+      "fr": "Annuler",
+      "ar": "تراجع"
+    }
+  },
+  "meridian.keys.redo": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.redo",
+    "placeholders": [],
+    "values": {
+      "en": "Redo",
+      "fr": "Rétablir",
+      "ar": "إعادة"
+    }
+  },
+  "meridian.keys.duplicate": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.duplicate",
+    "placeholders": [],
+    "values": {
+      "en": "Duplicate block",
+      "fr": "Dupliquer le bloc",
+      "ar": "تكرار الكتلة"
+    }
+  },
+  "meridian.keys.delete": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.delete",
+    "placeholders": [],
+    "values": {
+      "en": "Delete block",
+      "fr": "Supprimer le bloc",
+      "ar": "حذف الكتلة"
+    }
+  },
+  "meridian.keys.move": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.move",
+    "placeholders": [],
+    "values": {
+      "en": "Move block",
+      "fr": "Déplacer le bloc",
+      "ar": "نقل الكتلة"
+    }
+  },
+  "meridian.keys.select": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.select",
+    "placeholders": [],
+    "values": {
+      "en": "Select previous or next",
+      "fr": "Sélectionner le précédent ou le suivant",
+      "ar": "تحديد السابق أو التالي"
+    }
+  },
+  "meridian.keys.save": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.save",
+    "placeholders": [],
+    "values": {
+      "en": "Save draft",
+      "fr": "Enregistrer le brouillon",
+      "ar": "حفظ المسودة"
+    }
+  },
+  "meridian.keys.preview": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.preview",
+    "placeholders": [],
+    "values": {
+      "en": "Preview",
+      "fr": "Aperçu",
+      "ar": "معاينة"
+    }
+  },
+  "meridian.keys.close": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.close",
+    "placeholders": [],
+    "values": {
+      "en": "Deselect or close",
+      "fr": "Désélectionner ou fermer",
+      "ar": "إلغاء التحديد أو الإغلاق"
+    }
+  },
+  "meridian.keys.help": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.help",
+    "placeholders": [],
+    "values": {
+      "en": "Show shortcuts",
+      "fr": "Afficher les raccourcis",
+      "ar": "عرض الاختصارات"
+    }
+  },
+  "meridian.keys.all": {
+    "section": "meridian",
+    "description": "Interface text: meridian.keys.all",
+    "placeholders": [],
+    "values": {
+      "en": "All shortcuts",
+      "fr": "Tous les raccourcis",
+      "ar": "جميع الاختصارات"
+    }
+  },
   "meridian.blocks.templateSaved": {
     "section": "meridian",
     "description": "Interface text: meridian.blocks.templateSaved",

@@ -5,7 +5,7 @@ import { useI18n } from '../../../ui/src/i18n/I18nProvider';
 import { Icon, type IconName } from '../../../ui/src/components/Icon';
 import { resolveLabel } from '../../../ui/src/i18n/resolve';
 import { dirOf } from '../../../ui/src/i18n/locales';
-import type { Locale, PageBlock, PageBlockDocument } from '../api/content';
+import type { BuilderDevice, Locale, PageBlock, PageBlockDocument } from '../api/content';
 import { formsURL, type LeadForm } from '../api/forms';
 import type { ResourceReference } from '../api/resources';
 import type { StoreWorkspace } from '../api/store';
@@ -59,6 +59,13 @@ import {
   type BlockPosition,
 } from './canvasBlocks';
 import { BlockDesignFields, PageStylesPanel } from './BlockDesign';
+import {
+  BuilderToast,
+  QuickInsert,
+  ShortcutsDialog,
+  type QuickOption,
+  type ToastMessage,
+} from './BuilderOverlays';
 import { PageCanvas, type PageCanvasInput } from './PageCanvas';
 import { MButton, MField, MTabs } from './parts';
 import { useCanvasDrag, type CanvasDragControls } from './useCanvasDrag';
@@ -93,6 +100,7 @@ type Shared = {
   focus: (id: string) => void;
   pickImage: (id: string) => void;
   blockStyles: boolean;
+  device: BuilderDevice;
   visual: boolean;
   inspector: HTMLDivElement | null;
   drag?: CanvasDragControls;
@@ -110,12 +118,16 @@ type History = {
 
 function VisualBlockInspector({
   name,
+  icon,
+  description,
   design,
   close,
   children,
   advanced,
 }: {
   name: string;
+  icon: IconName;
+  description: string;
   design: boolean;
   close: () => void;
   children: ReactNode;
@@ -126,10 +138,21 @@ function VisualBlockInspector({
   return (
     <div data-inspector-tab={tab}>
       <div className="m-visual-inspector-heading">
-        <h2>{name}</h2>
-        <MButton size="sm" tone="quiet" icon="settings" onClick={close}>
-          {t('meridian.blocks.pageSettings')}
-        </MButton>
+        <span className="m-visual-inspector-icon">
+          <Icon name={icon} size={18} />
+        </span>
+        <div>
+          <h2>{name}</h2>
+          {description && <p>{description}</p>}
+        </div>
+        <MButton
+          size="sm"
+          tone="quiet"
+          icon="close"
+          aria-label={t('meridian.blocks.closeBlock')}
+          title={t('meridian.blocks.closeBlock')}
+          onClick={close}
+        />
       </div>
       <div className="m-visual-inspector-tabs">
         <MTabs
@@ -187,6 +210,7 @@ export function MeridianBlockEditor({
     toolbar: HTMLElement | null;
     preview: boolean;
     setPreview: (preview: boolean) => void;
+    save?: () => void;
   };
 }) {
   const { t, locale: interfaceLocale } = useI18n();
@@ -208,6 +232,15 @@ export function MeridianBlockEditor({
   const [script, setScript] = useState<{ source: string; run: string }>();
   const [messages, setMessages] = useState<PreviewMessage[]>([]);
   const [templates, setTemplates] = useState(loadBlockTemplates);
+  const [device, setDevice] = useState<BuilderDevice>('desktop');
+  const [quick, setQuick] = useState<{
+    position: BlockPosition;
+    anchor: { top: number; left: number };
+  }>();
+  const [keys, setKeys] = useState(false);
+  const [toast, setToast] = useState<ToastMessage>();
+  const shortcut = useRef<(event: KeyboardEvent) => boolean>(() => false);
+  const latestTravel = useRef<(undo: boolean) => void>(() => {});
   const focus = useRef('');
   const catalog = useResource<LeadForm[]>(formsURL);
   const forms = Array.isArray(catalog.data)
@@ -283,6 +316,27 @@ export function MeridianBlockEditor({
       onChange(next);
     }
   };
+  latestTravel.current = travel;
+  const notify = (text: string, undoable = false) =>
+    setToast({
+      id: Date.now(),
+      text,
+      action: undoable
+        ? { label: t('meridian.blocks.undo'), run: () => latestTravel.current(true) }
+        : undefined,
+    });
+  useEffect(() => {
+    if (!canvas) {
+      return;
+    }
+    const listener = (event: KeyboardEvent) => {
+      if (shortcut.current(event)) {
+        event.preventDefault();
+      }
+    };
+    document.addEventListener('keydown', listener);
+    return () => document.removeEventListener('keydown', listener);
+  }, [!!canvas]);
   const setOpen = (id: string) => {
     focus.current = id;
     setOpenState(id);
@@ -320,6 +374,7 @@ export function MeridianBlockEditor({
         },
         pickImage: setPicker,
         blockStyles: design.blockStyles,
+        device,
         visual: !!canvas,
         inspector,
         drag: canvas ? drag : undefined,
@@ -347,6 +402,15 @@ export function MeridianBlockEditor({
       drag={canvas ? drag : undefined}
       savedTemplates={templates}
       removeTemplate={(id) => updateTemplates(templates.filter((item) => item.id !== id))}
+      replace={
+        canvas
+          ? (blocks) => {
+              commit(blocks);
+              setOpenState('');
+              notify(t('meridian.blocks.pageReplaced'), true);
+            }
+          : undefined
+      }
     />
   );
   function choose(media: UsedMedia) {
@@ -467,11 +531,153 @@ export function MeridianBlockEditor({
       remove: () => {
         commit(removeBlock(value.blocks, currentBlock));
         setOpenState('');
+        notify(
+          t('meridian.blocks.blockRemoved', { name: t('pageBlocks.' + (kind ?? 'unavailable')) }),
+          true,
+        );
       },
       add: () => {
         setInsertion({ ...currentBlock, index: currentBlock.index + 1 });
         setCanvasPanel('blocks');
       },
+    };
+    const quickOptions: QuickOption[] = [
+      ...blockGroups.flatMap((group) =>
+        group.kinds.map((item) => ({
+          key: 'core:' + item,
+          label: t('pageBlocks.' + item),
+          description: t('meridian.blocks.desc.' + item),
+          icon: icons[item],
+          disabled: used >= 100 || (item === 'form' && !forms.length),
+        })),
+      ),
+      ...contributions
+        .filter((item) => item.kind === 'builder_block' && !item.retained)
+        .map((item) => ({
+          key: 'plugin:' + contributionKey(item),
+          label: localizedContribution(item.label, interfaceLocale),
+          description: '',
+          icon: item.schema?.icon ?? ('plug' as const),
+          disabled: used >= 100,
+        })),
+    ];
+    const openQuick = (position?: BlockPosition, anchor?: { top: number; left: number }) => {
+      const stage = document.querySelector('.m-page-canvas')?.getBoundingClientRect();
+      setQuick({
+        position:
+          position ??
+          (currentBlock
+            ? { ...currentBlock, index: currentBlock.index + 1 }
+            : { parent: '', column: -1, index: value.blocks.length }),
+        anchor: anchor ?? {
+          top: (stage?.top ?? 80) + 72,
+          left: (stage ? stage.left + stage.width / 2 : 400) - 170,
+        },
+      });
+    };
+    const pickQuick = (key: string) => {
+      if (!quick) {
+        return;
+      }
+      const item = key.startsWith('core:') ? (key.slice(5) as BlockKind) : undefined;
+      const contributed = contributions.find((entry) => 'plugin:' + contributionKey(entry) === key);
+      const blocks = item
+        ? [
+            createBlock(
+              item,
+              item === 'form' && forms[0]
+                ? { form_key: forms[0].key, form_version: forms[0].version }
+                : {},
+            ),
+          ]
+        : contributed
+          ? [createPluginBlock(contributed)]
+          : [];
+      const operation = blocks.length && prepareDrop(value.blocks, { blocks }, quick.position);
+      setQuick(undefined);
+      if (operation) {
+        commit(operation.apply());
+        setOpenState(operation.selected);
+      }
+    };
+    shortcut.current = (event) => {
+      const target = event.target as HTMLElement | null;
+      const mod = event.metaKey || event.ctrlKey;
+      const key = event.key.toLowerCase();
+      if (mod && key === 's' && canvas.save) {
+        canvas.save();
+        return true;
+      }
+      if (mod && event.shiftKey && key === 'p') {
+        togglePreview();
+        return true;
+      }
+      const typing =
+        !!target?.isContentEditable ||
+        !!target?.closest?.(
+          'input, textarea, select, [role="tab"], [role="radio"], [role="option"]',
+        );
+      if (typing || quick || keys || picker || canvas.preview) {
+        return false;
+      }
+      const onCanvas =
+        !target ||
+        target === document.body ||
+        target.ownerDocument !== document ||
+        !!target.closest('.m-page-canvas, .m-canvas-block-tools, .m-visual-library .m-blocks-list');
+      if (event.key === 'Escape' && open) {
+        setOpenState('');
+        return true;
+      }
+      if (event.key === '/' && !mod) {
+        openQuick();
+        return true;
+      }
+      if (event.key === '?') {
+        setKeys(true);
+        return true;
+      }
+      if (mod && (key === 'z' || key === 'y')) {
+        travel(key === 'z' && !event.shiftKey);
+        return true;
+      }
+      if (!onCanvas) {
+        return false;
+      }
+      const vertical = event.key === 'ArrowUp' || event.key === 'ArrowDown';
+      if (!selectedActions) {
+        if (event.key === 'ArrowDown' && pageBlocks[0]) {
+          setOpenState(pageBlocks[0].id);
+          return true;
+        }
+        return false;
+      }
+      if (mod && key === 'd') {
+        if (selectedActions.canDuplicate) {
+          selectedActions.duplicate();
+        }
+        return true;
+      }
+      if (event.key === 'Delete' || event.key === 'Backspace') {
+        selectedActions.remove();
+        return true;
+      }
+      if (vertical && event.altKey) {
+        const up = event.key === 'ArrowUp';
+        if (up ? selectedActions.canMoveUp : selectedActions.canMoveDown) {
+          selectedActions.move(up ? -1 : 1);
+        }
+        return true;
+      }
+      if (vertical && !mod) {
+        const at = pageBlocks.findIndex((item) => item.id === open);
+        const next = pageBlocks[at + (event.key === 'ArrowDown' ? 1 : -1)];
+        if (next) {
+          setOpenState(next.id);
+        }
+        return true;
+      }
+      return false;
     };
     return (
       <div
@@ -492,6 +698,15 @@ export function MeridianBlockEditor({
                 {label}
               </button>
             ))}
+            <button
+              type="button"
+              className="m-visual-rail-help"
+              aria-haspopup="dialog"
+              onClick={() => setKeys(true)}
+            >
+              <Icon name="keyboard" size={17} />
+              {t('meridian.keys.rail')}
+            </button>
           </div>
           <div className="m-visual-library-body">
             <div hidden={panel !== 'layers'}>
@@ -554,14 +769,50 @@ export function MeridianBlockEditor({
             setInsertion(undefined);
             setCanvasPanel('blocks');
           }}
+          onDevice={setDevice}
+          onShortcut={(event) => shortcut.current(event)}
+          onInsertAt={(id, after, anchor) => {
+            const at = locateBlock(value.blocks, id);
+            if (at) {
+              openQuick({ ...at, index: at.index + (after ? 1 : 0) }, anchor);
+            }
+          }}
         />
         <aside className="m-visual-inspector" aria-label={t('owner.settings')}>
           <div ref={setInspector} hidden={!open} />
           <div hidden={!!open}>
             <h2 className="m-visual-heading">{t('meridian.blocks.pageSettings')}</h2>
             <div className="m-visual-settings">{canvas.settings}</div>
+            <div className="m-visual-shortcuts">
+              <strong>{t('meridian.keys.title')}</strong>
+              <div>
+                <span>{t('meridian.keys.add')}</span>
+                <kbd>/</kbd>
+              </div>
+              <div>
+                <span>{t('meridian.keys.undo')}</span>
+                <span dir="ltr">
+                  <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'}</kbd>
+                  <kbd>Z</kbd>
+                </span>
+              </div>
+              <div>
+                <span>{t('meridian.keys.all')}</span>
+                <kbd>?</kbd>
+              </div>
+            </div>
           </div>
         </aside>
+        {quick && (
+          <QuickInsert
+            anchor={quick.anchor}
+            options={quickOptions}
+            pick={pickQuick}
+            close={() => setQuick(undefined)}
+          />
+        )}
+        {keys && <ShortcutsDialog close={() => setKeys(false)} />}
+        <BuilderToast toast={toast} dismiss={() => setToast(undefined)} />
       </div>
     );
   }
@@ -610,6 +861,7 @@ function Library({
   drag,
   savedTemplates,
   removeTemplate,
+  replace,
 }: {
   id: string;
   panel: LibraryPanel;
@@ -626,6 +878,7 @@ function Library({
   drag?: CanvasDragControls;
   savedTemplates: SavedBlockTemplate[];
   removeTemplate: (id: string) => boolean;
+  replace?: (blocks: PageBlock[]) => void;
 }) {
   const { t, locale: interfaceLocale } = useI18n();
   const { items } = useExtensionCatalog();
@@ -801,19 +1054,36 @@ function Library({
               {panel === 'templates' &&
                 pageTemplates.map((template) => {
                   const blocks = templateBlocks(template, { title, summary, form: forms[0], text });
+                  const name = t('pageBlocks.tpl.' + template);
                   return (
-                    <button
-                      key={template}
-                      type="button"
-                      className="m-blocks-tile"
-                      {...tile(() => blocks, countBlocks(blocks) > remaining)}
-                    >
-                      <Icon name="layout" size={18} />
-                      <strong>{t('pageBlocks.tpl.' + template)}</strong>
-                      <small>
-                        {blocks.map((block) => t('pageBlocks.' + blockKind(block))).join(' · ')}
-                      </small>
-                    </button>
+                    <div key={template} className="m-template-card">
+                      <button
+                        type="button"
+                        className="m-blocks-tile"
+                        {...tile(() => blocks, countBlocks(blocks) > remaining)}
+                      >
+                        <Icon name="layout" size={18} />
+                        <strong>{name}</strong>
+                        <small>
+                          {blocks.map((block) => t('pageBlocks.' + blockKind(block))).join(' · ')}
+                        </small>
+                      </button>
+                      {replace && (
+                        <MButton
+                          size="sm"
+                          tone="quiet"
+                          aria-label={t('meridian.blocks.replaceWith', { name })}
+                          disabled={countBlocks(blocks) > 100}
+                          onClick={() =>
+                            replace(
+                              templateBlocks(template, { title, summary, form: forms[0], text }),
+                            )
+                          }
+                        >
+                          {t('meridian.blocks.replacePage')}
+                        </MButton>
+                      )}
+                    </div>
                   );
                 })}
               {recipes
@@ -821,19 +1091,31 @@ function Library({
                   (recipe) => recipe.target === (panel === 'sections' ? 'section' : 'template'),
                 )
                 .map((recipe) => (
-                  <button
-                    key={recipe.key}
-                    type="button"
-                    className="m-blocks-tile"
-                    {...tile(
-                      () => copyBlocks(recipe.blocks),
-                      countBlocks(recipe.blocks) > remaining,
+                  <div key={recipe.key} className="m-template-card">
+                    <button
+                      type="button"
+                      className="m-blocks-tile"
+                      {...tile(
+                        () => copyBlocks(recipe.blocks),
+                        countBlocks(recipe.blocks) > remaining,
+                      )}
+                    >
+                      <Icon name="layout" size={18} />
+                      <strong>{recipe.title}</strong>
+                      <small>{recipe.description}</small>
+                    </button>
+                    {replace && recipe.target === 'template' && (
+                      <MButton
+                        size="sm"
+                        tone="quiet"
+                        aria-label={t('meridian.blocks.replaceWith', { name: recipe.title })}
+                        disabled={countBlocks(recipe.blocks) > 100}
+                        onClick={() => replace(copyBlocks(recipe.blocks))}
+                      >
+                        {t('meridian.blocks.replacePage')}
+                      </MButton>
                     )}
-                  >
-                    <Icon name="layout" size={18} />
-                    <strong>{recipe.title}</strong>
-                    <small>{recipe.description}</small>
-                  </button>
+                  </div>
                 ))}
             </div>
           </>
@@ -925,6 +1207,30 @@ function BlockList({
                 <Icon name="chevron" size={16} />
               </button>
               <div className="m-row-actions m-block-actions">
+                {shared.visual && (
+                  <MButton
+                    size="sm"
+                    tone="quiet"
+                    icon={block.advanced?.hidden?.includes(shared.device) ? 'eyeOff' : 'eye'}
+                    aria-pressed={!!block.advanced?.hidden?.includes(shared.device)}
+                    aria-label={t('meridian.blocks.hideOn', {
+                      device: t('meridian.blocks.device.' + shared.device),
+                    })}
+                    title={t('meridian.blocks.hideOn', {
+                      device: t('meridian.blocks.device.' + shared.device),
+                    })}
+                    onClick={() => {
+                      const hidden = block.advanced?.hidden ?? [];
+                      const next = hidden.includes(shared.device)
+                        ? hidden.filter((item) => item !== shared.device)
+                        : [...hidden, shared.device];
+                      update(index, {
+                        ...block,
+                        advanced: { ...block.advanced, hidden: next.length ? next : undefined },
+                      });
+                    }}
+                  />
+                )}
                 <MButton
                   size="sm"
                   tone="quiet"
@@ -1061,6 +1367,8 @@ function BlockList({
                       <VisualBlockInspector
                         key={block.id}
                         name={name}
+                        icon={kind ? icons[kind] : (plugin?.schema?.icon ?? 'plug')}
+                        description={kind ? t('meridian.blocks.desc.' + kind) : ''}
                         design={!!kind || !!plugin?.schema}
                         close={() => shared.setOpen('')}
                         advanced={

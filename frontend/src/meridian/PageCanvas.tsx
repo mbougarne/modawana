@@ -85,6 +85,9 @@ export function PageCanvas({
   redo,
   onText,
   onAdd,
+  onDevice,
+  onShortcut,
+  onInsertAt,
 }: {
   input: PageCanvasInput;
   csrf: string;
@@ -101,6 +104,9 @@ export function PageCanvas({
   redo?: () => void;
   onText: (id: string, property: string, text: string, field: string) => void;
   onAdd: () => void;
+  onDevice?: (device: (typeof widths)[number]['id']) => void;
+  onShortcut?: (event: KeyboardEvent) => boolean;
+  onInsertAt?: (id: string, after: boolean, anchor: { top: number; left: number }) => void;
 }) {
   const { t } = useI18n();
   const [width, setWidth] = useState<(typeof widths)[number]>(widths[0]);
@@ -120,8 +126,57 @@ export function PageCanvas({
   const fieldSession = useRef(0);
   const payload = JSON.stringify(input);
   const hasPreview = !!preview.html;
-  const handlers = useRef({ onSelect, onText, previewMode, undo, redo, onCodeIssues });
-  handlers.current = { onSelect, onText, previewMode, undo, redo, onCodeIssues };
+  const [insertLine, setInsertLine] = useState<{
+    id: string;
+    after: boolean;
+    top: number;
+    left: number;
+    width: number;
+  }>();
+  const hideLine = useRef(0);
+  const handlers = useRef({
+    onSelect,
+    onText,
+    previewMode,
+    undo,
+    redo,
+    onCodeIssues,
+    onShortcut,
+    hover: (_event: MouseEvent) => {},
+  });
+  handlers.current = {
+    onSelect,
+    onText,
+    previewMode,
+    undo,
+    redo,
+    onCodeIssues,
+    onShortcut,
+    hover: (event: MouseEvent) => {
+      const iframe = frame.current;
+      const stageElement = stage.current;
+      const node = (event.target as Element | null)?.closest<HTMLElement>(
+        '.page-block[data-block-id]',
+      );
+      if (!iframe || !stageElement || !node || previewMode || !onInsertAt) {
+        return;
+      }
+      window.clearTimeout(hideLine.current);
+      const block = node.getBoundingClientRect();
+      const after = event.clientY > block.top + block.height / 2;
+      const view = iframe.getBoundingClientRect();
+      const stageRect = stageElement.getBoundingClientRect();
+      const scale = view.width / iframe.offsetWidth;
+      const edge = (after ? block.bottom : block.top) * scale;
+      setInsertLine({
+        id: node.dataset.blockId ?? '',
+        after,
+        top: view.top - stageRect.top + stageElement.scrollTop + edge,
+        left: view.left - stageRect.left + stageElement.scrollLeft + block.left * scale,
+        width: block.width * scale,
+      });
+    },
+  };
 
   useEffect(() => {
     if (!stage.current) {
@@ -355,12 +410,24 @@ export function PageCanvas({
           return;
         }
       }
+      if (handlers.current.onShortcut) {
+        if (handlers.current.onShortcut(event)) {
+          event.preventDefault();
+        }
+        return;
+      }
       const history = event.shiftKey ? handlers.current.redo : handlers.current.undo;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z' && history) {
         event.preventDefault();
         history();
       }
     };
+    doc.onmousemove = (event) => handlers.current.hover(event);
+    doc.onmouseleave = () => {
+      window.clearTimeout(hideLine.current);
+      hideLine.current = window.setTimeout(() => setInsertLine(undefined), 250);
+    };
+    doc.addEventListener('scroll', () => setInsertLine(undefined), { passive: true });
     setCanvasDocument(doc);
   }
 
@@ -373,7 +440,10 @@ export function PageCanvas({
           aria-label={t(device.label)}
           aria-pressed={width === device}
           title={t(device.label)}
-          onClick={() => setWidth(device)}
+          onClick={() => {
+            setWidth(device);
+            onDevice?.(device.id);
+          }}
         >
           <Icon name={device.icon} size={16} />
         </button>
@@ -476,6 +546,36 @@ export function PageCanvas({
             {t('pageBlocks.add')}
           </button>,
           root,
+        )}
+      {!previewMode &&
+        stage.current &&
+        insertLine &&
+        onInsertAt &&
+        createPortal(
+          <div
+            className="m-canvas-insert"
+            style={{ top: insertLine.top, left: insertLine.left, width: insertLine.width }}
+            onPointerEnter={() => window.clearTimeout(hideLine.current)}
+            onPointerLeave={() => {
+              hideLine.current = window.setTimeout(() => setInsertLine(undefined), 250);
+            }}
+          >
+            <button
+              type="button"
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                onInsertAt(insertLine.id, insertLine.after, {
+                  top: rect.bottom + 6,
+                  left: rect.left,
+                });
+                setInsertLine(undefined);
+              }}
+            >
+              <Icon name="plus" size={14} />
+              {t('pageBlocks.add')}
+            </button>
+          </div>,
+          stage.current,
         )}
       {!previewMode &&
         stage.current &&
