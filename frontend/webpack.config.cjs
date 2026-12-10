@@ -48,8 +48,9 @@ class AssetManifestPlugin {
 }
 // A managed build can compile an admin extension, such as the Pro Builder
 // module, into the bundle. The open-source build resolves to an empty module.
+// Relative paths are resolved from the repository root.
 const builderExtension = process.env.MODAWANA_BUILDER_EXTENSION
-  ? path.resolve(process.env.MODAWANA_BUILDER_EXTENSION)
+  ? path.resolve(__dirname, '..', process.env.MODAWANA_BUILDER_EXTENSION)
   : path.resolve(__dirname, 'src/builder/none.ts');
 
 module.exports = (_, argv) => ({
