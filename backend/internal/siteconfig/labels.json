@@ -20467,6 +20467,102 @@
       "ar": "{mod} S حفظ · {mod} B عريض · {mod} I مائل"
     }
   },
+  "meridian.ai.off": {
+    "section": "meridian",
+    "description": "Interface text: meridian.ai.off",
+    "placeholders": [],
+    "values": {
+      "en": "Editorial AI is off. Turn it on and add a provider key to get suggestions here.",
+      "fr": "Editorial AI est désactivé. Activez-le et ajoutez une clé de fournisseur pour obtenir des suggestions ici.",
+      "ar": "الذكاء الاصطناعي التحريري متوقف. فعّله وأضف مفتاح مزوّد للحصول على اقتراحات هنا."
+    }
+  },
+  "meridian.ai.saveFirst": {
+    "section": "meridian",
+    "description": "Interface text: meridian.ai.saveFirst",
+    "placeholders": [],
+    "values": {
+      "en": "Save the draft to ask Editorial AI for suggestions.",
+      "fr": "Enregistrez le brouillon pour demander des suggestions à Editorial AI.",
+      "ar": "احفظ المسودة لطلب اقتراحات من الذكاء الاصطناعي التحريري."
+    }
+  },
+  "meridian.ai.setUp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.ai.setUp",
+    "placeholders": [],
+    "values": {
+      "en": "Set up Editorial AI",
+      "fr": "Configurer Editorial AI",
+      "ar": "إعداد الذكاء الاصطناعي التحريري"
+    }
+  },
+  "meridian.language.saveFirst": {
+    "section": "meridian",
+    "description": "Interface text: meridian.language.saveFirst",
+    "placeholders": [],
+    "values": {
+      "en": "Save this draft before adding translations",
+      "fr": "Enregistrez ce brouillon avant d’ajouter des traductions",
+      "ar": "احفظ هذه المسودة قبل إضافة الترجمات"
+    }
+  },
+  "meridian.translation.none": {
+    "section": "meridian",
+    "description": "Interface text: meridian.translation.none",
+    "placeholders": [
+      "language"
+    ],
+    "values": {
+      "en": "No {language} translation yet",
+      "fr": "Pas encore de traduction en {language}",
+      "ar": "لا توجد ترجمة باللغة {language} بعد"
+    }
+  },
+  "meridian.translation.help": {
+    "section": "meridian",
+    "description": "Interface text: meridian.translation.help",
+    "placeholders": [
+      "source"
+    ],
+    "values": {
+      "en": "Start from a copy of the {source} text, or ask Editorial AI for a draft. A reviewer checks it before it publishes.",
+      "fr": "Partez d’une copie du texte en {source}, ou demandez un brouillon à Editorial AI. Une relecture est requise avant la publication.",
+      "ar": "ابدأ من نسخة من النص باللغة {source}، أو اطلب مسودة من الذكاء الاصطناعي التحريري. تُراجَع الترجمة قبل نشرها."
+    }
+  },
+  "meridian.translation.copy": {
+    "section": "meridian",
+    "description": "Interface text: meridian.translation.copy",
+    "placeholders": [
+      "source"
+    ],
+    "values": {
+      "en": "Start from the {source} text",
+      "fr": "Partir du texte en {source}",
+      "ar": "البدء من النص باللغة {source}"
+    }
+  },
+  "meridian.translation.ai": {
+    "section": "meridian",
+    "description": "Interface text: meridian.translation.ai",
+    "placeholders": [],
+    "values": {
+      "en": "Ask Editorial AI for a draft",
+      "fr": "Demander un brouillon à Editorial AI",
+      "ar": "طلب مسودة من الذكاء الاصطناعي التحريري"
+    }
+  },
+  "meridian.translation.blank": {
+    "section": "meridian",
+    "description": "Interface text: meridian.translation.blank",
+    "placeholders": [],
+    "values": {
+      "en": "Start blank",
+      "fr": "Commencer à vide",
+      "ar": "البدء بصفحة فارغة"
+    }
+  },
   "meridian.blocks.templateSaved": {
     "section": "meridian",
     "description": "Interface text: meridian.blocks.templateSaved",

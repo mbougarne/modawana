@@ -207,27 +207,52 @@ export function MEditorBar({
 export function MLanguages({
   items,
 }: {
-  items: { code: string; href: string; current: boolean; state?: string; tone?: string }[];
+  items: {
+    code: string;
+    href: string;
+    current: boolean;
+    state?: string;
+    tone?: string;
+    /** Shown but not yet openable, for example before the source is saved. */
+    disabled?: string;
+  }[];
 }) {
   const { t } = useI18n();
   return (
     <nav className="m-lang-tabs" aria-label={t('foundation.language')}>
-      {items.map((item) => (
-        <Link
-          key={item.code}
-          to={item.href}
-          lang={item.code}
-          title={t('language.' + item.code)}
-          aria-current={item.current ? 'page' : undefined}
-        >
-          <b>{item.code.toUpperCase()}</b>
-          {item.state && (
-            <span className="m-state" data-state={item.tone ?? 'ok'}>
-              {item.state}
-            </span>
-          )}
-        </Link>
-      ))}
+      {items.map((item) =>
+        item.disabled ? (
+          <span
+            key={item.code}
+            lang={item.code}
+            title={item.disabled}
+            aria-disabled="true"
+            aria-current={item.current ? 'page' : undefined}
+          >
+            <b>{item.code.toUpperCase()}</b>
+            {item.state && (
+              <span className="m-state" data-state={item.tone ?? 'ok'}>
+                {item.state}
+              </span>
+            )}
+          </span>
+        ) : (
+          <Link
+            key={item.code}
+            to={item.href}
+            lang={item.code}
+            title={t('language.' + item.code)}
+            aria-current={item.current ? 'page' : undefined}
+          >
+            <b>{item.code.toUpperCase()}</b>
+            {item.state && (
+              <span className="m-state" data-state={item.tone ?? 'ok'}>
+                {item.state}
+              </span>
+            )}
+          </Link>
+        ),
+      )}
     </nav>
   );
 }

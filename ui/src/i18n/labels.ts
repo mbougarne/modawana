@@ -5234,6 +5234,47 @@ export const DEFAULT_LABELS = {
     '{mod} S enregistrer · {mod} B gras · {mod} I italique',
     '{mod} S حفظ · {mod} B عريض · {mod} I مائل',
   ),
+  'meridian.ai.off': l(
+    'Editorial AI is off. Turn it on and add a provider key to get suggestions here.',
+    'Editorial AI est désactivé. Activez-le et ajoutez une clé de fournisseur pour obtenir des suggestions ici.',
+    'الذكاء الاصطناعي التحريري متوقف. فعّله وأضف مفتاح مزوّد للحصول على اقتراحات هنا.',
+  ),
+  'meridian.ai.saveFirst': l(
+    'Save the draft to ask Editorial AI for suggestions.',
+    'Enregistrez le brouillon pour demander des suggestions à Editorial AI.',
+    'احفظ المسودة لطلب اقتراحات من الذكاء الاصطناعي التحريري.',
+  ),
+  'meridian.ai.setUp': l(
+    'Set up Editorial AI',
+    'Configurer Editorial AI',
+    'إعداد الذكاء الاصطناعي التحريري',
+  ),
+  'meridian.language.saveFirst': l(
+    'Save this draft before adding translations',
+    'Enregistrez ce brouillon avant d’ajouter des traductions',
+    'احفظ هذه المسودة قبل إضافة الترجمات',
+  ),
+  'meridian.translation.none': l(
+    'No {language} translation yet',
+    'Pas encore de traduction en {language}',
+    'لا توجد ترجمة باللغة {language} بعد',
+  ),
+  'meridian.translation.help': l(
+    'Start from a copy of the {source} text, or ask Editorial AI for a draft. A reviewer checks it before it publishes.',
+    'Partez d’une copie du texte en {source}, ou demandez un brouillon à Editorial AI. Une relecture est requise avant la publication.',
+    'ابدأ من نسخة من النص باللغة {source}، أو اطلب مسودة من الذكاء الاصطناعي التحريري. تُراجَع الترجمة قبل نشرها.',
+  ),
+  'meridian.translation.copy': l(
+    'Start from the {source} text',
+    'Partir du texte en {source}',
+    'البدء من النص باللغة {source}',
+  ),
+  'meridian.translation.ai': l(
+    'Ask Editorial AI for a draft',
+    'Demander un brouillon à Editorial AI',
+    'طلب مسودة من الذكاء الاصطناعي التحريري',
+  ),
+  'meridian.translation.blank': l('Start blank', 'Commencer à vide', 'البدء بصفحة فارغة'),
   'meridian.blocks.templateSaved': l(
     'Saved in Templates on this browser.',
     'Enregistré dans Modèles sur ce navigateur.',

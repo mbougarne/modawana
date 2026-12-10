@@ -4871,3 +4871,61 @@ html[data-builder-edit] [data-canvas-field][contenteditable] {
   border: 1.5px solid var(--m-faint);
   background: transparent;
 }
+
+/* Editor: languages before saving, a new translation and Editorial AI setup */
+.m-lang-tabs > span[aria-disabled='true'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  color: var(--m-faint);
+  cursor: not-allowed;
+}
+
+.m-lang-tabs > span[aria-disabled='true'][aria-current='page'] {
+  background: var(--m-panel);
+  color: var(--ink);
+}
+
+.m-translation-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: clamp(32px, 8vh, 72px) 24px;
+  border: 1px dashed var(--m-line-strong);
+  border-radius: 14px;
+  color: var(--m-muted);
+  text-align: center;
+}
+
+.m-translation-empty h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+}
+
+.m-translation-empty p {
+  max-inline-size: 46ch;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.m-translation-empty .m-row-actions {
+  justify-content: center;
+  margin-block-start: 6px;
+}
+
+.m-ai-chip[data-disabled] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.m-ai-card > .m-muted-line {
+  margin: 0;
+}
+
+.m-ai-card > .m-btn {
+  justify-self: start;
+}

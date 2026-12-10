@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { I18nProvider, useI18n } from '../../../ui/src/i18n/I18nProvider';
 import { localeCodes } from '../../../ui/src/i18n/locales';
 import type { MarkdownAction } from '../../../ui/src/editor/markdown';
@@ -105,7 +106,18 @@ export function MeridianContentEditor({
     save,
     action,
   } = editor;
-  const ai = useResource<EditorialConfig>(params.key ? editorialAPI : undefined);
+  const ai = useResource<EditorialConfig>(editorialAPI);
+  const [aiStart, setAiStart] = useState<'translation'>();
+  const [translationStarted, setTranslationStarted] = useState(false);
+  // A new translation starts with a choice: copy the source, ask AI or start blank.
+  const translationEmpty =
+    !translationStarted &&
+    !base &&
+    !!editor.translationSource &&
+    !working.title &&
+    !working.summary &&
+    !working.markdown.trim() &&
+    !working.page_blocks?.blocks.length;
   const listHref = `/${locale}/admin/${standalone ? 'pages' : 'posts'}`;
   useMeridianCrumbs([
     { label: t(standalone ? 'owner.pages' : 'owner.posts'), href: listHref },
@@ -146,10 +158,14 @@ export function MeridianContentEditor({
       : []),
     ...(narrow || visual ? [{ key: 'details', label: t('owner.details') }] : []),
   ];
-  const aiCard = params.key && ai.data?.enabled && (
+  const aiReady = !!params.key && !!ai.data?.enabled;
+  const aiCard = !aiReady ? (
+    <EditorialSetupCard enabled={!!ai.data?.enabled} loading={ai.loading} />
+  ) : (
     <EditorialCard
-      key={params.key + ':' + lang + ':' + working.source_locale}
-      itemKey={params.key}
+      key={params.key + ':' + lang + ':' + working.source_locale + ':' + (aiStart ?? '')}
+      start={aiStart}
+      itemKey={params.key ?? ''}
       locale={lang}
       sourceLocale={working.source_locale}
       csrf={csrf}
@@ -239,31 +255,34 @@ export function MeridianContentEditor({
         state={t(stateLabel)}
         saved={!dirty && !!base}
         languages={
-          base && (
-            <MLanguages
-              items={localeCodes.map((code) => {
-                const entry = base.translations?.find((item) => item.locale === code);
-                const state = code === base.source_locale ? 'source' : (entry?.status ?? 'missing');
-                return {
-                  code,
-                  href: `/${locale}/admin/editor/${key}/${code}?source=${base.source_locale}`,
-                  current: code === lang,
-                  state: t(
-                    state === 'source' ? 'editor.sourceLanguage' : 'meridian.language.' + state,
-                  ),
-                  tone:
-                    state === 'source' || state === 'published'
-                      ? 'ok'
-                      : state === 'outdated' || state === 'changed'
-                        ? 'warn'
-                        : 'none',
-                };
-              })}
-            />
-          )
+          <MLanguages
+            items={localeCodes.map((code) => {
+              const source = base?.source_locale ?? working.source_locale ?? lang;
+              const states = base?.translations ?? editor.languageStates;
+              const entry = states?.find((item) => item.locale === code);
+              const state = code === source ? 'source' : (entry?.status ?? 'missing');
+              // Until the source is saved there is nothing to translate from.
+              const saved = !!(base || editor.languageStates);
+              return {
+                code,
+                href: `/${locale}/admin/editor/${key}/${code}?source=${source}`,
+                current: code === lang,
+                disabled: saved || code === lang ? undefined : t('meridian.language.saveFirst'),
+                state: t(
+                  state === 'source' ? 'editor.sourceLanguage' : 'meridian.language.' + state,
+                ),
+                tone:
+                  state === 'source' || state === 'published'
+                    ? 'ok'
+                    : state === 'outdated' || state === 'changed'
+                      ? 'warn'
+                      : 'none',
+              };
+            })}
+          />
         }
       >
-        {!canvas && aiCard && (
+        {!canvas && (
           <MButton tone="ai" icon="sparkle" onClick={() => editor.reveal('m-ai')}>
             {t('editor.assist')}
           </MButton>
@@ -332,8 +351,41 @@ export function MeridianContentEditor({
         <legend className="m-sr-only">{t('owner.editor')}</legend>
         <div className="m-ed-main" hidden={narrow && tab === 'details' && !visual}>
           {!canvas && narrow && aiCard}
-          {!canvas && (!visual || tab !== 'details') && pageFields}
-          <div className="m-md-panes">
+          {translationEmpty && (
+            <section className="m-translation-empty" aria-labelledby="m-translation-empty">
+              <Icon name="translate" size={28} />
+              <h2 id="m-translation-empty">
+                {t('meridian.translation.none', { language: t('language.' + lang) })}
+              </h2>
+              <p>
+                {t('meridian.translation.help', {
+                  source: t('language.' + working.source_locale),
+                })}
+              </p>
+              <div className="m-row-actions">
+                <MButton tone="primary" onClick={editor.copySource}>
+                  {t('meridian.translation.copy', {
+                    source: t('language.' + working.source_locale),
+                  })}
+                </MButton>
+                <MButton
+                  icon="sparkle"
+                  onClick={() => {
+                    setTranslationStarted(true);
+                    setAiStart('translation');
+                    editor.reveal('m-ai');
+                  }}
+                >
+                  {t('meridian.translation.ai')}
+                </MButton>
+                <MButton tone="quiet" onClick={() => setTranslationStarted(true)}>
+                  {t('meridian.translation.blank')}
+                </MButton>
+              </div>
+            </section>
+          )}
+          {!translationEmpty && !canvas && (!visual || tab !== 'details') && pageFields}
+          <div className="m-md-panes" hidden={translationEmpty}>
             <section
               id="panel-write"
               role="tabpanel"
@@ -1285,9 +1337,54 @@ function OrganizePanel({ editor, csrf }: { editor: ContentEditorState; csrf: str
 }
 
 /** Editorial AI as the design's spotlight card: tasks as chips, then the sources. */
-function EditorialCard({ canApply, apply, ...props }: EditorialProps) {
+/** The Editorial AI card before suggestions are possible: turned off, or not saved yet. */
+function EditorialSetupCard({ enabled, loading }: { enabled: boolean; loading: boolean }) {
+  const { t, locale } = useI18n();
+  return (
+    <section className="m-ai-card" id="m-ai" tabIndex={-1} aria-labelledby="m-ai-title">
+      <header>
+        <span className="m-ai-mark" aria-hidden="true">
+          <Icon name="sparkle" size={16} />
+        </span>
+        <div>
+          <h2 id="m-ai-title">{t('owner.editorial')}</h2>
+          <small>{t('editorial.contextHelp')}</small>
+        </div>
+      </header>
+      <div className="m-ai-actions" aria-hidden="true">
+        {(['summary', 'seo', 'alt_text', 'translation'] as const).map((task) => (
+          <span key={task} className="m-ai-chip" data-disabled="">
+            {t('editorial.kind.' + task)}
+          </span>
+        ))}
+      </div>
+      {!loading && (
+        <p className="m-muted-line">{t(enabled ? 'meridian.ai.saveFirst' : 'meridian.ai.off')}</p>
+      )}
+      {!loading && !enabled && (
+        <Link className="m-btn m-btn-sm" to={`/${locale}/admin/editorial`}>
+          {t('meridian.ai.setUp')}
+        </Link>
+      )}
+    </section>
+  );
+}
+
+function EditorialCard({
+  canApply,
+  apply,
+  start,
+  ...props
+}: EditorialProps & { start?: 'translation' }) {
   const { t } = useI18n();
   const ai = useEditorialSuggestion(props);
+  useEffect(() => {
+    if (start && ai.tasks.includes(start)) {
+      ai.choose(start);
+      ai.setOpen(true);
+    }
+    // Runs only when the card opens for a requested task.
+  }, [start]);
   return (
     <section className="m-ai-card" id="m-ai" tabIndex={-1} aria-labelledby="m-ai-title">
       <header>

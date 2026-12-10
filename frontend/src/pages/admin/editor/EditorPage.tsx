@@ -14,7 +14,7 @@ import { EditorTabs } from '../../../../../ui/src/editor/EditorTabs';
 import { EditorTags } from '../../../../../ui/src/editor/EditorTags';
 import { PageBlockEditor } from './PageBlockEditor';
 import { PageRevisionPreview } from './PageRevisionPreview';
-import { createBlock, landingBlocks, textFitsMarkdownBlock } from './pageBlocks';
+import { copyBlocks, createBlock, landingBlocks, textFitsMarkdownBlock } from './pageBlocks';
 import { QuizBuilder } from './QuizBuilder';
 import { validQuiz } from '../../../api/learning';
 import type { QuizPath } from '../../../api/learning';
@@ -97,6 +97,10 @@ export function useContentEditor(csrf: string, visualNewPage = false) {
   const [key, setKey] = useState(() => params.key || generateStableKey());
   const [base, setBase] = useState<Draft>();
   const [working, setWorking] = useState<DraftInput>(() => empty(lang, initialKind, startBuilder));
+  // A new translation keeps the published source and the item's language states,
+  // so the editor can offer to start from a copy of the source.
+  const [translationSource, setTranslationSource] = useState<Revision>();
+  const [languageStates, setLanguageStates] = useState<Draft['translations']>();
   const [initial, setInitial] = useState(() =>
     JSON.stringify(empty(lang, initialKind, startBuilder)),
   );
@@ -217,6 +221,8 @@ export function useContentEditor(csrf: string, visualNewPage = false) {
   function install(d: Draft) {
     slugManual.current = !!d.revision.slug;
     setBase(d);
+    setTranslationSource(undefined);
+    setLanguageStates(undefined);
     const form = fromDraft(d);
     setWorking(form);
     setInitial(JSON.stringify(form));
@@ -302,6 +308,8 @@ export function useContentEditor(csrf: string, visualNewPage = false) {
             setBase(undefined);
             setKey(params.key);
             setMedia([]);
+            setTranslationSource(published);
+            setLanguageStates(d.translations);
             setWorking(form);
             setInitial(JSON.stringify(form));
             setReady(true);
@@ -311,6 +319,8 @@ export function useContentEditor(csrf: string, visualNewPage = false) {
         }
       } else {
         slugManual.current = false;
+        setTranslationSource(undefined);
+        setLanguageStates(undefined);
         const form = empty(lang, initialKind, startBuilder);
         setWorking(form);
         setInitial(JSON.stringify(form));
@@ -709,6 +719,24 @@ export function useContentEditor(csrf: string, visualNewPage = false) {
         break;
     }
   }
+  /** Fills a new translation with a copy of its published source to translate. */
+  function copySource() {
+    const source = translationSource;
+    if (!source) {
+      return;
+    }
+    setWorking((draft) => ({
+      ...draft,
+      title: source.title,
+      summary: source.summary,
+      markdown: source.body_format === 'blocks' ? '' : source.markdown,
+      page_blocks:
+        source.body_format === 'blocks' && source.page_blocks
+          ? { ...source.page_blocks, blocks: copyBlocks(source.page_blocks.blocks) }
+          : draft.page_blocks,
+    }));
+    setNotice('config.unsaved');
+  }
   const toolbar = Object.fromEntries(
     [
       'h2',
@@ -819,6 +847,9 @@ export function useContentEditor(csrf: string, visualNewPage = false) {
     addressPrefix,
     stateLabel,
     statistics,
+    translationSource,
+    languageStates,
+    copySource,
     finishPermalink,
     report,
     install,

@@ -79,6 +79,10 @@ In the editor, each language tab shows the source language and whether a
 translation is published, has unpublished changes, is outdated because its
 source has changed, or is missing. In the Markdown editor, press Ctrl+S (⌘S on
 a Mac) to save the draft, and Ctrl+B or Ctrl+I to apply bold or italics.
+Other languages open once the source is saved. Opening a missing translation
+offers to start from a copy of the source text, ask Editorial AI for a draft, or
+start blank. The **Editorial AI** card is always in the side panel: **Assist**
+jumps to it, and while Editorial AI is off it links to its settings.
 
 Choose **Use page builder** to add blocks or **Start with Landing preset**
 to copy a hero and content list into a new page. **Convert Markdown to blocks**
