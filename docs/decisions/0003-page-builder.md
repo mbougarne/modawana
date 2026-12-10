@@ -112,6 +112,20 @@ capabilities.
 
 Version 1 `text_panel` blocks keep working and render as today.
 
+## Design controls (amendment, 2026-12-10)
+
+Every block accepts host-owned design choices in core: background image with
+dimming, text tone, content width, vertical spacing and alignment.
+
+The pro builder's finer design controls stay in the host, because plugins
+cannot ship admin code. A plugin unlocks them by declaring a `builder_design`
+contribution (host API 10) with target `block_styles` (per-block font, colour,
+button and corner overrides) or `page_styles` (the page Styles panel). The
+declaration carries no CSS or values. Stored choices are allow-listed values,
+and the host writes the CSS. While no enabled plugin declares a target, its
+stored choices stay in revisions and are not rendered. This follows decision 4:
+the host checks a declaration, not a licence.
+
 ## Lifecycle
 
 - **Disable or remove:** stored blocks stay in their revisions untouched.

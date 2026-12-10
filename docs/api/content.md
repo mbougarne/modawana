@@ -138,6 +138,23 @@ every theme.
 | `core.faq` | `boxed`, `ruled` |
 | `core.divider` | `line`, `ornament`, `space` |
 
+Any block can also carry an optional `design` object. `width` is `narrow`,
+`wide` or `full`; `space` is `s`, `l` or `xl`; `align` is `center`; `tone` is
+`dark` or `light`. `image` names an owner image used as the background, and
+`dim` from 0 to 85 in steps of 5 darkens it. The renderer writes these as
+`data-width`, `data-space`, `data-align`, `data-tone` and `data-bg-image`.
+
+`design.style` and the document-level `theme` object hold the Pro design
+choices. Both accept `heading_font` and `body_font` (`bricolage`, `plex`, `mono`,
+`book`, `classic`, `humanist` or `grotesk`), `heading_weight` (400, 500, 600 or
+700), `scale` (`s` or `l`), `text` and `accent` as lowercase `#rrggbb`,
+`buttons` (`square`, `rounded` or `pill`), `button_style` (`solid`, `outline` or
+`soft`) and `corners` (`square`, `soft` or `round`). `design.style` also accepts
+`background`. `theme` also accepts `preset`, `background`, `tint`, `width`
+(`narrow`, `standard` or `wide`) and `density` (`compact`, `comfortable` or
+`airy`). The host renders these values as page CSS only while a plugin declares
+the matching `builder_design` target. Saves reject any other member or value.
+
 Owner draft and history responses return the stored document in `page_blocks`.
 Block revisions use the same version, review and publication endpoints.
 The owner-only HTML route

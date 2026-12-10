@@ -113,6 +113,20 @@ device. Preview and publication hide them. Use the displayed selector after
 block in this browser's **Templates** library. Duplicate and template insertion
 assign new block IDs and clear copied anchors.
 
+A block's **Design** tab sets its layout and background, plus a background
+image with dimming, text colour, content width, vertical spacing and, for text
+blocks, alignment. These choices apply in every theme. With the Pro Builder
+plugin enabled, **Block styles** overrides fonts, colours, buttons and corners
+for one block, and the rail's **Styles** panel sets them for the whole page.
+Styles stay in the revision when the plugin is disabled and apply again when
+it returns.
+
+Point at the edge of a block and choose **Add block**, or press `/`, to search
+the block library and insert at that place. **Layers** hides or shows a block
+on the selected device. Removing a block or replacing the page from
+**Templates** shows **Undo**. Press `?` or choose **Keys** for the keyboard
+shortcuts.
+
 The **Code** panel saves page code with each revision. **Head** accepts
 metadata such as `<meta name="author" content="Ada">`. **CSS** applies live
 and in the published page, scoped to its blocks. Start a rule from a selector

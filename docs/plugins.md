@@ -44,7 +44,8 @@ refused, as are more than 256 files or 64 MiB in total.
 ```
 
 - `host_api_version` names the host API the plugin requires. This host supports
-  API 9 builder recipes and refuses requirements newer than its supported API.
+  API 10 builder design controls and refuses requirements newer than its
+  supported API.
 - The base API accepts `hooks`, `routes`, and `storage`. A plugin declares
   each capability it uses and the host API that provides it.
 - `hooks` subscribes to named hook points with a contract version
@@ -427,6 +428,22 @@ IDs at every depth. The owner can edit it, attach local resources, and save or
 publish through the normal review process. Upgrading the library changes what
 owners can insert later. Disabling it removes library entries while existing
 copies follow the lifecycle of their individual blocks.
+
+### Builder design controls (host API 10)
+
+A plugin can declare `builder_design` contributions with `version: 1` and a
+`target` of `block_styles` or `page_styles`. A declaration carries only a key
+and a localized label. It unlocks controls that the host owns: per-block style
+overrides in the Design tab, and the page **Styles** panel. The plugin supplies
+no CSS, values or code.
+
+The block document stores these choices as allow-listed values: font IDs,
+heading weights, text size, six-digit colours, button shape and style, corners,
+page width and spacing. The host validates them on every save and writes the
+resulting CSS itself. It renders the styles only while an enabled plugin
+declares the matching target. Disabling the plugin keeps the values in
+revisions and renders the page with the theme's styles until it is enabled
+again.
 
 ### Durable publication events (API 5)
 
