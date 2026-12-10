@@ -132,3 +132,8 @@ export function removeBlock(blocks: PageBlock[], position: BlockLocation) {
     siblings.filter((block) => block.id !== position.block.id),
   );
 }
+
+/** Pointer dragging of library items and blocks, provided by a canvas builder. */
+export type BlockDragControls = {
+  grab(handle: HTMLElement, start: PointerEvent, source: BlockDrag): void;
+};

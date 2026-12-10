@@ -433,9 +433,9 @@ copies follow the lifecycle of their individual blocks.
 
 A plugin can declare `builder_design` contributions with `version: 1` and a
 `target` of `block_styles` or `page_styles`. A declaration carries only a key
-and a localized label. It unlocks controls that the host owns: per-block style
-overrides in the Design tab, and the page **Styles** panel. The plugin supplies
-no CSS, values or code.
+and a localized label. It enables the Pro Builder admin module's per-block
+style overrides and page **Styles** panel. The plugin supplies no CSS, values
+or code.
 
 The block document stores these choices as allow-listed values: font IDs,
 heading weights, text size, six-digit colours, button shape and style, corners,

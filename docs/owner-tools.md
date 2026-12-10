@@ -90,50 +90,15 @@ answers, columns and divider. **Section library** also offers three templates:
 **Landing page**, **About page** and **Shop home**. Their starting text is in
 the page's language; edit it before publishing.
 
-New standalone pages in Meridian open in **Canvas**. Click a library item to
-add it, or drag it between blocks or into a column. Select a block to show its
-move, duplicate, layout and remove controls. Drag its handle in the canvas or
-move it from **Layers**. Double-click a heading, quote or other editable text to
-edit it in place. The **Content** and **Design** tabs hold fields and layouts
-for the selected block. **Undo** and **Redo** work on block edits in the current
-draft. A split hero supports an eyebrow, an image and two linked buttons.
+A block's **Presentation** also sets a background image with dimming, text
+colour, content width, vertical spacing and, for text blocks, alignment. These
+choices apply in every theme.
 
-**Page settings** opens the title, summary and URL. **Preview** shows the
-working draft in the active public theme, including its header and footer, at
-desktop, tablet or phone sizes. Scroll the page inside Canvas and open
-**Details** for publishing settings, cover, search and revision history.
-**Outline** opens the linear editor. Use **Saved preview** after saving to
-open the revision separately. To start an empty page in Markdown, choose
-**Write in Markdown** in its page settings.
-
-In a block's **Advanced** tab, set a unique anchor, choose which devices show
-the block, and add CSS classes. The canvas dims blocks hidden on the selected
-device. Preview and publication hide them. Use the displayed selector after
-`#` in page links, for example `#block-about`. **Save as template** stores the
-block in this browser's **Templates** library. Duplicate and template insertion
-assign new block IDs and clear copied anchors.
-
-A block's **Design** tab sets its layout and background, plus a background
-image with dimming, text colour, content width, vertical spacing and, for text
-blocks, alignment. These choices apply in every theme. With the Pro Builder
-plugin enabled, **Block styles** overrides fonts, colours, buttons and corners
-for one block, and the rail's **Styles** panel sets them for the whole page.
-Styles stay in the revision when the plugin is disabled and apply again when
-it returns.
-
-Point at the edge of a block and choose **Add block**, or press `/`, to search
-the block library and insert at that place. **Layers** hides or shows a block
-on the selected device. Removing a block or replacing the page from
-**Templates** shows **Undo**. Press `?` or choose **Keys** for the keyboard
-shortcuts.
-
-The **Code** panel saves page code with each revision. **Head** accepts
-metadata such as `<meta name="author" content="Ada">`. **CSS** applies live
-and in the published page, scoped to its blocks. Start a rule from a selector
-in **Code** or **Advanced**. Use simple ID, class and element selectors with
-presentation properties. **Run JavaScript in Preview** runs the saved input
-only on demand in the isolated Canvas preview and shows messages in its
-console. Published pages and saved-revision previews serve without the script.
+A build that includes the Pro Builder admin module, as on managed hosting,
+edits block pages on a visual canvas with layers, page styles, custom code and
+keyboard shortcuts. Its guide is published with the module. Both builders edit
+the same block documents, so a page stays editable when a site moves between
+them.
 
 **View published page** opens the localized URL. In **Menus**, choose **Add
 link** in the header or footer, set the destination to **Page**, and search by

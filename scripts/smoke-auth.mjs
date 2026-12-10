@@ -5,7 +5,6 @@ import { smokeTransfer } from './smoke-transfer.mjs';
 import { smokeOAuth } from './smoke-oauth.mjs';
 import { smokePublisher } from './smoke-publisher.mjs';
 import { smokeLearning } from './smoke-learning.mjs';
-import { smokeMeridianPublishing } from './smoke-meridian-publishing.mjs';
 import { smokePluginBlocks } from './smoke-plugin-blocks.mjs';
 import { smokeOwner } from './smoke-owner.mjs';
 import { smokeBookingPlugin } from './smoke-booking-plugin.mjs';
@@ -392,9 +391,6 @@ try {
     await login();
     await page.waitForURL((url) => url.pathname === `/${locale}/admin/security`);
     await page.getByRole('heading', { name: t('auth.security'), exact: true }).waitFor();
-    await stage(locale, 'meridian-publishing', () =>
-      smokeMeridianPublishing({ context, origin, locale, t }),
-    );
     await stage(locale, 'plugin-blocks', () =>
       smokePluginBlocks({ context, origin, data, locale, t }),
     );

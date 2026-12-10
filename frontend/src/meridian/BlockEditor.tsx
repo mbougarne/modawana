@@ -1,11 +1,17 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../../ui/src/i18n/I18nProvider';
 import { Icon, type IconName } from '../../../ui/src/components/Icon';
 import { resolveLabel } from '../../../ui/src/i18n/resolve';
 import { dirOf } from '../../../ui/src/i18n/locales';
-import type { BuilderDevice, Locale, PageBlock, PageBlockDocument } from '../api/content';
+import type {
+  BuilderDevice,
+  Locale,
+  PageBlock,
+  PageBlockDesign,
+  PageBlockDocument,
+} from '../api/content';
 import { formsURL, type LeadForm } from '../api/forms';
 import type { ResourceReference } from '../api/resources';
 import type { StoreWorkspace } from '../api/store';
@@ -40,39 +46,12 @@ import { Sketch, sketches } from '../pages/admin/editor/PageBlockStyle';
 import { createPluginBlock, PluginBlockFields } from '../pages/admin/editor/PluginBlockFields';
 import { useBuilderRecipes } from '../pages/admin/editor/useBuilderRecipes';
 import { useResource } from '../pages/public/api';
-import {
-  BuilderAdvanced,
-  BuilderCodePanel,
-  flattenBlocks,
-  type CodeTab,
-  type PreviewMessage,
-} from './BuilderCodePanel';
-import {
-  loadBlockTemplates,
-  storeBlockTemplates,
-  type SavedBlockTemplate,
-} from './builderTemplates';
-import {
-  changeBlock,
-  locateBlock,
-  prepareDrop,
-  removeBlock,
-  type BlockPosition,
-} from './canvasBlocks';
-import { BlockDesignFields, PageStylesPanel } from './BlockDesign';
+import { changeBlock, locateBlock, prepareDrop, type BlockDragControls } from './canvasBlocks';
+import { BlockDesignFields } from './BlockDesign';
 import { InlineImages } from './InlineImages';
-import {
-  BuilderToast,
-  QuickInsert,
-  ShortcutsDialog,
-  type QuickOption,
-  type ToastMessage,
-} from './BuilderOverlays';
-import { PageCanvas, type PageCanvasInput } from './PageCanvas';
 import { MButton, MField, MTabs } from './parts';
-import { useCanvasDrag, type CanvasDragControls } from './useCanvasDrag';
 
-const icons: Record<BlockKind, IconName> = {
+export const icons: Record<BlockKind, IconName> = {
   hero: 'image',
   media_text: 'split',
   features: 'layout',
@@ -90,9 +69,24 @@ const icons: Record<BlockKind, IconName> = {
   divider: 'hr',
 };
 
-type LibraryPanel = 'blocks' | 'sections' | 'templates';
+export type LibraryPanel = 'blocks' | 'sections' | 'templates';
 
-type Shared = {
+/** A block a canvas builder saved for reuse on other pages. */
+export type SavedBlockTemplate = { id: string; name: string; block: PageBlock };
+
+/** What a canvas builder needs to show a selected block in its own inspector. */
+export type InspectorItem = {
+  block: PageBlock;
+  name: string;
+  kind?: BlockKind;
+  plugin?: RegisteredContribution;
+  fields: ReactNode;
+  update: (block: PageBlock) => void;
+  copy: () => void;
+  remove: () => void;
+};
+
+export type Shared = {
   locale: Locale;
   csrf: string;
   forms: LeadForm[];
@@ -105,90 +99,15 @@ type Shared = {
   device: BuilderDevice;
   visual: boolean;
   inspector: HTMLDivElement | null;
-  drag?: CanvasDragControls;
-  pageBlocks: PageBlock[];
-  addRule: (selector: string) => void;
-  saveTemplate: (block: PageBlock, name: string) => boolean;
+  drag?: BlockDragControls;
+  /** Renders the selected block's inspector; the outline shows fields inline. */
+  renderInspector?: (item: InspectorItem) => ReactNode;
+  /** Extra style controls under a block's design fields. */
+  blockStylesPanel?: (
+    block: PageBlock,
+    change: (design: PageBlockDesign | undefined) => void,
+  ) => ReactNode;
 };
-
-type History = {
-  current: PageBlockDocument;
-  past: PageBlockDocument[];
-  future: PageBlockDocument[];
-  field?: string;
-};
-
-function VisualBlockInspector({
-  name,
-  icon,
-  description,
-  design,
-  close,
-  children,
-  advanced,
-}: {
-  name: string;
-  icon: IconName;
-  description: string;
-  design: boolean;
-  close: () => void;
-  children: ReactNode;
-  advanced: ReactNode;
-}) {
-  const { t } = useI18n();
-  const [tab, setTab] = useState('content');
-  return (
-    <div data-inspector-tab={tab}>
-      <div className="m-visual-inspector-heading">
-        <span className="m-visual-inspector-icon">
-          <Icon name={icon} size={18} />
-        </span>
-        <div>
-          <h2>{name}</h2>
-          {description && <p>{description}</p>}
-        </div>
-        <MButton
-          size="sm"
-          tone="quiet"
-          icon="close"
-          aria-label={t('meridian.blocks.closeBlock')}
-          title={t('meridian.blocks.closeBlock')}
-          onClick={close}
-        />
-      </div>
-      <div className="m-visual-inspector-tabs">
-        <MTabs
-          label={name}
-          current={tab}
-          onChange={setTab}
-          tabs={[
-            {
-              key: 'content',
-              label: t('meridian.blocks.contentTab'),
-              controls: 'builder-inspector-content',
-            },
-            ...(design
-              ? [
-                  {
-                    key: 'design',
-                    label: t('meridian.blocks.designTab'),
-                    controls: 'builder-inspector-design',
-                  },
-                ]
-              : []),
-            {
-              key: 'advanced',
-              label: t('meridian.blocks.advancedTab'),
-              controls: 'builder-inspector-advanced',
-            },
-          ]}
-        />
-      </div>
-      <div hidden={tab === 'advanced'}>{children}</div>
-      {tab === 'advanced' && advanced}
-    </div>
-  );
-}
 
 /** The Meridian page builder: an outline of blocks, one open at a time, and a library. */
 export function MeridianBlockEditor({
@@ -198,7 +117,6 @@ export function MeridianBlockEditor({
   locale,
   csrf,
   onChange,
-  canvas,
 }: {
   value: PageBlockDocument;
   title: string;
@@ -206,622 +124,55 @@ export function MeridianBlockEditor({
   locale: Locale;
   csrf: string;
   onChange: (value: PageBlockDocument) => void;
-  canvas?: {
-    page: PageCanvasInput;
-    settings: ReactNode;
-    toolbar: HTMLElement | null;
-    preview: boolean;
-    setPreview: (preview: boolean) => void;
-    save?: () => void;
-  };
 }) {
-  const { t, locale: interfaceLocale } = useI18n();
-  const { items: contributions } = useExtensionCatalog();
+  const { t } = useI18n();
   const design = useDesignControls();
   const [selected, setOpenState] = useState('');
-  const currentBlock = selected ? locateBlock(value.blocks, selected) : undefined;
-  const open = currentBlock?.block.id ?? '';
+  const open = selected && locateBlock(value.blocks, selected) ? selected : '';
   const [library, setLibrary] = useState<'' | LibraryPanel>(value.blocks.length ? '' : 'templates');
   const [picker, setPicker] = useState('');
-  const [canvasPanel, setCanvasPanel] = useState<LibraryPanel | 'layers' | 'styles' | 'code'>(
-    'blocks',
-  );
-  const [inspector, setInspector] = useState<HTMLDivElement | null>(null);
-  const [history, setHistory] = useState<History>({ current: value, past: [], future: [] });
-  const [insertion, setInsertion] = useState<BlockPosition>();
-  const [codeTab, setCodeTab] = useState<CodeTab>('head');
-  const [codeIssues, setCodeIssues] = useState<string[]>([]);
-  const [script, setScript] = useState<{ source: string; run: string }>();
-  const [messages, setMessages] = useState<PreviewMessage[]>([]);
-  const [templates, setTemplates] = useState(loadBlockTemplates);
-  const [device, setDevice] = useState<BuilderDevice>('desktop');
-  const [quick, setQuick] = useState<{
-    position: BlockPosition;
-    anchor: { top: number; left: number };
-  }>();
-  const [keys, setKeys] = useState(false);
-  const [toast, setToast] = useState<ToastMessage>();
-  const shortcut = useRef<(event: KeyboardEvent) => boolean>(() => false);
-  const latestTravel = useRef<(undo: boolean) => void>(() => {});
   const focus = useRef('');
-  const catalog = useResource<LeadForm[]>(formsURL);
-  const forms = Array.isArray(catalog.data)
-    ? catalog.data.filter((form) => form.enabled && !form.withdrawn)
-    : [];
+  const forms = useLeadForms();
   const used = countBlocks(value.blocks);
   const recipes = useBuilderRecipes(locale);
-  const panels: { key: LibraryPanel; label: string }[] = [
-    { key: 'blocks', label: t('meridian.blocks.blocksTab') },
-    { key: 'templates', label: t('meridian.blocks.templates') },
-  ];
-  if (recipes.some((recipe) => recipe.target === 'section')) {
-    panels.splice(1, 0, { key: 'sections', label: t('meridian.blocks.sections') });
-  }
+  const panels = libraryPanels(t, recipes);
   const openPanel = panels.some((panel) => panel.key === library) ? library : '';
   const libraryId = useId();
   useLayoutEffect(() => {
     if (focus.current) {
-      document.getElementById('m-block-' + focus.current)?.focus({ preventScroll: !!canvas });
+      document.getElementById('m-block-' + focus.current)?.focus();
       focus.current = '';
     }
-  }, [value, open, picker, !!canvas]);
-  const timeline = history.current === value ? history : { current: value, past: [], future: [] };
-  const commitDocument = (next: PageBlockDocument, field?: string) => {
-    const past =
-      field && timeline.field === field ? timeline.past : [...timeline.past.slice(-49), value];
-    setHistory({ current: next, past, future: [], field });
-    onChange(next);
-  };
-  const commit = (blocks: PageBlock[], field?: string) =>
-    commitDocument({ ...value, blocks }, field);
-  const changeCode = (field: CodeTab, source: string, group?: string) => {
-    const code = { ...value.code, [field]: source };
-    commitDocument({ ...value, code }, group);
-  };
-  const addRule = (selector: string) => {
-    const source = value.code?.css ?? '';
-    if (!source.includes(selector + ' {')) {
-      changeCode('css', [source.trimEnd(), selector + ' {\n  \n}'].filter(Boolean).join('\n\n'));
-    }
-    setCodeTab('css');
-    setCanvasPanel('code');
-    requestAnimationFrame(() => document.getElementById('builder-code-css')?.focus());
-  };
-  const togglePreview = () => {
-    setScript(undefined);
-    setMessages([]);
-    canvas?.setPreview(!canvas.preview);
-  };
-  useEffect(() => {
-    if (!canvas?.preview) {
-      setScript(undefined);
-      setMessages([]);
-    }
-  }, [canvas?.preview]);
-  const pageBlocks = flattenBlocks(value.blocks);
-  const updateTemplates = (next: SavedBlockTemplate[]) => {
-    if (!storeBlockTemplates(next)) {
-      return false;
-    }
-    setTemplates(next);
-    return true;
-  };
-  const travel = (undo: boolean) => {
-    const source = undo ? timeline.past : timeline.future;
-    const next = source.at(-1);
-    if (next) {
-      setHistory({
-        current: next,
-        past: undo ? source.slice(0, -1) : [...timeline.past, value],
-        future: undo ? [...timeline.future, value] : source.slice(0, -1),
-      });
-      onChange(next);
-    }
-  };
-  latestTravel.current = travel;
-  const notify = (text: string, undoable = false) =>
-    setToast({
-      id: Date.now(),
-      text,
-      action: undoable
-        ? { label: t('meridian.blocks.undo'), run: () => latestTravel.current(true) }
-        : undefined,
-    });
-  useEffect(() => {
-    if (!canvas) {
-      return;
-    }
-    const listener = (event: KeyboardEvent) => {
-      if (shortcut.current(event)) {
-        event.preventDefault();
-      }
-    };
-    document.addEventListener('keydown', listener);
-    return () => document.removeEventListener('keydown', listener);
-  }, [!!canvas]);
+  }, [value, open, picker]);
+  const commit = (blocks: PageBlock[]) => onChange({ ...value, blocks });
   const setOpen = (id: string) => {
     focus.current = id;
     setOpenState(id);
   };
-  const drag = useCanvasDrag(value.blocks, (next, id) => {
-    commit(next);
-    setInsertion(undefined);
-    setOpenState(id);
-  });
   const insert = (blocks: PageBlock[]) => {
-    const position = insertion ?? { parent: '', column: -1, index: value.blocks.length };
-    const operation = prepareDrop(value.blocks, { blocks }, position);
-    if (!operation) {
-      return;
-    }
-    commit(operation.apply());
-    setInsertion(undefined);
-    setLibrary('');
-    setOpen(operation.selected);
-  };
-  const outline = (
-    <BlockList
-      blocks={value.blocks}
-      onChange={(blocks) => commit(blocks)}
-      depth={1}
-      shared={{
-        locale,
-        csrf,
-        forms,
-        remaining: 100 - used,
-        open,
-        setOpen,
-        focus: (id) => {
-          focus.current = id;
-        },
-        pickImage: setPicker,
-        blockStyles: design.blockStyles,
-        device,
-        visual: !!canvas,
-        inspector,
-        drag: canvas ? drag : undefined,
-        pageBlocks,
-        addRule,
-        saveTemplate: (block, name) =>
-          updateTemplates([{ id: crypto.randomUUID(), name, block }, ...templates].slice(0, 30)),
-      }}
-    />
-  );
-  const libraryPanel = (panel: LibraryPanel) => (
-    <Library
-      id={libraryId}
-      panel={panel}
-      panels={panels}
-      recipes={recipes}
-      setPanel={setLibrary}
-      remaining={100 - used}
-      forms={forms}
-      locale={locale}
-      title={title}
-      summary={summary}
-      insert={insert}
-      visual={!!canvas}
-      drag={canvas ? drag : undefined}
-      savedTemplates={templates}
-      removeTemplate={(id) => updateTemplates(templates.filter((item) => item.id !== id))}
-      replace={
-        canvas
-          ? (blocks) => {
-              commit(blocks);
-              setOpenState('');
-              notify(t('meridian.blocks.pageReplaced'), true);
-            }
-          : undefined
-      }
-    />
-  );
-  function choose(media: UsedMedia) {
-    if (media.kind !== 'image') {
-      return;
-    }
-    const [target, id] = picker.startsWith('design:')
-      ? ['design', picker.slice(7)]
-      : ['media', picker];
-    commit(
-      changeBlock(value.blocks, id, (block) =>
-        target === 'design'
-          ? { ...block, design: { ...block.design, image: media.id } }
-          : { ...block, properties: { ...block.properties, media_id: media.id } },
-      ),
+    const operation = prepareDrop(
+      value.blocks,
+      { blocks },
+      { parent: '', column: -1, index: value.blocks.length },
     );
-    focus.current = id;
-    setPicker('');
-  }
+    if (operation) {
+      commit(operation.apply());
+      setLibrary('');
+      setOpen(operation.selected);
+    }
+  };
   if (picker) {
     return (
-      <section className="m-widget m-blocks-picker" aria-label={t('pageBlocks.chooseImage')}>
-        <header className="m-w-head">
-          <h2>{t('pageBlocks.chooseImage')}</h2>
-          <MButton
-            size="sm"
-            onClick={() => {
-              focus.current = picker.replace(/^design:/, '');
-              setPicker('');
-            }}
-          >
-            {t('config.cancel')}
-          </MButton>
-        </header>
-        <div className="m-w-body">
-          <MediaLibrary csrf={csrf} imageOnly onSelect={choose} />
-        </div>
-      </section>
-    );
-  }
-  if (canvas) {
-    const sidebar: { key: typeof canvasPanel; label: string; icon: IconName }[] = [
-      { key: 'blocks', label: t('meridian.blocks.addTab'), icon: 'builder' },
-      { key: 'layers', label: t('meridian.blocks.layers'), icon: 'ul' },
-      ...panels
-        .filter(({ key }) => key !== 'blocks')
-        .map((panel) => ({ ...panel, icon: 'layout' as const })),
-      ...(design.pageStyles
-        ? [{ key: 'styles' as const, label: t('meridian.design.styles'), icon: 'palette' as const }]
-        : []),
-      { key: 'code', label: t('meridian.blocks.codeTab'), icon: 'code' },
-    ];
-    const panel = sidebar.some(({ key }) => key === canvasPanel) ? canvasPanel : 'blocks';
-    const block = currentBlock?.block;
-    const kind = block && blockKind(block);
-    const plugin =
-      block &&
-      contributions.find(
-        (item) =>
-          item.kind === 'builder_block' &&
-          contributionKey(item) === block.type &&
-          item.version === block.version,
-      );
-    const layouts = kind && ['', ...blockVariants[kind]];
-    const layoutIndex =
-      layouts && Math.max(0, layouts.indexOf(String(block?.properties.variant ?? '')));
-    const selectedActions = currentBlock && {
-      name: kind
-        ? t('pageBlocks.' + kind)
-        : plugin
-          ? localizedContribution(plugin.label, interfaceLocale)
-          : t('pageBlocks.unavailable'),
-      canMoveUp: currentBlock.index > 0,
-      canMoveDown: currentBlock.index < currentBlock.siblings.length - 1,
-      canDuplicate: countBlocks([currentBlock.block]) <= 100 - used,
-      layout:
-        layouts && typeof layoutIndex === 'number'
-          ? {
-              label: t(
-                layouts[layoutIndex]
-                  ? 'pageBlocks.variant.' + layouts[layoutIndex]
-                  : 'pageBlocks.variant.default',
-              ),
-              step: (offset: number) => {
-                const variant = layouts[(layoutIndex + layouts.length + offset) % layouts.length];
-                commit(
-                  changeBlock(value.blocks, currentBlock.block.id, (item) =>
-                    withBlockStyle(item, 'variant', variant),
-                  ),
-                );
-              },
-            }
-          : undefined,
-      move: (offset: number) => {
-        const operation = prepareDrop(
-          value.blocks,
-          { id: currentBlock.block.id },
-          {
-            ...currentBlock,
-            index: currentBlock.index + offset + (offset > 0 ? 1 : 0),
-          },
-        );
-        if (operation) {
-          commit(operation.apply());
-        }
-      },
-      duplicate: () => {
-        const operation = prepareDrop(
-          value.blocks,
-          { blocks: copyBlocks([currentBlock.block]) },
-          { ...currentBlock, index: currentBlock.index + 1 },
-        );
-        if (operation) {
-          commit(operation.apply());
-          setOpenState(operation.selected);
-        }
-      },
-      remove: () => {
-        commit(removeBlock(value.blocks, currentBlock));
-        setOpenState('');
-        notify(
-          t('meridian.blocks.blockRemoved', { name: t('pageBlocks.' + (kind ?? 'unavailable')) }),
-          true,
-        );
-      },
-      add: () => {
-        setInsertion({ ...currentBlock, index: currentBlock.index + 1 });
-        setCanvasPanel('blocks');
-      },
-    };
-    const quickOptions: QuickOption[] = [
-      ...blockGroups.flatMap((group) =>
-        group.kinds.map((item) => ({
-          key: 'core:' + item,
-          label: t('pageBlocks.' + item),
-          description: t('meridian.blocks.desc.' + item),
-          icon: icons[item],
-          disabled: used >= 100 || (item === 'form' && !forms.length),
-        })),
-      ),
-      ...contributions
-        .filter((item) => item.kind === 'builder_block' && !item.retained)
-        .map((item) => ({
-          key: 'plugin:' + contributionKey(item),
-          label: localizedContribution(item.label, interfaceLocale),
-          description: '',
-          icon: item.schema?.icon ?? ('plug' as const),
-          disabled: used >= 100,
-        })),
-    ];
-    const openQuick = (position?: BlockPosition, anchor?: { top: number; left: number }) => {
-      const stage = document.querySelector('.m-page-canvas')?.getBoundingClientRect();
-      setQuick({
-        position:
-          position ??
-          (currentBlock
-            ? { ...currentBlock, index: currentBlock.index + 1 }
-            : { parent: '', column: -1, index: value.blocks.length }),
-        anchor: anchor ?? {
-          top: (stage?.top ?? 80) + 72,
-          left: (stage ? stage.left + stage.width / 2 : 400) - 170,
-        },
-      });
-    };
-    const pickQuick = (key: string) => {
-      if (!quick) {
-        return;
-      }
-      const item = key.startsWith('core:') ? (key.slice(5) as BlockKind) : undefined;
-      const contributed = contributions.find((entry) => 'plugin:' + contributionKey(entry) === key);
-      const blocks = item
-        ? [
-            starterBlock(
-              item,
-              locale,
-              (key) => resolveLabel(key, locale).text,
-              item === 'form' && forms[0]
-                ? { form_key: forms[0].key, form_version: forms[0].version }
-                : {},
-            ),
-          ]
-        : contributed
-          ? [createPluginBlock(contributed)]
-          : [];
-      const operation = blocks.length && prepareDrop(value.blocks, { blocks }, quick.position);
-      setQuick(undefined);
-      if (operation) {
-        commit(operation.apply());
-        setOpenState(operation.selected);
-      }
-    };
-    shortcut.current = (event) => {
-      const target = event.target as HTMLElement | null;
-      const mod = event.metaKey || event.ctrlKey;
-      const key = event.key.toLowerCase();
-      if (mod && key === 's' && canvas.save) {
-        canvas.save();
-        return true;
-      }
-      if (mod && event.shiftKey && key === 'p') {
-        togglePreview();
-        return true;
-      }
-      const typing =
-        !!target?.isContentEditable ||
-        !!target?.closest?.(
-          'input, textarea, select, [role="tab"], [role="radio"], [role="option"]',
-        );
-      if (typing || quick || keys || picker || canvas.preview) {
-        return false;
-      }
-      const onCanvas =
-        !target ||
-        target === document.body ||
-        target.ownerDocument !== document ||
-        !!target.closest('.m-page-canvas, .m-canvas-block-tools, .m-visual-library .m-blocks-list');
-      if (event.key === 'Escape' && open) {
-        setOpenState('');
-        return true;
-      }
-      if (event.key === '/' && !mod) {
-        openQuick();
-        return true;
-      }
-      if (event.key === '?') {
-        setKeys(true);
-        return true;
-      }
-      if (mod && (key === 'z' || key === 'y')) {
-        travel(key === 'z' && !event.shiftKey);
-        return true;
-      }
-      if (!onCanvas) {
-        return false;
-      }
-      const vertical = event.key === 'ArrowUp' || event.key === 'ArrowDown';
-      if (!selectedActions) {
-        if (event.key === 'ArrowDown' && pageBlocks[0]) {
-          setOpenState(pageBlocks[0].id);
-          return true;
-        }
-        return false;
-      }
-      if (mod && key === 'd') {
-        if (selectedActions.canDuplicate) {
-          selectedActions.duplicate();
-        }
-        return true;
-      }
-      if (event.key === 'Delete' || event.key === 'Backspace') {
-        selectedActions.remove();
-        return true;
-      }
-      if (vertical && event.altKey) {
-        const up = event.key === 'ArrowUp';
-        if (up ? selectedActions.canMoveUp : selectedActions.canMoveDown) {
-          selectedActions.move(up ? -1 : 1);
-        }
-        return true;
-      }
-      if (vertical && !mod) {
-        const at = pageBlocks.findIndex((item) => item.id === open);
-        const next = pageBlocks[at + (event.key === 'ArrowDown' ? 1 : -1)];
-        if (next) {
-          setOpenState(next.id);
-        }
-        return true;
-      }
-      return false;
-    };
-    return (
-      <div
-        className="m-visual-builder"
-        data-preview={canvas.preview || undefined}
-        data-code-preview={(canvas.preview && panel === 'code') || undefined}
-      >
-        <aside className="m-visual-library" aria-label={t('meridian.blocks.library')}>
-          <div className="m-visual-rail" role="group" aria-label={t('meridian.blocks.library')}>
-            {sidebar.map(({ key, label, icon }) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={panel === key}
-                onClick={() => setCanvasPanel(key)}
-              >
-                <Icon name={icon} size={17} />
-                {label}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="m-visual-rail-help"
-              aria-haspopup="dialog"
-              onClick={() => setKeys(true)}
-            >
-              <Icon name="keyboard" size={17} />
-              {t('meridian.keys.rail')}
-            </button>
-          </div>
-          <div className="m-visual-library-body">
-            <div hidden={panel !== 'layers'}>
-              <h2 className="m-visual-heading">
-                {t('meridian.blocks.layers')}
-                <span className="m-visual-count">{t('meridian.blocks.onPage', { n: used })}</span>
-              </h2>
-              {!!value.blocks.length && outline}
-              {!value.blocks.length && <p className="m-empty">{t('meridian.blocks.empty')}</p>}
-            </div>
-            {panel === 'code' ? (
-              <BuilderCodePanel
-                code={value.code}
-                tab={codeTab}
-                setTab={setCodeTab}
-                change={(field, source) => changeCode(field, source, 'code:' + field)}
-                issues={codeIssues}
-                blocks={pageBlocks}
-                addRule={addRule}
-                preview={canvas.preview}
-                togglePreview={togglePreview}
-                run={() => {
-                  setMessages([]);
-                  setScript({ source: value.code?.javascript ?? '', run: crypto.randomUUID() });
-                  canvas.setPreview(true);
-                }}
-                messages={messages}
-              />
-            ) : panel === 'styles' ? (
-              <PageStylesPanel
-                theme={value.theme}
-                change={(theme) => commitDocument({ ...value, theme }, 'styles')}
-              />
-            ) : (
-              panel !== 'layers' && libraryPanel(panel)
-            )}
-          </div>
-        </aside>
-        <PageCanvas
-          input={canvas.page}
-          csrf={csrf}
-          selected={open}
-          onSelect={setOpenState}
-          drag={drag}
-          actions={selectedActions}
-          toolbar={canvas.toolbar}
-          previewMode={canvas.preview}
-          script={script}
-          onCodeIssues={setCodeIssues}
-          onScriptMessage={(message) => setMessages((current) => [...current.slice(-29), message])}
-          undo={timeline.past.length ? () => travel(true) : undefined}
-          redo={timeline.future.length ? () => travel(false) : undefined}
-          onText={(id, property, text, field) =>
-            commit(
-              changeBlock(value.blocks, id, (item) => ({
-                ...item,
-                properties: { ...item.properties, [property]: text },
-              })),
-              field,
-            )
-          }
-          onAdd={() => {
-            setInsertion(undefined);
-            setCanvasPanel('blocks');
-          }}
-          onDevice={setDevice}
-          onTemplates={() => setCanvasPanel('templates')}
-          onShortcut={(event) => shortcut.current(event)}
-          onInsertAt={(id, after, anchor) => {
-            const at = locateBlock(value.blocks, id);
-            if (at) {
-              openQuick({ ...at, index: at.index + (after ? 1 : 0) }, anchor);
-            }
-          }}
-        />
-        <aside className="m-visual-inspector" aria-label={t('owner.settings')}>
-          <div ref={setInspector} hidden={!open} />
-          <div hidden={!!open}>
-            <h2 className="m-visual-heading">{t('meridian.blocks.pageSettings')}</h2>
-            <div className="m-visual-settings">{canvas.settings}</div>
-            <div className="m-visual-shortcuts">
-              <strong>{t('meridian.keys.title')}</strong>
-              <div>
-                <span>{t('meridian.keys.add')}</span>
-                <kbd>/</kbd>
-              </div>
-              <div>
-                <span>{t('meridian.keys.undo')}</span>
-                <span dir="ltr">
-                  <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'}</kbd>
-                  <kbd>Z</kbd>
-                </span>
-              </div>
-              <div>
-                <span>{t('meridian.keys.all')}</span>
-                <kbd>?</kbd>
-              </div>
-            </div>
-          </div>
-        </aside>
-        {quick && (
-          <QuickInsert
-            anchor={quick.anchor}
-            options={quickOptions}
-            pick={pickQuick}
-            close={() => setQuick(undefined)}
-          />
-        )}
-        {keys && <ShortcutsDialog close={() => setKeys(false)} />}
-        <BuilderToast toast={toast} dismiss={() => setToast(undefined)} />
-      </div>
+      <BlockImagePicker
+        csrf={csrf}
+        picker={picker}
+        blocks={value.blocks}
+        commit={commit}
+        close={(id) => {
+          focus.current = id;
+          setPicker('');
+        }}
+      />
     );
   }
   return (
@@ -845,15 +196,125 @@ export function MeridianBlockEditor({
           ))}
         </div>
       </div>
-      {openPanel && libraryPanel(openPanel)}
-      {value.blocks.length
-        ? outline
-        : !openPanel && <p className="m-empty">{t('meridian.blocks.empty')}</p>}
+      {openPanel && (
+        <Library
+          id={libraryId}
+          panel={openPanel}
+          panels={panels}
+          recipes={recipes}
+          setPanel={setLibrary}
+          remaining={100 - used}
+          forms={forms}
+          locale={locale}
+          title={title}
+          summary={summary}
+          insert={insert}
+          visual={false}
+          savedTemplates={[]}
+          removeTemplate={() => false}
+        />
+      )}
+      {value.blocks.length ? (
+        <BlockList
+          blocks={value.blocks}
+          onChange={commit}
+          depth={1}
+          shared={{
+            locale,
+            csrf,
+            forms,
+            remaining: 100 - used,
+            open,
+            setOpen,
+            focus: (id) => {
+              focus.current = id;
+            },
+            pickImage: setPicker,
+            blockStyles: design.blockStyles,
+            device: 'desktop',
+            visual: false,
+            inspector: null,
+          }}
+        />
+      ) : (
+        !openPanel && <p className="m-empty">{t('meridian.blocks.empty')}</p>
+      )}
     </div>
   );
 }
 
-function Library({
+/** Enabled lead forms, for form blocks. */
+export function useLeadForms() {
+  const catalog = useResource<LeadForm[]>(formsURL);
+  return Array.isArray(catalog.data)
+    ? catalog.data.filter((form) => form.enabled && !form.withdrawn)
+    : [];
+}
+
+/** The library panels: blocks, plugin sections when any exist, and templates. */
+export function libraryPanels(
+  t: (key: string) => string,
+  recipes: ReturnType<typeof useBuilderRecipes>,
+): { key: LibraryPanel; label: string }[] {
+  const panels: { key: LibraryPanel; label: string }[] = [
+    { key: 'blocks', label: t('meridian.blocks.blocksTab') },
+    { key: 'templates', label: t('meridian.blocks.templates') },
+  ];
+  if (recipes.some((recipe) => recipe.target === 'section')) {
+    panels.splice(1, 0, { key: 'sections', label: t('meridian.blocks.sections') });
+  }
+  return panels;
+}
+
+/**
+ * Chooses an image from the media library for a block. A picker value of
+ * "design:{id}" sets the block's background image instead of its media field.
+ */
+export function BlockImagePicker({
+  csrf,
+  picker,
+  blocks,
+  commit,
+  close,
+}: {
+  csrf: string;
+  picker: string;
+  blocks: PageBlock[];
+  commit: (blocks: PageBlock[]) => void;
+  close: (id: string) => void;
+}) {
+  const { t } = useI18n();
+  const design = picker.startsWith('design:');
+  const id = design ? picker.slice(7) : picker;
+  function choose(media: UsedMedia) {
+    if (media.kind !== 'image') {
+      return;
+    }
+    commit(
+      changeBlock(blocks, id, (block) =>
+        design
+          ? { ...block, design: { ...block.design, image: media.id } }
+          : { ...block, properties: { ...block.properties, media_id: media.id } },
+      ),
+    );
+    close(id);
+  }
+  return (
+    <section className="m-widget m-blocks-picker" aria-label={t('pageBlocks.chooseImage')}>
+      <header className="m-w-head">
+        <h2>{t('pageBlocks.chooseImage')}</h2>
+        <MButton size="sm" onClick={() => close(id)}>
+          {t('config.cancel')}
+        </MButton>
+      </header>
+      <div className="m-w-body">
+        <MediaLibrary csrf={csrf} imageOnly onSelect={choose} />
+      </div>
+    </section>
+  );
+}
+
+export function Library({
   id,
   panel,
   panels,
@@ -883,7 +344,7 @@ function Library({
   summary: string;
   insert: (blocks: PageBlock[]) => void;
   visual: boolean;
-  drag?: CanvasDragControls;
+  drag?: BlockDragControls;
   savedTemplates: SavedBlockTemplate[];
   removeTemplate: (id: string) => boolean;
   replace?: (blocks: PageBlock[]) => void;
@@ -1180,7 +641,7 @@ function Library({
   );
 }
 
-function BlockList({
+export function BlockList({
   blocks,
   onChange,
   depth,
@@ -1354,15 +815,16 @@ function BlockList({
                               update(index, withBlockStyle(block, field, style))
                             }
                           />
-                          {shared.visual && (
-                            <BlockDesignFields
-                              block={block}
-                              kind={kind}
-                              blockStyles={shared.blockStyles}
-                              pickImage={() => shared.pickImage('design:' + block.id)}
-                              change={(next) => update(index, { ...block, design: next })}
-                            />
-                          )}
+                          <BlockDesignFields
+                            block={block}
+                            kind={kind}
+                            visual={shared.visual}
+                            pickImage={() => shared.pickImage('design:' + block.id)}
+                            change={(next) => update(index, { ...block, design: next })}
+                            styles={shared.blockStylesPanel?.(block, (next) =>
+                              update(index, { ...block, design: next }),
+                            )}
+                          />
                         </div>
                       </>
                     ) : plugin?.schema ? (
@@ -1378,16 +840,20 @@ function BlockList({
                             change={(properties) => update(index, { ...block, properties })}
                           />
                         </div>
-                        {shared.visual && (
-                          <div id="builder-inspector-design" className="m-visual-design-fields">
-                            <BlockDesignFields
-                              block={block}
-                              blockStyles={shared.blockStyles}
-                              pickImage={() => shared.pickImage('design:' + block.id)}
-                              change={(next) => update(index, { ...block, design: next })}
-                            />
-                          </div>
-                        )}
+                        <div
+                          id={shared.visual ? 'builder-inspector-design' : undefined}
+                          className={shared.visual ? 'm-visual-design-fields' : undefined}
+                        >
+                          <BlockDesignFields
+                            block={block}
+                            visual={shared.visual}
+                            pickImage={() => shared.pickImage('design:' + block.id)}
+                            change={(next) => update(index, { ...block, design: next })}
+                            styles={shared.blockStylesPanel?.(block, (next) =>
+                              update(index, { ...block, design: next }),
+                            )}
+                          />
+                        </div>
                       </>
                     ) : plugin ? (
                       (['heading', 'text'] as const).map((key) => (
@@ -1418,37 +884,18 @@ function BlockList({
                     )}
                   </div>
                 );
-                return shared.visual && shared.inspector
+                return shared.visual && shared.inspector && shared.renderInspector
                   ? createPortal(
-                      <VisualBlockInspector
-                        key={block.id}
-                        name={name}
-                        icon={kind ? icons[kind] : (plugin?.schema?.icon ?? 'plug')}
-                        description={kind ? t('meridian.blocks.desc.' + kind) : ''}
-                        design={!!kind || !!plugin?.schema}
-                        close={() => shared.setOpen('')}
-                        advanced={
-                          <BuilderAdvanced
-                            block={block}
-                            duplicateAnchor={
-                              !!block.advanced?.anchor &&
-                              shared.pageBlocks.some(
-                                (other) =>
-                                  other.id !== block.id &&
-                                  other.advanced?.anchor === block.advanced?.anchor,
-                              )
-                            }
-                            change={(advanced) => update(index, { ...block, advanced })}
-                            addRule={shared.addRule}
-                            saveTemplate={(label) => shared.saveTemplate(block, label || name)}
-                            duplicate={copy}
-                            remove={remove}
-                            canDuplicate={countBlocks([block]) <= shared.remaining}
-                          />
-                        }
-                      >
-                        {fields}
-                      </VisualBlockInspector>,
+                      shared.renderInspector({
+                        block,
+                        name,
+                        kind,
+                        plugin,
+                        fields,
+                        update: (next) => update(index, next),
+                        copy,
+                        remove,
+                      }),
                       shared.inspector,
                     )
                   : fields;

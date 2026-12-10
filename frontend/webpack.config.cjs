@@ -46,6 +46,12 @@ class AssetManifestPlugin {
     });
   }
 }
+// A managed build can compile an admin extension, such as the Pro Builder
+// module, into the bundle. The open-source build resolves to an empty module.
+const builderExtension = process.env.MODAWANA_BUILDER_EXTENSION
+  ? path.resolve(process.env.MODAWANA_BUILDER_EXTENSION)
+  : path.resolve(__dirname, 'src/builder/none.ts');
+
 module.exports = (_, argv) => ({
   context: __dirname,
   entry: {
@@ -56,7 +62,7 @@ module.exports = (_, argv) => ({
     'store-checkout': './src/islands/storeCheckout.tsx',
   },
   output: {
-    path: path.resolve(__dirname, 'dist'),
+    path: path.resolve(process.env.MODAWANA_FRONTEND_OUT || path.resolve(__dirname, 'dist')),
     filename: 'assets/[name].[contenthash].js',
     assetModuleFilename: 'assets/[name].[contenthash][ext]',
     publicPath: '/',
@@ -66,6 +72,8 @@ module.exports = (_, argv) => ({
   resolve: {
     alias: {
       '@ui': path.resolve(__dirname, '../ui/src'),
+      '@modawana/app': path.resolve(__dirname, 'src'),
+      '@modawana/builder-extension': builderExtension,
       react: path.resolve(__dirname, 'node_modules/react'),
       'react-dom': path.resolve(__dirname, 'node_modules/react-dom'),
     },
@@ -76,7 +84,11 @@ module.exports = (_, argv) => ({
     rules: [
       {
         test: /\.tsx?$/,
-        include: [path.resolve(__dirname, 'src'), path.resolve(__dirname, '../ui/src')],
+        include: [
+          path.resolve(__dirname, 'src'),
+          path.resolve(__dirname, '../ui/src'),
+          path.dirname(builderExtension),
+        ],
         use: 'ts-loader',
       },
       {

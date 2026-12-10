@@ -51,6 +51,11 @@ export async function smokePluginBlocks({ context, origin, data, locale, t }) {
     const button = (key) => page.getByRole('button', { name: t(key), exact: true });
     const library = page.getByRole('region', { name: t('meridian.blocks.library'), exact: true });
     async function insert(label) {
+      if (!(await library.isVisible())) {
+        await button('pageBlocks.add').click();
+      } else if (await page.getByRole('tab', { name: t('meridian.blocks.blocksTab') }).count()) {
+        await page.getByRole('tab', { name: t('meridian.blocks.blocksTab'), exact: true }).click();
+      }
       await library.getByText(label, { exact: true }).click();
     }
 
@@ -62,9 +67,10 @@ export async function smokePluginBlocks({ context, origin, data, locale, t }) {
     await page
       .getByRole('textbox', { name: t('owner.slug'), exact: true })
       .fill('builder-sampler-smoke');
-    await page.getByRole('tab', { name: t('meridian.blocks.canvas'), exact: true }).waitFor();
+    // The open-source admin edits block pages with the outline builder.
+    await page.getByRole('tab', { name: t('owner.write'), exact: true }).waitFor();
     await insert(t('pageBlocks.heading'));
-    const block = page.locator('.m-visual-inspector .m-block-body');
+    const block = page.locator('.m-block[data-open] .m-block-body');
     await block
       .getByRole('textbox', { name: t('pageBlocks.field.text'), exact: true })
       .fill('Core heading');
@@ -77,9 +83,6 @@ export async function smokePluginBlocks({ context, origin, data, locale, t }) {
     const changed = title + ' 2';
     await block.getByRole('textbox', { name: storyLabel, exact: true }).fill(title);
     const featureBody = (surface) => surface.locator('main .page-block-plugin');
-    const live = page.locator('.m-page-canvas iframe').contentFrame();
-    await featureBody(live).getByRole('heading', { name: title, exact: true }).waitFor();
-    await live.getByRole('heading', { name: 'Core heading', exact: true }).waitFor();
     await button('owner.save').click();
     await page.waitForURL(/\/admin\/editor\/key-[0-9a-f-]{36}\//);
     const editorURL = page.url();
@@ -97,7 +100,7 @@ export async function smokePluginBlocks({ context, origin, data, locale, t }) {
       .waitFor();
 
     await page.reload();
-    await page.getByRole('tab', { name: t('meridian.blocks.savedPreview'), exact: true }).click();
+    await page.getByRole('tab', { name: t('owner.preview'), exact: true }).click();
     const frame = page.getByTitle(t('pageBlocks.previewFrame'), { exact: true }).contentFrame();
     await featureBody(frame).getByRole('heading', { name: changed, exact: true }).waitFor();
     await button('owner.publish').click();
@@ -122,7 +125,6 @@ export async function smokePluginBlocks({ context, origin, data, locale, t }) {
       1,
     );
     await page.reload();
-    await button('meridian.blocks.layers').click();
     await page
       .locator('.m-block')
       .filter({ hasText: t('pageBlocks.unavailable') })

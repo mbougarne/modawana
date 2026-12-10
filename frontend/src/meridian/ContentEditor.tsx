@@ -8,6 +8,7 @@ import { useResource } from '../pages/public/api';
 import { validQuiz } from '../api/learning';
 import type { ContentEditorState } from '../pages/admin/editor/EditorPage';
 import { useEditorialSuggestion, type EditorialProps } from '../pages/admin/editor/EditorialPanel';
+import { builderExtension } from '../builder/extension';
 import { MeridianBlockEditor } from './BlockEditor';
 import { PageRevisionPreview } from '../pages/admin/editor/PageRevisionPreview';
 import { QuizBuilder } from '../pages/admin/editor/QuizBuilder';
@@ -125,21 +126,25 @@ export function MeridianContentEditor({
   const canPublish =
     !busy && !!key && !!working.title && !(!!working.quiz && !validQuiz(working.quiz));
   const live = !!base?.published_revision_id;
-  const canvas = blockMode && tab === 'write' && !!working.page_blocks;
+  // A build with a page builder extension edits block pages on its canvas;
+  // otherwise block pages use the outline builder.
+  const extension = builderExtension();
+  const visual = blockMode && !!extension;
+  const canvas = visual && tab === 'write' && !!working.page_blocks;
   const tabs = [
-    { key: 'write', label: t(blockMode ? 'meridian.blocks.canvas' : 'owner.write') },
-    ...(blockMode
+    { key: 'write', label: t(visual ? 'meridian.blocks.canvas' : 'owner.write') },
+    ...(visual
       ? [{ key: 'outline', label: t('meridian.blocks.outline'), controls: 'panel-write' }]
       : []),
-    ...(narrow || blockMode
+    ...(narrow || visual
       ? []
       : [{ key: 'split', label: t('editor.split'), controls: 'panel-write panel-preview' }]),
-    { key: 'preview', label: t(blockMode ? 'meridian.blocks.savedPreview' : 'owner.preview') },
+    { key: 'preview', label: t(visual ? 'meridian.blocks.savedPreview' : 'owner.preview') },
     { key: 'media', label: t('owner.media'), count: media.length },
     ...(canQuiz
       ? [{ key: 'quiz', label: t('owner.quiz'), count: working.quiz?.questions.length || 0 }]
       : []),
-    ...(narrow || blockMode ? [{ key: 'details', label: t('owner.details') }] : []),
+    ...(narrow || visual ? [{ key: 'details', label: t('owner.details') }] : []),
   ];
   const aiCard = params.key && ai.data?.enabled && (
     <EditorialCard
@@ -313,9 +318,9 @@ export function MeridianContentEditor({
         }}
       >
         <legend className="m-sr-only">{t('owner.editor')}</legend>
-        <div className="m-ed-main" hidden={narrow && tab === 'details' && !blockMode}>
+        <div className="m-ed-main" hidden={narrow && tab === 'details' && !visual}>
           {!canvas && narrow && aiCard}
-          {!canvas && (!blockMode || tab !== 'details') && pageFields}
+          {!canvas && (!visual || tab !== 'details') && pageFields}
           <div className="m-md-panes">
             <section
               id="panel-write"
@@ -336,7 +341,31 @@ export function MeridianContentEditor({
                   )}
                 </div>
               )}
-              {blockMode && working.page_blocks ? (
+              {blockMode && working.page_blocks && canvas && extension ? (
+                <extension.CanvasBuilder
+                  value={working.page_blocks}
+                  title={working.title}
+                  summary={working.summary ?? ''}
+                  csrf={csrf}
+                  locale={lang}
+                  onChange={(blocks) => change('page_blocks', blocks)}
+                  page={{
+                    key: base?.key ?? '',
+                    locale: lang,
+                    title: working.title,
+                    summary: working.summary,
+                    page_template: working.page_template,
+                    cover_media_id: working.cover_media_id,
+                    media_presentations: working.media_presentations,
+                    page_blocks: working.page_blocks,
+                  }}
+                  settings={pageFields}
+                  toolbar={canvasToolbar}
+                  preview={canvasPreview}
+                  setPreview={setCanvasPreview}
+                  save={() => void save(false)}
+                />
+              ) : blockMode && working.page_blocks ? (
                 <MeridianBlockEditor
                   value={working.page_blocks}
                   title={working.title}
@@ -344,27 +373,6 @@ export function MeridianContentEditor({
                   csrf={csrf}
                   locale={lang}
                   onChange={(blocks) => change('page_blocks', blocks)}
-                  canvas={
-                    canvas
-                      ? {
-                          page: {
-                            key: base?.key ?? '',
-                            locale: lang,
-                            title: working.title,
-                            summary: working.summary,
-                            page_template: working.page_template,
-                            cover_media_id: working.cover_media_id,
-                            media_presentations: working.media_presentations,
-                            page_blocks: working.page_blocks,
-                          },
-                          settings: pageFields,
-                          toolbar: canvasToolbar,
-                          preview: canvasPreview,
-                          setPreview: setCanvasPreview,
-                          save: () => void save(false),
-                        }
-                      : undefined
-                  }
                 />
               ) : (
                 <>

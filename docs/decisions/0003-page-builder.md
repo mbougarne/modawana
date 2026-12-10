@@ -126,6 +126,23 @@ and the host writes the CSS. While no enabled plugin declares a target, its
 stored choices stay in revisions and are not rendered. This follows decision 4:
 the host checks a declaration, not a licence.
 
+## Pro canvas delivery (amendment, 2026-12-10)
+
+The visual canvas editor is the Pro Builder's editing surface, not part of the
+open-source admin. It lives in the Pro Builder repository as an admin module
+that a managed build compiles into Modawana's frontend
+(`MODAWANA_BUILDER_EXTENSION`). The open-source build registers no module and
+edits block pages with the outline builder.
+
+The host keeps everything that protects pages and readers: the block document,
+validation, revisions, rendering, the working-draft canvas endpoint, page code
+compilation and design CSS. The core admin exposes a small extension point
+(`frontend/src/builder/extension.ts`) and reusable editor parts, so the module
+needs no fork. This is a build-time choice rather than a licence check:
+self-hosted sites can build with or without the module from the source they
+have. Runtime plugins still cannot ship admin code; the declarative
+`builder_design` contribution continues to decide whether Pro styles render.
+
 ## Lifecycle
 
 - **Disable or remove:** stored blocks stay in their revisions untouched.
