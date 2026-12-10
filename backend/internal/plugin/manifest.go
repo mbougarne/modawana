@@ -23,7 +23,7 @@ import (
 
 // HostAPIVersion is the newest host API this binary serves. Manifests
 // requiring a newer version are refused at install time.
-const HostAPIVersion = 9
+const HostAPIVersion = 10
 
 // manifestSchemaVersion is the manifest document schema this binary parses.
 const manifestSchemaVersion = 1
@@ -262,6 +262,9 @@ func (m Manifest) validateContributions() error {
 	for _, contribution := range m.Contributions {
 		if contribution.Schema != nil && m.HostAPIVersion < 8 {
 			return fmt.Errorf("%w: declarative blocks require host API 8", ErrManifest)
+		}
+		if contribution.Kind == extension.BuilderDesign && m.HostAPIVersion < 10 {
+			return fmt.Errorf("%w: builder design controls require host API 10", ErrManifest)
 		}
 		if contribution.Recipe != nil {
 			if m.HostAPIVersion < 9 {

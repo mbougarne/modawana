@@ -25,9 +25,11 @@ type blockAdvanced struct {
 type PageMeta struct{ Name, Content string }
 
 type PageCodeHead struct {
-	CSS    template.CSS
-	Meta   []PageMeta
-	Issues []string
+	CSS template.CSS
+	// DesignCSS is written by the host from validated design choices.
+	DesignCSS template.CSS
+	Meta      []PageMeta
+	Issues    []string
 }
 
 var blockStyleName = regexp.MustCompile(`^[a-z][a-z0-9_-]{0,47}$`)

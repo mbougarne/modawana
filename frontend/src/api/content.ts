@@ -19,18 +19,60 @@ export interface PageBlockAdvanced {
 
 export type PageBlockCode = Partial<Record<'head' | 'css' | 'javascript', string>>;
 
+export type DesignFont =
+  'bricolage' | 'plex' | 'mono' | 'book' | 'classic' | 'humanist' | 'grotesk';
+
+export type DesignWeight = 400 | 500 | 600 | 700;
+
+/** Style choices shared by block overrides and page styles (Pro design controls). */
+export interface DesignStyle {
+  heading_font?: DesignFont;
+  body_font?: DesignFont;
+  heading_weight?: DesignWeight;
+  scale?: 's' | 'l';
+  text?: string;
+  accent?: string;
+  buttons?: 'square' | 'rounded' | 'pill';
+  button_style?: 'solid' | 'outline' | 'soft';
+  corners?: 'square' | 'soft' | 'round';
+}
+
+export interface PageBlockStyle extends DesignStyle {
+  background?: string;
+}
+
+export interface PageBlockDesign {
+  width?: 'narrow' | 'wide' | 'full';
+  space?: 's' | 'l' | 'xl';
+  align?: 'center';
+  tone?: 'dark' | 'light';
+  image?: string;
+  dim?: number;
+  style?: PageBlockStyle;
+}
+
+export interface PageTheme extends DesignStyle {
+  preset?: string;
+  background?: string;
+  tint?: string;
+  width?: 'narrow' | 'standard' | 'wide';
+  density?: 'compact' | 'comfortable' | 'airy';
+}
+
 export interface PageBlock {
   id: string;
   type: string;
   version: number;
   properties: Record<string, unknown>;
   advanced?: PageBlockAdvanced;
+  design?: PageBlockDesign;
 }
 
 export interface PageBlockDocument {
   version: 1;
   blocks: PageBlock[];
   code?: PageBlockCode;
+  theme?: PageTheme;
 }
 
 export interface MediaPresentation {

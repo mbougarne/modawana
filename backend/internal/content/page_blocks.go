@@ -34,6 +34,7 @@ type pageBlockDocument struct {
 	Version int         `json:"version"`
 	Blocks  []pageBlock `json:"blocks"`
 	Code    *pageCode   `json:"code,omitempty"`
+	Theme   *pageTheme  `json:"theme,omitempty"`
 	head    PageCodeHead
 }
 
@@ -43,6 +44,7 @@ type pageBlock struct {
 	Version    int             `json:"version"`
 	Properties json.RawMessage `json:"properties"`
 	Advanced   *blockAdvanced  `json:"advanced,omitempty"`
+	Design     *blockDesign    `json:"design,omitempty"`
 	incomplete bool
 }
 
@@ -237,6 +239,9 @@ func decodePageBlocks(body []byte, remap map[string]string, preview bool) (pageB
 		rewriteMedia: remap,
 		preview:      preview,
 	}
+	if !doc.Theme.valid() {
+		return doc, blockReferences{}, ErrInvalid
+	}
 	if err := w.walk(doc.Blocks, 1); err != nil {
 		return doc, blockReferences{}, err
 	}
@@ -326,6 +331,12 @@ func (w *blockValidation) walk(blocks []pageBlock, depth int) error {
 				return typeIssue("page_blocks.advanced", "pageBlocks.invalidAdvanced")
 			}
 			b.Advanced = nil
+		}
+		if err := w.design(b.Design); err != nil {
+			if !w.preview {
+				return typeIssue("page_blocks.design", "pageBlocks.invalidDesign")
+			}
+			b.Design = nil
 		}
 		if b.Version != 1 || !knownPageBlock(b.Type) {
 			if b.Version >= 2 && !strings.HasPrefix(b.Type, "core.") {

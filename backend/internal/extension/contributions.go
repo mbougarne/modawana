@@ -20,6 +20,7 @@ const MaxContributions = 16
 const (
 	BuilderBlock     = "builder_block"
 	BuilderRecipe    = "builder_recipe"
+	BuilderDesign    = "builder_design"
 	AdminNavigation  = "admin_navigation"
 	Settings         = "settings"
 	Widget           = "widget"
@@ -103,6 +104,8 @@ func (c Contribution) validate(slug string) error {
 	switch c.Kind {
 	case BuilderBlock:
 		valid = BlockNamespace.MatchString(slug) && c.Target == "text_panel"
+	case BuilderDesign:
+		valid = c.Target == "block_styles" || c.Target == "page_styles"
 	case AdminNavigation:
 		valid = c.Target == "overview" || c.Target == "settings"
 	case Settings:
@@ -213,6 +216,22 @@ func (h *Host) Contributions(kind string) []ContributionRegistration {
 		}
 	}
 	return out
+}
+
+// DesignControl reports whether an enabled extension unlocks a builder design
+// control. The host owns the controls; a declaration only makes them available.
+func (h *Host) DesignControl(target string) bool {
+	if h == nil {
+		return false
+	}
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	for _, c := range h.contributions {
+		if c.Kind == BuilderDesign && c.Target == target && (c.available == nil || c.available()) {
+			return true
+		}
+	}
+	return false
 }
 
 // TextPanel is the only builder block contract in version 1. Every value is

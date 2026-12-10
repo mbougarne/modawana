@@ -36,6 +36,8 @@ type PageBlockRenderOptions struct {
 	Resource             func(resource.Reference) (resource.Destination, error)
 	ExtensionBlock       func(string, int, json.RawMessage) (extension.TextPanel, bool)
 	PluginSchema         func(string, int) (extension.Contribution, bool)
+	// DesignControls reports whether an enabled plugin declares a design control.
+	DesignControls func(string) bool
 }
 
 type renderedBlock struct {
@@ -55,6 +57,8 @@ type renderedBlock struct {
 	Primary, Secondary                                 *renderedBlock
 	Anchor, Classes                                    string
 	HideDesktop, HideTablet, HidePhone                 bool
+	Width, Space, Align, Tone                          string
+	BackgroundImage                                    bool
 }
 
 type renderedItem struct {
@@ -64,7 +68,7 @@ type renderedItem struct {
 var pageBlockHTML = template.Must(template.New("page-blocks").Parse(`
 <div class="page-blocks" data-page-block-content>{{template "blocks" .}}</div>
 {{define "blocks"}}{{range .}}
-<div class="page-block page-block-{{.Kind}}{{if .Plugin}} page-block-plugin{{end}}{{.Classes}}" data-block-id="{{.ID}}" id="{{.Anchor}}"{{if .Variant}} data-variant="{{.Variant}}"{{end}}{{if .Surface}} data-surface="{{.Surface}}"{{end}}{{if .HideDesktop}} data-hide-desktop{{end}}{{if .HideTablet}} data-hide-tablet{{end}}{{if .HidePhone}} data-hide-phone{{end}}>
+<div class="page-block page-block-{{.Kind}}{{if .Plugin}} page-block-plugin{{end}}{{.Classes}}" data-block-id="{{.ID}}" id="{{.Anchor}}"{{if .Variant}} data-variant="{{.Variant}}"{{end}}{{if .Surface}} data-surface="{{.Surface}}"{{end}}{{if .HideDesktop}} data-hide-desktop{{end}}{{if .HideTablet}} data-hide-tablet{{end}}{{if .HidePhone}} data-hide-phone{{end}}{{if .Width}} data-width="{{.Width}}"{{end}}{{if .Space}} data-space="{{.Space}}"{{end}}{{if .Align}} data-align="{{.Align}}"{{end}}{{if .Tone}} data-tone="{{.Tone}}"{{end}}{{if .BackgroundImage}} data-bg-image{{end}}>
 {{if .Fallback}}<p class="public-notice">{{.Fallback}}</p>
 {{else if .Plugin}}{{template "plugin-node" .Plugin}}
 {{else if eq .Kind "form"}}{{.HTML}}
@@ -117,24 +121,30 @@ func RenderPageBlocks(body []byte, options PageBlockRenderOptions) (template.HTM
 
 // RenderBlocks uses the same renderer for stored revisions and working drafts.
 func (c *PublicContent) RenderBlocks(options PageBlockRenderOptions) (template.HTML, PageCodeHead, error) {
-	if c.workingBlocks != nil {
-		html, err := renderPageBlockDocument(*c.workingBlocks, options)
-		return html, c.workingBlocks.head, err
+	doc := c.workingBlocks
+	if doc == nil {
+		stored, _, err := parsePageBlocks(c.PageBlocks, nil)
+		if err != nil {
+			return "", PageCodeHead{}, err
+		}
+		doc = &stored
 	}
-	doc, _, err := parsePageBlocks(c.PageBlocks, nil)
-	if err != nil {
-		return "", PageCodeHead{}, err
+	html, err := renderPageBlockDocument(*doc, options)
+	head := doc.head
+	head.DesignCSS = template.CSS(designCSS(*doc, mediaIndex(options.Media), options.DesignControls))
+	return html, head, err
+}
+
+func mediaIndex(list []PublicMedia) map[string]PublicMedia {
+	out := make(map[string]PublicMedia, len(list))
+	for _, m := range list {
+		out[m.ID] = m
 	}
-	html, err := renderPageBlockDocument(doc, options)
-	return html, doc.head, err
+	return out
 }
 
 func renderPageBlockDocument(doc pageBlockDocument, options PageBlockRenderOptions) (template.HTML, error) {
-	mediaByID := make(map[string]PublicMedia, len(options.Media))
-	for _, m := range options.Media {
-		mediaByID[m.ID] = m
-	}
-	r := pageBlockRenderer{options, mediaByID}
+	r := pageBlockRenderer{options, mediaIndex(options.Media)}
 	blocks, err := r.blocks(doc.Blocks)
 	if err != nil {
 		return "", err
@@ -165,6 +175,10 @@ func (r pageBlockRenderer) blocks(blocks []pageBlock) ([]renderedBlock, error) {
 			view.HideDesktop = slices.Contains(a.Hidden, "desktop")
 			view.HideTablet = slices.Contains(a.Hidden, "tablet")
 			view.HidePhone = slices.Contains(a.Hidden, "phone")
+		}
+		if d := b.Design; d != nil {
+			view.Width, view.Space, view.Align, view.Tone = d.Width, d.Space, d.Align, d.Tone
+			_, view.BackgroundImage = r.media[d.Image]
 		}
 		if b.incomplete {
 			view.Kind, view.Fallback = "incomplete", r.Incomplete

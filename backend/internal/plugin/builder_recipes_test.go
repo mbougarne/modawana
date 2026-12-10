@@ -63,3 +63,27 @@ func TestBuilderRecipeManifest(t *testing.T) {
 		verify(t, recipeManifest(t, invalid), false)
 	}
 }
+
+func TestBuilderDesignManifest(t *testing.T) {
+	const slug = "builder-sampler"
+	source := fixtureFile(t, "../../../examples/plugins/builder-sampler/manifest.json")
+	for _, api := range []int{9, 10} {
+		manifest, err := ParseManifest(source, slug)
+		if err != nil {
+			t.Fatal(err)
+		}
+		manifest.HostAPIVersion = api
+		manifest.Contributions = append(manifest.Contributions, extension.Contribution{
+			Kind: extension.BuilderDesign, Key: "block-styles", Target: "block_styles", Version: 1,
+			Label: extension.LocalizedText{"en": "Block styles"},
+		})
+		raw, err := json.Marshal(manifest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, err = ParseManifest(raw, slug)
+		if api == 10 && err != nil || api == 9 && !errors.Is(err, ErrManifest) {
+			t.Fatalf("host API %d: %v", api, err)
+		}
+	}
+}

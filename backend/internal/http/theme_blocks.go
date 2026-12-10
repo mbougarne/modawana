@@ -25,6 +25,7 @@ func (s *Server) themePageBlocks(ctx context.Context, c *content.PublicContent, 
 		Locale:               c.Locale,
 		ExtensionBlock:       s.extensions().RenderBlock,
 		PluginSchema:         s.extensions().BuilderSchema,
+		DesignControls:       s.extensions().DesignControl,
 		UnavailableExtension: unavailableExtension,
 		Form: func(id string, ref forms.Reference) (template.HTML, error) {
 			return s.themeLeadForm(ctx, c, head, label, id, ref)

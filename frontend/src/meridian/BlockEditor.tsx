@@ -12,6 +12,7 @@ import type { StoreWorkspace } from '../api/store';
 import {
   contributionKey,
   localizedContribution,
+  useDesignControls,
   useExtensionCatalog,
   type RegisteredContribution,
 } from '../features/owner/ExtensionCatalog';
@@ -57,6 +58,7 @@ import {
   removeBlock,
   type BlockPosition,
 } from './canvasBlocks';
+import { BlockDesignFields, PageStylesPanel } from './BlockDesign';
 import { PageCanvas, type PageCanvasInput } from './PageCanvas';
 import { MButton, MField, MTabs } from './parts';
 import { useCanvasDrag, type CanvasDragControls } from './useCanvasDrag';
@@ -90,6 +92,7 @@ type Shared = {
   setOpen: (id: string) => void;
   focus: (id: string) => void;
   pickImage: (id: string) => void;
+  blockStyles: boolean;
   visual: boolean;
   inspector: HTMLDivElement | null;
   drag?: CanvasDragControls;
@@ -188,12 +191,15 @@ export function MeridianBlockEditor({
 }) {
   const { t, locale: interfaceLocale } = useI18n();
   const { items: contributions } = useExtensionCatalog();
+  const design = useDesignControls();
   const [selected, setOpenState] = useState('');
   const currentBlock = selected ? locateBlock(value.blocks, selected) : undefined;
   const open = currentBlock?.block.id ?? '';
   const [library, setLibrary] = useState<'' | LibraryPanel>(value.blocks.length ? '' : 'templates');
   const [picker, setPicker] = useState('');
-  const [canvasPanel, setCanvasPanel] = useState<LibraryPanel | 'layers' | 'code'>('blocks');
+  const [canvasPanel, setCanvasPanel] = useState<LibraryPanel | 'layers' | 'styles' | 'code'>(
+    'blocks',
+  );
   const [inspector, setInspector] = useState<HTMLDivElement | null>(null);
   const [history, setHistory] = useState<History>({ current: value, past: [], future: [] });
   const [insertion, setInsertion] = useState<BlockPosition>();
@@ -313,6 +319,7 @@ export function MeridianBlockEditor({
           focus.current = id;
         },
         pickImage: setPicker,
+        blockStyles: design.blockStyles,
         visual: !!canvas,
         inspector,
         drag: canvas ? drag : undefined,
@@ -346,13 +353,17 @@ export function MeridianBlockEditor({
     if (media.kind !== 'image') {
       return;
     }
+    const [target, id] = picker.startsWith('design:')
+      ? ['design', picker.slice(7)]
+      : ['media', picker];
     commit(
-      changeBlock(value.blocks, picker, (block) => ({
-        ...block,
-        properties: { ...block.properties, media_id: media.id },
-      })),
+      changeBlock(value.blocks, id, (block) =>
+        target === 'design'
+          ? { ...block, design: { ...block.design, image: media.id } }
+          : { ...block, properties: { ...block.properties, media_id: media.id } },
+      ),
     );
-    focus.current = picker;
+    focus.current = id;
     setPicker('');
   }
   if (picker) {
@@ -363,7 +374,7 @@ export function MeridianBlockEditor({
           <MButton
             size="sm"
             onClick={() => {
-              focus.current = picker;
+              focus.current = picker.replace(/^design:/, '');
               setPicker('');
             }}
           >
@@ -383,6 +394,9 @@ export function MeridianBlockEditor({
       ...panels
         .filter(({ key }) => key !== 'blocks')
         .map((panel) => ({ ...panel, icon: 'layout' as const })),
+      ...(design.pageStyles
+        ? [{ key: 'styles' as const, label: t('meridian.design.styles'), icon: 'palette' as const }]
+        : []),
       { key: 'code', label: t('meridian.blocks.codeTab'), icon: 'code' },
     ];
     const panel = sidebar.some(({ key }) => key === canvasPanel) ? canvasPanel : 'blocks';
@@ -502,6 +516,11 @@ export function MeridianBlockEditor({
                   canvas.setPreview(true);
                 }}
                 messages={messages}
+              />
+            ) : panel === 'styles' ? (
+              <PageStylesPanel
+                theme={value.theme}
+                change={(theme) => commitDocument({ ...value, theme }, 'styles')}
               />
             ) : (
               panel !== 'layers' && libraryPanel(panel)
@@ -973,15 +992,41 @@ function BlockList({
                               update(index, withBlockStyle(block, field, style))
                             }
                           />
+                          {shared.visual && (
+                            <BlockDesignFields
+                              block={block}
+                              kind={kind}
+                              blockStyles={shared.blockStyles}
+                              pickImage={() => shared.pickImage('design:' + block.id)}
+                              change={(next) => update(index, { ...block, design: next })}
+                            />
+                          )}
                         </div>
                       </>
                     ) : plugin?.schema ? (
-                      <PluginBlockFields
-                        fields={plugin.schema.fields}
-                        values={block.properties}
-                        editor={shared}
-                        change={(properties) => update(index, { ...block, properties })}
-                      />
+                      <>
+                        <div
+                          id={shared.visual ? 'builder-inspector-content' : undefined}
+                          className={shared.visual ? 'm-visual-content-fields' : undefined}
+                        >
+                          <PluginBlockFields
+                            fields={plugin.schema.fields}
+                            values={block.properties}
+                            editor={shared}
+                            change={(properties) => update(index, { ...block, properties })}
+                          />
+                        </div>
+                        {shared.visual && (
+                          <div id="builder-inspector-design" className="m-visual-design-fields">
+                            <BlockDesignFields
+                              block={block}
+                              blockStyles={shared.blockStyles}
+                              pickImage={() => shared.pickImage('design:' + block.id)}
+                              change={(next) => update(index, { ...block, design: next })}
+                            />
+                          </div>
+                        )}
+                      </>
                     ) : plugin ? (
                       (['heading', 'text'] as const).map((key) => (
                         <MField key={key} label={t('pageBlocks.field.' + key)}>
@@ -1016,7 +1061,7 @@ function BlockList({
                       <VisualBlockInspector
                         key={block.id}
                         name={name}
-                        design={!!kind}
+                        design={!!kind || !!plugin?.schema}
                         close={() => shared.setOpen('')}
                         advanced={
                           <BuilderAdvanced

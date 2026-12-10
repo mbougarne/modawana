@@ -32,6 +32,7 @@ export type Contribution = {
   kind:
     | 'builder_block'
     | 'builder_recipe'
+    | 'builder_design'
     | 'admin_navigation'
     | 'settings'
     | 'widget'
@@ -65,6 +66,14 @@ export const ExtensionCatalog = createContext<{
 
 export function useExtensionCatalog() {
   return useContext(ExtensionCatalog);
+}
+
+/** Design controls that an enabled plugin unlocks in the page builder. */
+export function useDesignControls() {
+  const { items } = useExtensionCatalog();
+  const declared = (target: string) =>
+    items.some((item) => item.kind === 'builder_design' && item.target === target);
+  return { blockStyles: declared('block_styles'), pageStyles: declared('page_styles') };
 }
 
 export function localizedContribution(text: Localized, locale: Locale) {

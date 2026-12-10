@@ -19022,6 +19022,764 @@
       "ar": "الكتل المحفوظة"
     }
   },
+  "meridian.design.backgroundImage": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.backgroundImage",
+    "placeholders": [],
+    "values": {
+      "en": "Background image",
+      "fr": "Image de fond",
+      "ar": "صورة الخلفية"
+    }
+  },
+  "meridian.design.dim": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.dim",
+    "placeholders": [],
+    "values": {
+      "en": "Dim the image",
+      "fr": "Assombrir l’image",
+      "ar": "تعتيم الصورة"
+    }
+  },
+  "meridian.design.tone": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.tone",
+    "placeholders": [],
+    "values": {
+      "en": "Text colour",
+      "fr": "Couleur du texte",
+      "ar": "لون النص"
+    }
+  },
+  "meridian.design.auto": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.auto",
+    "placeholders": [],
+    "values": {
+      "en": "Auto",
+      "fr": "Auto",
+      "ar": "تلقائي"
+    }
+  },
+  "meridian.design.dark": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.dark",
+    "placeholders": [],
+    "values": {
+      "en": "Dark",
+      "fr": "Sombre",
+      "ar": "داكن"
+    }
+  },
+  "meridian.design.light": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.light",
+    "placeholders": [],
+    "values": {
+      "en": "Light",
+      "fr": "Clair",
+      "ar": "فاتح"
+    }
+  },
+  "meridian.design.width": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.width",
+    "placeholders": [],
+    "values": {
+      "en": "Content width",
+      "fr": "Largeur du contenu",
+      "ar": "عرض المحتوى"
+    }
+  },
+  "meridian.design.width.narrow": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.width.narrow",
+    "placeholders": [],
+    "values": {
+      "en": "Narrow",
+      "fr": "Étroite",
+      "ar": "ضيّق"
+    }
+  },
+  "meridian.design.width.normal": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.width.normal",
+    "placeholders": [],
+    "values": {
+      "en": "Normal",
+      "fr": "Normale",
+      "ar": "عادي"
+    }
+  },
+  "meridian.design.width.wide": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.width.wide",
+    "placeholders": [],
+    "values": {
+      "en": "Wide",
+      "fr": "Large",
+      "ar": "عريض"
+    }
+  },
+  "meridian.design.width.full": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.width.full",
+    "placeholders": [],
+    "values": {
+      "en": "Full",
+      "fr": "Pleine",
+      "ar": "كامل العرض"
+    }
+  },
+  "meridian.design.spacing": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.spacing",
+    "placeholders": [],
+    "values": {
+      "en": "Vertical spacing",
+      "fr": "Espacement vertical",
+      "ar": "التباعد العمودي"
+    }
+  },
+  "meridian.design.align": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.align",
+    "placeholders": [],
+    "values": {
+      "en": "Alignment",
+      "fr": "Alignement",
+      "ar": "المحاذاة"
+    }
+  },
+  "meridian.design.alignStart": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.alignStart",
+    "placeholders": [],
+    "values": {
+      "en": "Start",
+      "fr": "Début",
+      "ar": "البداية"
+    }
+  },
+  "meridian.design.alignCenter": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.alignCenter",
+    "placeholders": [],
+    "values": {
+      "en": "Center",
+      "fr": "Centré",
+      "ar": "الوسط"
+    }
+  },
+  "meridian.design.blockStyles": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.blockStyles",
+    "placeholders": [],
+    "values": {
+      "en": "Block styles",
+      "fr": "Styles du bloc",
+      "ar": "أنماط الكتلة"
+    }
+  },
+  "meridian.design.blockStylesHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.blockStylesHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Override the page styles for this block only. “Page” keeps the value from Styles.",
+      "fr": "Remplacez les styles de la page pour ce bloc uniquement. « Page » conserve la valeur des Styles.",
+      "ar": "غيّر أنماط الصفحة لهذه الكتلة فقط. يُبقي خيار «الصفحة» القيمة المحددة في الأنماط."
+    }
+  },
+  "meridian.design.usesPage": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.usesPage",
+    "placeholders": [],
+    "values": {
+      "en": "Uses page styles",
+      "fr": "Utilise les styles de la page",
+      "ar": "تستخدم أنماط الصفحة"
+    }
+  },
+  "meridian.design.customCount": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.customCount",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} custom",
+      "fr": "{n} personnalisé(s)",
+      "ar": "{n} مخصّص"
+    }
+  },
+  "meridian.design.stylesKept": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.stylesKept",
+    "placeholders": [],
+    "values": {
+      "en": "This block keeps custom styles that appear when the Pro Builder plugin is enabled.",
+      "fr": "Ce bloc conserve des styles personnalisés qui s’affichent lorsque l’extension Pro Builder est activée.",
+      "ar": "تحتفظ هذه الكتلة بأنماط مخصّصة تظهر عند تفعيل إضافة Pro Builder."
+    }
+  },
+  "meridian.design.background": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.background",
+    "placeholders": [],
+    "values": {
+      "en": "Background colour",
+      "fr": "Couleur de fond",
+      "ar": "لون الخلفية"
+    }
+  },
+  "meridian.design.page": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.page",
+    "placeholders": [],
+    "values": {
+      "en": "Page",
+      "fr": "Page",
+      "ar": "الصفحة"
+    }
+  },
+  "meridian.design.theme": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.theme",
+    "placeholders": [],
+    "values": {
+      "en": "Theme",
+      "fr": "Thème",
+      "ar": "القالب"
+    }
+  },
+  "meridian.design.copyStyle": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.copyStyle",
+    "placeholders": [],
+    "values": {
+      "en": "Copy style",
+      "fr": "Copier le style",
+      "ar": "نسخ النمط"
+    }
+  },
+  "meridian.design.pasteStyle": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.pasteStyle",
+    "placeholders": [],
+    "values": {
+      "en": "Paste style",
+      "fr": "Coller le style",
+      "ar": "لصق النمط"
+    }
+  },
+  "meridian.design.reset": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.reset",
+    "placeholders": [],
+    "values": {
+      "en": "Reset",
+      "fr": "Réinitialiser",
+      "ar": "إعادة الضبط"
+    }
+  },
+  "meridian.design.custom": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.custom",
+    "placeholders": [],
+    "values": {
+      "en": "Any colour",
+      "fr": "Toute couleur",
+      "ar": "أي لون"
+    }
+  },
+  "meridian.design.customColour": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.customColour",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Custom {name}",
+      "fr": "{name} personnalisée",
+      "ar": "{name} مخصّص"
+    }
+  },
+  "meridian.design.systemFont": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.systemFont",
+    "placeholders": [],
+    "values": {
+      "en": "device font",
+      "fr": "police de l’appareil",
+      "ar": "خط الجهاز"
+    }
+  },
+  "meridian.design.headingFont": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.headingFont",
+    "placeholders": [],
+    "values": {
+      "en": "Heading font",
+      "fr": "Police des titres",
+      "ar": "خط العناوين"
+    }
+  },
+  "meridian.design.bodyFont": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.bodyFont",
+    "placeholders": [],
+    "values": {
+      "en": "Body font",
+      "fr": "Police du texte",
+      "ar": "خط النص"
+    }
+  },
+  "meridian.design.headingWeight": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.headingWeight",
+    "placeholders": [],
+    "values": {
+      "en": "Heading weight",
+      "fr": "Graisse des titres",
+      "ar": "سماكة العناوين"
+    }
+  },
+  "meridian.design.weight.400": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.weight.400",
+    "placeholders": [],
+    "values": {
+      "en": "Regular",
+      "fr": "Normale",
+      "ar": "عادي"
+    }
+  },
+  "meridian.design.weight.500": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.weight.500",
+    "placeholders": [],
+    "values": {
+      "en": "Medium",
+      "fr": "Moyenne",
+      "ar": "متوسط"
+    }
+  },
+  "meridian.design.weight.600": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.weight.600",
+    "placeholders": [],
+    "values": {
+      "en": "Semibold",
+      "fr": "Demi-grasse",
+      "ar": "شبه عريض"
+    }
+  },
+  "meridian.design.weight.700": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.weight.700",
+    "placeholders": [],
+    "values": {
+      "en": "Bold",
+      "fr": "Grasse",
+      "ar": "عريض"
+    }
+  },
+  "meridian.design.textSize": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.textSize",
+    "placeholders": [],
+    "values": {
+      "en": "Text size",
+      "fr": "Taille du texte",
+      "ar": "حجم النص"
+    }
+  },
+  "meridian.design.small": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.small",
+    "placeholders": [],
+    "values": {
+      "en": "Small",
+      "fr": "Petite",
+      "ar": "صغير"
+    }
+  },
+  "meridian.design.standard": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.standard",
+    "placeholders": [],
+    "values": {
+      "en": "Standard",
+      "fr": "Standard",
+      "ar": "قياسي"
+    }
+  },
+  "meridian.design.large": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.large",
+    "placeholders": [],
+    "values": {
+      "en": "Large",
+      "fr": "Grande",
+      "ar": "كبير"
+    }
+  },
+  "meridian.design.textColour": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.textColour",
+    "placeholders": [],
+    "values": {
+      "en": "Text",
+      "fr": "Texte",
+      "ar": "النص"
+    }
+  },
+  "meridian.design.accent": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.accent",
+    "placeholders": [],
+    "values": {
+      "en": "Accent and buttons",
+      "fr": "Accent et boutons",
+      "ar": "اللون المميز والأزرار"
+    }
+  },
+  "meridian.design.buttonShape": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.buttonShape",
+    "placeholders": [],
+    "values": {
+      "en": "Button shape",
+      "fr": "Forme des boutons",
+      "ar": "شكل الأزرار"
+    }
+  },
+  "meridian.design.button.square": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.button.square",
+    "placeholders": [],
+    "values": {
+      "en": "Square",
+      "fr": "Carrée",
+      "ar": "مربّع"
+    }
+  },
+  "meridian.design.button.rounded": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.button.rounded",
+    "placeholders": [],
+    "values": {
+      "en": "Rounded",
+      "fr": "Arrondie",
+      "ar": "مستدير الحواف"
+    }
+  },
+  "meridian.design.button.pill": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.button.pill",
+    "placeholders": [],
+    "values": {
+      "en": "Pill",
+      "fr": "Pilule",
+      "ar": "كبسولة"
+    }
+  },
+  "meridian.design.buttonStyle": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.buttonStyle",
+    "placeholders": [],
+    "values": {
+      "en": "Button style",
+      "fr": "Style des boutons",
+      "ar": "نمط الأزرار"
+    }
+  },
+  "meridian.design.buttonStyle.solid": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.buttonStyle.solid",
+    "placeholders": [],
+    "values": {
+      "en": "Solid",
+      "fr": "Plein",
+      "ar": "مصمت"
+    }
+  },
+  "meridian.design.buttonStyle.outline": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.buttonStyle.outline",
+    "placeholders": [],
+    "values": {
+      "en": "Outline",
+      "fr": "Contour",
+      "ar": "محدَّد"
+    }
+  },
+  "meridian.design.buttonStyle.soft": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.buttonStyle.soft",
+    "placeholders": [],
+    "values": {
+      "en": "Soft",
+      "fr": "Doux",
+      "ar": "هادئ"
+    }
+  },
+  "meridian.design.corners": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.corners",
+    "placeholders": [],
+    "values": {
+      "en": "Corners",
+      "fr": "Coins",
+      "ar": "الزوايا"
+    }
+  },
+  "meridian.design.corner.square": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.corner.square",
+    "placeholders": [],
+    "values": {
+      "en": "Square",
+      "fr": "Droits",
+      "ar": "حادّة"
+    }
+  },
+  "meridian.design.corner.soft": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.corner.soft",
+    "placeholders": [],
+    "values": {
+      "en": "Soft",
+      "fr": "Doux",
+      "ar": "ناعمة"
+    }
+  },
+  "meridian.design.corner.round": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.corner.round",
+    "placeholders": [],
+    "values": {
+      "en": "Round",
+      "fr": "Ronds",
+      "ar": "دائرية"
+    }
+  },
+  "meridian.design.styles": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.styles",
+    "placeholders": [],
+    "values": {
+      "en": "Styles",
+      "fr": "Styles",
+      "ar": "الأنماط"
+    }
+  },
+  "meridian.design.stylesHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.stylesHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Page styles apply to every block on this page. The theme still provides the header, footer and fonts it serves.",
+      "fr": "Les styles de la page s’appliquent à tous ses blocs. Le thème fournit toujours l’en-tête, le pied de page et ses polices.",
+      "ar": "تنطبق أنماط الصفحة على جميع كتلها. ويظل القالب مسؤولًا عن الترويسة والتذييل والخطوط التي يوفّرها."
+    }
+  },
+  "meridian.design.preset": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.preset",
+    "placeholders": [],
+    "values": {
+      "en": "Base style",
+      "fr": "Style de base",
+      "ar": "النمط الأساسي"
+    }
+  },
+  "meridian.design.preset.harbor": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.preset.harbor",
+    "placeholders": [],
+    "values": {
+      "en": "Harbor",
+      "fr": "Harbor",
+      "ar": "هاربر"
+    }
+  },
+  "meridian.design.preset.mercer": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.preset.mercer",
+    "placeholders": [],
+    "values": {
+      "en": "Mercer",
+      "fr": "Mercer",
+      "ar": "ميرسر"
+    }
+  },
+  "meridian.design.preset.nocturne": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.preset.nocturne",
+    "placeholders": [],
+    "values": {
+      "en": "Nocturne",
+      "fr": "Nocturne",
+      "ar": "نوكتورن"
+    }
+  },
+  "meridian.design.preset.paper": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.preset.paper",
+    "placeholders": [],
+    "values": {
+      "en": "Paper",
+      "fr": "Papier",
+      "ar": "ورق"
+    }
+  },
+  "meridian.design.preset.meadow": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.preset.meadow",
+    "placeholders": [],
+    "values": {
+      "en": "Meadow",
+      "fr": "Prairie",
+      "ar": "مرج"
+    }
+  },
+  "meridian.design.preset.signal": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.preset.signal",
+    "placeholders": [],
+    "values": {
+      "en": "Signal",
+      "fr": "Signal",
+      "ar": "إشارة"
+    }
+  },
+  "meridian.design.colours": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.colours",
+    "placeholders": [],
+    "values": {
+      "en": "Colours",
+      "fr": "Couleurs",
+      "ar": "الألوان"
+    }
+  },
+  "meridian.design.pageBackground": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.pageBackground",
+    "placeholders": [],
+    "values": {
+      "en": "Page background",
+      "fr": "Fond de la page",
+      "ar": "خلفية الصفحة"
+    }
+  },
+  "meridian.design.tint": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.tint",
+    "placeholders": [],
+    "values": {
+      "en": "Section tint",
+      "fr": "Teinte des sections",
+      "ar": "لون الأقسام"
+    }
+  },
+  "meridian.design.typeAndButtons": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.typeAndButtons",
+    "placeholders": [],
+    "values": {
+      "en": "Type and buttons",
+      "fr": "Typographie et boutons",
+      "ar": "الخطوط والأزرار"
+    }
+  },
+  "meridian.design.layout": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.layout",
+    "placeholders": [],
+    "values": {
+      "en": "Layout",
+      "fr": "Mise en page",
+      "ar": "التخطيط"
+    }
+  },
+  "meridian.design.pageWidth": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.pageWidth",
+    "placeholders": [],
+    "values": {
+      "en": "Page width",
+      "fr": "Largeur de la page",
+      "ar": "عرض الصفحة"
+    }
+  },
+  "meridian.design.density": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.density",
+    "placeholders": [],
+    "values": {
+      "en": "Spacing",
+      "fr": "Espacement",
+      "ar": "التباعد"
+    }
+  },
+  "meridian.design.density.compact": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.density.compact",
+    "placeholders": [],
+    "values": {
+      "en": "Compact",
+      "fr": "Compact",
+      "ar": "متقارب"
+    }
+  },
+  "meridian.design.density.comfortable": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.density.comfortable",
+    "placeholders": [],
+    "values": {
+      "en": "Comfortable",
+      "fr": "Confortable",
+      "ar": "مريح"
+    }
+  },
+  "meridian.design.density.airy": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.density.airy",
+    "placeholders": [],
+    "values": {
+      "en": "Airy",
+      "fr": "Aéré",
+      "ar": "واسع"
+    }
+  },
+  "meridian.design.contrast": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.contrast",
+    "placeholders": [
+      "ratio"
+    ],
+    "values": {
+      "en": "Text contrast {ratio}:1",
+      "fr": "Contraste du texte {ratio}:1",
+      "ar": "تباين النص {ratio}:1"
+    }
+  },
+  "meridian.design.lowContrast": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.lowContrast",
+    "placeholders": [
+      "ratio"
+    ],
+    "values": {
+      "en": "Low text contrast {ratio}:1 · aim for at least 4.5:1",
+      "fr": "Contraste faible {ratio}:1 · visez au moins 4,5:1",
+      "ar": "تباين منخفض {ratio}:1 · استهدف 4.5:1 على الأقل"
+    }
+  },
   "meridian.blocks.templateSaved": {
     "section": "meridian",
     "description": "Interface text: meridian.blocks.templateSaved",

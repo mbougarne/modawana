@@ -624,7 +624,7 @@
 .page-blocks,
 .page-block-column {
   display: grid;
-  gap: clamp(1rem, 3vw, 2rem);
+  gap: calc(clamp(1rem, 3vw, 2rem) * var(--page-block-density, 1));
   min-inline-size: 0;
 }
 .page-block figure {
@@ -821,6 +821,82 @@ html[data-builder-device='phone'][data-builder-edit] [data-hide-phone] {
   --on-majorelle: var(--block-ink);
   background: var(--block-ink);
   color: var(--block-paper);
+}
+
+/* Block design: width, spacing, alignment, text tone and background image.
+   The host renders these as data attributes from validated choices. */
+.page-block[data-width='narrow'] {
+  inline-size: 100%;
+  max-inline-size: 42rem;
+  margin-inline: auto;
+}
+.page-block[data-width='wide'] {
+  inline-size: min(100vw - 2rem, 72rem);
+  margin-inline: calc((100% - min(100vw - 2rem, 72rem)) / 2);
+}
+.page-block[data-width='full'] {
+  inline-size: 100vw;
+  margin-inline: calc(50% - 50vw);
+  padding-inline: max(1rem, calc(50vw - 36rem));
+  border-radius: 0;
+}
+:root:has(.page-block[data-width='full']) {
+  overflow-x: clip;
+}
+.page-block[data-space='s'] {
+  padding-block: var(--space-2);
+}
+.page-block[data-space='l'] {
+  padding-block: var(--space-6);
+}
+.page-block[data-space='xl'] {
+  padding-block: var(--space-8);
+}
+.page-block[data-align='center'] {
+  text-align: center;
+}
+.page-block[data-align='center'] :is(.page-hero-actions, .page-block-items) {
+  justify-content: center;
+}
+.page-block:is([data-tone='light'], [data-bg-image]:not([data-tone='dark'])) {
+  --ink: #ffffff;
+  --ink-muted: rgb(255 255 255 / 0.78);
+  --hairline: rgb(255 255 255 / 0.24);
+  --border-strong: rgb(255 255 255 / 0.5);
+  color: #ffffff;
+}
+.page-block[data-tone='dark'] {
+  --ink: #15171a;
+  --ink-muted: #4b4f56;
+  --hairline: rgb(21 23 26 / 0.16);
+  --border-strong: rgb(21 23 26 / 0.45);
+  color: #15171a;
+}
+.page-block[data-bg-image] {
+  padding: clamp(1.5rem, 5vw, 4rem);
+  border-radius: var(--radius-md);
+  background-color: #1d1f23;
+  background-image:
+    linear-gradient(
+      rgb(0 0 0 / var(--page-block-dim, 0.45)),
+      rgb(0 0 0 / var(--page-block-dim, 0.45))
+    ),
+    var(--page-block-image);
+  background-position: center;
+  background-size: cover;
+}
+.page-block[data-bg-image][data-tone='dark'] {
+  background-color: #f4f2ed;
+  background-image:
+    linear-gradient(
+      rgb(255 255 255 / var(--page-block-dim, 0.45)),
+      rgb(255 255 255 / var(--page-block-dim, 0.45))
+    ),
+    var(--page-block-image);
+}
+.page-block[data-bg-image] > section {
+  border: 0;
+  background: transparent;
 }
 
 /* Feature */
