@@ -6476,3 +6476,7 @@ html[data-builder-edit] [data-canvas-field][contenteditable] {
   gap: 6px;
   margin-block-start: 10px;
 }
+
+.m-quick-insert {
+  grid-template-rows: auto minmax(0, 1fr);
+}
