@@ -88,6 +88,7 @@ export function PageCanvas({
   onDevice,
   onShortcut,
   onInsertAt,
+  onTemplates,
 }: {
   input: PageCanvasInput;
   csrf: string;
@@ -107,6 +108,7 @@ export function PageCanvas({
   onDevice?: (device: (typeof widths)[number]['id']) => void;
   onShortcut?: (event: KeyboardEvent) => boolean;
   onInsertAt?: (id: string, after: boolean, anchor: { top: number; left: number }) => void;
+  onTemplates?: () => void;
 }) {
   const { t } = useI18n();
   const [width, setWidth] = useState<(typeof widths)[number]>(widths[0]);
@@ -132,6 +134,9 @@ export function PageCanvas({
     top: number;
     left: number;
     width: number;
+    blockTop: number;
+    height: number;
+    label: string;
   }>();
   const hideLine = useRef(0);
   const handlers = useRef({
@@ -168,12 +173,18 @@ export function PageCanvas({
       const stageRect = stageElement.getBoundingClientRect();
       const scale = view.width / iframe.offsetWidth;
       const edge = (after ? block.bottom : block.top) * scale;
+      const id = node.dataset.blockId ?? '';
+      const located = locateBlock(input.page_blocks.blocks, id);
+      const kind = located && blockKind(located.block);
       setInsertLine({
-        id: node.dataset.blockId ?? '',
+        id,
         after,
         top: view.top - stageRect.top + stageElement.scrollTop + edge,
         left: view.left - stageRect.left + stageElement.scrollLeft + block.left * scale,
         width: block.width * scale,
+        blockTop: view.top - stageRect.top + stageElement.scrollTop + block.top * scale,
+        height: block.height * scale,
+        label: kind ? t('pageBlocks.' + kind) : '',
       });
     },
   };
@@ -490,7 +501,7 @@ export function PageCanvas({
           toolbar,
         )}
       <header className="m-page-canvas-toolbar">
-        <span className="m-page-canvas-live">{t(width.label)}</span>
+        <span className="m-page-canvas-live">{t('meridian.blocks.frame.' + width.id)}</span>
         {!toolbar && deviceControls}
       </header>
       {preview.error && (
@@ -541,10 +552,23 @@ export function PageCanvas({
         root &&
         !input.page_blocks.blocks.length &&
         createPortal(
-          <button type="button" className="m-canvas-empty-block" onClick={onAdd}>
-            <Icon name="plus" size={18} />
-            {t('pageBlocks.add')}
-          </button>,
+          <div className="m-canvas-empty-page">
+            <Icon name="builder" size={28} />
+            <h2>{t('meridian.blocks.emptyTitle')}</h2>
+            <p>{t('meridian.blocks.emptyHelp')}</p>
+            <div>
+              <button type="button" className="m-canvas-empty-block" onClick={onAdd}>
+                <Icon name="plus" size={18} />
+                {t('pageBlocks.add')}
+              </button>
+              {onTemplates && (
+                <button type="button" className="m-canvas-empty-secondary" onClick={onTemplates}>
+                  <Icon name="layout" size={18} />
+                  {t('meridian.blocks.templates')}
+                </button>
+              )}
+            </div>
+          </div>,
           root,
         )}
       {!previewMode &&
@@ -552,29 +576,45 @@ export function PageCanvas({
         insertLine &&
         onInsertAt &&
         createPortal(
-          <div
-            className="m-canvas-insert"
-            style={{ top: insertLine.top, left: insertLine.left, width: insertLine.width }}
-            onPointerEnter={() => window.clearTimeout(hideLine.current)}
-            onPointerLeave={() => {
-              hideLine.current = window.setTimeout(() => setInsertLine(undefined), 250);
-            }}
-          >
-            <button
-              type="button"
-              onClick={(event) => {
-                const rect = event.currentTarget.getBoundingClientRect();
-                onInsertAt(insertLine.id, insertLine.after, {
-                  top: rect.bottom + 6,
-                  left: rect.left,
-                });
-                setInsertLine(undefined);
+          <>
+            {insertLine.id !== selected && (
+              <div
+                className="m-canvas-hover"
+                aria-hidden="true"
+                style={{
+                  top: insertLine.blockTop,
+                  left: insertLine.left,
+                  width: insertLine.width,
+                  height: insertLine.height,
+                }}
+              >
+                {insertLine.label && <span>{insertLine.label}</span>}
+              </div>
+            )}
+            <div
+              className="m-canvas-insert"
+              style={{ top: insertLine.top, left: insertLine.left, width: insertLine.width }}
+              onPointerEnter={() => window.clearTimeout(hideLine.current)}
+              onPointerLeave={() => {
+                hideLine.current = window.setTimeout(() => setInsertLine(undefined), 250);
               }}
             >
-              <Icon name="plus" size={14} />
-              {t('pageBlocks.add')}
-            </button>
-          </div>,
+              <button
+                type="button"
+                onClick={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  onInsertAt(insertLine.id, insertLine.after, {
+                    top: rect.bottom + 6,
+                    left: rect.left,
+                  });
+                  setInsertLine(undefined);
+                }}
+              >
+                <Icon name="plus" size={14} />
+                {t('pageBlocks.add')}
+              </button>
+            </div>
+          </>,
           stage.current,
         )}
       {!previewMode &&

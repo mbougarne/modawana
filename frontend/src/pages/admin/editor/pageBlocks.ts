@@ -50,6 +50,52 @@ export function createBlock(kind: BlockKind, fields: Record<string, unknown> = {
   };
 }
 
+/**
+ * A block with editable starting content in the page language, so a new block
+ * shows what it can do. Buttons link to the site's home page until changed.
+ */
+export function starterBlock(
+  kind: BlockKind,
+  locale: string,
+  text: (key: string) => string,
+  fields: Record<string, unknown> = {},
+): PageBlock {
+  const s = (key: string) => text('pageBlocks.starter.' + key);
+  const home = '/' + locale;
+  const three = [1, 2, 3];
+  const content: Partial<Record<BlockKind, Record<string, unknown>>> = {
+    hero: {
+      eyebrow: s('eyebrow'),
+      heading: s('heading'),
+      text: s('text'),
+      primary: { label: s('primary'), href: home },
+      secondary: { label: s('secondary'), href: home },
+    },
+    media_text: { heading: s('storyHeading'), text: s('storyText'), label: s('more'), href: home },
+    features: {
+      heading: s('featuresHeading'),
+      items: three.map((n) => ({ title: s('feature' + n), text: s('feature' + n + 'Text') })),
+    },
+    heading: { text: s('sectionHeading'), level: 2 },
+    markdown: { markdown: s('paragraph') },
+    quote: { text: s('quote'), cite: s('quoteCite') },
+    call_to_action: {
+      heading: s('ctaHeading'),
+      text: s('ctaText'),
+      label: s('primary'),
+      href: home,
+    },
+    button: { label: s('primary'), href: home },
+    faq: {
+      heading: s('faqHeading'),
+      items: three.map((n) => ({ question: s('question' + n), answer: s('answer' + n) })),
+    },
+    products: { heading: s('productsHeading'), limit: 4 },
+    content_list: { section: 'writing', limit: 3 },
+  };
+  return createBlock(kind, { ...content[kind], ...fields });
+}
+
 export function landingBlocks(title: string, summary: string, fallback: string): PageBlockDocument {
   return {
     version: 1,
@@ -150,48 +196,75 @@ export function templateBlocks(
     summary,
     form,
     text,
+    locale,
   }: {
     title: string;
     summary: string;
     form?: LeadForm;
     text: (key: string) => string;
+    locale: string;
   },
 ): PageBlock[] {
   const heading = title.trim() || text('pageBlocks.welcome');
+  const starter = (kind: BlockKind, fields: Record<string, unknown> = {}) =>
+    starterBlock(kind, locale, text, fields);
   const contact = form
     ? [createBlock('form', { form_key: form.key, form_version: form.version })]
-    : [];
+    : [starter('call_to_action', { variant: 'band' })];
+  const lead = summary.trim() || text('pageBlocks.starter.text');
   switch (template) {
     case 'landing':
       return [
-        createBlock('hero', { heading, text: summary, variant: 'centered' }),
-        createBlock('features', {
+        starter('hero', { heading, text: lead, variant: 'split' }),
+        starter('features', {
           heading: text('pageBlocks.tpl.find'),
           items: [
-            { title: text('page.writing') },
-            { title: text('page.learn') },
-            { title: text('page.store') },
+            { title: text('page.writing'), text: text('pageBlocks.starter.feature1Text') },
+            { title: text('page.learn'), text: text('pageBlocks.starter.feature2Text') },
+            { title: text('page.store'), text: text('pageBlocks.starter.feature3Text') },
           ],
-          variant: 'cards',
+          variant: 'numbered',
+          surface: 'tinted',
         }),
+        starter('heading', { text: text('pageBlocks.starter.latest') }),
         createBlock('content_list', { section: 'writing', limit: 3, variant: 'cards' }),
+        starter('quote', { variant: 'large' }),
         ...contact,
       ];
     case 'about':
       return [
-        createBlock('hero', { heading, text: summary, variant: 'text' }),
-        createBlock('markdown', { markdown: text('pageBlocks.tpl.story') }),
-        createBlock('quote', { text: text('pageBlocks.tpl.quote'), variant: 'pull' }),
-        createBlock('faq', {
+        starter('hero', {
+          heading,
+          text: lead,
+          eyebrow: text('pageBlocks.starter.aboutEyebrow'),
+          variant: 'centered',
+        }),
+        createBlock('markdown', { markdown: text('pageBlocks.tpl.story'), variant: 'lede' }),
+        starter('features', { variant: 'cards', surface: 'tinted' }),
+        createBlock('quote', {
+          text: text('pageBlocks.tpl.quote'),
+          cite: text('pageBlocks.starter.quoteCite'),
+          variant: 'pull',
+        }),
+        starter('faq', {
           items: [
             { question: text('pageBlocks.tpl.question'), answer: text('pageBlocks.tpl.answer') },
+            {
+              question: text('pageBlocks.starter.question1'),
+              answer: text('pageBlocks.starter.answer1'),
+            },
           ],
         }),
         ...contact,
       ];
     case 'shop':
       return [
-        createBlock('hero', { heading, text: summary, variant: 'band' }),
+        starter('hero', {
+          heading,
+          text: lead,
+          eyebrow: text('pageBlocks.starter.shopEyebrow'),
+          variant: 'band',
+        }),
         createBlock('products', {
           heading: text('pageBlocks.tpl.bestSellers'),
           limit: 6,
@@ -204,12 +277,18 @@ export function templateBlocks(
             { title: text('pageBlocks.tpl.help'), text: text('pageBlocks.tpl.helpText') },
           ],
           variant: 'compact',
+          surface: 'tinted',
         }),
         createBlock('faq', {
+          heading: text('pageBlocks.starter.faqHeading'),
           items: [
             {
               question: text('pageBlocks.tpl.orderQuestion'),
               answer: text('pageBlocks.tpl.orderAnswer'),
+            },
+            {
+              question: text('pageBlocks.starter.question2'),
+              answer: text('pageBlocks.starter.answer2'),
             },
           ],
           variant: 'boxed',

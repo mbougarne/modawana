@@ -823,6 +823,36 @@ html[data-builder-device='phone'][data-builder-edit] [data-hide-phone] {
   color: var(--block-paper);
 }
 
+/* Pages built from blocks use the wide content area; text blocks keep a
+   readable measure, and tinted, accent and inverted sections run edge to edge. */
+.public-reader-page:has(> .page-blocks) {
+  max-inline-size: min(100%, 72rem);
+}
+.public-reader-page > .page-blocks > .page-block-markdown:not([data-width]) {
+  max-inline-size: var(--measure);
+}
+.public-reader-page
+  > .page-blocks
+  > .page-block:is([data-surface='tinted'], [data-surface='accent'], [data-surface='inverted']):not(
+    [data-width],
+    [data-bg-image]
+  ) {
+  padding-block: clamp(2rem, 6vw, 4rem);
+  padding-inline: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 100vmax var(--page-block-band);
+  clip-path: inset(0 -100vmax);
+}
+.page-block[data-surface='tinted'] {
+  --page-block-band: var(--sunk);
+}
+.page-block[data-surface='accent'] {
+  --page-block-band: var(--majorelle-soft);
+}
+.page-block[data-surface='inverted'] {
+  --page-block-band: var(--block-ink);
+}
+
 /* Block design: width, spacing, alignment, text tone and background image.
    The host renders these as data attributes from validated choices. */
 .page-block[data-width='narrow'] {

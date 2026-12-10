@@ -64,7 +64,13 @@ export function PageSectionLibrary({
           <Icon name="split" size={18} /> {t('pageBlocks.sectionWritingLearning')}
         </Button>
         {pageTemplates.map((template) => {
-          const blocks = templateBlocks(template, { title, summary, form, text: forContent });
+          const blocks = templateBlocks(template, {
+            title,
+            summary,
+            form,
+            text: forContent,
+            locale,
+          });
           return (
             <Button
               key={template}

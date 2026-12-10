@@ -31,6 +31,7 @@ import {
   createBlock,
   moveBlock,
   pageTemplates,
+  starterBlock,
   templateBlocks,
   withBlockStyle,
   type BlockKind,
@@ -59,6 +60,7 @@ import {
   type BlockPosition,
 } from './canvasBlocks';
 import { BlockDesignFields, PageStylesPanel } from './BlockDesign';
+import { InlineImages } from './InlineImages';
 import {
   BuilderToast,
   QuickInsert,
@@ -583,8 +585,10 @@ export function MeridianBlockEditor({
       const contributed = contributions.find((entry) => 'plugin:' + contributionKey(entry) === key);
       const blocks = item
         ? [
-            createBlock(
+            starterBlock(
               item,
+              locale,
+              (key) => resolveLabel(key, locale).text,
               item === 'form' && forms[0]
                 ? { form_key: forms[0].key, form_version: forms[0].version }
                 : {},
@@ -710,7 +714,10 @@ export function MeridianBlockEditor({
           </div>
           <div className="m-visual-library-body">
             <div hidden={panel !== 'layers'}>
-              <h2 className="m-visual-heading">{t('meridian.blocks.layers')}</h2>
+              <h2 className="m-visual-heading">
+                {t('meridian.blocks.layers')}
+                <span className="m-visual-count">{t('meridian.blocks.onPage', { n: used })}</span>
+              </h2>
               {!!value.blocks.length && outline}
               {!value.blocks.length && <p className="m-empty">{t('meridian.blocks.empty')}</p>}
             </div>
@@ -770,6 +777,7 @@ export function MeridianBlockEditor({
             setCanvasPanel('blocks');
           }}
           onDevice={setDevice}
+          onTemplates={() => setCanvasPanel('templates')}
           onShortcut={(event) => shortcut.current(event)}
           onInsertAt={(id, after, anchor) => {
             const at = locateBlock(value.blocks, id);
@@ -928,6 +936,13 @@ function Library({
           {panel === 'blocks'
             ? t('pageBlocks.add')
             : panels.find(({ key }) => key === panel)?.label}
+          {panel === 'blocks' && (
+            <span className="m-visual-count">
+              {t('meridian.blocks.available', {
+                n: blockGroups.reduce((n, group) => n + group.kinds.length, 0) + plugins.length,
+              })}
+            </span>
+          )}
         </h2>
       ) : (
         <header className="m-w-head">
@@ -975,8 +990,10 @@ function Library({
                         className="m-blocks-tile"
                         {...tile(
                           () => [
-                            createBlock(
+                            starterBlock(
                               kind,
+                              locale,
+                              text,
                               kind === 'form' && forms[0]
                                 ? { form_key: forms[0].key, form_version: forms[0].version }
                                 : {},
@@ -1050,10 +1067,19 @@ function Library({
                 )}
               </div>
             )}
+            {visual && panel === 'templates' && (
+              <p className="m-visual-hint">{t('meridian.blocks.templatesHint')}</p>
+            )}
             <div className="m-blocks-tiles m-blocks-templates">
               {panel === 'templates' &&
                 pageTemplates.map((template) => {
-                  const blocks = templateBlocks(template, { title, summary, form: forms[0], text });
+                  const blocks = templateBlocks(template, {
+                    title,
+                    summary,
+                    form: forms[0],
+                    text,
+                    locale,
+                  });
                   const name = t('pageBlocks.tpl.' + template);
                   return (
                     <div key={template} className="m-template-card">
@@ -1062,26 +1088,55 @@ function Library({
                         className="m-blocks-tile"
                         {...tile(() => blocks, countBlocks(blocks) > remaining)}
                       >
-                        <Icon name="layout" size={18} />
+                        {visual ? (
+                          <span className="m-template-art" aria-hidden="true">
+                            {blocks.map((block) => (
+                              <i key={block.id} data-kind={blockKind(block)} />
+                            ))}
+                          </span>
+                        ) : (
+                          <Icon name="layout" size={18} />
+                        )}
                         <strong>{name}</strong>
                         <small>
-                          {blocks.map((block) => t('pageBlocks.' + blockKind(block))).join(' · ')}
+                          {visual
+                            ? t('pageBlocks.tplDesc.' + template)
+                            : blocks
+                                .map((block) => t('pageBlocks.' + blockKind(block)))
+                                .join(' · ')}
                         </small>
                       </button>
                       {replace && (
-                        <MButton
-                          size="sm"
-                          tone="quiet"
-                          aria-label={t('meridian.blocks.replaceWith', { name })}
-                          disabled={countBlocks(blocks) > 100}
-                          onClick={() =>
-                            replace(
-                              templateBlocks(template, { title, summary, form: forms[0], text }),
-                            )
-                          }
-                        >
-                          {t('meridian.blocks.replacePage')}
-                        </MButton>
+                        <div className="m-template-actions">
+                          <MButton
+                            size="sm"
+                            icon="plus"
+                            aria-label={t('meridian.blocks.addTemplate', { name })}
+                            disabled={countBlocks(blocks) > remaining}
+                            onClick={() => insert(blocks)}
+                          >
+                            {t('meridian.blocks.addToPage')}
+                          </MButton>
+                          <MButton
+                            size="sm"
+                            tone="quiet"
+                            aria-label={t('meridian.blocks.replaceWith', { name })}
+                            disabled={countBlocks(blocks) > 100}
+                            onClick={() =>
+                              replace(
+                                templateBlocks(template, {
+                                  title,
+                                  summary,
+                                  form: forms[0],
+                                  text,
+                                  locale,
+                                }),
+                              )
+                            }
+                          >
+                            {t('meridian.blocks.replacePage')}
+                          </MButton>
+                        </div>
                       )}
                     </div>
                   );
@@ -1197,6 +1252,7 @@ function BlockList({
                   shared.drag?.grab(event.currentTarget, event.nativeEvent, { id: block.id })
                 }
               >
+                {shared.visual && <Icon className="m-layer-grip" name="grip" size={14} />}
                 <span className="m-ico">
                   <Icon name={kind ? icons[kind] : (plugin?.schema?.icon ?? 'plug')} size={16} />
                 </span>
@@ -1538,7 +1594,15 @@ function Fields({
       {image && (
         <div className="m-field">
           <span className="m-field-label">{t('pageBlocks.image')}</span>
-          <div className="m-media-row">
+          {shared.visual && (
+            <InlineImages
+              label={t('pageBlocks.image')}
+              selected={value('media_id')}
+              pick={(id) => change('media_id', id)}
+              more={() => shared.pickImage(block.id)}
+            />
+          )}
+          <div className="m-media-row" hidden={shared.visual}>
             <span className="m-media-thumb">
               {value('media_id') ? (
                 <img src={'/media/' + value('media_id')} alt="" />

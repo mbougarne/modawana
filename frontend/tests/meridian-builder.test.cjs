@@ -83,9 +83,19 @@ test('the Meridian builder starts from a template, adds, moves, duplicates and s
     await act(async () => tile(L('pageBlocks.tpl.landing')).click());
     assert.deepEqual(
       doc.blocks.map((block) => block.type),
-      ['core.hero', 'core.features', 'core.content_list'],
+      [
+        'core.hero',
+        'core.features',
+        'core.heading',
+        'core.content_list',
+        'core.quote',
+        'core.call_to_action',
+      ],
     );
     assert.equal(doc.blocks[0].properties.heading, 'Atlas');
+    // Starter copy is in the content language and links stay on the site.
+    assert.equal(doc.blocks[0].properties.eyebrow, DEFAULT_LABELS['pageBlocks.starter.eyebrow'].fr);
+    assert.equal(doc.blocks[0].properties.primary.href, '/fr');
     assert.equal(doc.blocks[1].properties.heading, DEFAULT_LABELS['pageBlocks.tpl.find'].fr);
     assert.equal(toggles()[0].getAttribute('aria-expanded'), 'true');
     assert.equal(document.activeElement, toggles()[0]);
@@ -93,28 +103,37 @@ test('the Meridian builder starts from a template, adds, moves, duplicates and s
 
     await act(async () => el.querySelector('.m-blocks-head button').click());
     await act(async () => tile(L('pageBlocks.quote')).click());
-    assert.equal(doc.blocks[3].type, 'core.quote');
+    assert.equal(doc.blocks[6].type, 'core.quote');
+    assert.equal(doc.blocks[6].properties.text, DEFAULT_LABELS['pageBlocks.starter.quote'].fr);
     const body = el.querySelector('.m-block[data-open] .m-block-body');
     await act(async () => type(body.querySelector('textarea'), 'Écrire'));
-    assert.equal(doc.blocks[3].properties.text, 'Écrire');
+    assert.equal(doc.blocks[6].properties.text, 'Écrire');
     const pull = [...body.querySelectorAll('.m-block-variant')].find((item) =>
       item.textContent.includes(L('pageBlocks.variant.pull')),
     );
     await act(async () => pull.click());
-    assert.equal(doc.blocks[3].properties.variant, 'pull');
+    assert.equal(doc.blocks[6].properties.variant, 'pull');
     assert.equal(pull.getAttribute('aria-checked'), 'true');
 
-    await act(async () => actions(3)[0].click());
-    assert.equal(doc.blocks[2].type, 'core.quote');
-    assert.equal(document.activeElement, toggles()[2]);
-    await act(async () => actions(2)[2].click());
-    assert.equal(doc.blocks.length, 5);
-    assert.equal(doc.blocks[3].type, 'core.quote');
-    assert.notEqual(doc.blocks[3].id, doc.blocks[2].id);
-    await act(async () => actions(3)[3].click());
+    await act(async () => actions(6)[0].click());
+    assert.equal(doc.blocks[5].properties.text, 'Écrire');
+    assert.equal(document.activeElement, toggles()[5]);
+    await act(async () => actions(5)[2].click());
+    assert.equal(doc.blocks.length, 8);
+    assert.equal(doc.blocks[6].properties.text, 'Écrire');
+    assert.notEqual(doc.blocks[6].id, doc.blocks[5].id);
+    await act(async () => actions(6)[3].click());
     assert.deepEqual(
       doc.blocks.map((block) => block.type),
-      ['core.hero', 'core.features', 'core.quote', 'core.content_list'],
+      [
+        'core.hero',
+        'core.features',
+        'core.heading',
+        'core.content_list',
+        'core.quote',
+        'core.quote',
+        'core.call_to_action',
+      ],
     );
   } finally {
     await act(async () => root.unmount());

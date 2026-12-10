@@ -20046,6 +20046,162 @@
       "ar": "جميع الاختصارات"
     }
   },
+  "meridian.blocks.onPage": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.onPage",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} on this page",
+      "fr": "{n} sur cette page",
+      "ar": "{n} في هذه الصفحة"
+    }
+  },
+  "meridian.blocks.available": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.available",
+    "placeholders": [
+      "n"
+    ],
+    "values": {
+      "en": "{n} blocks",
+      "fr": "{n} blocs",
+      "ar": "{n} كتلة"
+    }
+  },
+  "meridian.blocks.templatesHint": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.templatesHint",
+    "placeholders": [],
+    "values": {
+      "en": "Templates add complete sections you can edit like any other block.",
+      "fr": "Les modèles ajoutent des sections complètes, modifiables comme n’importe quel bloc.",
+      "ar": "تضيف القوالب أقسامًا كاملة يمكنك تحريرها مثل أي كتلة أخرى."
+    }
+  },
+  "pageBlocks.tplDesc.landing": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tplDesc.landing",
+    "placeholders": [],
+    "values": {
+      "en": "Hero, offers, latest writing, a quote and a call to action",
+      "fr": "Accroche, offres, derniers textes, une citation et un appel à l’action",
+      "ar": "واجهة رئيسية وعروض وأحدث الكتابات واقتباس ودعوة إلى إجراء"
+    }
+  },
+  "pageBlocks.tplDesc.about": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tplDesc.about",
+    "placeholders": [],
+    "values": {
+      "en": "Centered intro, story, highlights, quote and questions",
+      "fr": "Introduction centrée, histoire, points forts, citation et questions",
+      "ar": "مقدمة في المنتصف وقصة وأبرز النقاط واقتباس وأسئلة"
+    }
+  },
+  "pageBlocks.tplDesc.shop": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.tplDesc.shop",
+    "placeholders": [],
+    "values": {
+      "en": "Shop hero, best sellers, services and answers",
+      "fr": "Accroche boutique, meilleures ventes, services et réponses",
+      "ar": "واجهة المتجر والأكثر مبيعًا والخدمات والأجوبة"
+    }
+  },
+  "meridian.blocks.frame.desktop": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.frame.desktop",
+    "placeholders": [],
+    "values": {
+      "en": "Desktop · fluid width",
+      "fr": "Ordinateur · largeur fluide",
+      "ar": "الحاسوب · عرض مرن"
+    }
+  },
+  "meridian.blocks.frame.tablet": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.frame.tablet",
+    "placeholders": [],
+    "values": {
+      "en": "Tablet · 768 px",
+      "fr": "Tablette · 768 px",
+      "ar": "الجهاز اللوحي · 768 بكسل"
+    }
+  },
+  "meridian.blocks.frame.phone": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.frame.phone",
+    "placeholders": [],
+    "values": {
+      "en": "Phone · 390 px",
+      "fr": "Téléphone · 390 px",
+      "ar": "الهاتف · 390 بكسل"
+    }
+  },
+  "meridian.design.noImage": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.noImage",
+    "placeholders": [],
+    "values": {
+      "en": "None",
+      "fr": "Aucune",
+      "ar": "بلا صورة"
+    }
+  },
+  "meridian.design.moreImages": {
+    "section": "meridian",
+    "description": "Interface text: meridian.design.moreImages",
+    "placeholders": [],
+    "values": {
+      "en": "More…",
+      "fr": "Plus…",
+      "ar": "المزيد…"
+    }
+  },
+  "meridian.blocks.emptyTitle": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.emptyTitle",
+    "placeholders": [],
+    "values": {
+      "en": "Start with a block or a template",
+      "fr": "Commencez par un bloc ou un modèle",
+      "ar": "ابدأ بكتلة أو بقالب"
+    }
+  },
+  "meridian.blocks.emptyHelp": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.emptyHelp",
+    "placeholders": [],
+    "values": {
+      "en": "Drag a block from the library, or press / to search.",
+      "fr": "Faites glisser un bloc depuis la bibliothèque, ou appuyez sur / pour chercher.",
+      "ar": "اسحب كتلة من المكتبة، أو اضغط / للبحث."
+    }
+  },
+  "meridian.blocks.addToPage": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.addToPage",
+    "placeholders": [],
+    "values": {
+      "en": "Add to page",
+      "fr": "Ajouter à la page",
+      "ar": "إضافة إلى الصفحة"
+    }
+  },
+  "meridian.blocks.addTemplate": {
+    "section": "meridian",
+    "description": "Interface text: meridian.blocks.addTemplate",
+    "placeholders": [
+      "name"
+    ],
+    "values": {
+      "en": "Add {name} to the page",
+      "fr": "Ajouter {name} à la page",
+      "ar": "إضافة {name} إلى الصفحة"
+    }
+  },
   "meridian.blocks.templateSaved": {
     "section": "meridian",
     "description": "Interface text: meridian.blocks.templateSaved",
@@ -21158,6 +21314,326 @@
       "en": "None",
       "fr": "Aucun",
       "ar": "بدون"
+    }
+  },
+  "pageBlocks.starter.eyebrow": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.eyebrow",
+    "placeholders": [],
+    "values": {
+      "en": "Welcome",
+      "fr": "Bienvenue",
+      "ar": "مرحبًا بك"
+    }
+  },
+  "pageBlocks.starter.heading": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.heading",
+    "placeholders": [],
+    "values": {
+      "en": "A clear promise for the people you serve",
+      "fr": "Une promesse claire pour les personnes que vous servez",
+      "ar": "وعدٌ واضح لمن تخدمهم"
+    }
+  },
+  "pageBlocks.starter.text": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.text",
+    "placeholders": [],
+    "values": {
+      "en": "Say in one or two sentences what visitors will find here and why it matters to them.",
+      "fr": "Dites en une ou deux phrases ce que les visiteurs trouveront ici et pourquoi cela compte pour eux.",
+      "ar": "قل في جملة أو جملتين ما سيجده الزوار هنا ولماذا يهمّهم ذلك."
+    }
+  },
+  "pageBlocks.starter.primary": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.primary",
+    "placeholders": [],
+    "values": {
+      "en": "Get started",
+      "fr": "Commencer",
+      "ar": "ابدأ الآن"
+    }
+  },
+  "pageBlocks.starter.secondary": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.secondary",
+    "placeholders": [],
+    "values": {
+      "en": "Learn more",
+      "fr": "En savoir plus",
+      "ar": "اعرف المزيد"
+    }
+  },
+  "pageBlocks.starter.storyHeading": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.storyHeading",
+    "placeholders": [],
+    "values": {
+      "en": "The story behind the work",
+      "fr": "L’histoire derrière le travail",
+      "ar": "القصة وراء العمل"
+    }
+  },
+  "pageBlocks.starter.storyText": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.storyText",
+    "placeholders": [],
+    "values": {
+      "en": "Share where this started, what you care about and how you work. Pair it with a photo that shows it.",
+      "fr": "Racontez comment tout a commencé, ce qui compte pour vous et votre façon de travailler. Associez-y une photo qui le montre.",
+      "ar": "شارك كيف بدأ الأمر، وما يهمّك، وكيف تعمل، وأرفق صورة تعبّر عن ذلك."
+    }
+  },
+  "pageBlocks.starter.more": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.more",
+    "placeholders": [],
+    "values": {
+      "en": "Read the story",
+      "fr": "Lire l’histoire",
+      "ar": "اقرأ القصة"
+    }
+  },
+  "pageBlocks.starter.featuresHeading": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.featuresHeading",
+    "placeholders": [],
+    "values": {
+      "en": "What we offer",
+      "fr": "Ce que nous proposons",
+      "ar": "ما نقدّمه"
+    }
+  },
+  "pageBlocks.starter.feature1": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.feature1",
+    "placeholders": [],
+    "values": {
+      "en": "Thoughtful work",
+      "fr": "Un travail réfléchi",
+      "ar": "عمل مدروس"
+    }
+  },
+  "pageBlocks.starter.feature1Text": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.feature1Text",
+    "placeholders": [],
+    "values": {
+      "en": "Describe the first thing people come to you for.",
+      "fr": "Décrivez la première raison pour laquelle on fait appel à vous.",
+      "ar": "صف أول ما يأتي الناس إليك من أجله."
+    }
+  },
+  "pageBlocks.starter.feature2": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.feature2",
+    "placeholders": [],
+    "values": {
+      "en": "Clear guidance",
+      "fr": "Des conseils clairs",
+      "ar": "إرشاد واضح"
+    }
+  },
+  "pageBlocks.starter.feature2Text": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.feature2Text",
+    "placeholders": [],
+    "values": {
+      "en": "Explain how you help them choose or get started.",
+      "fr": "Expliquez comment vous les aidez à choisir ou à démarrer.",
+      "ar": "اشرح كيف تساعدهم على الاختيار أو البدء."
+    }
+  },
+  "pageBlocks.starter.feature3": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.feature3",
+    "placeholders": [],
+    "values": {
+      "en": "Lasting support",
+      "fr": "Un suivi durable",
+      "ar": "دعم مستمر"
+    }
+  },
+  "pageBlocks.starter.feature3Text": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.feature3Text",
+    "placeholders": [],
+    "values": {
+      "en": "Tell them what happens after the first step.",
+      "fr": "Dites-leur ce qui se passe après la première étape.",
+      "ar": "أخبرهم بما يحدث بعد الخطوة الأولى."
+    }
+  },
+  "pageBlocks.starter.sectionHeading": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.sectionHeading",
+    "placeholders": [],
+    "values": {
+      "en": "A section heading",
+      "fr": "Un titre de section",
+      "ar": "عنوان قسم"
+    }
+  },
+  "pageBlocks.starter.paragraph": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.paragraph",
+    "placeholders": [],
+    "values": {
+      "en": "Write a few sentences here. Use **bold** for emphasis and add links to the pages you mention.",
+      "fr": "Écrivez quelques phrases ici. Utilisez le **gras** pour insister et ajoutez des liens vers les pages citées.",
+      "ar": "اكتب بضع جمل هنا. استخدم **الخط العريض** للتأكيد وأضف روابط إلى الصفحات التي تذكرها."
+    }
+  },
+  "pageBlocks.starter.quote": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.quote",
+    "placeholders": [],
+    "values": {
+      "en": "Replace this with an approved quote from someone you have worked with.",
+      "fr": "Remplacez ce texte par une citation approuvée d’une personne avec qui vous avez travaillé.",
+      "ar": "استبدل هذا النص باقتباس معتمد من شخص عملت معه."
+    }
+  },
+  "pageBlocks.starter.quoteCite": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.quoteCite",
+    "placeholders": [],
+    "values": {
+      "en": "Name, role",
+      "fr": "Nom, fonction",
+      "ar": "الاسم، الصفة"
+    }
+  },
+  "pageBlocks.starter.ctaHeading": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.ctaHeading",
+    "placeholders": [],
+    "values": {
+      "en": "Ready when you are",
+      "fr": "Prêts quand vous l’êtes",
+      "ar": "جاهزون متى شئت"
+    }
+  },
+  "pageBlocks.starter.ctaText": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.ctaText",
+    "placeholders": [],
+    "values": {
+      "en": "Invite visitors to take the next step.",
+      "fr": "Invitez les visiteurs à passer à l’étape suivante.",
+      "ar": "ادعُ الزوار إلى اتخاذ الخطوة التالية."
+    }
+  },
+  "pageBlocks.starter.faqHeading": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.faqHeading",
+    "placeholders": [],
+    "values": {
+      "en": "Questions and answers",
+      "fr": "Questions et réponses",
+      "ar": "أسئلة وأجوبة"
+    }
+  },
+  "pageBlocks.starter.question1": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.question1",
+    "placeholders": [],
+    "values": {
+      "en": "How do I get started?",
+      "fr": "Comment commencer ?",
+      "ar": "كيف أبدأ؟"
+    }
+  },
+  "pageBlocks.starter.answer1": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.answer1",
+    "placeholders": [],
+    "values": {
+      "en": "Explain the first step and what people need before they begin.",
+      "fr": "Expliquez la première étape et ce qu’il faut prévoir avant de commencer.",
+      "ar": "اشرح الخطوة الأولى وما يحتاجه الناس قبل البدء."
+    }
+  },
+  "pageBlocks.starter.question2": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.question2",
+    "placeholders": [],
+    "values": {
+      "en": "How long does it take?",
+      "fr": "Combien de temps cela prend-il ?",
+      "ar": "كم يستغرق ذلك؟"
+    }
+  },
+  "pageBlocks.starter.answer2": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.answer2",
+    "placeholders": [],
+    "values": {
+      "en": "Give a realistic range and what can change it.",
+      "fr": "Donnez une fourchette réaliste et ce qui peut la faire varier.",
+      "ar": "قدّم مدة تقريبية واقعية وما قد يغيّرها."
+    }
+  },
+  "pageBlocks.starter.question3": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.question3",
+    "placeholders": [],
+    "values": {
+      "en": "Who can I contact?",
+      "fr": "Qui puis-je contacter ?",
+      "ar": "بمن أتواصل؟"
+    }
+  },
+  "pageBlocks.starter.answer3": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.answer3",
+    "placeholders": [],
+    "values": {
+      "en": "Say how to reach you and when you usually reply.",
+      "fr": "Indiquez comment vous joindre et dans quels délais vous répondez.",
+      "ar": "وضّح طريقة التواصل معك ومتى تردّ عادةً."
+    }
+  },
+  "pageBlocks.starter.productsHeading": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.productsHeading",
+    "placeholders": [],
+    "values": {
+      "en": "From the shop",
+      "fr": "De la boutique",
+      "ar": "من المتجر"
+    }
+  },
+  "pageBlocks.starter.latest": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.latest",
+    "placeholders": [],
+    "values": {
+      "en": "Latest writing",
+      "fr": "Derniers textes",
+      "ar": "أحدث الكتابات"
+    }
+  },
+  "pageBlocks.starter.aboutEyebrow": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.aboutEyebrow",
+    "placeholders": [],
+    "values": {
+      "en": "About",
+      "fr": "À propos",
+      "ar": "من نحن"
+    }
+  },
+  "pageBlocks.starter.shopEyebrow": {
+    "section": "pageBlocks",
+    "description": "Interface text: pageBlocks.starter.shopEyebrow",
+    "placeholders": [],
+    "values": {
+      "en": "New this season",
+      "fr": "Nouveautés de la saison",
+      "ar": "جديد هذا الموسم"
     }
   },
   "pageBlocks.surface.tinted": {

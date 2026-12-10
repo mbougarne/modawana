@@ -11,6 +11,7 @@ import type {
   PageTheme,
 } from '../api/content';
 import type { BlockKind } from '../pages/admin/editor/pageBlocks';
+import { InlineImages } from './InlineImages';
 import { MButton } from './parts';
 
 /** Blocks whose copy reads well centered. */
@@ -417,25 +418,13 @@ export function BlockDesignFields({
     <div className="m-block-design">
       <div className="m-field">
         <span className="m-field-label">{t('meridian.design.backgroundImage')}</span>
-        <div className="m-media-row">
-          <span className="m-media-thumb">
-            {design.image ? (
-              <img src={'/media/' + design.image} alt="" />
-            ) : (
-              <Icon name="image" size={20} />
-            )}
-          </span>
-          <div className="m-row-actions">
-            <MButton size="sm" onClick={pickImage}>
-              {t('pageBlocks.chooseImage')}
-            </MButton>
-            {design.image && (
-              <MButton size="sm" tone="quiet" onClick={() => set('image', undefined)}>
-                {t('pageBlocks.clearImage')}
-              </MButton>
-            )}
-          </div>
-        </div>
+        <InlineImages
+          label={t('meridian.design.backgroundImage')}
+          selected={design.image}
+          pick={(id) => set('image', id)}
+          more={pickImage}
+          none={() => set('image', undefined)}
+        />
         {design.image && (
           <label className="m-design-range">
             <span>
